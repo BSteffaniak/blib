@@ -1,29 +1,199 @@
-use std::sync::{Arc, Mutex};
+use std::{
+    ops::Deref,
+    sync::{Arc, Mutex},
+};
 
 use async_trait::async_trait;
 use rusqlite::{types::Value, Connection, Row, Rows, Statement};
 use thiserror::Error;
 
 use crate::{
-    BooleanExpression, Database, DatabaseError, DatabaseValue, DbConnection, DeleteStatement,
-    Expression, InsertStatement, Join, SelectQuery, Sort, UpdateStatement, UpsertMultiStatement,
-    UpsertStatement,
+    BooleanExpression, Database, DatabaseError, DatabaseValue, DeleteStatement, Expression,
+    ExpressionType, InsertStatement, Join, SelectQuery, Sort, SortDirection, UpdateStatement,
+    UpsertMultiStatement, UpsertStatement,
 };
-
-impl From<Connection> for DbConnection {
-    fn from(value: Connection) -> Self {
-        DbConnection { inner: value }
-    }
-}
 
 #[derive(Debug)]
 pub struct RusqliteDatabase {
-    connection: Arc<Mutex<DbConnection>>,
+    connection: Arc<Mutex<Connection>>,
 }
 
 impl RusqliteDatabase {
-    pub fn new(connection: Arc<Mutex<DbConnection>>) -> Self {
+    pub fn new(connection: Arc<Mutex<Connection>>) -> Self {
         Self { connection }
+    }
+}
+
+trait ToSql {
+    fn to_sql(&self) -> String;
+}
+
+impl<T: Expression + ?Sized> ToSql for T {
+    fn to_sql(&self) -> String {
+        match self.expression_type() {
+            ExpressionType::Eq(value) => {
+                if value.right.is_null() {
+                    format!("({} IS {})", value.left.to_sql(), value.right.to_sql())
+                } else {
+                    format!("({} = {})", value.left.to_sql(), value.right.to_sql())
+                }
+            }
+            ExpressionType::Gt(value) => {
+                if value.right.is_null() {
+                    panic!("Invalid > comparison with NULL");
+                } else {
+                    format!("({} > {})", value.left.to_sql(), value.right.to_sql())
+                }
+            }
+            ExpressionType::In(value) => {
+                format!("{} IN ({})", value.left.to_sql(), value.values.to_sql())
+            }
+            ExpressionType::Lt(value) => {
+                if value.right.is_null() {
+                    panic!("Invalid < comparison with NULL");
+                } else {
+                    format!("({} < {})", value.left.to_sql(), value.right.to_sql())
+                }
+            }
+            ExpressionType::Or(value) => format!(
+                "({})",
+                value
+                    .conditions
+                    .iter()
+                    .map(|x| x.to_sql())
+                    .collect::<Vec<_>>()
+                    .join(" OR ")
+            ),
+            ExpressionType::And(value) => format!(
+                "({})",
+                value
+                    .conditions
+                    .iter()
+                    .map(|x| x.to_sql())
+                    .collect::<Vec<_>>()
+                    .join(" AND ")
+            ),
+            ExpressionType::Gte(value) => {
+                if value.right.is_null() {
+                    panic!("Invalid >= comparison with NULL");
+                } else {
+                    format!("({} >= {})", value.left.to_sql(), value.right.to_sql())
+                }
+            }
+            ExpressionType::Lte(value) => {
+                if value.right.is_null() {
+                    panic!("Invalid <= comparison with NULL");
+                } else {
+                    format!("({} <= {})", value.left.to_sql(), value.right.to_sql())
+                }
+            }
+            ExpressionType::Join(value) => format!(
+                "{} JOIN {} ON {}",
+                if value.left { "LEFT" } else { "" },
+                value.table_name,
+                value.on
+            ),
+            ExpressionType::Sort(value) => format!(
+                "({}) {}",
+                value.expression.to_sql(),
+                match value.direction {
+                    SortDirection::Asc => "ASC",
+                    SortDirection::Desc => "DESC",
+                }
+            ),
+            ExpressionType::NotEq(value) => {
+                if value.right.is_null() {
+                    format!("({} IS NOT {})", value.left.to_sql(), value.right.to_sql())
+                } else {
+                    format!("({} != {})", value.left.to_sql(), value.right.to_sql())
+                }
+            }
+            ExpressionType::InList(value) => format!(
+                "{}",
+                value
+                    .values
+                    .iter()
+                    .map(|value| value.to_sql())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+            ExpressionType::Identifier(value) => value.value.clone(),
+            ExpressionType::SelectQuery(value) => {
+                let joins = if let Some(joins) = &value.joins {
+                    joins
+                        .iter()
+                        .map(|x| x.to_sql())
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                } else {
+                    "".to_string()
+                };
+
+                let where_clause = if let Some(filters) = &value.filters {
+                    if filters.is_empty() {
+                        "".to_string()
+                    } else {
+                        format!(
+                            "WHERE {}",
+                            filters
+                                .iter()
+                                .map(|x| format!("({})", x.to_sql()))
+                                .collect::<Vec<_>>()
+                                .join(" AND ")
+                        )
+                    }
+                } else {
+                    "".to_string()
+                };
+
+                let sort_clause = if let Some(sorts) = &value.sorts {
+                    if sorts.is_empty() {
+                        "".to_string()
+                    } else {
+                        format!(
+                            "ORDER BY {}",
+                            sorts
+                                .iter()
+                                .map(|x| x.to_sql())
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        )
+                    }
+                } else {
+                    "".to_string()
+                };
+
+                let limit = if let Some(limit) = value.limit {
+                    format!("LIMIT {}", limit)
+                } else {
+                    "".to_string()
+                };
+
+                format!(
+                    "SELECT {} {} FROM {} {} {} {} {}",
+                    if value.distinct { "DISTINCT" } else { "" },
+                    value.columns.join(", "),
+                    value.table_name,
+                    joins,
+                    where_clause,
+                    sort_clause,
+                    limit
+                )
+            }
+            ExpressionType::DatabaseValue(value) => match value {
+                DatabaseValue::Null => format!("NULL"),
+                DatabaseValue::BoolOpt(None) => format!("NULL"),
+                DatabaseValue::StringOpt(None) => format!("NULL"),
+                DatabaseValue::NumberOpt(None) => format!("NULL"),
+                DatabaseValue::UNumberOpt(None) => format!("NULL"),
+                DatabaseValue::RealOpt(None) => format!("NULL"),
+                DatabaseValue::Now => format!("strftime('%Y-%m-%dT%H:%M:%f', 'now')"),
+                DatabaseValue::NowAdd(ref add) => {
+                    format!("strftime('%Y-%m-%dT%H:%M:%f', DateTime('now', 'LocalTime', '{add}'))")
+                }
+                _ => format!("?"),
+            },
+        }
     }
 }
 
@@ -51,7 +221,7 @@ impl From<RusqliteDatabaseError> for DatabaseError {
 impl Database for RusqliteDatabase {
     async fn query(&self, query: &SelectQuery<'_>) -> Result<Vec<crate::Row>, DatabaseError> {
         Ok(select(
-            &self.connection.lock().as_ref().unwrap().inner,
+            &self.connection.lock().as_ref().unwrap(),
             query.table_name,
             query.distinct,
             query.columns,
@@ -67,7 +237,7 @@ impl Database for RusqliteDatabase {
         query: &SelectQuery<'_>,
     ) -> Result<Option<crate::Row>, DatabaseError> {
         Ok(find_row(
-            &self.connection.lock().as_ref().unwrap().inner,
+            &self.connection.lock().as_ref().unwrap(),
             query.table_name,
             query.distinct,
             query.columns,
@@ -82,7 +252,7 @@ impl Database for RusqliteDatabase {
         statement: &DeleteStatement<'_>,
     ) -> Result<Vec<crate::Row>, DatabaseError> {
         Ok(delete(
-            &self.connection.lock().as_ref().unwrap().inner,
+            &self.connection.lock().as_ref().unwrap(),
             statement.table_name,
             statement.filters.as_deref(),
             statement.limit,
@@ -94,7 +264,7 @@ impl Database for RusqliteDatabase {
         statement: &InsertStatement<'_>,
     ) -> Result<crate::Row, DatabaseError> {
         Ok(insert_and_get_row(
-            &self.connection.lock().as_ref().unwrap().inner,
+            &self.connection.lock().as_ref().unwrap(),
             statement.table_name,
             &statement.values,
         )?)
@@ -105,7 +275,7 @@ impl Database for RusqliteDatabase {
         statement: &UpdateStatement<'_>,
     ) -> Result<Vec<crate::Row>, DatabaseError> {
         Ok(update_and_get_rows(
-            &self.connection.lock().as_ref().unwrap().inner,
+            &self.connection.lock().as_ref().unwrap(),
             statement.table_name,
             &statement.values,
             statement.filters.as_deref(),
@@ -118,7 +288,7 @@ impl Database for RusqliteDatabase {
         statement: &UpdateStatement<'_>,
     ) -> Result<Option<crate::Row>, DatabaseError> {
         Ok(update_and_get_row(
-            &self.connection.lock().as_ref().unwrap().inner,
+            &self.connection.lock().as_ref().unwrap(),
             statement.table_name,
             &statement.values,
             statement.filters.as_deref(),
@@ -131,7 +301,7 @@ impl Database for RusqliteDatabase {
         statement: &UpsertStatement<'_>,
     ) -> Result<Vec<crate::Row>, DatabaseError> {
         Ok(upsert(
-            &self.connection.lock().as_ref().unwrap().inner,
+            &self.connection.lock().as_ref().unwrap(),
             statement.table_name,
             &statement.values,
             statement.filters.as_deref(),
@@ -144,7 +314,7 @@ impl Database for RusqliteDatabase {
         statement: &UpsertStatement<'_>,
     ) -> Result<crate::Row, DatabaseError> {
         Ok(upsert_and_get_row(
-            &self.connection.lock().as_ref().unwrap().inner,
+            &self.connection.lock().as_ref().unwrap(),
             statement.table_name,
             &statement.values,
             statement.filters.as_deref(),
@@ -157,7 +327,7 @@ impl Database for RusqliteDatabase {
         statement: &UpsertMultiStatement<'_>,
     ) -> Result<Vec<crate::Row>, DatabaseError> {
         Ok(upsert_multi(
-            &self.connection.lock().as_ref().unwrap().inner,
+            &self.connection.lock().as_ref().unwrap(),
             statement.table_name,
             statement
                 .unique
@@ -215,12 +385,14 @@ fn update_and_get_row(
     let all_values = values
         .into_iter()
         .flat_map(|(_, value)| value.params().unwrap_or(vec![]).into_iter().cloned())
+        .map(|x| x.into())
         .collect::<Vec<_>>();
     let mut all_filter_values = filters
         .map(|filters| {
             filters
                 .into_iter()
                 .flat_map(|value| value.params().unwrap_or(vec![]).into_iter().cloned())
+                .map(|x| x.into())
                 .collect::<Vec<_>>()
         })
         .unwrap_or(vec![]);
@@ -277,12 +449,14 @@ fn update_and_get_rows(
     let all_values = values
         .into_iter()
         .flat_map(|(_, value)| value.params().unwrap_or(vec![]).into_iter().cloned())
+        .map(|x| x.into())
         .collect::<Vec<_>>();
     let mut all_filter_values = filters
         .map(|filters| {
             filters
                 .into_iter()
                 .flat_map(|value| value.params().unwrap_or(vec![]).into_iter().cloned())
+                .map(|x| x.into())
                 .collect::<Vec<_>>()
         })
         .unwrap_or(vec![]);
@@ -341,7 +515,10 @@ fn build_where_clause(filters: Option<&[Box<dyn BooleanExpression>]>) -> String 
 }
 
 fn build_where_props(filters: &[Box<dyn BooleanExpression>]) -> Vec<String> {
-    filters.iter().map(|filter| filter.to_sql()).collect()
+    filters
+        .iter()
+        .map(|filter| filter.deref().to_sql())
+        .collect()
 }
 
 fn build_sort_clause(sorts: Option<&[Sort]>) -> String {
@@ -402,7 +579,7 @@ fn build_set_clause(values: &[(&str, Box<dyn Expression>)]) -> String {
 fn build_set_props(values: &[(&str, Box<dyn Expression>)]) -> Vec<String> {
     values
         .into_iter()
-        .map(|(name, value)| format!("{name}={}", value.to_param()))
+        .map(|(name, value)| format!("{name}={}", value.deref().to_sql()))
         .collect()
 }
 
@@ -415,19 +592,22 @@ fn build_values_clause(values: &[(&str, Box<dyn Expression>)]) -> String {
 }
 
 fn build_values_props(values: &[(&str, Box<dyn Expression>)]) -> Vec<String> {
-    values.iter().map(|(_, value)| value.to_param()).collect()
+    values
+        .iter()
+        .map(|(_, value)| value.deref().to_sql())
+        .collect()
 }
 
 fn bind_values(
     statement: &mut Statement<'_>,
-    values: Option<&[DatabaseValue]>,
+    values: Option<&[RusqliteDatabaseValue]>,
     constant_inc: bool,
     offset: usize,
 ) -> Result<usize, RusqliteDatabaseError> {
     if let Some(values) = values {
         let mut i = 1 + offset;
         for value in values {
-            match value {
+            match value.deref() {
                 DatabaseValue::String(value) => {
                     statement.raw_bind_parameter(i, value)?;
                     if !constant_inc {
@@ -494,6 +674,14 @@ fn bind_values(
                 }
                 DatabaseValue::RealOpt(None) => (),
                 DatabaseValue::NowAdd(_add) => (),
+                DatabaseValue::Now => (),
+                DatabaseValue::DateTime(value) => {
+                    // FIXME: Actually format the date
+                    statement.raw_bind_parameter(i, value.to_string())?;
+                    if !constant_inc {
+                        i += 1;
+                    }
+                }
                 DatabaseValue::Null => (),
             }
             if constant_inc {
@@ -525,46 +713,49 @@ fn to_rows(
     Ok(results)
 }
 
-fn to_values<'a>(values: &'a [(&str, DatabaseValue)]) -> Vec<DatabaseValue> {
+fn to_values<'a>(values: &'a [(&str, DatabaseValue)]) -> Vec<RusqliteDatabaseValue> {
     values
         .into_iter()
         .map(|(_key, value)| value.clone())
+        .map(|x| x.into())
         .collect::<Vec<_>>()
 }
 
-fn exprs_to_values<'a>(values: &'a [(&str, Box<dyn Expression>)]) -> Vec<DatabaseValue> {
+fn exprs_to_values<'a>(values: &'a [(&str, Box<dyn Expression>)]) -> Vec<RusqliteDatabaseValue> {
     values
         .into_iter()
         .flat_map(|value| value.1.values().into_iter())
         .flatten()
         .cloned()
+        .map(|x| x.into())
         .collect::<Vec<_>>()
 }
 
-fn bexprs_to_values<'a>(values: &'a [Box<dyn BooleanExpression>]) -> Vec<DatabaseValue> {
+fn bexprs_to_values<'a>(values: &'a [Box<dyn BooleanExpression>]) -> Vec<RusqliteDatabaseValue> {
     values
         .into_iter()
         .flat_map(|value| value.values().into_iter())
         .flatten()
         .cloned()
+        .map(|x| x.into())
         .collect::<Vec<_>>()
 }
 
 #[allow(unused)]
-fn to_values_opt(values: Option<&[(&str, DatabaseValue)]>) -> Option<Vec<DatabaseValue>> {
+fn to_values_opt(values: Option<&[(&str, DatabaseValue)]>) -> Option<Vec<RusqliteDatabaseValue>> {
     values.map(|x| to_values(x))
 }
 
 #[allow(unused)]
 fn exprs_to_values_opt(
     values: Option<&[(&str, Box<dyn Expression>)]>,
-) -> Option<Vec<DatabaseValue>> {
+) -> Option<Vec<RusqliteDatabaseValue>> {
     values.map(|x| exprs_to_values(x))
 }
 
 fn bexprs_to_values_opt(
     values: Option<&[Box<dyn BooleanExpression>]>,
-) -> Option<Vec<DatabaseValue>> {
+) -> Option<Vec<RusqliteDatabaseValue>> {
     values.map(|x| bexprs_to_values(x))
 }
 
@@ -842,6 +1033,7 @@ fn update_chunk(
         .into_iter()
         .flat_map(|x| x.into_iter())
         .flat_map(|(_, value)| value.params().unwrap_or(vec![]).into_iter().cloned())
+        .map(|x| x.into())
         .collect::<Vec<_>>();
     let mut all_filter_values = filters
         .as_ref()
@@ -854,6 +1046,7 @@ fn update_chunk(
                         .unwrap_or(vec![])
                         .into_iter()
                         .cloned()
+                        .map(|x| x.into())
                         .collect::<Vec<_>>()
                 })
                 .collect::<Vec<_>>()
@@ -977,6 +1170,7 @@ fn upsert_chunk(
         .into_iter()
         .flat_map(|x| x.into_iter())
         .flat_map(|(_, value)| value.params().unwrap_or(vec![]).into_iter().cloned())
+        .map(|x| x.into())
         .collect::<Vec<_>>();
 
     log::trace!(
@@ -1037,5 +1231,44 @@ fn upsert_and_get_row(
             Ok(updated)
         }
         None => Ok(insert_and_get_row(connection, table_name, values)?),
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct RusqliteDatabaseValue(DatabaseValue);
+
+impl From<DatabaseValue> for RusqliteDatabaseValue {
+    fn from(value: DatabaseValue) -> Self {
+        RusqliteDatabaseValue(value)
+    }
+}
+
+impl Deref for RusqliteDatabaseValue {
+    type Target = DatabaseValue;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl Expression for RusqliteDatabaseValue {
+    fn values(&self) -> Option<Vec<&DatabaseValue>> {
+        Some(vec![self])
+    }
+
+    fn is_null(&self) -> bool {
+        match self.0 {
+            DatabaseValue::Null => true,
+            DatabaseValue::BoolOpt(None) => true,
+            DatabaseValue::RealOpt(None) => true,
+            DatabaseValue::StringOpt(None) => true,
+            DatabaseValue::NumberOpt(None) => true,
+            DatabaseValue::UNumberOpt(None) => true,
+            _ => false,
+        }
+    }
+
+    fn expression_type(&self) -> crate::ExpressionType {
+        ExpressionType::DatabaseValue(self.deref())
     }
 }
