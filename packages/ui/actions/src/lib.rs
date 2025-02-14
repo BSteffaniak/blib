@@ -1,7 +1,7 @@
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 
-use gigachad_transformer_models::Visibility;
+use hyperchad_transformer_models::Visibility;
 
 #[cfg(feature = "logic")]
 pub mod logic;

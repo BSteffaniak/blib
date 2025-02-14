@@ -1,6 +1,6 @@
 {
-    "name": "@gigachad/vanilla-js",
-    "description": "GigaChad VanillaJS Library",
+    "name": "@hyperchad/vanilla-js",
+    "description": "HyperChad VanillaJS Library",
     "version": "0.1.0",
     "main": "index.js",
     "repository": {

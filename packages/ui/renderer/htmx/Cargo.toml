@@ -1,11 +1,11 @@
 [package]
 authors     = ["Braden Steffaniak"]
 categories  = ["gui"]
-description = "GigaChad htmx renderer package"
+description = "HyperChad htmx renderer package"
 edition     = "2021"
 keywords    = ["gui", "htmx", "render", "renderer", "web"]
 license     = "MPL-2.0"
-name        = "gigachad_renderer_htmx"
+name        = "hyperchad_renderer_htmx"
 readme      = "README.md"
 repository  = "https://github.com/MoosicBox/MoosicBox"
 version     = "0.1.0"
@@ -14,14 +14,14 @@ version     = "0.1.0"
 ignored = ["image"]
 
 [dependencies]
-gigachad_renderer = { version = "0.1.0", path = "..", default-features = false, features = [
+hyperchad_renderer = { version = "0.1.0", path = "..", default-features = false, features = [
     "canvas",
     "html",
 ] }
-gigachad_renderer_html = { version = "0.1.0", path = "../html", default-features = false, features = [
+hyperchad_renderer_html = { version = "0.1.0", path = "../html", default-features = false, features = [
     "assets",
 ] }
-gigachad_transformer = { version = "0.1.0", path = "../../transformer", default-features = false, features = [
+hyperchad_transformer = { version = "0.1.0", path = "../../transformer", default-features = false, features = [
     "html",
 ] }
 

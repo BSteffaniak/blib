@@ -4,9 +4,9 @@
 use std::{collections::HashMap, io::Write};
 
 use const_format::concatcp;
-use gigachad_renderer::{Color, HtmlTagRenderer};
-use gigachad_renderer_html::{html::write_attr, DefaultHtmlTagRenderer};
-use gigachad_transformer::{models::Route, Container, ResponsiveTrigger};
+use hyperchad_renderer::{Color, HtmlTagRenderer};
+use hyperchad_renderer_html::{html::write_attr, DefaultHtmlTagRenderer};
+use hyperchad_transformer::{models::Route, Container, ResponsiveTrigger};
 use maud::{html, PreEscaped, DOCTYPE};
 
 #[derive(Default, Clone)]
@@ -14,7 +14,7 @@ pub struct VanillaJsTagRenderer {
     default: DefaultHtmlTagRenderer,
 }
 
-const SCRIPT_NAME_STEM: &str = "gigachad";
+const SCRIPT_NAME_STEM: &str = "hyperchad";
 #[cfg(debug_assertions)]
 const SCRIPT_NAME_EXTENSION: &str = "js";
 #[cfg(not(debug_assertions))]
@@ -58,10 +58,10 @@ impl HtmlTagRenderer for VanillaJsTagRenderer {
                     swap,
                 } => {
                     match swap {
-                        gigachad_transformer::models::SwapTarget::This => {
+                        hyperchad_transformer::models::SwapTarget::This => {
                             write_attr(f, b"hx-swap", b"outerHTML")?;
                         }
-                        gigachad_transformer::models::SwapTarget::Children => {
+                        hyperchad_transformer::models::SwapTarget::Children => {
                             write_attr(f, b"hx-swap", b"in 'nerHTML")?;
                         }
                     }
@@ -76,10 +76,10 @@ impl HtmlTagRenderer for VanillaJsTagRenderer {
                     swap,
                 } => {
                     match swap {
-                        gigachad_transformer::models::SwapTarget::This => {
+                        hyperchad_transformer::models::SwapTarget::This => {
                             write_attr(f, b"hx-swap", b"outerHTML")?;
                         }
-                        gigachad_transformer::models::SwapTarget::Children => {
+                        hyperchad_transformer::models::SwapTarget::Children => {
                             write_attr(f, b"hx-swap", b"innerHTML")?;
                         }
                     }

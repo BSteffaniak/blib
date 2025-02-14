@@ -1,32 +1,32 @@
 [package]
 authors     = ["Braden Steffaniak"]
 categories  = ["gui"]
-description = "GigaChad egui renderer package"
+description = "HyperChad egui renderer package"
 edition     = "2021"
 keywords    = ["desktop", "egui", "gui", "render", "renderer"]
 license     = "MPL-2.0"
-name        = "gigachad_renderer_egui"
+name        = "hyperchad_renderer_egui"
 readme      = "README.md"
 repository  = "https://github.com/MoosicBox/MoosicBox"
 version     = "0.1.0"
 
 [package.metadata.cargo-machete]
-ignored = ["gigachad_color", "image", "tracy-client"]
+ignored = ["hyperchad_color", "image", "tracy-client"]
 
 [dependencies]
-gigachad_actions = { version = "0.1.0", path = "../../actions", default-features = false, features = [
+hyperchad_actions = { version = "0.1.0", path = "../../actions", default-features = false, features = [
     "id",
     "logic",
 ] }
-gigachad_color = { version = "0.1.0", path = "../../color", default-features = false, features = [
+hyperchad_color = { version = "0.1.0", path = "../../color", default-features = false, features = [
     "egui",
 ] }
-gigachad_renderer = { version = "0.1.0", path = "../", default-features = false, features = [
+hyperchad_renderer = { version = "0.1.0", path = "../", default-features = false, features = [
     "canvas",
     "viewport-immediate",
 ] }
-gigachad_router = { version = "0.1.0", path = "../../router", default-features = false }
-gigachad_transformer = { version = "0.1.0", path = "../../transformer", default-features = false, features = [
+hyperchad_router = { version = "0.1.0", path = "../../router", default-features = false }
+hyperchad_transformer = { version = "0.1.0", path = "../../transformer", default-features = false, features = [
     "calc",
     "html",
     "id",

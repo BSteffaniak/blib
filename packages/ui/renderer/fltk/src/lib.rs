@@ -26,11 +26,11 @@ use fltk::{
     window::{DoubleWindow, Window},
 };
 use flume::{Receiver, Sender};
-use gigachad_actions::logic::Value;
-use gigachad_renderer::viewport::retained::{
+use hyperchad_actions::logic::Value;
+use hyperchad_renderer::viewport::retained::{
     Viewport, ViewportListener, ViewportPosition, WidgetPosition,
 };
-use gigachad_transformer::{
+use hyperchad_transformer::{
     calc::Calc as _,
     calc_number,
     models::{LayoutDirection, LayoutOverflow, LayoutPosition},
@@ -39,7 +39,7 @@ use gigachad_transformer::{
 use thiserror::Error;
 use tokio::task::JoinHandle;
 
-pub use gigachad_renderer::*;
+pub use hyperchad_renderer::*;
 
 #[cfg(feature = "debug")]
 static DEBUG: LazyLock<RwLock<bool>> = LazyLock::new(|| {

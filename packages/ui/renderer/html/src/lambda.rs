@@ -4,24 +4,24 @@ use std::{
 };
 
 use async_trait::async_trait;
-use gigachad_renderer::{Color, HtmlTagRenderer};
-use gigachad_router::{ClientInfo, ClientOs, RequestInfo, Router};
-use gigachad_transformer::ResponsiveTrigger;
+use hyperchad_renderer::{Color, HtmlTagRenderer};
+use hyperchad_router::{ClientInfo, ClientOs, RequestInfo, Router};
+use hyperchad_transformer::ResponsiveTrigger;
 use lambda_http::{http::header::USER_AGENT, Request, RequestExt as _};
 use uaparser::{Parser as _, UserAgentParser};
 
 use crate::{html::container_element_to_html, HtmlApp, HtmlRenderer};
 
-pub use gigachad_renderer_html_lambda::*;
+pub use hyperchad_renderer_html_lambda::*;
 
 #[must_use]
 pub fn router_to_lambda<T: HtmlTagRenderer + Clone + Send + Sync + 'static>(
     tag_renderer: T,
-    value: gigachad_router::Router,
+    value: hyperchad_router::Router,
 ) -> HtmlRenderer<
-    gigachad_renderer_html_lambda::LambdaApp<PreparedRequest, HtmlLambdaResponseProcessor<T>>,
+    hyperchad_renderer_html_lambda::LambdaApp<PreparedRequest, HtmlLambdaResponseProcessor<T>>,
 > {
-    HtmlRenderer::new(gigachad_renderer_html_lambda::LambdaApp::new(
+    HtmlRenderer::new(hyperchad_renderer_html_lambda::LambdaApp::new(
         HtmlLambdaResponseProcessor::new(tag_renderer, value),
     ))
 }
@@ -111,7 +111,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[must_use]
     fn with_static_asset_routes(
         mut self,
-        paths: impl Into<Vec<gigachad_renderer::assets::StaticAssetRoute>>,
+        paths: impl Into<Vec<hyperchad_renderer::assets::StaticAssetRoute>>,
     ) -> Self {
         self.static_asset_routes = paths.into();
         self
@@ -127,7 +127,7 @@ pub struct PreparedRequest {
 
 #[async_trait]
 impl<T: HtmlTagRenderer + Clone + Send + Sync>
-    gigachad_renderer_html_lambda::LambdaResponseProcessor<PreparedRequest>
+    hyperchad_renderer_html_lambda::LambdaResponseProcessor<PreparedRequest>
     for HtmlLambdaResponseProcessor<T>
 {
     fn prepare_request(&self, req: Request) -> Result<PreparedRequest, lambda_runtime::Error> {

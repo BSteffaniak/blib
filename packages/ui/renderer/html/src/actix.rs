@@ -4,26 +4,26 @@ use std::{
 };
 
 use async_trait::async_trait;
-use gigachad_renderer::{Color, HtmlTagRenderer};
-use gigachad_renderer_html_actix::actix_web::{
+use hyperchad_renderer::{Color, HtmlTagRenderer};
+use hyperchad_renderer_html_actix::actix_web::{
     error::ErrorInternalServerError, http::header::USER_AGENT,
 };
-use gigachad_router::{ClientInfo, ClientOs, RequestInfo, Router};
-use gigachad_transformer::ResponsiveTrigger;
+use hyperchad_router::{ClientInfo, ClientOs, RequestInfo, Router};
+use hyperchad_transformer::ResponsiveTrigger;
 use uaparser::{Parser as _, UserAgentParser};
 
 use crate::{html::container_element_to_html, HtmlApp, HtmlRenderer};
 
-pub use gigachad_renderer_html_actix::*;
+pub use hyperchad_renderer_html_actix::*;
 
 #[must_use]
 pub fn router_to_actix<T: HtmlTagRenderer + Clone + Send + Sync + 'static>(
     tag_renderer: T,
-    value: gigachad_router::Router,
+    value: hyperchad_router::Router,
 ) -> HtmlRenderer<
-    gigachad_renderer_html_actix::ActixApp<PreparedRequest, HtmlActixResponseProcessor<T>>,
+    hyperchad_renderer_html_actix::ActixApp<PreparedRequest, HtmlActixResponseProcessor<T>>,
 > {
-    HtmlRenderer::new(gigachad_renderer_html_actix::ActixApp::new(
+    HtmlRenderer::new(hyperchad_renderer_html_actix::ActixApp::new(
         HtmlActixResponseProcessor::new(tag_renderer, value),
     ))
 }
@@ -113,7 +113,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[must_use]
     fn with_static_asset_routes(
         mut self,
-        paths: impl Into<Vec<gigachad_renderer::assets::StaticAssetRoute>>,
+        paths: impl Into<Vec<hyperchad_renderer::assets::StaticAssetRoute>>,
     ) -> Self {
         self.static_asset_routes = paths.into();
         self
@@ -129,7 +129,7 @@ pub struct PreparedRequest {
 
 #[async_trait]
 impl<T: HtmlTagRenderer + Clone + Send + Sync>
-    gigachad_renderer_html_actix::ActixResponseProcessor<PreparedRequest>
+    hyperchad_renderer_html_actix::ActixResponseProcessor<PreparedRequest>
     for HtmlActixResponseProcessor<T>
 {
     fn prepare_request(

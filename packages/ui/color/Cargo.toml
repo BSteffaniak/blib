@@ -1,11 +1,11 @@
 [package]
 authors     = ["Braden Steffaniak"]
 categories  = ["gui", "web-programming"]
-description = "GigaChad color package"
+description = "HyperChad color package"
 edition     = "2021"
 keywords    = ["color", "gui", "web"]
 license     = "MPL-2.0"
-name        = "gigachad_color"
+name        = "hyperchad_color"
 readme      = "README.md"
 repository  = "https://github.com/MoosicBox/MoosicBox"
 version     = "0.1.0"

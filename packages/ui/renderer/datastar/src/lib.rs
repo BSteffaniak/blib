@@ -3,10 +3,10 @@
 
 use std::{collections::HashMap, io::Write};
 
-use gigachad_renderer::{Color, HtmlTagRenderer};
-use gigachad_renderer_html::DefaultHtmlTagRenderer;
-use gigachad_router::Container;
-use gigachad_transformer::ResponsiveTrigger;
+use hyperchad_renderer::{Color, HtmlTagRenderer};
+use hyperchad_renderer_html::DefaultHtmlTagRenderer;
+use hyperchad_router::Container;
+use hyperchad_transformer::ResponsiveTrigger;
 use maud::{html, PreEscaped, DOCTYPE};
 
 #[derive(Default, Clone)]

@@ -1,6 +1,6 @@
 #![allow(clippy::module_name_repetitions)]
 
-use gigachad_color::Color;
+use hyperchad_color::Color;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Pos(pub f32, pub f32);

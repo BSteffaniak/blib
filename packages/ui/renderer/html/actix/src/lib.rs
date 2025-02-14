@@ -12,7 +12,7 @@ use actix_web::{
     App, HttpRequest, HttpResponse,
 };
 use async_trait::async_trait;
-use gigachad_renderer::{RenderRunner, ToRenderRunner};
+use hyperchad_renderer::{RenderRunner, ToRenderRunner};
 use moosicbox_env_utils::default_env_u16;
 use tokio::runtime::Handle;
 
@@ -32,7 +32,7 @@ pub trait ActixResponseProcessor<T: Send + Sync + Clone> {
 pub struct ActixApp<T: Send + Sync + Clone, R: ActixResponseProcessor<T> + Send + Sync + Clone> {
     pub processor: R,
     #[cfg(feature = "assets")]
-    pub static_asset_routes: Vec<gigachad_renderer::assets::StaticAssetRoute>,
+    pub static_asset_routes: Vec<hyperchad_renderer::assets::StaticAssetRoute>,
     _phantom: PhantomData<T>,
 }
 
@@ -130,7 +130,7 @@ impl<
                     use std::path::PathBuf;
                     use std::str::FromStr as _;
 
-                    use gigachad_renderer::assets::{AssetPathTarget, StaticAssetRoute};
+                    use hyperchad_renderer::assets::{AssetPathTarget, StaticAssetRoute};
 
                     for StaticAssetRoute { route, target } in &html_app.static_asset_routes {
                         match target {

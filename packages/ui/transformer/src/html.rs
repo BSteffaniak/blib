@@ -1,8 +1,8 @@
 use std::{borrow::Cow, collections::HashMap, iter::once};
 
-use gigachad_actions::{Action, ActionEffect, ActionTrigger, ActionType};
-use gigachad_color::{Color, ParseHexError};
-use gigachad_transformer_models::{
+use hyperchad_actions::{Action, ActionEffect, ActionTrigger, ActionType};
+use hyperchad_color::{Color, ParseHexError};
+use hyperchad_transformer_models::{
     AlignItems, Cursor, ImageFit, JustifyContent, LayoutDirection, LayoutOverflow, LinkTarget,
     Position, Route, SwapTarget, TextAlign, TextDecorationLine, TextDecorationStyle, Visibility,
 };
@@ -474,7 +474,7 @@ fn parse_std_action(action: &str) -> Option<ActionEffect> {
 
     #[cfg(feature = "logic")]
     if let Ok(action) =
-        serde_json::from_str::<gigachad_actions::logic::If>(action).map(ActionType::Logic)
+        serde_json::from_str::<hyperchad_actions::logic::If>(action).map(ActionType::Logic)
     {
         return Some(action.into());
     };
@@ -607,12 +607,12 @@ fn pmrv_inner<
     {
         Ok(
             if let Ok(x) = serde_json::from_str::<
-                gigachad_actions::logic::IfExpression<T, gigachad_actions::logic::Responsive>,
+                hyperchad_actions::logic::IfExpression<T, hyperchad_actions::logic::Responsive>,
             >(value)
             {
                 if let Some(value) = x.value {
                     match x.condition {
-                        gigachad_actions::logic::Responsive::Target(target) => {
+                        hyperchad_actions::logic::Responsive::Target(target) => {
                             overrides.push(ConfigOverride {
                                 condition: crate::OverrideCondition::ResponsiveTarget {
                                     name: target,
@@ -624,7 +624,7 @@ fn pmrv_inner<
                                     .and_then(|x| to_overrides(x).into_iter().next()),
                             });
                         }
-                        gigachad_actions::logic::Responsive::Targets(targets) => {
+                        hyperchad_actions::logic::Responsive::Targets(targets) => {
                             overrides.extend(targets.into_iter().map(|target| {
                                 ConfigOverride {
                                     condition: crate::OverrideCondition::ResponsiveTarget {

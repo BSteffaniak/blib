@@ -1,17 +1,17 @@
 [package]
 authors     = ["Braden Steffaniak"]
 categories  = ["gui"]
-description = "GigaChad HTML Lambda renderer package"
+description = "HyperChad HTML Lambda renderer package"
 edition     = "2021"
 keywords    = ["gui", "html", "render", "renderer", "web"]
 license     = "MPL-2.0"
-name        = "gigachad_renderer_html_lambda"
+name        = "hyperchad_renderer_html_lambda"
 readme      = "README.md"
 repository  = "https://github.com/MoosicBox/MoosicBox"
 version     = "0.1.0"
 
 [dependencies]
-gigachad_renderer = { version = "0.1.0", path = "../../", default-features = false, features = [
+hyperchad_renderer = { version = "0.1.0", path = "../../", default-features = false, features = [
     "canvas",
 ] }
 moosicbox_assert = { version = "0.1.0", path = "../../../../assert", default-features = false }
@@ -32,4 +32,4 @@ fail-on-warnings = []
 
 debug = []
 
-assets = ["gigachad_renderer/assets"]
+assets = ["hyperchad_renderer/assets"]

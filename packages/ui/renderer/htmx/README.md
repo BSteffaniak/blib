@@ -1,1 +1,1 @@
-# MoosicBox GigaChad HTMX Renderer crate
+# MoosicBox HyperChad HTMX Renderer crate

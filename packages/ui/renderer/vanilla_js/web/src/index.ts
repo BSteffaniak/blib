@@ -1,3 +1,3 @@
 import './core';
 
-console.debug('gigachad.js');
+console.debug('hyperchad.js');

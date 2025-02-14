@@ -1,1 +1,1 @@
-# MoosicBox GigaChad JS Bundler crate
+# MoosicBox HyperChad JS Bundler crate

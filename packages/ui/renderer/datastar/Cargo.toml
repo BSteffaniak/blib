@@ -1,11 +1,11 @@
 [package]
 authors     = ["Braden Steffaniak"]
 categories  = ["gui"]
-description = "GigaChad Datastar renderer package"
+description = "HyperChad Datastar renderer package"
 edition     = "2021"
 keywords    = ["datastar", "gui", "render", "renderer", "web"]
 license     = "MPL-2.0"
-name        = "gigachad_renderer_datastar"
+name        = "hyperchad_renderer_datastar"
 readme      = "README.md"
 repository  = "https://github.com/MoosicBox/MoosicBox"
 version     = "0.1.0"
@@ -14,15 +14,15 @@ version     = "0.1.0"
 ignored = ["image"]
 
 [dependencies]
-gigachad_renderer = { version = "0.1.0", path = "..", default-features = false, features = [
+hyperchad_renderer = { version = "0.1.0", path = "..", default-features = false, features = [
     "canvas",
     "html",
 ] }
-gigachad_renderer_html = { version = "0.1.0", path = "../html", default-features = false, features = [
+hyperchad_renderer_html = { version = "0.1.0", path = "../html", default-features = false, features = [
     "assets",
 ] }
-gigachad_router = { version = "0.1.0", path = "../../../gigachad/router", default-features = false }
-gigachad_transformer = { version = "0.1.0", path = "../../transformer", default-features = false, features = [
+hyperchad_router = { version = "0.1.0", path = "../../../hyperchad/router", default-features = false }
+hyperchad_transformer = { version = "0.1.0", path = "../../transformer", default-features = false, features = [
     "html",
 ] }
 

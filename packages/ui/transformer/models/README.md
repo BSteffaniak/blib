@@ -1,1 +1,1 @@
-# MoosicBox GigaChad Transformer Models crate
+# MoosicBox HyperChad Transformer Models crate

@@ -15,11 +15,11 @@ use std::{
 };
 
 use async_trait::async_trait;
-pub use gigachad_color::Color;
-use gigachad_transformer::{html::ParseError, Container, ResponsiveTrigger};
+pub use hyperchad_color::Color;
+use hyperchad_transformer::{html::ParseError, Container, ResponsiveTrigger};
 pub use tokio::runtime::Handle;
 
-pub use gigachad_transformer as transformer;
+pub use hyperchad_transformer as transformer;
 
 #[derive(Default, Debug, Clone)]
 pub struct PartialView {

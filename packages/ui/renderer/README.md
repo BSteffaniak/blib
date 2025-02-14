@@ -1,1 +1,1 @@
-# MoosicBox GigaChad Renderer crate
+# MoosicBox HyperChad Renderer crate

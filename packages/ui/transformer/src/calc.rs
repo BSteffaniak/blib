@@ -1,7 +1,7 @@
 use std::sync::atomic::AtomicU16;
 
 use bumpalo::Bump;
-use gigachad_transformer_models::{
+use hyperchad_transformer_models::{
     JustifyContent, LayoutDirection, LayoutOverflow, LayoutPosition,
 };
 use itertools::Itertools;

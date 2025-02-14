@@ -1,1 +1,1 @@
-# MoosicBox GigaChad Datastar Renderer crate
+# MoosicBox HyperChad Datastar Renderer crate

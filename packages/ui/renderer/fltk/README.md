@@ -1,1 +1,1 @@
-# MoosicBox GigaChad FLTK Renderer crate
+# MoosicBox HyperChad FLTK Renderer crate

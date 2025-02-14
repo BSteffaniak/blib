@@ -1,4 +1,4 @@
-use gigachad_transformer_models::Visibility;
+use hyperchad_transformer_models::Visibility;
 use moosicbox_gen::xml::XmlString;
 use quickcheck::{Arbitrary, Gen};
 

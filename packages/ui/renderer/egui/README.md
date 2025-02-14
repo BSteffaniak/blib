@@ -1,1 +1,1 @@
-# MoosicBox GigaChad egui Renderer crate
+# MoosicBox HyperChad egui Renderer crate

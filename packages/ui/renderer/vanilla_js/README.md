@@ -1,1 +1,1 @@
-# MoosicBox GigaChad Vanilla JS HTML Renderer crate
+# MoosicBox HyperChad Vanilla JS HTML Renderer crate

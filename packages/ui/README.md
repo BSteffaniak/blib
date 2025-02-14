@@ -1,1 +1,1 @@
-# gigachad crate
+# hyperchad crate

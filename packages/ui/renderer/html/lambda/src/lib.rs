@@ -5,7 +5,7 @@ use std::{io::Write, marker::PhantomData};
 
 use async_trait::async_trait;
 use flate2::{write::GzEncoder, Compression};
-use gigachad_renderer::{RenderRunner, ToRenderRunner};
+use hyperchad_renderer::{RenderRunner, ToRenderRunner};
 use lambda_http::{
     http::header::{CONTENT_ENCODING, CONTENT_TYPE},
     service_fn, Request, Response,
@@ -29,7 +29,7 @@ pub trait LambdaResponseProcessor<T: Send + Sync + Clone> {
 pub struct LambdaApp<T: Send + Sync + Clone, R: LambdaResponseProcessor<T> + Send + Sync + Clone> {
     pub processor: R,
     #[cfg(feature = "assets")]
-    pub static_asset_routes: Vec<gigachad_renderer::assets::StaticAssetRoute>,
+    pub static_asset_routes: Vec<hyperchad_renderer::assets::StaticAssetRoute>,
     _phantom: PhantomData<T>,
 }
 

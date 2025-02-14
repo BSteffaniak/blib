@@ -3,9 +3,9 @@
 
 use std::{collections::HashMap, io::Write};
 
-use gigachad_renderer::{Color, HtmlTagRenderer};
-use gigachad_renderer_html::{html::write_attr, DefaultHtmlTagRenderer};
-use gigachad_transformer::{models::Route, Container, ResponsiveTrigger};
+use hyperchad_renderer::{Color, HtmlTagRenderer};
+use hyperchad_renderer_html::{html::write_attr, DefaultHtmlTagRenderer};
+use hyperchad_transformer::{models::Route, Container, ResponsiveTrigger};
 use maud::{html, PreEscaped, DOCTYPE};
 
 #[derive(Default, Clone)]
@@ -35,10 +35,10 @@ impl HtmlTagRenderer for HtmxTagRenderer {
                     swap,
                 } => {
                     match swap {
-                        gigachad_transformer::models::SwapTarget::This => {
+                        hyperchad_transformer::models::SwapTarget::This => {
                             write_attr(f, b"hx-swap", b"outerHTML")?;
                         }
-                        gigachad_transformer::models::SwapTarget::Children => {
+                        hyperchad_transformer::models::SwapTarget::Children => {
                             write_attr(f, b"hx-swap", b"innerHTML")?;
                         }
                     }
@@ -53,10 +53,10 @@ impl HtmlTagRenderer for HtmxTagRenderer {
                     swap,
                 } => {
                     match swap {
-                        gigachad_transformer::models::SwapTarget::This => {
+                        hyperchad_transformer::models::SwapTarget::This => {
                             write_attr(f, b"hx-swap", b"outerHTML")?;
                         }
-                        gigachad_transformer::models::SwapTarget::Children => {
+                        hyperchad_transformer::models::SwapTarget::Children => {
                             write_attr(f, b"hx-swap", b"innerHTML")?;
                         }
                     }

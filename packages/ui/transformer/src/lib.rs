@@ -3,9 +3,9 @@
 
 use std::{any::Any, collections::HashMap, io::Write};
 
-use gigachad_actions::Action;
-use gigachad_color::Color;
-use gigachad_transformer_models::{
+use hyperchad_actions::Action;
+use hyperchad_color::Color;
+use hyperchad_transformer_models::{
     AlignItems, Cursor, ImageFit, JustifyContent, LayoutDirection, LayoutOverflow, LinkTarget,
     Position, Route, TextAlign, TextDecorationLine, TextDecorationStyle, Visibility,
 };
@@ -13,7 +13,7 @@ use parse::parse_number;
 use serde::{de::Error, Deserialize, Serialize};
 use serde_json::Value;
 
-pub use gigachad_transformer_models as models;
+pub use hyperchad_transformer_models as models;
 use strum::{EnumDiscriminants, EnumIter};
 
 #[cfg(feature = "calc")]
@@ -653,7 +653,7 @@ impl OverrideItem {
     #[allow(clippy::too_many_lines)]
     fn as_json_if_expression_string(
         &self,
-        responsive: gigachad_actions::logic::Responsive,
+        responsive: hyperchad_actions::logic::Responsive,
         default: Option<&Self>,
     ) -> Result<String, serde_json::Error> {
         match self {
@@ -1028,7 +1028,7 @@ pub struct Container {
     #[cfg(feature = "calc")]
     pub calculated_y: Option<f32>,
     #[cfg(feature = "calc")]
-    pub calculated_position: Option<gigachad_transformer_models::LayoutPosition>,
+    pub calculated_position: Option<hyperchad_transformer_models::LayoutPosition>,
     #[cfg(feature = "calc")]
     pub calculated_border_top: Option<(Color, f32)>,
     #[cfg(feature = "calc")]
@@ -1852,25 +1852,25 @@ impl Container {
 
         for action in &self.actions {
             match &action.trigger {
-                gigachad_actions::ActionTrigger::Click => {
+                hyperchad_actions::ActionTrigger::Click => {
                     attrs.add("fx-click", action.action.to_string());
                 }
-                gigachad_actions::ActionTrigger::ClickOutside => {
+                hyperchad_actions::ActionTrigger::ClickOutside => {
                     attrs.add("fx-click-outside", action.action.to_string());
                 }
-                gigachad_actions::ActionTrigger::MouseDown => {
+                hyperchad_actions::ActionTrigger::MouseDown => {
                     attrs.add("fx-mouse-down", action.action.to_string());
                 }
-                gigachad_actions::ActionTrigger::Hover => {
+                hyperchad_actions::ActionTrigger::Hover => {
                     attrs.add("fx-hover", action.action.to_string());
                 }
-                gigachad_actions::ActionTrigger::Change => {
+                hyperchad_actions::ActionTrigger::Change => {
                     attrs.add("fx-change", action.action.to_string());
                 }
-                gigachad_actions::ActionTrigger::Immediate => {
+                hyperchad_actions::ActionTrigger::Immediate => {
                     attrs.add("fx-immediate", action.action.to_string());
                 }
-                gigachad_actions::ActionTrigger::Event(..) => {
+                hyperchad_actions::ActionTrigger::Event(..) => {
                     attrs.add("fx-event", action.action.to_string());
                 }
             }
@@ -1976,7 +1976,7 @@ impl Container {
                 attrs.add_opt("calc-scrollbar-right", self.scrollbar_right);
                 attrs.add_opt("calc-scrollbar-bottom", self.scrollbar_bottom);
 
-                if let Some(gigachad_transformer_models::LayoutPosition::Wrap { row, col }) =
+                if let Some(hyperchad_transformer_models::LayoutPosition::Wrap { row, col }) =
                     &self.calculated_position
                 {
                     attrs.add("calc-row", *row);
@@ -2018,7 +2018,7 @@ impl Container {
                         attrs.replace_or_add(
                             name,
                             item.as_json_if_expression_string(
-                                gigachad_actions::logic::Responsive::Target(target.clone()),
+                                hyperchad_actions::logic::Responsive::Target(target.clone()),
                                 config.default.as_ref(),
                             )
                             .unwrap(),

@@ -11,14 +11,14 @@ use async_trait::async_trait;
 use canvas::CanvasAction;
 use eframe::egui::{self, Color32, CursorIcon, Response, Ui, Widget};
 use flume::{Receiver, Sender};
-use gigachad_actions::{
+use hyperchad_actions::{
     logic::Value, ActionEffect, ActionTrigger, ActionType, ElementTarget, StyleAction,
 };
-use gigachad_renderer::canvas::CanvasUpdate;
-use gigachad_renderer::viewport::immediate::{Pos, Viewport, ViewportListener};
-pub use gigachad_renderer::*;
-use gigachad_router::{ClientInfo, RequestInfo, Router};
-use gigachad_transformer::{
+use hyperchad_renderer::canvas::CanvasUpdate;
+use hyperchad_renderer::viewport::immediate::{Pos, Viewport, ViewportListener};
+pub use hyperchad_renderer::*;
+use hyperchad_router::{ClientInfo, RequestInfo, Router};
+use hyperchad_transformer::{
     calc::Calc,
     models::{
         AlignItems, Cursor, JustifyContent, LayoutDirection, LayoutOverflow, LayoutPosition,
@@ -102,7 +102,7 @@ impl RenderRunner for EguiRenderRunner {
             viewport = viewport.with_position((x as f32, y as f32));
         }
 
-        gigachad_transformer::calc::set_scrollbar_size(0);
+        hyperchad_transformer::calc::set_scrollbar_size(0);
 
         #[cfg(feature = "wgpu")]
         let renderer = eframe::Renderer::Wgpu;
@@ -149,26 +149,26 @@ fn add_watch_pos(root: &Container, container: &Container, watch_positions: &mut 
         id: usize,
     ) {
         fn check_calc_value(
-            calc: &gigachad_actions::logic::CalcValue,
+            calc: &hyperchad_actions::logic::CalcValue,
             root: &Container,
             watch_positions: &mut HashSet<usize>,
             id: usize,
         ) {
             match calc {
-                gigachad_actions::logic::CalcValue::Visibility { .. }
-                | gigachad_actions::logic::CalcValue::Id { .. }
-                | gigachad_actions::logic::CalcValue::DataAttrValue { .. }
-                | gigachad_actions::logic::CalcValue::EventValue
-                | gigachad_actions::logic::CalcValue::WidthPx { .. }
-                | gigachad_actions::logic::CalcValue::HeightPx { .. }
-                | gigachad_actions::logic::CalcValue::MouseX { target: None }
-                | gigachad_actions::logic::CalcValue::MouseY { target: None } => {}
-                gigachad_actions::logic::CalcValue::PositionX { target }
-                | gigachad_actions::logic::CalcValue::PositionY { target }
-                | gigachad_actions::logic::CalcValue::MouseX {
+                hyperchad_actions::logic::CalcValue::Visibility { .. }
+                | hyperchad_actions::logic::CalcValue::Id { .. }
+                | hyperchad_actions::logic::CalcValue::DataAttrValue { .. }
+                | hyperchad_actions::logic::CalcValue::EventValue
+                | hyperchad_actions::logic::CalcValue::WidthPx { .. }
+                | hyperchad_actions::logic::CalcValue::HeightPx { .. }
+                | hyperchad_actions::logic::CalcValue::MouseX { target: None }
+                | hyperchad_actions::logic::CalcValue::MouseY { target: None } => {}
+                hyperchad_actions::logic::CalcValue::PositionX { target }
+                | hyperchad_actions::logic::CalcValue::PositionY { target }
+                | hyperchad_actions::logic::CalcValue::MouseX {
                     target: Some(target),
                 }
-                | gigachad_actions::logic::CalcValue::MouseY {
+                | hyperchad_actions::logic::CalcValue::MouseY {
                     target: Some(target),
                 } => {
                     let id = match target {
@@ -186,7 +186,7 @@ fn add_watch_pos(root: &Container, container: &Container, watch_positions: &mut 
                         watch_positions.insert(id);
                     }
                 }
-                gigachad_actions::logic::CalcValue::Reactive { target } => {
+                hyperchad_actions::logic::CalcValue::Reactive { target } => {
                     unimplemented!("CalcValue::Reactive not implemented for target={target}");
                 }
             }
@@ -198,18 +198,18 @@ fn add_watch_pos(root: &Container, container: &Container, watch_positions: &mut 
             }
             Value::Arithmetic(arithmetic) => {
                 fn check_arithmetic(
-                    arithmetic: &gigachad_actions::logic::Arithmetic,
+                    arithmetic: &hyperchad_actions::logic::Arithmetic,
                     root: &Container,
                     watch_positions: &mut HashSet<usize>,
                     id: usize,
                 ) {
                     match arithmetic {
-                        gigachad_actions::logic::Arithmetic::Plus(a, b)
-                        | gigachad_actions::logic::Arithmetic::Minus(a, b)
-                        | gigachad_actions::logic::Arithmetic::Multiply(a, b)
-                        | gigachad_actions::logic::Arithmetic::Divide(a, b)
-                        | gigachad_actions::logic::Arithmetic::Min(a, b)
-                        | gigachad_actions::logic::Arithmetic::Max(a, b) => {
+                        hyperchad_actions::logic::Arithmetic::Plus(a, b)
+                        | hyperchad_actions::logic::Arithmetic::Minus(a, b)
+                        | hyperchad_actions::logic::Arithmetic::Multiply(a, b)
+                        | hyperchad_actions::logic::Arithmetic::Divide(a, b)
+                        | hyperchad_actions::logic::Arithmetic::Min(a, b)
+                        | hyperchad_actions::logic::Arithmetic::Max(a, b) => {
                             check_value(a, root, watch_positions, id);
                             check_value(b, root, watch_positions, id);
                         }
@@ -226,7 +226,7 @@ fn add_watch_pos(root: &Container, container: &Container, watch_positions: &mut 
     }
 
     fn check_action(
-        action: &gigachad_actions::ActionType,
+        action: &hyperchad_actions::ActionType,
         root: &Container,
         watch_positions: &mut HashSet<usize>,
         id: usize,
@@ -234,7 +234,7 @@ fn add_watch_pos(root: &Container, container: &Container, watch_positions: &mut 
         match action {
             ActionType::Logic(logic) => {
                 match &logic.condition {
-                    gigachad_actions::logic::Condition::Eq(a, b) => {
+                    hyperchad_actions::logic::Condition::Eq(a, b) => {
                         check_value(a, root, watch_positions, id);
                         check_value(b, root, watch_positions, id);
                     }
@@ -2568,7 +2568,7 @@ impl EguiApp {
         id: usize,
         event_value: Option<&str>,
     ) -> Option<Value> {
-        use gigachad_actions::logic::{CalcValue, Value};
+        use hyperchad_actions::logic::{CalcValue, Value};
 
         let calc_func = |calc_value: &CalcValue| match calc_value {
             CalcValue::Visibility { target } => Some(Value::Visibility(
@@ -2662,7 +2662,7 @@ impl EguiApp {
                     global_position
                 }
             }
-            gigachad_actions::logic::CalcValue::Reactive { target } => {
+            hyperchad_actions::logic::CalcValue::Reactive { target } => {
                 unimplemented!("CalcValue::Reactive not implemented for target={target}");
             }
         };
@@ -2749,19 +2749,19 @@ impl EguiApp {
             }
             ActionType::Log { message, level } => {
                 match level {
-                    gigachad_actions::LogLevel::Error => {
+                    hyperchad_actions::LogLevel::Error => {
                         log::error!("{message}");
                     }
-                    gigachad_actions::LogLevel::Warn => {
+                    hyperchad_actions::LogLevel::Warn => {
                         log::warn!("{message}");
                     }
-                    gigachad_actions::LogLevel::Info => {
+                    hyperchad_actions::LogLevel::Info => {
                         log::info!("{message}");
                     }
-                    gigachad_actions::LogLevel::Debug => {
+                    hyperchad_actions::LogLevel::Debug => {
                         log::debug!("{message}");
                     }
-                    gigachad_actions::LogLevel::Trace => {
+                    hyperchad_actions::LogLevel::Trace => {
                         log::trace!("{message}");
                     }
                 }
@@ -2775,7 +2775,7 @@ impl EguiApp {
                 true
             }
             ActionType::Logic(eval) => {
-                use gigachad_actions::logic::Condition;
+                use hyperchad_actions::logic::Condition;
 
                 let success = match &eval.condition {
                     Condition::Eq(a, b) => {

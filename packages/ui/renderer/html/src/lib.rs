@@ -9,17 +9,17 @@ use std::{
 
 use async_trait::async_trait;
 use flume::Receiver;
-use gigachad_renderer::{
+use html::{
+    element_classes_to_html, element_style_to_html, number_to_html_string, write_css_attr_important,
+};
+use hyperchad_renderer::{
     canvas::CanvasUpdate, Color, HtmlTagRenderer, PartialView, RenderRunner, Renderer,
     ToRenderRunner, View,
 };
-use gigachad_router::Container;
-use gigachad_transformer::{
+use hyperchad_router::Container;
+use hyperchad_transformer::{
     models::{AlignItems, LayoutDirection, TextAlign, Visibility},
     OverrideCondition, OverrideItem, ResponsiveTrigger,
-};
-use html::{
-    element_classes_to_html, element_style_to_html, number_to_html_string, write_css_attr_important,
 };
 use maud::{html, PreEscaped, DOCTYPE};
 use tokio::runtime::Handle;
@@ -367,7 +367,7 @@ pub trait HtmlApp {
     #[must_use]
     fn with_static_asset_routes(
         self,
-        paths: impl Into<Vec<gigachad_renderer::assets::StaticAssetRoute>>,
+        paths: impl Into<Vec<hyperchad_renderer::assets::StaticAssetRoute>>,
     ) -> Self;
 
     #[must_use]
@@ -439,7 +439,7 @@ impl<T: HtmlApp + ToRenderRunner + Send + Sync> HtmlRenderer<T> {
     #[must_use]
     pub fn with_static_asset_routes(
         mut self,
-        paths: impl Into<Vec<gigachad_renderer::assets::StaticAssetRoute>>,
+        paths: impl Into<Vec<hyperchad_renderer::assets::StaticAssetRoute>>,
     ) -> Self {
         self.app = self.app.with_static_asset_routes(paths);
         self

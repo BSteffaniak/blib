@@ -1,6 +1,6 @@
 {
-    "name": "@gigachad/js-bundler",
-    "description": "GigaChad JS Bundler Library",
+    "name": "@hyperchad/js-bundler",
+    "description": "HyperChad JS Bundler Library",
     "version": "0.1.0",
     "main": "index.js",
     "repository": {

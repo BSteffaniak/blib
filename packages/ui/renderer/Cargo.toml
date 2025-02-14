@@ -1,18 +1,18 @@
 [package]
 authors     = ["Braden Steffaniak"]
 categories  = ["gui"]
-description = "GigaChad renderer package"
+description = "HyperChad renderer package"
 edition     = "2021"
 keywords    = ["desktop", "gui", "render", "renderer"]
 license     = "MPL-2.0"
-name        = "gigachad_renderer"
+name        = "hyperchad_renderer"
 readme      = "README.md"
 repository  = "https://github.com/MoosicBox/MoosicBox"
 version     = "0.1.0"
 
 [dependencies]
-gigachad_color = { version = "0.1.0", path = "../color", default-features = false }
-gigachad_transformer = { version = "0.1.0", path = "../transformer", default-features = false, features = [
+hyperchad_color = { version = "0.1.0", path = "../color", default-features = false }
+hyperchad_transformer = { version = "0.1.0", path = "../transformer", default-features = false, features = [
     "html",
 ] }
 
@@ -35,13 +35,13 @@ default = [
 
 fail-on-warnings = []
 
-maud = ["dep:maud", "gigachad_transformer/maud"]
+maud = ["dep:maud", "hyperchad_transformer/maud"]
 
-canvas = ["gigachad_transformer/canvas"]
+canvas = ["hyperchad_transformer/canvas"]
 
-profiling-puffin  = ["gigachad_transformer/profiling-puffin"]
-profiling-tracing = ["gigachad_transformer/profiling-tracing"]
-profiling-tracy   = ["gigachad_transformer/profiling-tracy"]
+profiling-puffin  = ["hyperchad_transformer/profiling-puffin"]
+profiling-tracing = ["hyperchad_transformer/profiling-tracing"]
+profiling-tracy   = ["hyperchad_transformer/profiling-tracy"]
 
 viewport           = []
 viewport-immediate = ["viewport"]
@@ -51,4 +51,4 @@ html = []
 
 assets = ["dep:bytes"]
 
-logic = ["gigachad_transformer/logic"]
+logic = ["hyperchad_transformer/logic"]

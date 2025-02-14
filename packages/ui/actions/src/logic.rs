@@ -1,4 +1,4 @@
-use gigachad_transformer_models::{LayoutDirection, Visibility};
+use hyperchad_transformer_models::{LayoutDirection, Visibility};
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 

@@ -1,1 +1,1 @@
-# MoosicBox GigaChad Actix HTML Renderer crate
+# MoosicBox HyperChad Actix HTML Renderer crate

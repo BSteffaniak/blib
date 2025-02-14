@@ -1,1 +1,1 @@
-# MoosicBox GigaChad AWS Lambda HTML Renderer crate
+# MoosicBox HyperChad AWS Lambda HTML Renderer crate

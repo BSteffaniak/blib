@@ -2,9 +2,9 @@
 
 use std::{collections::HashMap, io::Write};
 
-use gigachad_renderer::{Color, HtmlTagRenderer};
-use gigachad_router::Container;
-use gigachad_transformer::{
+use hyperchad_renderer::{Color, HtmlTagRenderer};
+use hyperchad_router::Container;
+use hyperchad_transformer::{
     models::{
         AlignItems, ImageFit, JustifyContent, LayoutDirection, LayoutOverflow, LinkTarget,
         Position, TextAlign, TextDecorationLine, TextDecorationStyle, Visibility,

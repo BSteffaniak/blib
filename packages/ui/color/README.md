@@ -1,1 +1,1 @@
-# MoosicBox GigaChad Color crate
+# MoosicBox HyperChad Color crate

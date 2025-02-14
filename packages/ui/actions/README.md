@@ -1,1 +1,1 @@
-# MoosicBox GigaChad Actions crate
+# MoosicBox HyperChad Actions crate

@@ -1,24 +1,24 @@
 [package]
 authors     = ["Braden Steffaniak"]
 categories  = ["gui"]
-description = "GigaChad FLTK renderer package"
+description = "HyperChad FLTK renderer package"
 edition     = "2021"
 keywords    = ["desktop", "fltk", "gui", "render", "renderer"]
 license     = "MPL-2.0"
-name        = "gigachad_renderer_fltk"
+name        = "hyperchad_renderer_fltk"
 readme      = "README.md"
 repository  = "https://github.com/MoosicBox/MoosicBox"
 version     = "0.1.0"
 
 [dependencies]
-gigachad_actions = { version = "0.1.0", path = "../../actions", default-features = false, features = [
+hyperchad_actions = { version = "0.1.0", path = "../../actions", default-features = false, features = [
     "logic",
 ] }
-gigachad_renderer = { version = "0.1.0", path = "../", default-features = false, features = [
+hyperchad_renderer = { version = "0.1.0", path = "../", default-features = false, features = [
     "canvas",
     "viewport-retained",
 ] }
-gigachad_transformer = { version = "0.1.0", path = "../../transformer", default-features = false, features = [
+hyperchad_transformer = { version = "0.1.0", path = "../../transformer", default-features = false, features = [
     "calc",
     "html",
 ] }
@@ -43,5 +43,5 @@ default = ["debug", "format", "unsafe"]
 fail-on-warnings = []
 
 debug  = []
-format = ["gigachad_transformer/format"]
+format = ["hyperchad_transformer/format"]
 unsafe = []

@@ -1,5 +1,5 @@
-use gigachad_renderer::{Color, Handle, HtmlTagRenderer, RenderRunner, ToRenderRunner};
-use gigachad_transformer::ResponsiveTrigger;
+use hyperchad_renderer::{Color, Handle, HtmlTagRenderer, RenderRunner, ToRenderRunner};
+use hyperchad_transformer::ResponsiveTrigger;
 
 use crate::HtmlApp;
 
@@ -27,7 +27,7 @@ impl<T: HtmlTagRenderer> HtmlApp for StubApp<T> {
     #[cfg(feature = "assets")]
     fn with_static_asset_routes(
         self,
-        _paths: impl Into<Vec<gigachad_renderer::assets::StaticAssetRoute>>,
+        _paths: impl Into<Vec<hyperchad_renderer::assets::StaticAssetRoute>>,
     ) -> Self {
         self
     }

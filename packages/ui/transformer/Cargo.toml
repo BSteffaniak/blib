@@ -1,23 +1,23 @@
 [package]
 authors     = ["Braden Steffaniak"]
 categories  = ["development-tools", "gui", "web-programming"]
-description = "GigaChad Transformer package"
+description = "HyperChad Transformer package"
 edition     = "2021"
-keywords    = ["dom", "gigachad", "gui", "transformer", "web"]
+keywords    = ["dom", "hyperchad", "gui", "transformer", "web"]
 license     = "MPL-2.0"
-name        = "gigachad_transformer"
+name        = "hyperchad_transformer"
 readme      = "README.md"
 repository  = "https://github.com/MoosicBox/MoosicBox"
 version     = "0.1.0"
 
 [dependencies]
-gigachad_actions = { path = "../actions", default-features = false, features = [
+hyperchad_actions = { path = "../actions", default-features = false, features = [
     "serde",
 ] }
-gigachad_color = { path = "../color", default-features = false, features = [
+hyperchad_color = { path = "../color", default-features = false, features = [
     "serde",
 ] }
-gigachad_transformer_models = { path = "models", default-features = false }
+hyperchad_transformer_models = { path = "models", default-features = false }
 moosicbox_assert = { version = "0.1.0", path = "../../assert", default-features = false }
 moosicbox_logging = { version = "0.1.0", path = "../../logging", default-features = false, features = [
     "macros",
@@ -38,14 +38,14 @@ tl          = { workspace = true, optional = true }
 xml         = { workspace = true, optional = true }
 
 [dev-dependencies]
-gigachad_actions = { path = "../actions", default-features = false, features = [
+hyperchad_actions = { path = "../actions", default-features = false, features = [
     "gen",
     "serde",
 ] }
-gigachad_color = { path = "../color", default-features = false, features = [
+hyperchad_color = { path = "../color", default-features = false, features = [
     "gen",
 ] }
-gigachad_transformer_models = { path = "models", default-features = false, features = [
+hyperchad_transformer_models = { path = "models", default-features = false, features = [
     "gen",
 ] }
 maud = { workspace = true }
@@ -89,11 +89,11 @@ profiling-tracing = [
 ]
 profiling-tracy = ["profiling", "profiling/profile-with-tracy"]
 
-calc  = ["dep:bumpalo", "dep:itertools", "gigachad_transformer_models/calc"]
-logic = ["gigachad_actions/logic"]
+calc  = ["dep:bumpalo", "dep:itertools", "hyperchad_transformer_models/calc"]
+logic = ["hyperchad_actions/logic"]
 maud  = ["dep:maud", "html"]
 
-html = ["dep:tl", "gigachad_actions/serde"]
+html = ["dep:tl", "hyperchad_actions/serde"]
 simd = ["tl?/simd"]
 
 format              = ["dep:xml"]

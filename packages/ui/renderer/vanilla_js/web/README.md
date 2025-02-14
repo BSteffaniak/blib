@@ -1,1 +1,1 @@
-# MoosicBox GigaChad VanillaJS Library
+# MoosicBox HyperChad VanillaJS Library
