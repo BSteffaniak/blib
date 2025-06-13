@@ -2,7 +2,7 @@ use proc_macro2::{Ident, Span, TokenStream};
 use quote::{ToTokens, quote};
 use syn::{Expr, Local, parse_quote, token::Brace};
 
-use crate::{ast::*, escape};
+use crate::ast::*;
 
 pub fn generate(markups: Markups<Element>, output_ident: Ident) -> TokenStream {
     let mut build = Builder::new(output_ident.clone());
@@ -46,7 +46,7 @@ impl Generator {
                     self.markups(block.markups, build);
                 }
             }
-            Markup::Lit(lit) => build.push_escaped(&lit.to_string()),
+            Markup::Lit(lit) => build.push_str(&lit.to_string()),
             Markup::Splice { expr, .. } => self.splice(expr, build),
             Markup::Element(element) => self.element(element.into(), build),
             Markup::ControlFlow(control_flow) => self.control_flow(control_flow, build),
@@ -67,7 +67,7 @@ impl Generator {
     fn splice(&self, expr: Expr, build: &mut Builder) {
         let output_ident = &self.output_ident;
         build.push_tokens(
-            quote!(hyperchad_template::macro_private::render_to!(&(#expr), &mut #output_ident);),
+            quote!(hyperchad_template2::macro_private::render_to!(&(#expr), &mut #output_ident);),
         );
     }
 
@@ -86,7 +86,7 @@ impl Generator {
     }
 
     fn name(&self, name: HtmlName, build: &mut Builder) {
-        build.push_escaped(&name.to_string());
+        build.push_str(&name.to_string());
     }
 
     fn name_or_markup(&self, name: HtmlNameOrMarkup, build: &mut Builder) {
@@ -351,12 +351,8 @@ impl Builder {
         }
     }
 
-    fn push_str(&mut self, string: &'static str) {
+    fn push_str(&mut self, string: &str) {
         self.tail.push_str(string);
-    }
-
-    fn push_escaped(&mut self, string: &str) {
-        escape::escape_to_string(string, &mut self.tail);
     }
 
     fn push_tokens(&mut self, tokens: TokenStream) {

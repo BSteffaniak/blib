@@ -2,10 +2,10 @@
 #![no_std]
 extern crate std;
 
-use hyperchad_template::html;
+use hyperchad_template2::container;
 
 #[test]
 fn issue_170() {
     let number = 42;
-    let _ = html! { (number) };
+    let _ = container! { (number) };
 }

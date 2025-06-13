@@ -1,23 +1,23 @@
-use hyperchad_template::html;
+use hyperchad_template2::container;
 
 fn main() {
-    html! {
+    container! {
         a href={ b {} } {}
     };
 
-    html! {
+    container! {
         a href=.pinkie-pie {} {}
     };
 
-    html! {
+    container! {
         a .{ b {} } {}
     };
 
-    html! {
+    container! {
         a #{ b {} } {}
     };
 
-    html! {
+    container! {
         @if true {
         } @else if true {
         } @else {
@@ -25,19 +25,19 @@ fn main() {
         }
     };
 
-    html! {
+    container! {
         @for _ in 0..10 {
             a href={ b #for {} } {}
         }
     };
 
-    html! {
+    container! {
         @while false {
             a href={ b #while {} } {}
         }
     };
 
-    html! {
+    container! {
         @match () {
             () => a href={ b #match {} } {}
         }

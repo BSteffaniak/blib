@@ -1,9 +1,9 @@
-use hyperchad_template::html;
+use hyperchad_template2::container;
 
 #[test]
 fn if_expr() {
     for (number, &name) in (1..4).zip(["one", "two", "three"].iter()) {
-        let result = html! {
+        let result = container! {
             @if number == 1 {
                 "one"
             } @else if number == 2 {
@@ -24,7 +24,7 @@ fn if_expr_in_class() {
         (0, r#"<p class="empty">Chocolate milk</p>"#),
         (1, r#"<p class="full">Chocolate milk</p>"#),
     ] {
-        let result = html! {
+        let result = container! {
             p.@if chocolate_milk == 0 { "empty" } @else { "full" } {
                 "Chocolate milk"
             }
@@ -36,7 +36,7 @@ fn if_expr_in_class() {
 #[test]
 fn if_let() {
     for &(input, output) in &[(Some("yay"), "yay"), (None, "oh noes")] {
-        let result = html! {
+        let result = container! {
             @if let Some(value) = input {
                 (value)
             } @else {
@@ -50,7 +50,7 @@ fn if_let() {
 #[test]
 fn while_expr() {
     let mut numbers = (0..3).peekable();
-    let result = html! {
+    let result = container! {
         ul {
             @while numbers.peek().is_some() {
                 li { (numbers.next().unwrap()) }
@@ -68,7 +68,7 @@ fn while_let_expr() {
     let mut numbers = 0..3;
 
     #[allow(clippy::while_let_on_iterator)]
-    let result = html! {
+    let result = container! {
         ul {
             @while let Some(n) = numbers.next() {
                 li { (n) }
@@ -85,7 +85,7 @@ fn while_let_expr() {
 #[test]
 fn for_expr() {
     let ponies = ["Apple Bloom", "Scootaloo", "Sweetie Belle"];
-    let result = html! {
+    let result = container! {
         ul {
             @for pony in &ponies {
                 li { (pony) }
@@ -107,7 +107,7 @@ fn for_expr() {
 #[test]
 fn match_expr() {
     for &(input, output) in &[(Some("yay"), "<div>yay</div>"), (None, "oh noes")] {
-        let result = html! {
+        let result = container! {
             @match input {
                 Some(value) => {
                     div { (value) }
@@ -124,7 +124,7 @@ fn match_expr() {
 #[test]
 fn match_expr_without_delims() {
     for &(input, output) in &[(Some("yay"), "yay"), (None, "<span>oh noes</span>")] {
-        let result = html! {
+        let result = container! {
             @match input {
                 Some(value) => (value),
                 None => span { "oh noes" },
@@ -137,7 +137,7 @@ fn match_expr_without_delims() {
 #[test]
 fn match_no_trailing_comma() {
     for &(input, output) in &[(Some("yay"), "yay"), (None, "<span>oh noes</span>")] {
-        let result = html! {
+        let result = container! {
             @match input {
                 Some(value) => { (value) }
                 None => span { "oh noes" }
@@ -150,7 +150,7 @@ fn match_no_trailing_comma() {
 #[test]
 fn match_expr_with_guards() {
     for &(input, output) in &[(Some(1), "one"), (None, "none"), (Some(2), "2")] {
-        let result = html! {
+        let result = container! {
             @match input {
                 Some(value) if value % 3 == 1 => "one",
                 Some(value) => (value),
@@ -168,7 +168,7 @@ fn match_in_attribute() {
         (2, "<span class=\"two\">2</span>"),
         (3, "<span class=\"many\">3</span>"),
     ] {
-        let result = html! {
+        let result = container! {
             span class=@match input {
                 1 => "one",
                 2 => "two",
@@ -181,7 +181,7 @@ fn match_in_attribute() {
 
 #[test]
 fn let_expr() {
-    let result = html! {
+    let result = container! {
         @let x = 42;
         "I have " (x) " cupcakes!"
     };
@@ -191,7 +191,7 @@ fn let_expr() {
 #[test]
 fn let_lexical_scope() {
     let x = 42;
-    let result = html! {
+    let result = container! {
         {
             @let x = 99;
             "Twilight thought I had " (x) " cupcakes, "
@@ -206,7 +206,7 @@ fn let_lexical_scope() {
 
 #[test]
 fn let_type_ascription() {
-    let result = html! {
+    let result = container! {
         @let mut x: Box<dyn Iterator<Item=u32>> = Box::new(vec![42].into_iter());
         "I have " (x.next().unwrap()) " cupcakes!"
     };

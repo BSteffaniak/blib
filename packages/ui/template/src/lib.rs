@@ -5,57 +5,16 @@
 //! This documentation only describes the runtime API. For a general
 //! guide, check out the [book] instead.
 //!
-//! [book]: https://hyperchad_template.lambda.xyz/
+//! [book]: https://hyperchad_template2.lambda.xyz/
 
-#![doc(html_root_url = "https://docs.rs/hyperchad_template/0.27.0")]
+#![doc(html_root_url = "https://docs.rs/hyperchad_template2/0.27.0")]
 
 extern crate alloc;
 
 use alloc::{borrow::Cow, boxed::Box, string::String, sync::Arc};
-use core::fmt::{self, Arguments, Display, Write};
+use core::fmt::{Arguments, Display, Write};
 
-pub use hyperchad_template_macros::html;
-
-mod escape;
-
-/// An adapter that escapes HTML special characters.
-///
-/// The following characters are escaped:
-///
-/// * `&` is escaped as `&amp;`
-/// * `<` is escaped as `&lt;`
-/// * `>` is escaped as `&gt;`
-/// * `"` is escaped as `&quot;`
-///
-/// All other characters are passed through unchanged.
-///
-/// **Note:** In versions prior to 0.13, the single quote (`'`) was
-/// escaped as well.
-///
-/// # Example
-///
-/// ```rust
-/// use hyperchad_template::Escaper;
-/// use std::fmt::Write;
-/// let mut s = String::new();
-/// write!(Escaper::new(&mut s), "<script>launchMissiles()</script>").unwrap();
-/// assert_eq!(s, "&lt;script&gt;launchMissiles()&lt;/script&gt;");
-/// ```
-pub struct Escaper<'a>(&'a mut String);
-
-impl<'a> Escaper<'a> {
-    /// Creates an `Escaper` from a `String`.
-    pub fn new(buffer: &'a mut String) -> Escaper<'a> {
-        Escaper(buffer)
-    }
-}
-
-impl fmt::Write for Escaper<'_> {
-    fn write_str(&mut self, s: &str) -> fmt::Result {
-        escape::escape_to_string(s, self.0);
-        Ok(())
-    }
-}
+pub use hyperchad_template2_macros::container;
 
 /// Represents a type that can be rendered as HTML.
 ///
@@ -73,14 +32,14 @@ impl fmt::Write for Escaper<'_> {
 /// # Example
 ///
 /// ```rust
-/// use hyperchad_template::{html, Markup, Render};
+/// use hyperchad_template2::{container, Markup, Render};
 ///
 /// /// Provides a shorthand for linking to a CSS stylesheet.
 /// pub struct Stylesheet(&'static str);
 ///
 /// impl Render for Stylesheet {
 ///     fn render(&self) -> Markup {
-///         html! {
+///         container! {
 ///             link rel="stylesheet" type="text/css" href=(self.0);
 ///         }
 ///     }
@@ -110,7 +69,7 @@ pub trait Render {
 
 impl Render for str {
     fn render_to(&self, w: &mut String) {
-        escape::escape_to_string(self, w);
+        w.push_str(self);
     }
 }
 
@@ -128,7 +87,7 @@ impl Render for Cow<'_, str> {
 
 impl Render for Arguments<'_> {
     fn render_to(&self, w: &mut String) {
-        let _ = Escaper::new(w).write_fmt(*self);
+        let _ = Write::write_fmt(w, *self);
     }
 }
 
@@ -195,14 +154,14 @@ impl_render_with_itoa! {
 /// # Example
 ///
 /// ```rust
-/// use hyperchad_template::html;
+/// use hyperchad_template2::container;
 /// use std::net::Ipv4Addr;
 ///
 /// let ip_address = Ipv4Addr::new(127, 0, 0, 1);
 ///
-/// let markup = html! {
+/// let markup = container! {
 ///     "My IP address is: "
-///     (hyperchad_template::display(ip_address))
+///     (hyperchad_template2::display(ip_address))
 /// };
 ///
 /// assert_eq!(markup.into_string(), "My IP address is: 127.0.0.1");
@@ -231,7 +190,7 @@ impl<T: AsRef<str>> Render for PreEscaped<T> {
 
 /// A block of markup is a string that does not need to be escaped.
 ///
-/// The `html!` macro expands to an expression of this type.
+/// The `container!` macro expands to an expression of this type.
 pub type Markup = PreEscaped<String>;
 
 impl<T: Into<String>> PreEscaped<T> {
@@ -260,9 +219,9 @@ impl<T: Default> Default for PreEscaped<T> {
 /// A minimal web page:
 ///
 /// ```rust
-/// use hyperchad_template::{DOCTYPE, html};
+/// use hyperchad_template2::{DOCTYPE, container};
 ///
-/// let markup = html! {
+/// let markup = container! {
 ///     (DOCTYPE)
 ///     html {
 ///         head {

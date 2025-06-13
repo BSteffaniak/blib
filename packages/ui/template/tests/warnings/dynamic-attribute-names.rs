@@ -1,8 +1,8 @@
-use hyperchad_template::html;
+use hyperchad_template2::container;
 
 fn main() {
     let name = "href";
-    html! {
+    container! {
         a (name)="about:blank" {}
     };
 }

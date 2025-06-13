@@ -5,7 +5,6 @@
 extern crate proc_macro;
 
 mod ast;
-mod escape;
 mod generate;
 
 use ast::DiagnosticParse;
@@ -15,7 +14,7 @@ use quote::quote;
 use syn::parse::{ParseStream, Parser};
 
 #[proc_macro]
-pub fn html(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
+pub fn container(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
     expand(input.into()).into()
 }
 
@@ -47,10 +46,10 @@ fn expand(input: TokenStream) -> TokenStream {
     let stmts = generate::generate(markups, output_ident.clone());
     quote! {{
         extern crate alloc;
-        extern crate hyperchad_template;
+        extern crate hyperchad_template2;
         let mut #output_ident = alloc::string::String::with_capacity(#size_hint);
         #stmts
         #(#diag_tokens)*
-        hyperchad_template::PreEscaped(#output_ident)
+        hyperchad_template2::PreEscaped(#output_ident)
     }}
 }
