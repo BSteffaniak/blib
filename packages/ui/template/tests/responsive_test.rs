@@ -1,7 +1,7 @@
-use hyperchad_template2::container;
+use hyperchad_template::container;
 
 #[cfg(feature = "logic")]
-use hyperchad_template2::{AlignItems, LayoutDirection, TextAlign, if_responsive};
+use hyperchad_template::{AlignItems, LayoutDirection, TextAlign, if_responsive};
 
 #[test]
 #[cfg(feature = "logic")]

@@ -1,4 +1,4 @@
-use hyperchad_template2_macros::container;
+use hyperchad_template_macros::container;
 use hyperchad_transformer::Element;
 
 #[test]

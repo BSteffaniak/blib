@@ -1,4 +1,4 @@
-use hyperchad_template2::{
+use hyperchad_template::{
     actions::{ActionTrigger, ActionType, ElementTarget, StyleAction},
     container,
 };
@@ -54,7 +54,7 @@ fn test_fx_click_with_action_effect() {
 
 #[test]
 fn test_fx_click_with_logic_if() {
-    use hyperchad_template2::actions::logic::{eq, if_stmt, visible};
+    use hyperchad_template::actions::logic::{eq, if_stmt, visible};
 
     let if_action = if_stmt(eq(visible(), visible()), ActionType::hide_str_id("test"));
 
@@ -167,7 +167,7 @@ fn test_multiple_fx_actions() {
 
 #[test]
 fn test_fx_action_with_complex_expression() {
-    use hyperchad_template2::actions::logic::{get_visibility_str_id, visible};
+    use hyperchad_template::actions::logic::{get_visibility_str_id, visible};
 
     let id = "test-element";
     let containers = container! {

@@ -1,4 +1,4 @@
-use hyperchad_template2::{ContainerVecExt, container};
+use hyperchad_template::{ContainerVecExt, container};
 
 #[test]
 fn htmx_attributes() {

@@ -1,4 +1,4 @@
-use hyperchad_template2::container;
+use hyperchad_template::container;
 
 #[test]
 fn test_concise_viewport_unit_syntax() {

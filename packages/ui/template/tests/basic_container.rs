@@ -1,4 +1,4 @@
-use hyperchad_template2::{Container, RenderContainer, container};
+use hyperchad_template::{Container, RenderContainer, container};
 
 struct TodoItem {
     text: String,
