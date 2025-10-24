@@ -1,5 +1,19 @@
-error: expected one of: identifier, literal, `.`, `#`, curly braces, `;`
- --> tests/warnings/dynamic-attribute-names.rs:6:11
+error: Failed to parse container! template.
+
+       Error: expected one of: identifier, literal, `.`, `#`, curly braces, `;`
+
+       Common issues:
+       - Element names must be lowercase (div, button, etc.)
+       - Check attribute formatting: key="value" or key=(expression)
+       - Ensure braces {} are balanced
+       - Control flow needs @ prefix: @if, @for, @match
+       - Variables need @let: @let name = value;
+       - Check for missing semicolons after Input elements
+ --> tests/warnings/dynamic-attribute-names.rs:5:5
   |
-6 |         a (name)="about:blank" {}
-  |           ^
+5 | /     container! {
+6 | |         div (name)="about:blank" {}
+7 | |     };
+  | |_____^
+  |
+  = note: this error originates in the macro `container` (in Nightly builds, run with -Z macro-backtrace for more info)
