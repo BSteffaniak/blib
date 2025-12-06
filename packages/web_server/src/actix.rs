@@ -28,10 +28,10 @@ use crate::{
     Method, PathParams,
     request::{ErasedState, HttpRequestTrait},
 };
-use moosicbox_web_server_core::WebServer;
-#[cfg(feature = "cors")]
-use moosicbox_web_server_cors::AllOrSome;
 use switchy_http_models::{StatusCode, TryFromU16StatusCodeError};
+use switchy_web_server_core::WebServer;
+#[cfg(feature = "cors")]
+use switchy_web_server_cors::AllOrSome;
 
 /// Actix-specific HTTP request wrapper that implements `HttpRequestTrait`.
 ///

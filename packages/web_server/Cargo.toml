@@ -1,23 +1,26 @@
 [package]
 authors     = { workspace = true }
 categories  = ["development-tools", "network-programming"]
-description = "MoosicBox Web Server package"
+description = "Switchy Web Server package"
 edition     = { workspace = true }
 keywords    = ["async", "http", "network", "web"]
 license     = { workspace = true }
-name        = "moosicbox_web_server"
+name        = "switchy_web_server"
 readme      = "README.md"
 repository  = { workspace = true }
-version     = "0.1.4"
+version     = "0.1.0"
 
 [package.metadata]
 examples = true
 
+[package.metadata.workspaces]
+group = "switchy"
+
 [dependencies]
-moosicbox_assert          = { workspace = true }
-moosicbox_web_server_core = { workspace = true }
-moosicbox_web_server_cors = { workspace = true, optional = true }
-switchy_http_models       = { workspace = true }
+moosicbox_assert        = { workspace = true }
+switchy_http_models     = { workspace = true }
+switchy_web_server_core = { workspace = true }
+switchy_web_server_cors = { workspace = true, optional = true }
 
 actix-cors    = { workspace = true, optional = true }
 actix-htmx    = { workspace = true, optional = true }
@@ -26,7 +29,7 @@ actix-service = { workspace = true, optional = true }
 actix-test    = { workspace = true, optional = true }
 actix-web     = { workspace = true, optional = true }
 
-switchy = { workspace = true, optional = true }
+switchy_fs = { workspace = true, optional = true }
 
 base64            = { workspace = true }
 bytes             = { workspace = true }
@@ -53,10 +56,10 @@ default = ["actix", "compress", "cors", "htmx", "openapi-all", "serde", "tls"]
 
 fail-on-warnings = [
     "moosicbox_assert/fail-on-warnings",
-    "moosicbox_web_server_core/fail-on-warnings",
-    "moosicbox_web_server_cors?/fail-on-warnings",
-    "switchy?/fail-on-warnings",
+    "switchy_fs?/fail-on-warnings",
     "switchy_http_models/fail-on-warnings",
+    "switchy_web_server_core/fail-on-warnings",
+    "switchy_web_server_cors?/fail-on-warnings",
 ]
 
 actix = [
@@ -70,7 +73,7 @@ actix = [
 serde = ["dep:serde_json", "switchy_http_models/serde"]
 
 compress = []
-cors     = ["dep:actix-cors", "dep:moosicbox_web_server_cors"]
+cors     = ["dep:actix-cors", "dep:switchy_web_server_cors"]
 htmx     = ["dep:actix-htmx"]
 tls      = ["actix-web?/openssl"]
 
@@ -86,4 +89,4 @@ openapi-redoc = ["dep:utoipa-redoc", "openapi"]
 openapi-scalar = ["dep:utoipa-scalar", "openapi"]
 openapi-swagger-ui = ["dep:const_format", "dep:utoipa-swagger-ui", "openapi"]
 
-simulator = ["dep:switchy", "switchy?/fs-tokio", "switchy?/simulator"]
+simulator = ["dep:switchy_fs", "switchy_fs?/simulator", "switchy_fs?/tokio"]

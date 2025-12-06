@@ -6,7 +6,7 @@
 //! # Example
 //!
 //! ```rust
-//! use moosicbox_web_server_cors::Cors;
+//! use switchy_web_server_cors::Cors;
 //! use switchy_http_models::Method;
 //!
 //! let cors = Cors::default()
@@ -21,7 +21,7 @@
 //! For permissive CORS policies during development:
 //!
 //! ```rust
-//! use moosicbox_web_server_cors::Cors;
+//! use switchy_web_server_cors::Cors;
 //!
 //! let cors = Cors::default()
 //!     .allow_any_origin()

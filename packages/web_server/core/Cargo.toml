@@ -1,17 +1,20 @@
 [package]
 authors     = { workspace = true }
 categories  = ["development-tools", "network-programming"]
-description = "MoosicBox Web Server Core package"
+description = "Switchy Web Server Core package"
 edition     = { workspace = true }
 keywords    = ["async", "http", "network", "web"]
 license     = { workspace = true }
-name        = "moosicbox_web_server_core"
+name        = "switchy_web_server_core"
 readme      = "README.md"
 repository  = { workspace = true }
-version     = "0.1.1"
+version     = "0.1.0"
 
 [package.metadata]
 examples = false
+
+[package.metadata.workspaces]
+group = "switchy"
 
 [dependencies]
 moosicbox_assert = { workspace = true }

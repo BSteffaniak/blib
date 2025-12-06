@@ -14,18 +14,18 @@ use actix_web::{
     body::MessageBody,
     dev::{AppConfig, ServerHandle},
 };
-use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope, request::HttpRequest};
-use moosicbox_web_server_core::WebServer;
+use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope, request::HttpRequest};
+use switchy_web_server_core::WebServer;
 
 #[cfg(feature = "cors")]
-use moosicbox_web_server_cors::AllOrSome;
+use switchy_web_server_cors::AllOrSome;
 
 use crate::request::ActixRequest;
 
 /// Actix Web server wrapper.
 ///
 /// This struct wraps an Actix `HttpServer` and provides an implementation of
-/// the [`WebServer`] trait for integration with the `moosicbox_web_server` framework.
+/// the [`WebServer`] trait for integration with the `switchy_web_server` framework.
 pub struct ActixWebServer<F, I, S, B>
 where
     F: Fn() -> I + Send + Clone + 'static,
@@ -100,11 +100,11 @@ pub trait WebServerBuilderActixExt {
     #[must_use]
     fn build_actix_with_static(
         self,
-        static_files: Vec<moosicbox_web_server::StaticFiles>,
+        static_files: Vec<switchy_web_server::StaticFiles>,
     ) -> Box<dyn WebServer>;
 }
 
-impl WebServerBuilderActixExt for moosicbox_web_server::WebServerBuilder {
+impl WebServerBuilderActixExt for switchy_web_server::WebServerBuilder {
     #[allow(clippy::too_many_lines)]
     fn build_actix(self) -> Box<dyn WebServer> {
         build_actix_server(&self, &[])
@@ -113,7 +113,7 @@ impl WebServerBuilderActixExt for moosicbox_web_server::WebServerBuilder {
     #[cfg(feature = "static-files")]
     fn build_actix_with_static(
         self,
-        static_files: Vec<moosicbox_web_server::StaticFiles>,
+        static_files: Vec<switchy_web_server::StaticFiles>,
     ) -> Box<dyn WebServer> {
         build_actix_server(&self, &static_files)
     }
@@ -122,8 +122,8 @@ impl WebServerBuilderActixExt for moosicbox_web_server::WebServerBuilder {
 /// Internal function to build an Actix web server.
 #[allow(clippy::too_many_lines)]
 fn build_actix_server(
-    builder: &moosicbox_web_server::WebServerBuilder,
-    #[allow(unused_variables)] additional_static_files: &[moosicbox_web_server::StaticFiles],
+    builder: &switchy_web_server::WebServerBuilder,
+    #[allow(unused_variables)] additional_static_files: &[switchy_web_server::StaticFiles],
 ) -> Box<dyn WebServer> {
     let addr = builder.addr().to_string();
     let port = builder.port();
@@ -331,7 +331,7 @@ fn convert_response(resp: HttpResponse) -> actix_web::HttpResponse {
 
 /// Build CORS configuration for Actix.
 #[cfg(feature = "cors")]
-fn build_cors(config: &moosicbox_web_server_cors::Cors) -> actix_cors::Cors {
+fn build_cors(config: &switchy_web_server_cors::Cors) -> actix_cors::Cors {
     let cors = actix_cors::Cors::default().max_age(config.max_age().map(|x| x as usize));
 
     let cors = match config.allowed_origins() {

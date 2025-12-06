@@ -8,11 +8,11 @@
 //! **Use the simulator backend** for testing:
 //! ```toml
 //! [dev-dependencies]
-//! moosicbox_web_server = { features = ["simulator"] }
+//! switchy_web_server = { features = ["simulator"] }
 //! ```
 //!
 //! ```rust,no_run
-//! use moosicbox_web_server::test_client::{ConcreteTestClient, TestClient, TestResponseExt};
+//! use switchy_web_server::test_client::{ConcreteTestClient, TestClient, TestResponseExt};
 //!
 //! fn test_api() {
 //!     let client = ConcreteTestClient::new_with_test_routes();

@@ -1,7 +1,7 @@
 [package]
 authors = { workspace = true }
 categories = ["development-tools", "network-programming"]
-description = "Combined extractors example demonstrating multiple extractors working together"
+description = "Switchy Web Server combined extractors example demonstrating multiple extractors working together"
 edition = { workspace = true }
 keywords = [
     "async",
@@ -14,7 +14,7 @@ keywords = [
     "web",
 ]
 license = { workspace = true }
-name = "combined_extractors_standalone_example"
+name = "switchy_web_server_example_combined_extractors_standalone"
 publish = false
 readme = "README.md"
 repository = { workspace = true }
@@ -23,14 +23,17 @@ version = "0.1.0"
 [package.metadata]
 tests = false
 
+[package.metadata.workspaces]
+group = "switchy"
+
 [features]
-actix            = ["moosicbox_web_server/actix"]
+actix            = ["switchy_web_server/actix"]
 default          = ["serde", "simulator"]
-fail-on-warnings = ["moosicbox_web_server/fail-on-warnings"]
-serde            = ["moosicbox_web_server/serde"]
-simulator        = ["moosicbox_web_server/simulator"]
+fail-on-warnings = ["switchy_web_server/fail-on-warnings"]
+serde            = ["switchy_web_server/serde"]
+simulator        = ["switchy_web_server/simulator"]
 
 [dependencies]
-moosicbox_web_server = { workspace = true, features = ["serde", "simulator"] }
-serde                = { workspace = true }
-serde_json           = { workspace = true }
+serde              = { workspace = true }
+serde_json         = { workspace = true }
+switchy_web_server = { workspace = true, features = ["serde", "simulator"] }

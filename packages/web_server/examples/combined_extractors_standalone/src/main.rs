@@ -3,7 +3,7 @@
 //! This example shows how to use multiple extractors in handler functions,
 //! combining different data sources like query parameters, JSON payloads,
 //! and request metadata. The example demonstrates patterns for building
-//! real-world API endpoints with the `moosicbox_web_server` framework.
+//! real-world API endpoints with the `switchy_web_server` framework.
 //!
 //! # Features
 //!
@@ -38,9 +38,9 @@
 #![allow(clippy::multiple_crate_versions)]
 
 #[cfg(any(feature = "actix", feature = "simulator"))]
-use moosicbox_web_server::{Error, HttpResponse, Json, Query, RequestData};
-#[cfg(any(feature = "actix", feature = "simulator"))]
 use serde::{Deserialize, Serialize};
+#[cfg(any(feature = "actix", feature = "simulator"))]
+use switchy_web_server::{Error, HttpResponse, Json, Query, RequestData};
 
 /// Query parameters for search endpoints.
 ///
@@ -224,23 +224,23 @@ fn run_actix_examples() {
     println!("🚀 Running Actix Backend Combined Extractor Examples...");
 
     let routes = [
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Get,
             "/search",
             search_handler,
         ),
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Put,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Put,
             "/update",
             update_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/json-info",
             json_info_handler,
         ),
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Get,
             "/double",
             double_data_handler,
         ),
@@ -275,29 +275,29 @@ fn run_actix_examples() {
 #[cfg(feature = "simulator")]
 #[cfg(not(feature = "actix"))]
 fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
-    use moosicbox_web_server::FromRequest;
-    use moosicbox_web_server::simulator::{SimulationRequest, SimulationStub};
+    use switchy_web_server::FromRequest;
+    use switchy_web_server::simulator::{SimulationRequest, SimulationStub};
 
     println!("🧪 Running Simulator Backend Combined Extractor Examples...");
 
     let routes = [
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Get,
             "/search",
             search_handler,
         ),
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Put,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Put,
             "/update",
             update_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/json-info",
             json_info_handler,
         ),
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Get,
             "/double",
             double_data_handler,
         ),
@@ -311,13 +311,13 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
 
     // Test basic info handler (RequestData only)
     println!("\n📋 Testing JSON Info Handler (RequestData only):");
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Get, "/json-info")
+    let request = SimulationRequest::new(switchy_web_server::Method::Get, "/json-info")
         .with_query_string("test=1&debug=true")
         .with_header("user-agent", "MoosicBox-CombinedTest/1.0")
         .with_header("content-type", "application/json");
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
 
     let data = RequestData::from_request_sync(&http_request)?;
     println!("✅ RequestData extracted successfully:");
@@ -328,12 +328,12 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
 
     // Test the double data handler (RequestData + RequestData)
     println!("\n📋 Testing Double Data Handler (RequestData + RequestData):");
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Get, "/double")
+    let request = SimulationRequest::new(switchy_web_server::Method::Get, "/double")
         .with_query_string("param1=value1&param2=value2")
         .with_header("user-agent", "MoosicBox-DoubleTest/1.0");
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
 
     let data1 = RequestData::from_request_sync(&http_request)?;
     let data2 = RequestData::from_request_sync(&http_request)?;
@@ -344,12 +344,12 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
 
     // Test the search handler (Query + RequestData)
     println!("\n📋 Testing Search Handler (Query + RequestData):");
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Get, "/search")
+    let request = SimulationRequest::new(switchy_web_server::Method::Get, "/search")
         .with_query_string("q=rust+web+server&limit=20&offset=10")
         .with_header("user-agent", "MoosicBox-CombinedTest/1.0");
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
     let query = Query::<SearchQuery>::from_request_sync(&http_request)?;
     let data = RequestData::from_request_sync(&http_request)?;
     println!("✅ Query + RequestData extracted successfully:");

@@ -17,7 +17,7 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::openapi;
+//! use switchy_web_server::openapi;
 //!
 //! // OpenAPI specification is stored in a global static
 //! // and can be accessed by documentation UIs
@@ -168,8 +168,8 @@ mod openapi_spec {
 /// # Example
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::openapi::bind_services;
-/// use moosicbox_web_server::Scope;
+/// use switchy_web_server::openapi::bind_services;
+/// use switchy_web_server::Scope;
 ///
 /// let scope = Scope::new("/openapi");
 /// let scope_with_docs = bind_services(scope);

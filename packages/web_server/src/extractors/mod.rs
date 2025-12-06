@@ -36,7 +36,7 @@
 //! # Usage Examples
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::extractors::{Query, Json, Path, Header, State};
+//! use switchy_web_server::extractors::{Query, Json, Path, Header, State};
 //! use serde::Deserialize;
 //!
 //! #[derive(Deserialize)]
@@ -142,7 +142,7 @@ pub use state::{State, StateContainer, StateError};
 /// # Usage
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::extractors::prelude::*;
+/// use switchy_web_server::extractors::prelude::*;
 ///
 /// // Now you can use Query, Json, Path, Header, State directly
 /// async fn handler(

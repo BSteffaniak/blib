@@ -13,7 +13,7 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::extractors::State;
+//! use switchy_web_server::extractors::State;
 //! use std::sync::Arc;
 //!
 //! #[derive(Clone)]
@@ -118,7 +118,7 @@ impl IntoHandlerError for StateError {
 /// ## Basic State Usage
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::extractors::State;
+/// use switchy_web_server::extractors::State;
 /// use std::sync::Arc;
 ///
 /// #[derive(Clone)]
@@ -137,7 +137,7 @@ impl IntoHandlerError for StateError {
 /// ## Multiple State Types
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::extractors::State;
+/// use switchy_web_server::extractors::State;
 ///
 /// #[derive(Clone)]
 /// struct DatabasePool {

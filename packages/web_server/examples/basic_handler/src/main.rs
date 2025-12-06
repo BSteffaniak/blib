@@ -28,9 +28,9 @@
 
 use std::fmt::Write;
 
-use moosicbox_web_server::{Error, HttpResponse, Method, RequestData, Route};
+use switchy_web_server::{Error, HttpResponse, Method, RequestData, Route};
 #[cfg(any(feature = "simulator", not(feature = "actix")))]
-use moosicbox_web_server::{FromRequest, HttpRequest};
+use switchy_web_server::{FromRequest, HttpRequest};
 
 /// Demonstrates the `Route::with_handler()` method with clean async function syntax.
 ///
@@ -133,7 +133,7 @@ fn run_actix_example() {
 /// * The `SimulationStub` cannot be properly initialized
 #[cfg(any(feature = "simulator", not(feature = "actix")))]
 fn run_simulator_example() -> Result<(), Box<dyn std::error::Error>> {
-    use moosicbox_web_server::simulator::{SimulationRequest, SimulationStub};
+    use switchy_web_server::simulator::{SimulationRequest, SimulationStub};
 
     println!("🧪 Running Simulator Backend Example...");
 

@@ -7,9 +7,9 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use moosicbox_web_server::Error;
-use moosicbox_web_server::handler::IntoHandler;
-use moosicbox_web_server::{HttpResponse, RequestInfo};
+use switchy_web_server::Error;
+use switchy_web_server::handler::IntoHandler;
+use switchy_web_server::{HttpResponse, RequestInfo};
 
 /// Simple test function with no parameters.
 ///

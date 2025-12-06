@@ -1,6 +1,6 @@
 //! A flexible, backend-agnostic HTTP web server framework for Rust.
 //!
-//! `moosicbox_web_server` provides a unified API for building HTTP web servers that can run on
+//! `switchy_web_server` provides a unified API for building HTTP web servers that can run on
 //! different backends (Actix-web or a built-in simulator) without changing application code.
 //!
 //! # Features
@@ -15,12 +15,12 @@
 //! # Quick Start
 //!
 //! ```rust,no_run
-//! use moosicbox_web_server::{WebServerBuilder, Scope, Route, Method, HttpResponse};
-//! use moosicbox_web_server_core::WebServer;
+//! use switchy_web_server::{WebServerBuilder, Scope, Route, Method, HttpResponse};
+//! use switchy_web_server_core::WebServer;
 //!
 //! # async fn example() {
 //! // Create a simple handler
-//! async fn hello_handler() -> Result<HttpResponse, moosicbox_web_server::Error> {
+//! async fn hello_handler() -> Result<HttpResponse, switchy_web_server::Error> {
 //!     Ok(HttpResponse::text("Hello, World!"))
 //! }
 //!
@@ -45,7 +45,7 @@
 //! Extract typed data from requests using the extractor system:
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::extractors::{Query, Json, Path};
+//! use switchy_web_server::extractors::{Query, Json, Path};
 //! use serde::Deserialize;
 //!
 //! #[derive(Deserialize)]
@@ -85,7 +85,7 @@
 //! The crate includes comprehensive testing support:
 //!
 //! ```rust,no_run
-//! use moosicbox_web_server::test_client::{ConcreteTestClient, TestClient, TestResponseExt};
+//! use switchy_web_server::test_client::{ConcreteTestClient, TestClient, TestResponseExt};
 //!
 //! # fn test_example() {
 //! let client = ConcreteTestClient::new_with_test_routes();
@@ -105,13 +105,13 @@ use bytes::Bytes;
 /// Type alias for path parameters extracted from route matching
 pub type PathParams = BTreeMap<String, String>;
 
-pub use moosicbox_web_server_core as core;
-#[cfg(feature = "cors")]
-pub use moosicbox_web_server_cors as cors;
 pub use paste;
 pub use serde_querystring as qs;
 pub use switchy_http_models::Method;
 use switchy_http_models::StatusCode;
+pub use switchy_web_server_core as core;
+#[cfg(feature = "cors")]
+pub use switchy_web_server_cors as cors;
 #[cfg(feature = "openapi")]
 pub use utoipa;
 
@@ -156,8 +156,8 @@ pub mod test_client;
 /// # Example
 ///
 /// ```rust,no_run
-/// use moosicbox_web_server::{WebServerBuilder, Scope, Method, HttpResponse};
-/// use moosicbox_web_server_core::WebServer;
+/// use switchy_web_server::{WebServerBuilder, Scope, Method, HttpResponse};
+/// use switchy_web_server_core::WebServer;
 ///
 /// # async fn example() {
 /// let server = WebServerBuilder::new()
@@ -228,7 +228,7 @@ impl WebServerBuilder {
     /// # Example
     ///
     /// ```rust
-    /// # use moosicbox_web_server::WebServerBuilder;
+    /// # use switchy_web_server::WebServerBuilder;
     /// let builder = WebServerBuilder::new().with_addr("127.0.0.1");
     /// ```
     #[must_use]
@@ -242,7 +242,7 @@ impl WebServerBuilder {
     /// # Example
     ///
     /// ```rust
-    /// # use moosicbox_web_server::WebServerBuilder;
+    /// # use switchy_web_server::WebServerBuilder;
     /// let builder = WebServerBuilder::new().with_port(3000_u16);
     /// ```
     #[must_use]
@@ -274,7 +274,7 @@ impl WebServerBuilder {
     /// # Example
     ///
     /// ```rust
-    /// # use moosicbox_web_server::{WebServerBuilder, StaticFiles};
+    /// # use switchy_web_server::{WebServerBuilder, StaticFiles};
     /// let builder = WebServerBuilder::new()
     ///     .with_static_files(StaticFiles::new("/static", "./public"));
     /// ```
@@ -436,7 +436,7 @@ impl From<String> for HttpResponseBody {
 /// # Example
 ///
 /// ```rust
-/// use moosicbox_web_server::HttpResponse;
+/// use switchy_web_server::HttpResponse;
 ///
 /// let response = HttpResponse::ok()
 ///     .with_header("X-Custom", "value")
@@ -586,7 +586,7 @@ impl HttpResponse {
 /// # Example
 ///
 /// ```rust
-/// use moosicbox_web_server::{Scope, Method, HttpResponse};
+/// use switchy_web_server::{Scope, Method, HttpResponse};
 ///
 /// let api_scope = Scope::new("/api")
 ///     .get("/users", |_req| {
@@ -863,7 +863,7 @@ pub type RouteHandler = Box<
 /// # Example
 ///
 /// ```rust
-/// use moosicbox_web_server::{Route, Method, HttpRequest, HttpResponse, Error};
+/// use switchy_web_server::{Route, Method, HttpRequest, HttpResponse, Error};
 /// use std::future::Future;
 /// use std::pin::Pin;
 ///
@@ -1069,7 +1069,7 @@ impl std::fmt::Debug for Route {
 #[allow(unused)]
 macro_rules! impl_web_server {
     ($module:ident $(,)?) => {
-        use moosicbox_web_server_core::WebServer;
+        use switchy_web_server_core::WebServer;
 
         impl WebServerBuilder {
             /// Builds the web server using the default backend based on enabled features.

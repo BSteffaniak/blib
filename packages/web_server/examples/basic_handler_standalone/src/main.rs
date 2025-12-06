@@ -1,7 +1,7 @@
 //! Basic HTTP handler example demonstrating minimal request handling.
 //!
 //! This example shows how to create simple HTTP request handlers using only
-//! the `RequestData` extractor from `moosicbox_web_server`, without requiring
+//! the `RequestData` extractor from `switchy_web_server`, without requiring
 //! any JSON parsing or serde dependencies.
 //!
 //! # Features
@@ -36,7 +36,7 @@
 #![allow(clippy::multiple_crate_versions)]
 
 #[cfg(any(feature = "actix", feature = "simulator"))]
-use moosicbox_web_server::{Error, HttpResponse, RequestData};
+use switchy_web_server::{Error, HttpResponse, RequestData};
 
 /// Handles requests by extracting and displaying basic request information.
 ///
@@ -111,18 +111,18 @@ fn run_actix_examples() {
     println!("🚀 Running Actix Backend Basic Handler Examples...");
 
     let routes = vec![
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/basic-info",
             basic_info_handler,
         ),
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Get,
             "/double",
             double_data_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/error",
             error_demo_handler,
         ),
@@ -147,24 +147,24 @@ fn run_actix_examples() {
 #[cfg(feature = "simulator")]
 #[cfg(not(feature = "actix"))]
 fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
-    use moosicbox_web_server::FromRequest;
-    use moosicbox_web_server::simulator::{SimulationRequest, SimulationStub};
+    use switchy_web_server::FromRequest;
+    use switchy_web_server::simulator::{SimulationRequest, SimulationStub};
 
     println!("🧪 Running Simulator Backend Basic Handler Examples...");
 
     let routes = vec![
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/basic-info",
             basic_info_handler,
         ),
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Get,
             "/double",
             double_data_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/error",
             error_demo_handler,
         ),
@@ -178,13 +178,13 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
 
     // Test basic info handler
     println!("\n📋 Testing Basic Info Handler (RequestData only):");
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Get, "/basic-info")
+    let request = SimulationRequest::new(switchy_web_server::Method::Get, "/basic-info")
         .with_query_string("test=1&debug=true")
         .with_header("user-agent", "MoosicBox-BasicTest/1.0")
         .with_header("content-type", "application/json");
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
 
     let data = RequestData::from_request_sync(&http_request)?;
     println!("✅ RequestData extracted successfully:");
@@ -195,12 +195,12 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
 
     // Test the double data handler
     println!("\n📋 Testing Double Data Handler (RequestData + RequestData):");
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Get, "/double")
+    let request = SimulationRequest::new(switchy_web_server::Method::Get, "/double")
         .with_query_string("param1=value1&param2=value2")
         .with_header("user-agent", "MoosicBox-DoubleTest/1.0");
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
 
     let data1 = RequestData::from_request_sync(&http_request)?;
     let data2 = RequestData::from_request_sync(&http_request)?;

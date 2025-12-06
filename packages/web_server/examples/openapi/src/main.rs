@@ -10,7 +10,7 @@
 //! * Demonstrates path definition using the `path!` macro
 //! * Includes example endpoint with parameters and response documentation
 
-use moosicbox_web_server::{HttpResponse, Scope, path, utoipa};
+use switchy_web_server::{HttpResponse, Scope, path, utoipa};
 use utoipa::{OpenApi as _, openapi::OpenApi};
 
 /// Entry point for the OpenAPI example web server.
@@ -30,17 +30,17 @@ use utoipa::{OpenApi as _, openapi::OpenApi};
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     moosicbox_logging::init(None, None)?;
 
-    let cors = moosicbox_web_server::cors::Cors::default()
+    let cors = switchy_web_server::cors::Cors::default()
         .allow_any_origin()
         .allow_any_method()
         .allow_any_header()
         .expose_any_header();
 
-    *moosicbox_web_server::openapi::OPENAPI.write().unwrap() = Some(init());
+    *switchy_web_server::openapi::OPENAPI.write().unwrap() = Some(init());
 
-    let server = moosicbox_web_server::WebServerBuilder::new()
+    let server = switchy_web_server::WebServerBuilder::new()
         .with_cors(cors)
-        .with_scope(moosicbox_web_server::openapi::bind_services(Scope::new(
+        .with_scope(switchy_web_server::openapi::bind_services(Scope::new(
             "/openapi",
         )))
         // The order matters here. Make sure to add the root scope last

@@ -14,7 +14,7 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::extractors::Header;
+//! use switchy_web_server::extractors::Header;
 //!
 //! // Extract authorization header as String
 //! async fn auth_handler(Header(auth): Header<String>) -> Result<HttpResponse, Error> {
@@ -145,7 +145,7 @@ impl IntoHandlerError for HeaderError {
 /// The header name is determined by the type or can be specified using attributes.
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::extractors::Header;
+/// use switchy_web_server::extractors::Header;
 ///
 /// // Extracts the "authorization" header as a String
 /// async fn handler(Header(auth): Header<String>) -> Result<HttpResponse, Error> {
@@ -165,7 +165,7 @@ impl IntoHandlerError for HeaderError {
 /// For tuple types, extracts multiple headers in order:
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::extractors::Header;
+/// use switchy_web_server::extractors::Header;
 ///
 /// // Extracts authorization and content-type headers
 /// async fn handler(Header((auth, content_type)): Header<(String, String)>) -> Result<HttpResponse, Error> {
@@ -179,7 +179,7 @@ impl IntoHandlerError for HeaderError {
 /// For struct types with serde support, maps header names to struct fields:
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::extractors::Header;
+/// use switchy_web_server::extractors::Header;
 /// use serde::Deserialize;
 ///
 /// #[derive(Deserialize)]

@@ -13,7 +13,7 @@
 //! # Examples
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::test_client::{ConcreteTestClient, TestClient};
+//! use switchy_web_server::test_client::{ConcreteTestClient, TestClient};
 //!
 //! let client = ConcreteTestClient::new_with_test_routes();
 //!

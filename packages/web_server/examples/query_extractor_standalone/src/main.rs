@@ -28,9 +28,9 @@
 #![allow(clippy::multiple_crate_versions)]
 
 #[cfg(any(feature = "actix", feature = "simulator"))]
-use moosicbox_web_server::{Error, HttpResponse, Query, RequestData};
-#[cfg(any(feature = "actix", feature = "simulator"))]
 use serde::Deserialize;
+#[cfg(any(feature = "actix", feature = "simulator"))]
+use switchy_web_server::{Error, HttpResponse, Query, RequestData};
 
 /// Simple query parameters with required fields.
 ///
@@ -151,23 +151,23 @@ fn run_actix_examples() {
     println!("🚀 Running Actix Backend Query Extractor Examples...");
 
     let routes = [
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/simple",
             simple_query_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/optional",
             optional_query_handler,
         ),
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Get,
             "/combined",
             combined_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/error",
             error_demo_handler,
         ),
@@ -203,29 +203,29 @@ fn run_actix_examples() {
 #[cfg(feature = "simulator")]
 #[cfg(not(feature = "actix"))]
 fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
-    use moosicbox_web_server::FromRequest;
-    use moosicbox_web_server::simulator::{SimulationRequest, SimulationStub};
+    use switchy_web_server::FromRequest;
+    use switchy_web_server::simulator::{SimulationRequest, SimulationStub};
 
     println!("🧪 Running Simulator Backend Query Extractor Examples...");
 
     let routes = [
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/simple",
             simple_query_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/optional",
             optional_query_handler,
         ),
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Get,
             "/combined",
             combined_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Get,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Get,
             "/error",
             error_demo_handler,
         ),
@@ -239,12 +239,12 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
 
     // Test error demo handler (always available)
     println!("\n📋 Testing Error Demo Handler (RequestData only):");
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Get, "/error")
+    let request = SimulationRequest::new(switchy_web_server::Method::Get, "/error")
         .with_query_string("test=1&debug=true")
         .with_header("user-agent", "MoosicBox-QueryTest/1.0");
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
 
     let data = RequestData::from_request_sync(&http_request)?;
     println!("✅ RequestData extracted successfully:");
@@ -253,12 +253,12 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
 
     // Test the simple query handler
     println!("\n📋 Testing Simple Query Handler:");
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Get, "/simple")
+    let request = SimulationRequest::new(switchy_web_server::Method::Get, "/simple")
         .with_query_string("name=Alice&age=30")
         .with_header("user-agent", "MoosicBox-QueryTest/1.0");
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
 
     let query = Query::<SimpleQuery>::from_request_sync(&http_request)?;
     println!("✅ Query extracted successfully:");
@@ -267,11 +267,11 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
 
     // Test the optional query handler
     println!("\n📋 Testing Optional Query Handler:");
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Get, "/optional")
+    let request = SimulationRequest::new(switchy_web_server::Method::Get, "/optional")
         .with_query_string("search=rust&limit=10&sort=date");
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
 
     let query = Query::<OptionalQuery>::from_request_sync(&http_request)?;
     println!("✅ Optional query extracted successfully:");

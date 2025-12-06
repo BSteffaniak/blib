@@ -12,11 +12,11 @@
 use std::{collections::BTreeMap, sync::Arc};
 
 use bytes::Bytes;
-use moosicbox_web_server::{
+use switchy_http_models::Method;
+use switchy_web_server::{
     HttpResponse, Scope,
     simulator::{SimulationRequest, SimulationResponse, SimulatorWebServer},
 };
-use switchy_http_models::Method;
 
 // Helper function to create a test server
 fn create_test_server() -> SimulatorWebServer {
@@ -24,7 +24,7 @@ fn create_test_server() -> SimulatorWebServer {
         scopes: Vec::new(),
         routes: BTreeMap::new(),
         state: Arc::new(std::sync::RwLock::new(
-            moosicbox_web_server::extractors::state::StateContainer::new(),
+            switchy_web_server::extractors::state::StateContainer::new(),
         )),
         static_files: None,
     }

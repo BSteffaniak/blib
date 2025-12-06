@@ -1,9 +1,9 @@
 [package]
 authors     = { workspace = true }
-description = "MoosicBox Web Server OpenAPI example"
+description = "Switchy Web Server OpenAPI example"
 edition     = { workspace = true }
 license     = { workspace = true }
-name        = "web_server_openapi"
+name        = "switchy_web_server_example_openapi"
 publish     = false
 repository  = { workspace = true }
 version     = "0.1.0"
@@ -11,22 +11,25 @@ version     = "0.1.0"
 [package.metadata]
 tests = false
 
+[package.metadata.workspaces]
+group = "switchy"
+
 [dependencies]
 moosicbox_logging = { workspace = true, features = ["free_log"] }
-moosicbox_web_server = { workspace = true, features = [
+switchy_async = { workspace = true, features = ["macros", "tokio"] }
+switchy_web_server = { workspace = true, features = [
     "actix",
     "cors",
     "openapi-all",
 ] }
 
-log           = { workspace = true }
-switchy_async = { workspace = true, features = ["macros", "tokio"] }
+log = { workspace = true }
 
 [features]
 default = []
 
 fail-on-warnings = [
     "moosicbox_logging/fail-on-warnings",
-    "moosicbox_web_server/fail-on-warnings",
     "switchy_async/fail-on-warnings",
+    "switchy_web_server/fail-on-warnings",
 ]

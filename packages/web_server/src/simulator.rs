@@ -17,8 +17,8 @@
 //! # Example
 //!
 //! ```rust
-//! use moosicbox_web_server::simulator::{SimulatorWebServer, SimulationRequest};
-//! use moosicbox_web_server::{Scope, Route, Method, HttpResponse};
+//! use switchy_web_server::simulator::{SimulatorWebServer, SimulationRequest};
+//! use switchy_web_server::{Scope, Route, Method, HttpResponse};
 //!
 //! # async fn example() {
 //! // Create a simulator server with routes
@@ -37,7 +37,7 @@
 //! The simulator supports parameterized routes using `{param}` syntax:
 //!
 //! ```rust
-//! use moosicbox_web_server::simulator::{parse_path_pattern, match_path};
+//! use switchy_web_server::simulator::{parse_path_pattern, match_path};
 //!
 //! let pattern = parse_path_pattern("/users/{id}/posts/{post_id}");
 //! let params = match_path(&pattern, "/users/123/posts/456").unwrap();
@@ -54,8 +54,8 @@ use std::{
 };
 
 use bytes::Bytes;
-use moosicbox_web_server_core::WebServer;
 use switchy_http_models::Method;
+use switchy_web_server_core::WebServer;
 
 use crate::{PathParams, RouteHandler, StaticFiles, WebServerBuilder};
 
@@ -156,7 +156,7 @@ impl PathPattern {
 /// # Examples
 ///
 /// ```
-/// use moosicbox_web_server::simulator::{parse_path_pattern, PathSegment};
+/// use switchy_web_server::simulator::{parse_path_pattern, PathSegment};
 ///
 /// let pattern = parse_path_pattern("/users/{id}/profile");
 /// assert_eq!(pattern.segments().len(), 3);
@@ -196,7 +196,7 @@ pub fn parse_path_pattern(path: &str) -> PathPattern {
 /// # Examples
 ///
 /// ```
-/// use moosicbox_web_server::simulator::{parse_path_pattern, match_path};
+/// use switchy_web_server::simulator::{parse_path_pattern, match_path};
 ///
 /// // Exact match
 /// let pattern = parse_path_pattern("/users/profile");
@@ -596,8 +596,8 @@ impl crate::request::HttpRequestTrait for SimulationStub {
 /// # Example
 ///
 /// ```rust
-/// use moosicbox_web_server::simulator::SimulatorWebServer;
-/// use moosicbox_web_server::{Scope, Method, HttpResponse};
+/// use switchy_web_server::simulator::SimulatorWebServer;
+/// use switchy_web_server::{Scope, Method, HttpResponse};
 ///
 /// # async fn example() {
 /// let server = SimulatorWebServer::with_test_routes();
@@ -883,8 +883,8 @@ impl SimulatorWebServer {
     /// # Example
     ///
     /// ```rust,ignore
-    /// use moosicbox_web_server::simulator::SimulatorWebServer;
-    /// use moosicbox_web_server::StaticFiles;
+    /// use switchy_web_server::simulator::SimulatorWebServer;
+    /// use switchy_web_server::StaticFiles;
     ///
     /// let server = SimulatorWebServer::with_static_files(
     ///     Vec::new(),
@@ -920,7 +920,7 @@ impl SimulatorWebServer {
         let file_path = config.directory().join(relative_path);
 
         // Read file using switchy async fs
-        let contents = switchy::fs::unsync::read(&file_path).await.ok()?;
+        let contents = switchy_fs::unsync::read(&file_path).await.ok()?;
 
         // Determine MIME type
         let mime_type = Self::get_mime_type(request_path);

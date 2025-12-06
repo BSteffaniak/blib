@@ -26,8 +26,8 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::{HttpRequest, HttpResponse, Error};
-//! use moosicbox_web_server::from_request::{FromRequest, RequestData};
+//! use switchy_web_server::{HttpRequest, HttpResponse, Error};
+//! use switchy_web_server::from_request::{FromRequest, RequestData};
 //!
 //! async fn handler(data: RequestData) -> Result<HttpResponse, Error> {
 //!     println!("Method: {:?}", data.method);
@@ -65,14 +65,14 @@ impl IntoHandlerError for Error {
 /// # Example
 ///
 /// ```rust
-/// use moosicbox_web_server::{HttpRequest, from_request::FromRequest};
+/// use switchy_web_server::{HttpRequest, from_request::FromRequest};
 ///
 /// struct MyExtractor {
 ///     value: String,
 /// }
 ///
 /// impl FromRequest for MyExtractor {
-///     type Error = moosicbox_web_server::Error;
+///     type Error = switchy_web_server::Error;
 ///
 ///     fn from_request_sync(req: &HttpRequest) -> Result<Self, Self::Error> {
 ///         // Extract data synchronously from the request
@@ -147,7 +147,7 @@ impl FromRequest for HttpRequest {
 /// # Example
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::{RequestData, HttpResponse, from_request::FromRequest};
+/// use switchy_web_server::{RequestData, HttpResponse, from_request::FromRequest};
 ///
 /// async fn my_handler(data: RequestData) -> Result<HttpResponse, Box<dyn std::error::Error>> {
 ///     println!("Method: {:?}", data.method);
@@ -330,7 +330,7 @@ impl FromRequest for bool {
 /// # Example
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::{Query, HttpResponse};
+/// use switchy_web_server::{Query, HttpResponse};
 /// use serde::Deserialize;
 ///
 /// #[derive(Deserialize)]
@@ -377,7 +377,7 @@ where
 /// # Example
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::{Json, HttpResponse};
+/// use switchy_web_server::{Json, HttpResponse};
 /// use serde::Deserialize;
 ///
 /// #[derive(Deserialize)]
@@ -424,7 +424,7 @@ where
 /// # Example
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::{Headers, HttpResponse};
+/// use switchy_web_server::{Headers, HttpResponse};
 ///
 /// async fn handler(headers: Headers) -> Result<HttpResponse, Box<dyn std::error::Error>> {
 ///     if let Some(auth) = headers.get("authorization") {
@@ -519,7 +519,7 @@ impl FromRequest for Headers {
 /// # Example
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::{RequestInfo, HttpResponse};
+/// use switchy_web_server::{RequestInfo, HttpResponse};
 ///
 /// async fn handler(info: RequestInfo) -> Result<HttpResponse, Box<dyn std::error::Error>> {
 ///     println!("Request to {} via {}", info.path, info.method);

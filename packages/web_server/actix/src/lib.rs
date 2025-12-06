@@ -1,6 +1,6 @@
-//! Actix Web backend for `moosicbox_web_server`.
+//! Actix Web backend for `switchy_web_server`.
 //!
-//! This crate provides the Actix Web implementation for the `moosicbox_web_server` framework.
+//! This crate provides the Actix Web implementation for the `switchy_web_server` framework.
 //! It includes HTTP request handling, server building, and optional static file serving.
 //!
 //! # Features
@@ -13,8 +13,8 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::{WebServerBuilder, Scope, HttpResponse};
-//! use moosicbox_web_server_actix::WebServerBuilderActixExt;
+//! use switchy_web_server::{WebServerBuilder, Scope, HttpResponse};
+//! use switchy_web_server_actix::WebServerBuilderActixExt;
 //!
 //! let server = WebServerBuilder::new()
 //!     .with_scope(Scope::new("/api").get("/hello", |_| {

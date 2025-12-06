@@ -18,13 +18,13 @@
 //!
 //! ```bash
 //! # Test with Actix backend (default)
-//! cargo test -p moosicbox_web_server extractor_integration
+//! cargo test -p switchy_web_server extractor_integration
 //!
 //! # Test with Simulator backend
-//! cargo test -p moosicbox_web_server --features simulator extractor_integration
+//! cargo test -p switchy_web_server --features simulator extractor_integration
 //!
 //! # Test with all features
-//! cargo test -p moosicbox_web_server --all-features extractor_integration
+//! cargo test -p switchy_web_server --all-features extractor_integration
 //! ```
 
 // No module-level conditional imports - using function-local imports instead
@@ -53,8 +53,8 @@ mod basic_test_utils {
     /// Create test state container
     #[cfg(feature = "simulator")]
     #[allow(dead_code)]
-    pub fn create_test_state_container() -> moosicbox_web_server::extractors::StateContainer {
-        use moosicbox_web_server::extractors::StateContainer;
+    pub fn create_test_state_container() -> switchy_web_server::extractors::StateContainer {
+        use switchy_web_server::extractors::StateContainer;
         let mut container = StateContainer::new();
         container.insert(TestState::new());
         container
@@ -117,11 +117,10 @@ mod serde_test_utils {
     /// Create comprehensive test request with all data types
     #[cfg(feature = "simulator")]
     #[allow(dead_code)]
-    pub fn create_comprehensive_test_request() -> moosicbox_web_server::simulator::SimulationRequest
-    {
+    pub fn create_comprehensive_test_request() -> switchy_web_server::simulator::SimulationRequest {
         use bytes::Bytes;
-        use moosicbox_web_server::Method;
-        use moosicbox_web_server::simulator::SimulationRequest;
+        use switchy_web_server::Method;
+        use switchy_web_server::simulator::SimulationRequest;
 
         SimulationRequest::new(Method::Post, "/test/123/music")
             .with_query_string("name=Bob&age=25&active=true")
@@ -140,7 +139,7 @@ mod basic_actix_tests {
     #[test]
     fn test_state_extractor_compilation() {
         use crate::basic_test_utils::TestState;
-        use moosicbox_web_server::extractors::State;
+        use switchy_web_server::extractors::State;
 
         // Test that State extractor compiles with Actix backend
         #[allow(clippy::unnecessary_wraps)]
@@ -160,7 +159,7 @@ mod basic_actix_tests {
 mod serde_actix_tests {
     #[test]
     fn test_query_extractor_compilation() {
-        use moosicbox_web_server::extractors::Query;
+        use switchy_web_server::extractors::Query;
 
         // Test that Query extractor compiles with Actix backend
         #[allow(clippy::unnecessary_wraps)]
@@ -177,7 +176,7 @@ mod serde_actix_tests {
     #[test]
     fn test_json_extractor_compilation() {
         use crate::serde_test_utils::TestJsonData;
-        use moosicbox_web_server::extractors::Json;
+        use switchy_web_server::extractors::Json;
 
         // Test that Json extractor compiles with Actix backend
         #[allow(clippy::unnecessary_wraps)]
@@ -193,7 +192,7 @@ mod serde_actix_tests {
 
     #[test]
     fn test_path_extractor_compilation() {
-        use moosicbox_web_server::extractors::Path;
+        use switchy_web_server::extractors::Path;
 
         // Test that Path extractor compiles with Actix backend
         #[allow(clippy::unnecessary_wraps)]
@@ -209,7 +208,7 @@ mod serde_actix_tests {
 
     #[test]
     fn test_header_extractor_compilation() {
-        use moosicbox_web_server::extractors::Header;
+        use switchy_web_server::extractors::Header;
 
         // Test that Header extractor compiles with Actix backend
         #[allow(clippy::unnecessary_wraps)]
@@ -227,7 +226,7 @@ mod serde_actix_tests {
     fn test_multiple_extractors_compilation() {
         use crate::basic_test_utils::TestState;
         use crate::serde_test_utils::TestJsonData;
-        use moosicbox_web_server::extractors::{Header, Json, Path, Query, State};
+        use switchy_web_server::extractors::{Header, Json, Path, Query, State};
 
         // Test that multiple extractors work together with Actix backend
         #[allow(clippy::unnecessary_wraps)]
@@ -247,7 +246,7 @@ mod serde_actix_tests {
 
     #[test]
     fn test_extractor_error_handling_compilation() {
-        use moosicbox_web_server::extractors::Query;
+        use switchy_web_server::extractors::Query;
 
         // Test that error handling works with extractors
         fn handler(
@@ -267,7 +266,7 @@ mod basic_simulator_tests {
     #[test]
     fn test_state_extractor_compilation() {
         use crate::basic_test_utils::TestState;
-        use moosicbox_web_server::extractors::State;
+        use switchy_web_server::extractors::State;
 
         // Test that State extractor compiles with Simulator backend
         async fn handler(
@@ -283,7 +282,7 @@ mod basic_simulator_tests {
     #[test]
     fn test_extractor_with_state_container() {
         use crate::basic_test_utils::TestState;
-        use moosicbox_web_server::extractors::State;
+        use switchy_web_server::extractors::State;
 
         // Test that State extractor works with StateContainer
         async fn handler(
@@ -302,7 +301,7 @@ mod basic_simulator_tests {
 mod serde_simulator_tests {
     #[test]
     fn test_query_extractor_compilation() {
-        use moosicbox_web_server::extractors::Query;
+        use switchy_web_server::extractors::Query;
 
         // Test that Query extractor compiles with Simulator backend
         async fn handler(
@@ -318,7 +317,7 @@ mod serde_simulator_tests {
     #[test]
     fn test_json_extractor_compilation() {
         use crate::serde_test_utils::TestJsonData;
-        use moosicbox_web_server::extractors::Json;
+        use switchy_web_server::extractors::Json;
 
         // Test that Json extractor compiles with Simulator backend
         async fn handler(
@@ -333,7 +332,7 @@ mod serde_simulator_tests {
 
     #[test]
     fn test_path_extractor_compilation() {
-        use moosicbox_web_server::extractors::Path;
+        use switchy_web_server::extractors::Path;
 
         // Test that Path extractor compiles with Simulator backend
         async fn handler(
@@ -348,7 +347,7 @@ mod serde_simulator_tests {
 
     #[test]
     fn test_header_extractor_compilation() {
-        use moosicbox_web_server::extractors::Header;
+        use switchy_web_server::extractors::Header;
 
         // Test that Header extractor compiles with Simulator backend
         async fn handler(
@@ -365,7 +364,7 @@ mod serde_simulator_tests {
     fn test_multiple_extractors_compilation() {
         use crate::basic_test_utils::TestState;
         use crate::serde_test_utils::TestJsonData;
-        use moosicbox_web_server::extractors::{Header, Json, Path, Query, State};
+        use switchy_web_server::extractors::{Header, Json, Path, Query, State};
 
         // Test that multiple extractors work together with Simulator backend
         async fn handler(
@@ -384,7 +383,7 @@ mod serde_simulator_tests {
 
     #[test]
     fn test_extractor_error_handling_compilation() {
-        use moosicbox_web_server::extractors::Query;
+        use switchy_web_server::extractors::Query;
 
         // Test that error handling works with extractors
         async fn handler(
@@ -407,7 +406,7 @@ mod basic_consistency_tests {
         #[cfg(feature = "actix")]
         {
             use crate::basic_test_utils::TestState;
-            use moosicbox_web_server::extractors::State;
+            use switchy_web_server::extractors::State;
 
             #[allow(clippy::unnecessary_wraps)]
             fn actix_handler(
@@ -422,7 +421,7 @@ mod basic_consistency_tests {
         #[cfg(feature = "simulator")]
         {
             use crate::basic_test_utils::TestState;
-            use moosicbox_web_server::extractors::State;
+            use switchy_web_server::extractors::State;
 
             async fn simulator_handler(
                 _state: State<TestState>,
@@ -446,7 +445,7 @@ mod serde_consistency_tests {
         {
             use crate::basic_test_utils::TestState;
             use crate::serde_test_utils::TestJsonData;
-            use moosicbox_web_server::extractors::{Header, Json, Path, Query, State};
+            use switchy_web_server::extractors::{Header, Json, Path, Query, State};
 
             #[allow(clippy::unnecessary_wraps)]
             fn actix_handler(
@@ -466,7 +465,7 @@ mod serde_consistency_tests {
         {
             use crate::basic_test_utils::TestState;
             use crate::serde_test_utils::TestJsonData;
-            use moosicbox_web_server::extractors::{Header, Json, Path, Query, State};
+            use switchy_web_server::extractors::{Header, Json, Path, Query, State};
 
             async fn simulator_handler(
                 _query: Query<String>,
@@ -488,7 +487,7 @@ mod serde_consistency_tests {
 
         #[cfg(feature = "actix")]
         {
-            use moosicbox_web_server::extractors::Query;
+            use switchy_web_server::extractors::Query;
 
             fn actix_error_handler(
                 _query: Query<String>,
@@ -501,7 +500,7 @@ mod serde_consistency_tests {
 
         #[cfg(feature = "simulator")]
         {
-            use moosicbox_web_server::extractors::Query;
+            use switchy_web_server::extractors::Query;
 
             async fn simulator_error_handler(
                 _query: Query<String>,
@@ -519,7 +518,7 @@ mod serde_consistency_tests {
 mod edge_case_tests {
     #[test]
     fn test_empty_query_extraction() {
-        use moosicbox_web_server::extractors::Query;
+        use switchy_web_server::extractors::Query;
 
         // Test extraction with empty query parameters
         async fn handler(
@@ -534,7 +533,7 @@ mod edge_case_tests {
 
     #[test]
     fn test_missing_header_extraction() {
-        use moosicbox_web_server::extractors::Header;
+        use switchy_web_server::extractors::Header;
 
         // Test extraction with missing headers
         async fn handler(
@@ -549,7 +548,7 @@ mod edge_case_tests {
 
     #[test]
     fn test_optional_path_extraction() {
-        use moosicbox_web_server::extractors::Path;
+        use switchy_web_server::extractors::Path;
 
         // Test extraction with optional path parameters
         async fn handler(
@@ -564,8 +563,8 @@ mod edge_case_tests {
 
     #[test]
     fn test_complex_json_extraction() {
-        use moosicbox_web_server::extractors::Json;
         use serde::Deserialize;
+        use switchy_web_server::extractors::Json;
 
         // Test extraction with complex JSON structures
         #[derive(Deserialize)]
@@ -601,8 +600,8 @@ mod performance_tests {
     #[test]
     fn test_large_json_extraction() {
         use crate::serde_test_utils::TestJsonData;
-        use moosicbox_web_server::extractors::Json;
         use serde::Deserialize;
+        use switchy_web_server::extractors::Json;
 
         // Test extraction with large JSON payloads
         #[derive(Deserialize)]
@@ -625,8 +624,8 @@ mod performance_tests {
 
     #[test]
     fn test_many_query_parameters() {
-        use moosicbox_web_server::extractors::Query;
         use serde::Deserialize;
+        use switchy_web_server::extractors::Query;
 
         // Test extraction with many query parameters
         #[derive(Deserialize)]
@@ -665,7 +664,7 @@ mod performance_tests {
 
     #[test]
     fn test_many_headers() {
-        use moosicbox_web_server::extractors::Header;
+        use switchy_web_server::extractors::Header;
 
         // Test extraction with many headers
         async fn handler(
@@ -689,7 +688,7 @@ mod basic_benchmarks {
     #[test]
     fn benchmark_basic_extractor_compilation_time() {
         use crate::basic_test_utils::TestState;
-        use moosicbox_web_server::extractors::State;
+        use switchy_web_server::extractors::State;
 
         // This test measures compilation time for basic extractor combinations
         // The actual benchmark is the compilation itself
@@ -711,7 +710,7 @@ mod serde_benchmarks {
     fn benchmark_serde_extractor_compilation_time() {
         use crate::basic_test_utils::TestState;
         use crate::serde_test_utils::TestJsonData;
-        use moosicbox_web_server::extractors::{Header, Json, Path, Query, State};
+        use switchy_web_server::extractors::{Header, Json, Path, Query, State};
 
         // This test measures compilation time for serde extractor combinations
         // The actual benchmark is the compilation itself

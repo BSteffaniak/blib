@@ -15,8 +15,8 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::{HttpResponse, Error};
-//! use moosicbox_web_server::extractors::Query;
+//! use switchy_web_server::{HttpResponse, Error};
+//! use switchy_web_server::extractors::Query;
 //! use serde::Deserialize;
 //!
 //! #[derive(Deserialize)]

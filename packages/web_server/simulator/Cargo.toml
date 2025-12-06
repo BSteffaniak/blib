@@ -1,11 +1,11 @@
 [package]
 authors     = { workspace = true }
 categories  = ["development-tools", "network-programming", "simulation"]
-description = "MoosicBox Web Server Simulator package"
+description = "Switchy Web Server Simulator package"
 edition     = { workspace = true }
 keywords    = ["http", "simulation", "testing", "web"]
 license     = { workspace = true }
-name        = "web_server_simulator"
+name        = "switchy_web_server_simulator"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.1.0"
@@ -13,14 +13,17 @@ version     = "0.1.0"
 [package.metadata]
 examples = false
 
+[package.metadata.workspaces]
+group = "switchy"
+
 [package.metadata.cargo-machete]
 ignored = ["tokio"]
 
 [dependencies]
-moosicbox_assert          = { workspace = true }
-moosicbox_web_server_core = { workspace = true }
-switchy                   = { workspace = true, features = ["async-sync", "async-tokio"] }
-switchy_http_models       = { workspace = true }
+moosicbox_assert        = { workspace = true }
+switchy                 = { workspace = true, features = ["async-sync", "async-tokio"] }
+switchy_http_models     = { workspace = true }
+switchy_web_server_core = { workspace = true }
 
 bytes      = { workspace = true }
 log        = { workspace = true }
@@ -38,7 +41,7 @@ default = []
 
 fail-on-warnings = [
     "moosicbox_assert/fail-on-warnings",
-    "moosicbox_web_server_core/fail-on-warnings",
     "switchy/fail-on-warnings",
     "switchy_http_models/fail-on-warnings",
+    "switchy_web_server_core/fail-on-warnings",
 ]

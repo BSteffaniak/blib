@@ -3,11 +3,11 @@
 use std::{any::TypeId, collections::BTreeMap};
 
 use bytes::Bytes;
-use moosicbox_web_server::{
+use switchy_http_models::Method;
+use switchy_web_server::{
     PathParams,
     request::{ErasedState, HttpRequestTrait},
 };
-use switchy_http_models::Method;
 
 /// Actix-specific HTTP request implementation.
 ///

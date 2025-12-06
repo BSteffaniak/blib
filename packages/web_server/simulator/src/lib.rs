@@ -15,10 +15,10 @@ use std::{
 };
 
 use bytes::Bytes;
-use moosicbox_web_server_core::WebServer;
 use serde::Serialize;
 use switchy::unsync::sync::RwLock;
 use switchy_http_models::{Method as HttpMethod, StatusCode};
+use switchy_web_server_core::WebServer;
 use thiserror::Error;
 
 type HandlerFn = Arc<
@@ -509,8 +509,8 @@ mod tests {
         Bytes, Error, HttpMethod, RouteHandler, SimulatedRequest, SimulatedResponse,
         SimulationWebServer, StatusCode, handlers,
     };
-    use moosicbox_web_server_core::WebServer;
     use serde::Serialize;
+    use switchy_web_server_core::WebServer;
 
     #[test_log::test(switchy_async::test)]
     async fn test_simulation_server_creation() {

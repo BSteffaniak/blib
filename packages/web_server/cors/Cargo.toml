@@ -1,17 +1,20 @@
 [package]
 authors     = { workspace = true }
 categories  = ["development-tools", "network-programming"]
-description = "MoosicBox Web Server CORS package"
+description = "Switchy Web Server CORS package"
 edition     = { workspace = true }
 keywords    = ["async", "http", "network", "security", "web"]
 license     = { workspace = true }
-name        = "moosicbox_web_server_cors"
+name        = "switchy_web_server_cors"
 readme      = "README.md"
 repository  = { workspace = true }
-version     = "0.1.1"
+version     = "0.1.0"
 
 [package.metadata]
 examples = false
+
+[package.metadata.workspaces]
+group = "switchy"
 
 [dependencies]
 moosicbox_assert = { workspace = true }

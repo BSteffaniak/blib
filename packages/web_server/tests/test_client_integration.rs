@@ -11,7 +11,7 @@
 //!
 //! TODO(5.2.4): Add tests for custom Scope/Route configurations once conversion is implemented
 
-use moosicbox_web_server::test_client::{ConcreteTestClient, TestClient, TestResponseExt};
+use switchy_web_server::test_client::{ConcreteTestClient, TestClient, TestResponseExt};
 
 /// Test `TestClient` basic interface and functionality
 #[test]
@@ -257,7 +257,7 @@ fn test_parallel_empty_responses() {
 /// since we know `ActixTestClient` ignores nested scopes.
 #[test]
 fn test_nested_scope_data_structure_is_supported() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Create nested scope structure: /api/v1/users
     let users_scope = Scope::new("/users").route(Method::Get, "", |_req| {
@@ -297,7 +297,7 @@ fn test_nested_scope_data_structure_is_supported() {
     #[cfg(feature = "simulator")]
     {
         let _simulator_server =
-            moosicbox_web_server::simulator::SimulatorWebServer::new(vec![api_scope.clone()]);
+            switchy_web_server::simulator::SimulatorWebServer::new(vec![api_scope.clone()]);
         // SimulatorWebServer accepts the nested structure and processes it correctly
         // (proven by existing tests in simulator_integration.rs)
     }
@@ -324,8 +324,8 @@ fn test_nested_scope_data_structure_is_supported() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_actix_nested_scopes_now_work() {
-    use moosicbox_web_server::test_client::actix_impl::ActixWebServer;
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::test_client::actix_impl::ActixWebServer;
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Create the same nested scope structure
     let users_scope = Scope::new("/users").route(Method::Get, "", |_req| {
@@ -388,7 +388,7 @@ fn test_actix_nested_scopes_now_work() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_flatten_single_level_scopes() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Create simple single-level scopes
     let scopes = vec![
@@ -409,7 +409,7 @@ fn test_flatten_single_level_scopes() {
     ];
 
     // Call the flatten function
-    let flattened = moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&scopes);
+    let flattened = switchy_web_server::test_client::actix_impl::flatten_scope_tree(&scopes);
 
     // Verify results
     assert_eq!(flattened.len(), 2);
@@ -423,7 +423,7 @@ fn test_flatten_single_level_scopes() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_flatten_two_level_nesting() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     let api_scope =
         Scope::new("/api").with_scope(Scope::new("/v1").route(Method::Get, "/users", |_req| {
@@ -434,7 +434,7 @@ fn test_flatten_two_level_nesting() {
             })
         }));
 
-    let flattened = moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&[api_scope]);
+    let flattened = switchy_web_server::test_client::actix_impl::flatten_scope_tree(&[api_scope]);
 
     // This is the critical test - the route that currently fails in ActixWebServer
     assert_eq!(flattened.len(), 1);
@@ -446,7 +446,7 @@ fn test_flatten_two_level_nesting() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_flatten_deep_nesting() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     let deep_scope = Scope::new("/api").with_scope(Scope::new("/v1").with_scope(
         Scope::new("/admin").route(Method::Delete, "/users/{id}", |_req| {
@@ -458,8 +458,7 @@ fn test_flatten_deep_nesting() {
         }),
     ));
 
-    let flattened =
-        moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&[deep_scope]);
+    let flattened = switchy_web_server::test_client::actix_impl::flatten_scope_tree(&[deep_scope]);
 
     assert_eq!(flattened.len(), 1);
     assert_eq!(flattened[0].full_path, "/api/v1/admin/users/{id}");
@@ -470,7 +469,7 @@ fn test_flatten_deep_nesting() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_flatten_mixed_routes_and_scopes() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     let mixed_scope = Scope::new("/api")
         .route(Method::Get, "/status", |_req| {
@@ -508,8 +507,7 @@ fn test_flatten_mixed_routes_and_scopes() {
                 ),
         );
 
-    let flattened =
-        moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&[mixed_scope]);
+    let flattened = switchy_web_server::test_client::actix_impl::flatten_scope_tree(&[mixed_scope]);
 
     // Should have 4 routes total
     assert_eq!(flattened.len(), 4);
@@ -534,7 +532,7 @@ fn test_flatten_mixed_routes_and_scopes() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_flatten_empty_path_edge_cases() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     let edge_cases = vec![
         // Empty route path
@@ -563,7 +561,7 @@ fn test_flatten_empty_path_edge_cases() {
         }),
     ];
 
-    let flattened = moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&edge_cases);
+    let flattened = switchy_web_server::test_client::actix_impl::flatten_scope_tree(&edge_cases);
 
     assert_eq!(flattened.len(), 3);
 
@@ -584,7 +582,7 @@ fn test_flatten_empty_path_edge_cases() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_flatten_parallel_scopes() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     let parallel_scopes = Scope::new("/api")
         .with_scope(Scope::new("/v1").route(Method::Get, "/users", |_req| {
@@ -603,7 +601,7 @@ fn test_flatten_parallel_scopes() {
         }));
 
     let flattened =
-        moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&[parallel_scopes]);
+        switchy_web_server::test_client::actix_impl::flatten_scope_tree(&[parallel_scopes]);
 
     assert_eq!(flattened.len(), 2);
     assert_eq!(flattened[0].full_path, "/api/v1/users");
@@ -616,7 +614,7 @@ fn test_flatten_parallel_scopes() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_flatten_container_scopes() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     let container = Scope::new("/api") // No direct routes
         .with_scope(
@@ -630,7 +628,7 @@ fn test_flatten_container_scopes() {
                 })),
         );
 
-    let flattened = moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&[container]);
+    let flattened = switchy_web_server::test_client::actix_impl::flatten_scope_tree(&[container]);
 
     // Container scopes contribute prefix but no routes
     assert_eq!(flattened.len(), 1);
@@ -642,7 +640,7 @@ fn test_flatten_container_scopes() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_flatten_path_parameters() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     let params_scope = Scope::new("/api").with_scope(
         Scope::new("/v1")
@@ -663,7 +661,7 @@ fn test_flatten_path_parameters() {
     );
 
     let flattened =
-        moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&[params_scope]);
+        switchy_web_server::test_client::actix_impl::flatten_scope_tree(&[params_scope]);
 
     // Path parameters must be preserved exactly
     assert_eq!(flattened.len(), 2);
@@ -682,7 +680,7 @@ fn test_flatten_path_parameters() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_deeply_nested_scopes_four_levels() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Test 4-level deep nesting: /api/v1/admin/users
     let deep_scope = Scope::new("/api").with_scope(
@@ -707,8 +705,7 @@ fn test_deeply_nested_scopes_four_levels() {
         ),
     );
 
-    let flattened =
-        moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&[deep_scope]);
+    let flattened = switchy_web_server::test_client::actix_impl::flatten_scope_tree(&[deep_scope]);
 
     // Verify 4-level deep paths are correctly concatenated
     assert_eq!(flattened.len(), 2);
@@ -721,7 +718,7 @@ fn test_deeply_nested_scopes_four_levels() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_deeply_nested_scopes_five_levels() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Test 5-level deep nesting: /api/v2/enterprise/admin/users
     let very_deep_scope = Scope::new("/api").with_scope(Scope::new("/v2").with_scope(
@@ -737,7 +734,7 @@ fn test_deeply_nested_scopes_five_levels() {
     ));
 
     let flattened =
-        moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&[very_deep_scope]);
+        switchy_web_server::test_client::actix_impl::flatten_scope_tree(&[very_deep_scope]);
 
     // Verify 5-level deep path is correctly concatenated
     assert_eq!(flattened.len(), 1);
@@ -751,7 +748,7 @@ fn test_deeply_nested_scopes_five_levels() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_empty_scopes_no_routes() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Test empty scopes at various levels
     let empty_scopes = vec![
@@ -771,8 +768,7 @@ fn test_empty_scopes_no_routes() {
             .with_scope(Scope::new("/empty_nested")),
     ];
 
-    let flattened =
-        moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&empty_scopes);
+    let flattened = switchy_web_server::test_client::actix_impl::flatten_scope_tree(&empty_scopes);
 
     // Only the route from /mixed should be flattened
     assert_eq!(flattened.len(), 1);
@@ -783,7 +779,7 @@ fn test_empty_scopes_no_routes() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_duplicate_path_segments() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Test duplicate path segments at different levels
     let duplicate_segments = vec![
@@ -810,7 +806,7 @@ fn test_duplicate_path_segments() {
     ];
 
     let flattened =
-        moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&duplicate_segments);
+        switchy_web_server::test_client::actix_impl::flatten_scope_tree(&duplicate_segments);
 
     // Verify duplicate segments are preserved in paths
     assert_eq!(flattened.len(), 2);
@@ -823,7 +819,7 @@ fn test_duplicate_path_segments() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_path_concatenation_edge_cases() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Test various edge cases in path concatenation
     let edge_cases = vec![
@@ -857,7 +853,7 @@ fn test_path_concatenation_edge_cases() {
         })),
     ];
 
-    let flattened = moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&edge_cases);
+    let flattened = switchy_web_server::test_client::actix_impl::flatten_scope_tree(&edge_cases);
 
     // Verify edge case paths are handled correctly
     assert_eq!(flattened.len(), 3);
@@ -869,7 +865,7 @@ fn test_path_concatenation_edge_cases() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_complex_mixed_nesting_patterns() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Test complex mixing of routes and nested scopes at various levels
     let complex_scope = Scope::new("/api")
@@ -936,7 +932,7 @@ fn test_complex_mixed_nesting_patterns() {
         }));
 
     let flattened =
-        moosicbox_web_server::test_client::actix_impl::flatten_scope_tree(&[complex_scope]);
+        switchy_web_server::test_client::actix_impl::flatten_scope_tree(&[complex_scope]);
 
     // Verify all routes are flattened correctly
     assert_eq!(flattened.len(), 6);
@@ -964,7 +960,7 @@ fn test_complex_mixed_nesting_patterns() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_comprehensive_edge_case_validation() {
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Test that ActixWebServer can be created with all our edge case patterns
     // This validates that the flattening logic works correctly for complex scenarios
@@ -1008,10 +1004,10 @@ fn test_comprehensive_edge_case_validation() {
 
     // All these should create servers successfully without panicking
     let _server1 =
-        moosicbox_web_server::test_client::actix_impl::ActixWebServer::new(vec![deep_scope]);
-    let _server2 = moosicbox_web_server::test_client::actix_impl::ActixWebServer::new(empty_mixed);
+        switchy_web_server::test_client::actix_impl::ActixWebServer::new(vec![deep_scope]);
+    let _server2 = switchy_web_server::test_client::actix_impl::ActixWebServer::new(empty_mixed);
     let _server3 =
-        moosicbox_web_server::test_client::actix_impl::ActixWebServer::new(vec![duplicate_scope]);
+        switchy_web_server::test_client::actix_impl::ActixWebServer::new(vec![duplicate_scope]);
 
     // If we reach this point, all edge cases are handled correctly by the flattening logic
     // The comprehensive unit tests above verify the exact path concatenation behavior
@@ -1025,8 +1021,8 @@ fn test_comprehensive_edge_case_validation() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_native_nesting_vs_flattening_basic() {
-    use moosicbox_web_server::test_client::actix_impl::ActixWebServer;
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::test_client::actix_impl::ActixWebServer;
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Create a nested scope structure for testing
     let nested_scope =
@@ -1050,8 +1046,8 @@ fn test_native_nesting_vs_flattening_basic() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_native_nesting_complex_structure() {
-    use moosicbox_web_server::test_client::actix_impl::ActixWebServer;
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::test_client::actix_impl::ActixWebServer;
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Create a complex nested structure to test native nesting
     let complex_scope = Scope::new("/api")
@@ -1094,9 +1090,9 @@ fn test_native_nesting_complex_structure() {
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 #[allow(clippy::cast_precision_loss)]
 fn test_performance_comparison_setup_time() {
-    use moosicbox_web_server::test_client::actix_impl::ActixWebServer;
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
     use std::time::Instant;
+    use switchy_web_server::test_client::actix_impl::ActixWebServer;
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Create a moderately complex nested structure for performance testing
     let create_test_scopes = || {
@@ -1194,8 +1190,8 @@ fn test_performance_comparison_setup_time() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_native_nesting_root_path_edge_cases() {
-    use moosicbox_web_server::test_client::actix_impl::ActixWebServer;
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::test_client::actix_impl::ActixWebServer;
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Test 1: Root scope with nested path (should not create double slashes)
     let root_scope =
@@ -1227,8 +1223,8 @@ fn test_native_nesting_root_path_edge_cases() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_native_nesting_empty_path_edge_cases() {
-    use moosicbox_web_server::test_client::actix_impl::ActixWebServer;
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::test_client::actix_impl::ActixWebServer;
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Test 1: Empty scope path with nested scope
     let empty_scope =
@@ -1269,8 +1265,8 @@ fn test_native_nesting_empty_path_edge_cases() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_native_nesting_multiple_slash_edge_cases() {
-    use moosicbox_web_server::test_client::actix_impl::ActixWebServer;
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::test_client::actix_impl::ActixWebServer;
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Test 1: Double slashes in scope paths
     let double_slash_scope =
@@ -1302,8 +1298,8 @@ fn test_native_nesting_multiple_slash_edge_cases() {
 #[test]
 #[cfg(all(feature = "actix", not(feature = "simulator")))]
 fn test_native_vs_flattening_edge_case_parity() {
-    use moosicbox_web_server::test_client::actix_impl::ActixWebServer;
-    use moosicbox_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
+    use switchy_web_server::test_client::actix_impl::ActixWebServer;
+    use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope};
 
     // Create the same edge case scopes that we test in flattening
     let edge_case_scopes = vec![

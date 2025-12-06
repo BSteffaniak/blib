@@ -25,7 +25,7 @@
 //! * **Shared logic**: Common test functions used by both backends
 
 // Core imports (always available)
-use moosicbox_web_server::{Error, HttpRequest, HttpResponse, handler::IntoHandler};
+use switchy_web_server::{Error, HttpRequest, HttpResponse, handler::IntoHandler};
 
 // No module-level conditional imports - using function-local imports instead
 
@@ -62,14 +62,14 @@ mod test_utils {
     use super::*;
 
     #[cfg(any(feature = "simulator", not(feature = "actix")))]
-    use moosicbox_web_server::Method;
+    use switchy_web_server::Method;
 
     /// Create a test `HttpRequest` with comprehensive data for testing
     #[cfg(any(feature = "simulator", not(feature = "actix")))]
     #[allow(dead_code)]
     pub fn create_comprehensive_test_request() -> HttpRequest {
         use bytes::Bytes;
-        use moosicbox_web_server::simulator::{SimulationRequest, SimulationStub};
+        use switchy_web_server::simulator::{SimulationRequest, SimulationStub};
 
         let json_body = r#"{"id": 123, "name": "John Doe", "email": "john@example.com"}"#;
         let body = Bytes::from(json_body);
@@ -89,7 +89,7 @@ mod test_utils {
     #[cfg(all(feature = "actix", not(feature = "simulator")))]
     #[allow(dead_code)]
     pub fn create_comprehensive_test_request() -> HttpRequest {
-        HttpRequest::new(moosicbox_web_server::EmptyRequest)
+        HttpRequest::new(switchy_web_server::EmptyRequest)
     }
 
     /// Create test state for State extractor testing
@@ -130,7 +130,7 @@ mod basic_handlers {
     }
 
     pub async fn handler_state_only(
-        state: moosicbox_web_server::extractors::State<TestConfig>,
+        state: switchy_web_server::extractors::State<TestConfig>,
     ) -> Result<HttpResponse, Error> {
         Ok(test_utils::text_response(&state.0.app_name))
     }
@@ -141,7 +141,7 @@ mod basic_handlers {
 mod serde_handlers {
     use super::*;
     use crate::serde_test_data::{TestParams, TestUser};
-    use moosicbox_web_server::extractors::{Header, Json, Path, Query, State};
+    use switchy_web_server::extractors::{Header, Json, Path, Query, State};
 
     // 1-parameter handlers
     pub async fn handler_1_param_query(
@@ -291,7 +291,7 @@ mod basic_simulator_tests {
 
     #[test]
     fn test_state_container_functionality() {
-        use moosicbox_web_server::extractors::StateContainer;
+        use switchy_web_server::extractors::StateContainer;
 
         // Test StateContainer functionality directly
         let mut state_container = StateContainer::new();

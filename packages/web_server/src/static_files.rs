@@ -7,7 +7,7 @@
 //! # Example
 //!
 //! ```rust
-//! use moosicbox_web_server::StaticFiles;
+//! use switchy_web_server::StaticFiles;
 //!
 //! let config = StaticFiles::new("/static", "./public")
 //!     .index_file("index.html")
@@ -31,7 +31,7 @@ use std::path::PathBuf;
 /// # Example
 ///
 /// ```rust
-/// use moosicbox_web_server::StaticFiles;
+/// use switchy_web_server::StaticFiles;
 ///
 /// // Basic static file serving
 /// let config = StaticFiles::new("/assets", "./static");
@@ -64,7 +64,7 @@ impl StaticFiles {
     /// # Example
     ///
     /// ```rust
-    /// use moosicbox_web_server::StaticFiles;
+    /// use switchy_web_server::StaticFiles;
     ///
     /// let config = StaticFiles::new("/static", "./public");
     /// ```
@@ -86,7 +86,7 @@ impl StaticFiles {
     /// # Example
     ///
     /// ```rust
-    /// use moosicbox_web_server::StaticFiles;
+    /// use switchy_web_server::StaticFiles;
     ///
     /// let config = StaticFiles::new("/", "./dist")
     ///     .index_file("index.html");
@@ -111,7 +111,7 @@ impl StaticFiles {
     /// # Example
     ///
     /// ```rust
-    /// use moosicbox_web_server::StaticFiles;
+    /// use switchy_web_server::StaticFiles;
     ///
     /// let config = StaticFiles::new("/", "./dist")
     ///     .index_file("index.html")

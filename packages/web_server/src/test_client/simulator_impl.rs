@@ -15,9 +15,9 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::test_client::simulator_impl::SimulatorTestClient;
-//! use moosicbox_web_server::simulator::SimulatorWebServer;
-//! use moosicbox_web_server::test_client::{TestClient, TestResponseExt};
+//! use switchy_web_server::test_client::simulator_impl::SimulatorTestClient;
+//! use switchy_web_server::simulator::SimulatorWebServer;
+//! use switchy_web_server::test_client::{TestClient, TestResponseExt};
 //!
 //! let server = SimulatorWebServer::with_test_routes();
 //! let client = SimulatorTestClient::new(server);

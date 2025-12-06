@@ -1,6 +1,6 @@
 //! JSON extractor example demonstrating `Json<T>` usage with serde deserialization.
 //!
-//! This example shows how to use the `Json<T>` extractor from `moosicbox_web_server`
+//! This example shows how to use the `Json<T>` extractor from `switchy_web_server`
 //! to automatically deserialize JSON request bodies into strongly-typed Rust structs
 //! using serde. It demonstrates common patterns for building JSON APIs including
 //! simple payloads, optional fields, combined extractors, and JSON responses.
@@ -49,9 +49,9 @@
 #![allow(clippy::multiple_crate_versions)]
 
 #[cfg(any(feature = "actix", feature = "simulator"))]
-use moosicbox_web_server::{Error, HttpResponse, Json, RequestData};
-#[cfg(any(feature = "actix", feature = "simulator"))]
 use serde::{Deserialize, Serialize};
+#[cfg(any(feature = "actix", feature = "simulator"))]
+use switchy_web_server::{Error, HttpResponse, Json, RequestData};
 
 /// Simple JSON payload representing a user with required fields.
 ///
@@ -229,28 +229,28 @@ fn run_actix_examples() {
     println!("🚀 Running Actix Backend JSON Extractor Examples...");
 
     let routes = [
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Post,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Post,
             "/simple",
             simple_json_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Patch,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Patch,
             "/optional",
             optional_json_handler,
         ),
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Post,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Post,
             "/combined",
             combined_json_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Post,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Post,
             "/echo",
             json_response_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Post,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Post,
             "/error",
             error_demo_handler,
         ),
@@ -290,34 +290,34 @@ fn run_actix_examples() {
 #[cfg(feature = "simulator")]
 #[cfg(not(feature = "actix"))]
 fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
-    use moosicbox_web_server::FromRequest;
-    use moosicbox_web_server::simulator::{SimulationRequest, SimulationStub};
+    use switchy_web_server::FromRequest;
+    use switchy_web_server::simulator::{SimulationRequest, SimulationStub};
 
     println!("🧪 Running Simulator Backend JSON Extractor Examples...");
 
     let routes = [
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Post,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Post,
             "/simple",
             simple_json_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Patch,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Patch,
             "/optional",
             optional_json_handler,
         ),
-        moosicbox_web_server::Route::with_handler2(
-            moosicbox_web_server::Method::Post,
+        switchy_web_server::Route::with_handler2(
+            switchy_web_server::Method::Post,
             "/combined",
             combined_json_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Post,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Post,
             "/echo",
             json_response_handler,
         ),
-        moosicbox_web_server::Route::with_handler1(
-            moosicbox_web_server::Method::Post,
+        switchy_web_server::Route::with_handler1(
+            switchy_web_server::Method::Post,
             "/error",
             error_demo_handler,
         ),
@@ -332,12 +332,12 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
     // Test the simple JSON handler
     println!("\n📋 Testing Simple JSON Handler:");
     let user_json = r#"{"name": "Alice", "email": "alice@example.com", "age": 30}"#;
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Post, "/simple")
+    let request = SimulationRequest::new(switchy_web_server::Method::Post, "/simple")
         .with_header("content-type", "application/json")
         .with_body(user_json.as_bytes().to_vec());
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
 
     let json = Json::<User>::from_request_sync(&http_request)?;
     println!("✅ JSON extracted successfully:");
@@ -348,12 +348,12 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
     // Test the optional JSON handler
     println!("\n📋 Testing Optional JSON Handler:");
     let update_json = r#"{"name": "Bob Updated", "bio": "New bio text"}"#;
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Patch, "/optional")
+    let request = SimulationRequest::new(switchy_web_server::Method::Patch, "/optional")
         .with_header("content-type", "application/json")
         .with_body(update_json.as_bytes().to_vec());
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
 
     let json = Json::<UpdateUser>::from_request_sync(&http_request)?;
     println!("✅ Optional JSON extracted successfully:");
@@ -365,12 +365,12 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
     // Test JSON response handler
     println!("\n📋 Testing JSON Response Handler:");
     let user_json = r#"{"name": "Charlie", "email": "charlie@example.com", "age": 35}"#;
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Post, "/echo")
+    let request = SimulationRequest::new(switchy_web_server::Method::Post, "/echo")
         .with_header("content-type", "application/json")
         .with_body(user_json.as_bytes().to_vec());
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
 
     let json = Json::<User>::from_request_sync(&http_request)?;
     println!("✅ JSON for response extracted successfully:");
@@ -383,12 +383,12 @@ fn run_simulator_examples() -> Result<(), Box<dyn std::error::Error>> {
 
     // Test error demo handler (RequestData only)
     println!("\n📋 Testing Error Demo Handler (RequestData only):");
-    let request = SimulationRequest::new(moosicbox_web_server::Method::Post, "/error")
+    let request = SimulationRequest::new(switchy_web_server::Method::Post, "/error")
         .with_header("content-type", "text/plain")
         .with_body(b"not json".to_vec());
 
     let stub = SimulationStub::new(request);
-    let http_request = moosicbox_web_server::HttpRequest::new(stub);
+    let http_request = switchy_web_server::HttpRequest::new(stub);
 
     let data = RequestData::from_request_sync(&http_request)?;
     println!("✅ RequestData extracted successfully:");

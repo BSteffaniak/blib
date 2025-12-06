@@ -14,7 +14,7 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::extractors::Path;
+//! use switchy_web_server::extractors::Path;
 //!
 //! // Extract single parameter from /users/123
 //! async fn get_user(Path(user_id): Path<u32>) -> Result<HttpResponse, Error> {
@@ -145,7 +145,7 @@ impl IntoHandlerError for PathError {
 /// ## Single Parameter Extraction
 ///
 /// ```rust
-/// use moosicbox_web_server::{Path, HttpResponse};
+/// use switchy_web_server::{Path, HttpResponse};
 ///
 /// // Extracts user_id from paths like "/users/123"
 /// async fn get_user(Path(user_id): Path<u32>) -> Result<HttpResponse, Box<dyn std::error::Error>> {
@@ -157,7 +157,7 @@ impl IntoHandlerError for PathError {
 /// ## Multiple Parameter Extraction
 ///
 /// ```rust
-/// use moosicbox_web_server::{Path, HttpResponse};
+/// use switchy_web_server::{Path, HttpResponse};
 ///
 /// // Extracts from paths like "/users/john/posts/456"
 /// async fn get_user_post(
@@ -171,7 +171,7 @@ impl IntoHandlerError for PathError {
 /// ## Named Parameter Extraction
 ///
 /// ```rust
-/// use moosicbox_web_server::{Path, HttpResponse};
+/// use switchy_web_server::{Path, HttpResponse};
 /// use serde::Deserialize;
 ///
 /// #[derive(Deserialize)]

@@ -3,14 +3,14 @@
 use actix_web::{Error, error};
 use switchy_http_models::{StatusCode, TryFromU16StatusCodeError};
 
-/// Converts a `moosicbox_web_server::Error` to an `actix_web::Error`.
+/// Converts a `switchy_web_server::Error` to an `actix_web::Error`.
 ///
 /// This function provides the same functionality as the `From` implementation
 /// in the main crate, but as a standalone function to work around orphan rules.
 #[must_use]
-pub fn into_actix_error(value: moosicbox_web_server::Error) -> Error {
+pub fn into_actix_error(value: switchy_web_server::Error) -> Error {
     match value {
-        moosicbox_web_server::Error::Http {
+        switchy_web_server::Error::Http {
             status_code,
             source,
         } => match status_code {
@@ -88,50 +88,50 @@ pub fn into_actix_error(value: moosicbox_web_server::Error) -> Error {
     }
 }
 
-/// Attempts to convert an `actix_web::Error` to a `moosicbox_web_server::Error`.
+/// Attempts to convert an `actix_web::Error` to a `switchy_web_server::Error`.
 ///
 /// # Errors
 ///
 /// Returns `TryFromU16StatusCodeError` if the status code conversion fails.
 pub fn try_from_actix_error(
     value: &Error,
-) -> Result<moosicbox_web_server::Error, TryFromU16StatusCodeError> {
+) -> Result<switchy_web_server::Error, TryFromU16StatusCodeError> {
     let status_code = StatusCode::try_from_u16(value.error_response().status().as_u16())?;
     let error_message = format!("Actix error: {value}");
-    Ok(moosicbox_web_server::Error::from_http_status_code(
+    Ok(switchy_web_server::Error::from_http_status_code(
         status_code,
         std::io::Error::other(error_message),
     ))
 }
 
-/// Extension trait for converting `moosicbox_web_server::Error` to `actix_web::Error`.
+/// Extension trait for converting `switchy_web_server::Error` to `actix_web::Error`.
 pub trait IntoActixError {
     /// Converts the error to an Actix web error.
     fn into_actix_error(self) -> Error;
 }
 
-impl IntoActixError for moosicbox_web_server::Error {
+impl IntoActixError for switchy_web_server::Error {
     fn into_actix_error(self) -> Error {
         into_actix_error(self)
     }
 }
 
-/// Extension trait for converting `actix_web::Error` to `moosicbox_web_server::Error`.
+/// Extension trait for converting `actix_web::Error` to `switchy_web_server::Error`.
 pub trait TryIntoWebServerError {
-    /// Attempts to convert the error to a `moosicbox_web_server::Error`.
+    /// Attempts to convert the error to a `switchy_web_server::Error`.
     ///
     /// # Errors
     ///
     /// Returns `TryFromU16StatusCodeError` if the status code conversion fails.
     fn try_into_web_server_error(
         self,
-    ) -> Result<moosicbox_web_server::Error, TryFromU16StatusCodeError>;
+    ) -> Result<switchy_web_server::Error, TryFromU16StatusCodeError>;
 }
 
 impl TryIntoWebServerError for Error {
     fn try_into_web_server_error(
         self,
-    ) -> Result<moosicbox_web_server::Error, TryFromU16StatusCodeError> {
+    ) -> Result<switchy_web_server::Error, TryFromU16StatusCodeError> {
         try_from_actix_error(&self)
     }
 }

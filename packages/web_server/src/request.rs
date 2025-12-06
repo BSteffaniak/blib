@@ -13,7 +13,7 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::request::{HttpRequest, HttpRequestTrait};
+//! use switchy_web_server::request::{HttpRequest, HttpRequestTrait};
 //!
 //! fn handle_request(req: HttpRequest) {
 //!     println!("Path: {}", req.path());
@@ -106,7 +106,7 @@ pub trait HttpRequestTrait: Send + Sync {
 /// Use [`HttpRequest::new`] to wrap a backend-specific request type:
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::request::HttpRequest;
+/// use switchy_web_server::request::HttpRequest;
 ///
 /// // Backend creates its specific request type
 /// let backend_request = MyBackendRequest::new(...);
@@ -256,7 +256,7 @@ impl HttpRequest {
 /// # Example
 ///
 /// ```rust
-/// use moosicbox_web_server::request::{HttpRequest, EmptyRequest};
+/// use switchy_web_server::request::{HttpRequest, EmptyRequest};
 ///
 /// let request = HttpRequest::new(EmptyRequest);
 /// assert_eq!(request.path(), "");

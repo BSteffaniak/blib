@@ -12,7 +12,7 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::extractors::Query;
+//! use switchy_web_server::extractors::Query;
 //! use serde::Deserialize;
 //!
 //! #[derive(Deserialize)]
@@ -52,7 +52,7 @@ use crate::{Error, HttpRequest, from_request::FromRequest, qs};
 /// ## Simple Query Parameters
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::extractors::Query;
+/// use switchy_web_server::extractors::Query;
 /// use serde::Deserialize;
 ///
 /// #[derive(Deserialize)]
@@ -72,7 +72,7 @@ use crate::{Error, HttpRequest, from_request::FromRequest, qs};
 /// ## Array Parameters
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::extractors::Query;
+/// use switchy_web_server::extractors::Query;
 /// use serde::Deserialize;
 ///
 /// #[derive(Deserialize)]
@@ -92,7 +92,7 @@ use crate::{Error, HttpRequest, from_request::FromRequest, qs};
 /// ## Optional Parameters
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::extractors::Query;
+/// use switchy_web_server::extractors::Query;
 /// use serde::Deserialize;
 ///
 /// #[derive(Deserialize)]

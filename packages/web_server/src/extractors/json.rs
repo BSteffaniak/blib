@@ -12,7 +12,7 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use moosicbox_web_server::extractors::Json;
+//! use switchy_web_server::extractors::Json;
 //! use serde::Deserialize;
 //!
 //! #[derive(Deserialize)]
@@ -59,7 +59,7 @@ use crate::{
 /// ## Simple JSON Object
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::extractors::Json;
+/// use switchy_web_server::extractors::Json;
 /// use serde::Deserialize;
 ///
 /// #[derive(Deserialize)]
@@ -81,7 +81,7 @@ use crate::{
 /// ## Complex Nested Structure
 ///
 /// ```rust,ignore
-/// use moosicbox_web_server::extractors::Json;
+/// use switchy_web_server::extractors::Json;
 /// use serde::Deserialize;
 ///
 /// #[derive(Deserialize)]

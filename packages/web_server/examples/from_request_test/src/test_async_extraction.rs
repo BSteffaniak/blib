@@ -9,8 +9,8 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use moosicbox_web_server::simulator::{SimulationRequest, SimulationStub};
-use moosicbox_web_server::{FromRequest, HttpRequest, Method, RequestData};
+use switchy_web_server::simulator::{SimulationRequest, SimulationStub};
+use switchy_web_server::{FromRequest, HttpRequest, Method, RequestData};
 
 /// Creates a test `HttpRequest` with predefined headers and query parameters.
 ///

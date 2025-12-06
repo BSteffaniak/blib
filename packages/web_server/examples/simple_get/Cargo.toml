@@ -1,9 +1,9 @@
 [package]
 authors     = { workspace = true }
-description = "MoosicBox Web Server Simple GET example"
+description = "Switchy Web Server Simple GET example"
 edition     = { workspace = true }
 license     = { workspace = true }
-name        = "web_server_simple_get"
+name        = "switchy_web_server_example_simple_get"
 publish     = false
 repository  = { workspace = true }
 version     = "0.1.0"
@@ -11,8 +11,11 @@ version     = "0.1.0"
 [package.metadata]
 tests = false
 
+[package.metadata.workspaces]
+group = "switchy"
+
 [dependencies]
-moosicbox_web_server = { workspace = true, features = ["actix", "cors"] }
+switchy_web_server = { workspace = true, features = ["actix", "cors"] }
 
 env_logger = { workspace = true }
 switchy = { workspace = true, features = [
@@ -26,6 +29,6 @@ switchy = { workspace = true, features = [
 default = []
 
 fail-on-warnings = [
-    "moosicbox_web_server/fail-on-warnings",
     "switchy/fail-on-warnings",
+    "switchy_web_server/fail-on-warnings",
 ]
