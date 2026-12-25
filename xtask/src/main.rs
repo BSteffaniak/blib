@@ -24,6 +24,7 @@ const USAGE: &str = "cargo xtask <command>
   check <branch>   compare every file's history and contents on it with the sources
   rename <dir>...  rewrite old crate names in files under these folders
   sync             replay new source commits onto the current branch
+  sync --continue  commit the conflicts you resolved, then go on
   verify           list files that differ from their renamed source
   umbrella         write the blib crate's manifest and re-exports
   umbrella --check fail if they are out of date
@@ -59,7 +60,8 @@ fn main() {
         ["import", branch] => import(&repo, branch),
         ["check", branch] => check(&repo, branch),
         ["rename", ref dirs @ ..] if !dirs.is_empty() => rename(&repo, dirs),
-        ["sync"] => sync(&repo),
+        ["sync"] => sync(&repo, false),
+        ["sync", "--continue"] => sync(&repo, true),
         ["verify"] => verify(&repo),
         ["umbrella"] => umbrella::write(&repo.root),
         ["lean"] => umbrella::lean(&repo.root),
@@ -189,9 +191,23 @@ fn synced(repo: &Repo, source: &Source) -> String {
     id.trim().rsplit_once('@').unwrap_or_else(|| panic!("{} was never imported", source.name)).1.to_string()
 }
 
-fn sync(repo: &Repo) {
-    let dirty = git::text(&repo.root, &["status", "--porcelain", "--untracked-files=no"]);
-    assert!(dirty.is_empty(), "commit or stash your changes first:\n{dirty}");
+fn sync(repo: &Repo, resume: bool) {
+    // The commit that stopped on a conflict, and the files to resolve.
+    let stopped = PathBuf::from(git::text(&repo.root, &["rev-parse", "--absolute-git-dir"])).join("blib-sync");
+    let mut resolved = None;
+    if resume {
+        let text = fs::read_to_string(&stopped).expect("no sync to continue");
+        let (id, files) = text.split_once('\n').unwrap();
+        for file in files.lines() {
+            let marked = fs::read_to_string(repo.root.join(file)).is_ok_and(|t| t.lines().any(|l| l.starts_with("<<<<<<< ")));
+            assert!(!marked, "{file} still has conflict markers");
+        }
+        resolved = Some(id.to_string());
+    } else {
+        assert!(!stopped.exists(), "resolve the last conflict and run `cargo xtask sync --continue`");
+        let dirty = git::text(&repo.root, &["status", "--porcelain", "--untracked-files=no"]);
+        assert!(dirty.is_empty(), "commit or stash your changes first:\n{dirty}");
+    }
     let renamer = Renamer::new(repo.config.renames());
     for source in &repo.config.sources {
         let from = repo.source(source);
@@ -200,8 +216,24 @@ fn sync(repo: &Repo) {
         let commits = history::commits(&from, source, &head, Some(&after), &mut state);
         let mut objects = git::Objects::open(&from);
         for commit in &commits {
+            if resolved.as_ref() == Some(&commit.id) {
+                resolved = None;
+                commit_as(&repo.root, commit);
+                fs::remove_file(&stopped).unwrap();
+                continue;
+            }
+            let mut conflicts = Vec::new();
             for (path, change) in &commit.changes {
-                apply(repo, &renamer, &mut objects, path, change, &commit.id);
+                if !apply(repo, &renamer, &mut objects, path, change, &commit.id) {
+                    conflicts.push(renamer.path(path));
+                }
+            }
+            if !conflicts.is_empty() {
+                let files = conflicts.join("\n");
+                fs::write(&stopped, format!("{}\n{files}\n", commit.id)).unwrap();
+                eprintln!("{} {} conflicts with blib's own changes to:\n{files}\n", source.name, commit.id);
+                eprintln!("Resolve them, then run `cargo xtask sync --continue`.");
+                std::process::exit(1);
             }
             commit_as(&repo.root, commit);
         }
@@ -209,15 +241,16 @@ fn sync(repo: &Repo) {
     }
 }
 
-fn apply(repo: &Repo, renamer: &Renamer, objects: &mut git::Objects, path: &str, change: &Change, id: &str) {
+/// Makes one change in the working tree. False if it left conflict markers.
+fn apply(repo: &Repo, renamer: &Renamer, objects: &mut git::Objects, path: &str, change: &Change, id: &str) -> bool {
     if GENERATED.contains(&path) {
         println!("{id}: left {path} alone; check whether links.toml needs the same change");
-        return;
+        return true;
     }
     let file = repo.root.join(renamer.path(path));
     let Some(new) = &change.new else {
         let _ = fs::remove_file(&file);
-        return;
+        return true;
     };
     assert!(new.mode == "100644" || new.mode == "100755", "{id}: apply {path} (mode {}) by hand", new.mode);
     let theirs = renamer.file(path, objects.read(&new.id));
@@ -225,9 +258,20 @@ fn apply(repo: &Repo, renamer: &Renamer, objects: &mut git::Objects, path: &str,
     let ours = fs::read(&file).ok();
     if ours.is_none() && base.is_some() {
         println!("{id}: skipped {path}, which blib deleted");
-        return;
+        return true;
     }
-    let merged = if ours == base { theirs } else { merge(ours.unwrap_or_default(), &base.unwrap_or_default(), &theirs, path, id) };
+    let (merged, clean) = if ours == base {
+        (theirs, true)
+    } else {
+        let (ours, base) = (ours.unwrap_or_default(), base.unwrap_or_default());
+        let merged = merge(&ours, &base, &theirs);
+        if merged.1 || !path.ends_with("Cargo.toml") {
+            merged
+        } else {
+            // Realigning a block of keys must not count as changing each of them.
+            merge(&unaligned(&ours), &unaligned(&base), &unaligned(&theirs))
+        }
+    };
     fs::create_dir_all(file.parent().unwrap()).unwrap();
     fs::write(&file, merged).unwrap();
     #[cfg(unix)]
@@ -236,10 +280,28 @@ fn apply(repo: &Repo, renamer: &Renamer, objects: &mut git::Objects, path: &str,
         let mode = if new.mode == "100755" { 0o755 } else { 0o644 };
         fs::set_permissions(&file, fs::Permissions::from_mode(mode)).unwrap();
     }
+    clean
 }
 
-/// Three-way merge, for the few files blib has changed itself.
-fn merge(ours: Vec<u8>, base: &[u8], theirs: &[u8], path: &str, id: &str) -> Vec<u8> {
+/// A manifest with one space before each `=`.
+fn unaligned(manifest: &[u8]) -> Vec<u8> {
+    let text = String::from_utf8_lossy(manifest);
+    let mut out = String::with_capacity(text.len());
+    for line in text.split_inclusive('\n') {
+        match line.split_once('=') {
+            Some((key, value)) if !key.contains(['"', '#', '[', '{']) => {
+                out.push_str(key.trim_end());
+                out.push_str(" =");
+                out.push_str(value);
+            }
+            _ => out.push_str(line),
+        }
+    }
+    out.into_bytes()
+}
+
+/// Three-way merge, for the few files blib has changed itself, and whether it was clean.
+fn merge(ours: &[u8], base: &[u8], theirs: &[u8]) -> (Vec<u8>, bool) {
     let dir = std::env::temp_dir().join(format!("blib-sync-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let write = |name: &str, data: &[u8]| {
@@ -247,11 +309,13 @@ fn merge(ours: Vec<u8>, base: &[u8], theirs: &[u8], path: &str, id: &str) -> Vec
         fs::write(&file, data).unwrap();
         file
     };
-    let files = [write("ours", &ours), write("base", base), write("theirs", theirs)];
-    let out = Command::new("git").args(["merge-file", "-p"]).args(&files).output().unwrap();
+    let files = [write("ours", ours), write("base", base), write("theirs", theirs)];
+    let out = Command::new("git").args(["merge-file", "-p", "-L", "blib", "-L", "base", "-L", "source"]).args(&files).output().unwrap();
     fs::remove_dir_all(&dir).unwrap();
-    assert!(out.status.success(), "{id} conflicts with blib's own change to {path}; nothing after it was synced");
-    out.stdout
+    // Its exit status counts the conflicts; 128 and up are errors.
+    let status = out.status.code().unwrap_or(255);
+    assert!(status < 128, "{}", String::from_utf8_lossy(&out.stderr));
+    (out.stdout, status == 0)
 }
 
 fn commit_as(root: &Path, commit: &Commit) {

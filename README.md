@@ -25,6 +25,8 @@ cargo xtask sync    # replay new source commits, renamed, onto this branch
 cargo xtask verify  # list files that differ from their source
 ```
 
+If a commit conflicts with a change made here, `sync` stops with the markers in place; resolve them and run `cargo xtask sync --continue`. Formatting waits until the move is finished, because reformatting renamed imports now would make most syncs conflict.
+
 ## License
 
 [MPL-2.0](LICENSE)
