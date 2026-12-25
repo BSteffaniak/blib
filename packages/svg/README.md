@@ -1,23 +1,23 @@
-# bmux_svg
+# blib_svg
 
 An owned, pure-Rust SVG renderer for BMUX: SVG 1.1 and the static subset of SVG 2. It
 replaces `resvg` / `usvg` / `tiny-skia` with BMUX's own crates:
 
 - **XML**: `xml`, a small bounded XML 1.0 parser (namespaces, internal entities including
   markup, CDATA, character references; external entities ignored).
-- **Inline SVG**: `Tree::from_dom` (feature `dom`) lowers an SVG subtree of a `bmux_dom`
+- **Inline SVG**: `Tree::from_dom` (feature `dom`) lowers an SVG subtree of a `blib_dom`
   document into the same internal model.
-- **Styling**: `bmux_css`'s syntax layer and selector engine: presentation attributes,
+- **Styling**: `blib_css`'s syntax layer and selector engine: presentation attributes,
   `<style>` sheets (with `@media` screen rules), `style` attributes, `!important`, the
   `marker` and `font` shorthands, `inherit`, `currentColor` and every CSS Color 4/5 syntax
-  `bmux_css` parses. `mix-blend-mode`, `isolation`, `mask-mode` and `background-color` are
+  `blib_css` parses. `mix-blend-mode`, `isolation`, `mask-mode` and `background-color` are
   CSS-only (no presentation attribute), as in browsers.
-- **Text**: `bmux_fonts` for CSS font matching (`fonts::FontDb` over a
-  `bmux_fonts::system::FontDatabase`, or any `FontResolver`), per-character fallback,
+- **Text**: `blib_fonts` for CSS font matching (`fonts::FontDb` over a
+  `blib_fonts::system::FontDatabase`, or any `FontResolver`), per-character fallback,
   OpenType shaping and glyph outlines.
-- **Rasterization**: `bmux_raster::path` (anti-aliased fills, stroking, compositing and the
+- **Rasterization**: `blib_raster::path` (anti-aliased fills, stroking, compositing and the
   gradient shaders added for this crate) onto a premultiplied RGBA8 `Pixmap`; images decode
-  through `bmux_raster` (PNG, JPEG, GIF, BMP, WebP) and `.svgz` through `bmux_deflate`.
+  through `blib_raster` (PNG, JPEG, GIF, BMP, WebP) and `.svgz` through `bmux_deflate`.
 
 No third-party runtime dependencies. All math that affects pixels goes through `libm`, so
 output is deterministic across platforms.
@@ -25,7 +25,7 @@ output is deterministic across platforms.
 ## API
 
 ```rust
-use bmux_svg::{Options, Pixmap, Transform, Tree, render};
+use blib_svg::{Options, Pixmap, Transform, Tree, render};
 
 let tree = Tree::from_str(svg_text, &Options::default())?; // or Tree::from_data(bytes, ..)
 let size = tree.size();                                    // width() / height() in px
@@ -35,7 +35,7 @@ let straight = pixmap.to_straight();                       // straight-alpha RGB
 ```
 
 - `Tree::from_str(&str, &Options)`, `Tree::from_data(&[u8], &Options)` (UTF-8 / UTF-16 /
-  gzip), `Tree::from_dom(&bmux_dom::Dom, NodeId, &Options)` (feature `dom`).
+  gzip), `Tree::from_dom(&blib_dom::Dom, NodeId, &Options)` (feature `dom`).
 - `Tree::size()`, `Tree::view_box()`, `Tree::root()` (the resolved `tree::Group`),
   `Tree::node_by_id()`.
 - `render(&Tree, Transform, &mut Pixmap)`; the transform maps the tree's pixel size.
@@ -51,9 +51,9 @@ let straight = pixmap.to_straight();                       // straight-alpha RGB
   path / mask / filters, paths with fill and stroke, images) for callers that want to walk
   it.
 
-## In bmux_html
+## In blib_html
 
-`bmux_html`'s `svg-raster` feature (`packages/html/src/svg_raster.rs`) draws SVG islands
+`blib_html`'s `svg-raster` feature (`packages/html/src/svg_raster.rs`) draws SVG islands
 with this crate: inline SVG on the native backend through `Tree::from_dom` (subtrees with a
 `<foreignObject>` go through `svg_markup.rs`, which turns their HTML into SVG text, and
 `Tree::from_str`), SVG images through `Tree::from_data`, and every document shares one
@@ -133,7 +133,7 @@ blur at filter-region edges; context paints with gradients inside `<use>`;
 builds check every eighth test, release builds all of them).
 
 `tests/resvg_parity.rs` renders every `bmux_mermaid` SVG snapshot with resvg (configured
-as `bmux_html`'s former resvg rasterizer was) and with this crate: all 302 are within 0.5% differing
+as `blib_html`'s former resvg rasterizer was) and with this crate: all 302 are within 0.5% differing
 pixels (the largest difference is 0.07%). `packages/html/tests` has no SVG fixtures.
 
 `tests/robustness.rs` covers deep nesting, `<use>` cycles and bombs, recursive paint

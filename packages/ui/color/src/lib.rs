@@ -16,7 +16,7 @@
 //! # Examples
 //!
 //! ```rust
-//! use hyperchad_color::Color;
+//! use blib_ui_color::Color;
 //!
 //! // Parse a hex color string
 //! let color = Color::from_hex("#FF5733");
@@ -49,7 +49,7 @@ use alloc::string::String;
 /// # Examples
 ///
 /// ```rust
-/// use hyperchad_color::color_from_hex;
+/// use blib_ui_color::color_from_hex;
 ///
 /// let color = color_from_hex!("#FF5733");
 /// ```
@@ -58,13 +58,13 @@ use thiserror::Error;
 
 /// Returns `$err` from the enclosing function when `$cond` is false.
 ///
-/// With `std` this goes through `moosicbox_assert`, which aborts instead when
+/// With `std` this goes through `blib_assert`, which aborts instead when
 /// `ENABLE_ASSERT=1`. Without `std` there is no environment to read, so it
 /// always returns the error.
 macro_rules! assert_or_err {
     ($cond:expr, $err:expr $(,)?) => {
         #[cfg(feature = "std")]
-        moosicbox_assert::assert_or_err!($cond, $err,);
+        blib_assert::assert_or_err!($cond, $err,);
         #[cfg(not(feature = "std"))]
         if !($cond) {
             return Err($err);
@@ -154,7 +154,7 @@ impl Color {
     /// # Examples
     ///
     /// ```rust
-    /// use hyperchad_color::Color;
+    /// use blib_ui_color::Color;
     ///
     /// let parsed = Color::try_from_hex("#0F8").expect("short RGB should parse");
     /// assert_eq!(parsed.r, 0x00);
@@ -263,7 +263,7 @@ impl Color {
     /// # Examples
     ///
     /// ```rust
-    /// use hyperchad_color::Color;
+    /// use blib_ui_color::Color;
     ///
     /// let color = Color::from_hex("#336699CC");
     /// assert_eq!(color.r, 0x33);

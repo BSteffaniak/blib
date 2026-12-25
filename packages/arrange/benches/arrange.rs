@@ -1,11 +1,11 @@
 //! Arrangement throughput on large graphs.
 //!
-//! `cargo bench -p bmux_arrange --bench arrange`
+//! `cargo bench -p blib_arrange --bench arrange`
 
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 
-use bmux_arrange::{Arranger, Flow, Input, Item, Options, arrange};
+use blib_arrange::{Arranger, Flow, Input, Item, Options, arrange};
 
 /// Run `f` repeatedly for about two seconds (at least three times) and return the mean time
 /// per call.

@@ -3,7 +3,7 @@
 #![cfg(feature = "psl")]
 #![allow(clippy::unwrap_used)]
 
-use switchy_http_cookie::psl::registrable_domain;
+use blib_http_cookie::psl::registrable_domain;
 
 /// Lowercase and convert to ASCII; `None` for inputs that are not domains (a leading
 /// dot, or IDNA failure).
@@ -11,7 +11,7 @@ fn normalize(input: &str) -> Option<String> {
     if input.starts_with('.') {
         return None;
     }
-    switchy_url::domain_to_ascii(input).ok()
+    blib_url::domain_to_ascii(input).ok()
 }
 
 #[test]

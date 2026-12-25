@@ -1,16 +1,16 @@
 //! Integration tests for checksum functionality across all migration types
 
 use bytes::Bytes;
-use switchy_async::test as async_test;
-use switchy_database::Database;
-use switchy_schema::checksum_database::ChecksumDatabase;
+use blib_async::test as async_test;
+use blib_database::Database;
+use blib_schema::checksum_database::ChecksumDatabase;
 
 #[cfg(all(feature = "embedded", feature = "code", feature = "raw-sql"))]
 #[async_test]
 async fn test_all_migration_types_async_flow() {
     use std::sync::Arc;
 
-    use switchy_schema::{
+    use blib_schema::{
         discovery::{code::CodeMigration, embedded::EmbeddedMigration},
         migration::Migration,
     };
@@ -95,7 +95,7 @@ async fn test_all_migration_types_async_flow() {
 async fn test_migration_checksum_stability() {
     use std::sync::Arc;
 
-    use switchy_schema::{discovery::embedded::EmbeddedMigration, migration::Migration as _};
+    use blib_schema::{discovery::embedded::EmbeddedMigration, migration::Migration as _};
 
     // Test that checksums are stable across multiple async calls
     let migration = Arc::new(EmbeddedMigration::new(
@@ -130,7 +130,7 @@ async fn test_migration_checksum_stability() {
 async fn test_different_content_produces_different_checksums() {
     use std::sync::Arc;
 
-    use switchy_schema::{discovery::embedded::EmbeddedMigration, migration::Migration as _};
+    use blib_schema::{discovery::embedded::EmbeddedMigration, migration::Migration as _};
 
     // Test that small changes in migration content produce different checksums
     let migration1 = Arc::new(EmbeddedMigration::new(

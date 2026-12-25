@@ -46,7 +46,7 @@ fn every_case_matches_the_reference_decoders_verdict_and_round_trips() {
         if playback::encode(case) != gif {
             failures.push(format!("{}: encoding is not deterministic", case.name));
         }
-        let digest = switchy_digest::sha256_hex(&gif);
+        let digest = blib_digest::sha256_hex(&gif);
         if recorded.get(case.name) != Some(&digest.as_str()) {
             failures.push(format!(
                 "{}: bytes {digest} were not verified by the reference decoders \

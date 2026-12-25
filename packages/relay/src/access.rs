@@ -5,7 +5,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use switchy_p2p::PeerId;
+use blib_p2p::PeerId;
 
 /// Which endpoints a relay admits.
 ///
@@ -16,8 +16,8 @@ use switchy_p2p::PeerId;
 /// [`Self::Custom`] exists only in code.
 ///
 /// ```rust
-/// use switchy_p2p::SecretKey;
-/// use switchy_relay::Access;
+/// use blib_p2p::SecretKey;
+/// use blib_relay::Access;
 ///
 /// let friend = SecretKey::generate().public();
 /// let only_friends = Access::allow([friend]);
@@ -238,7 +238,7 @@ impl iroh_relay::server::AccessControl for IrohAccess {
         };
         let decision = self.0.decide(&client).await;
         log::debug!(
-            "switchy_relay: {} connection {}: {decision:?}",
+            "blib_relay: {} connection {}: {decision:?}",
             client.peer,
             client.connection
         );

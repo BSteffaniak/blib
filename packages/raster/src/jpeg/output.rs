@@ -247,7 +247,7 @@ fn row(samples: &[i16], stride: usize, r: usize) -> Result<&[i16], String> {
         .ok_or_else(corrupt)
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Ssse3];
     /// Double the width: each output pair weights its nearest input 3:1.
     fn horizontal(input: &[i16], output: &mut [i16]) {
@@ -272,7 +272,7 @@ bmux_cpu_dispatch::dispatch! {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Ssse3];
     /// Double the height: rows above and below `input`, weighting it 3:1.
     fn vertical_filter(
@@ -402,7 +402,7 @@ fn convert(
     Ok(())
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Ssse3];
     /// BT.601 full-range YCbCr to RGB in 14-bit fixed point.
     fn ycbcr_row(planes: &[&[i16]; MAX_COMPONENTS], out: &mut [u8], width: usize) {

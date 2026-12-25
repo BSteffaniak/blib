@@ -2,7 +2,7 @@
 #![cfg(all(feature = "sqlite-sqlx", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     query::identifier,
     schema::{Column, DataType},
@@ -26,7 +26,7 @@ async fn check(table: &str, key: &str, value: &str) {
         .connect("sqlite::memory:")
         .await
         .unwrap();
-    let db = SqliteSqlxDatabase::new(Arc::new(switchy_async::sync::Mutex::new(pool)));
+    let db = SqliteSqlxDatabase::new(Arc::new(blib_async::sync::Mutex::new(pool)));
     db.create_table(table)
         .columns(
             vec![key, value]

@@ -26,9 +26,9 @@
 //! ## Usage
 //!
 //! ```rust,no_run
-//! use switchy_schema::version::VersionTracker;
+//! use blib_schema::version::VersionTracker;
 //!
-//! # async fn example(db: &dyn switchy_database::Database) -> switchy_schema::Result<()> {
+//! # async fn example(db: &dyn blib_database::Database) -> blib_schema::Result<()> {
 //! // Use default table name
 //! let tracker = VersionTracker::new();
 //!
@@ -51,8 +51,8 @@
 
 use crate::{Result, migration::MigrationStatus};
 use chrono::NaiveDateTime;
-use moosicbox_json_utils::{MissingValue, ParseError, ToValueType, database::ToValue};
-use switchy_database::{
+use blib_json::{MissingValue, ParseError, ToValueType, database::ToValue};
+use blib_database::{
     Database, DatabaseValue, Row,
     query::{FilterableQuery, where_eq, where_not_eq},
     schema::{Column, DataType},
@@ -177,7 +177,7 @@ impl VersionTracker {
     async fn upgrade_existing_table(
         &self,
         db: &dyn Database,
-        table: &switchy_database::schema::TableInfo,
+        table: &blib_database::schema::TableInfo,
     ) -> Result<()> {
         let has_id = table.columns.contains_key("id");
         let has_name = table.columns.contains_key("name");
@@ -189,7 +189,7 @@ impl VersionTracker {
         }
 
         let unknown_checksum = DatabaseValue::String(hex::encode([0_u8; 32]));
-        let mut statement = switchy_database::schema::alter_table(&self.table_name);
+        let mut statement = blib_database::schema::alter_table(&self.table_name);
         if !has_id {
             statement = statement.rename_column("name".to_string(), "id".to_string());
         }
@@ -325,7 +325,7 @@ impl VersionTracker {
     ///
     /// * If the table drop operation fails
     pub async fn drop_table(&self, db: &dyn Database) -> Result<()> {
-        use switchy_database::schema::drop_table;
+        use blib_database::schema::drop_table;
 
         drop_table(&self.table_name)
             .if_exists(true)
@@ -732,9 +732,9 @@ mod tests {
     use super::*;
 
     #[cfg(feature = "raw-sql")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_ensure_table_exists_upgrades_legacy_schema() {
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
         db.exec_raw(
@@ -788,9 +788,9 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_ensure_table_exists_completes_partial_legacy_upgrade() {
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
         db.exec_raw(
@@ -834,9 +834,9 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_ensure_table_exists_rejects_unknown_schema() {
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
         db.exec_raw("CREATE TABLE __switchy_migrations(version TEXT NOT NULL)")
@@ -851,10 +851,10 @@ mod tests {
         assert!(matches!(error, crate::MigrationError::Validation(_)));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_remove_migration_record_success() {
         // Create in-memory database
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
 
@@ -893,10 +893,10 @@ mod tests {
         assert!(status_after.is_none());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_remove_migration_record_nonexistent() {
         // Create in-memory database
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
 
@@ -915,10 +915,10 @@ mod tests {
             .expect("Should succeed for non-existent migration (idempotent)");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_get_dirty_migrations_filters_correctly() {
         // Create in-memory database
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
 
@@ -972,10 +972,10 @@ mod tests {
         assert!(!migration_ids.contains(&"completed_migration"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_checksum_validation() {
         // Create in-memory database
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
 
@@ -1031,7 +1031,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_hex_encoding() {
         // Test that 32 bytes always produces 64-character hex string
         let checksum = vec![0u8; 32];
@@ -1062,10 +1062,10 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_migration_record_fields() {
         // Create in-memory database
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
 
@@ -1111,10 +1111,10 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_get_applied_migrations_no_table() {
         // Test graceful handling when migrations table doesn't exist
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
 
@@ -1143,9 +1143,9 @@ mod tests {
         assert_eq!(completed_migrations.len(), 0);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_get_applied_migrations_empty_table() {
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
 
@@ -1178,9 +1178,9 @@ mod tests {
         assert_eq!(completed.len(), 0);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_get_applied_migrations_with_data() {
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
 
@@ -1228,9 +1228,9 @@ mod tests {
         assert_eq!(completed.len(), 3);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_get_applied_migrations_mixed_status() {
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
 
@@ -1301,9 +1301,9 @@ mod tests {
         assert_eq!(failed[0].failure_reason, Some("Test error".to_string()));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_get_applied_migrations_custom_table_name() {
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .expect("Failed to create test database");
 

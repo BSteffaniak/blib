@@ -1,6 +1,6 @@
 //! Small synchronization helpers that work for blocking threads and async tasks alike.
 //!
-//! Everything here uses `switchy_thread::sync`, so under the simulator every wait and
+//! Everything here uses `blib_thread::sync`, so under the simulator every wait and
 //! wake is a deterministic switch point.
 
 use std::{
@@ -10,7 +10,7 @@ use std::{
     task::{Context, Poll, Waker},
 };
 
-use switchy_thread::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use blib_thread::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)

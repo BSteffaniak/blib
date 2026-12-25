@@ -4,7 +4,7 @@
 //! checks), inline and `eval` checks, `base-uri`, `form-action`,
 //! `upgrade-insecure-requests`, and violation reports.
 
-use switchy_url::{HostRef, Origin, Url};
+use blib_url::{HostRef, Origin, Url};
 
 use crate::headers::HeaderList;
 use crate::request::{Destination, Initiator, ParserMetadata, Request};
@@ -1017,7 +1017,7 @@ fn port_part_matches(port: Option<&str>, url: &Url) -> bool {
         return true;
     }
     if url_port.is_none() {
-        let default = switchy_url::default_port(url.scheme());
+        let default = blib_url::default_port(url.scheme());
         if normalized == default {
             return true;
         }
@@ -1046,7 +1046,7 @@ fn path_part_matches(path_a: &str, path_b: &str) -> bool {
         list_a.pop();
     }
     list_a.iter().zip(list_b.iter()).all(|(a, b)| {
-        switchy_url::percent::decode(a.as_bytes()) == switchy_url::percent::decode(b.as_bytes())
+        blib_url::percent::decode(a.as_bytes()) == blib_url::percent::decode(b.as_bytes())
     })
 }
 
@@ -1139,7 +1139,7 @@ fn self_matches(url: &Url, origin: &Origin) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use switchy_url::Url;
+    use blib_url::Url;
 
     use super::{
         CspList, Disposition, InlineType, Policy, PolicySource, SandboxFlags,

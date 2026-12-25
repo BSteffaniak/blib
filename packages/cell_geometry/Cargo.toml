@@ -5,14 +5,14 @@ description = "Shared Unicode terminal cell geometry for bmux"
 edition     = { workspace = true }
 keywords    = ["bmux", "terminal", "grid", "unicode"]
 license     = { workspace = true }
-name        = "bmux_cell_geometry"
+name        = "blib_cell_geometry"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-bmux_unicode_segmentation = { workspace = true }
+blib_unicode_segmentation = { workspace = true }
 
 [features]
 default          = []
-fail-on-warnings = ["bmux_unicode_segmentation/fail-on-warnings"]
+fail-on-warnings = ["blib_unicode_segmentation/fail-on-warnings"]

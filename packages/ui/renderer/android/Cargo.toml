@@ -5,7 +5,7 @@ description = "HyperChad Android host: the native runtime behind Android toolkit
 edition     = { workspace = true }
 keywords    = ["android", "gui", "mobile", "native", "renderer"]
 license     = { workspace = true }
-name        = "hyperchad_renderer_android"
+name        = "blib_ui_android"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.1.0"
@@ -17,14 +17,14 @@ examples = false
 group = "hyperchad"
 
 [package.metadata.cargo-machete]
-# Feature selection only: `remote` enables `hyperchad_router/remote`.
-ignored = ["hyperchad_router"]
+# Feature selection only: `remote` enables `blib_ui_router/remote`.
+ignored = ["blib_ui_router"]
 
 [dependencies]
-hyperchad_platform        = { workspace = true }
-hyperchad_renderer_native = { workspace = true, features = ["app"] }
-hyperchad_router = { workspace = true }
-hyperchad_transformer = { workspace = true, features = ["layout"] }
+blib_ui_platform        = { workspace = true }
+blib_ui_native = { workspace = true, features = ["app"] }
+blib_ui_router = { workspace = true }
+blib_ui_transformer = { workspace = true, features = ["layout"] }
 
 jni   = { workspace = true }
 libc  = { workspace = true }
@@ -39,11 +39,11 @@ default = []
 # Apps whose routes a server answers (`AppRoutes::Remote`): HTTPS verified with
 # Android's own trust store. The app's APK must also carry the verifier's Kotlin
 # half (`org.rustls:rustls-platform-verifier`); see the README.
-remote = ["dep:rustls-platform-verifier", "hyperchad_router/remote"]
+remote = ["dep:rustls-platform-verifier", "blib_ui_router/remote"]
 
 fail-on-warnings = [
-    "hyperchad_platform/fail-on-warnings",
-    "hyperchad_renderer_native/fail-on-warnings",
-    "hyperchad_router/fail-on-warnings",
-    "hyperchad_transformer/fail-on-warnings",
+    "blib_ui_platform/fail-on-warnings",
+    "blib_ui_native/fail-on-warnings",
+    "blib_ui_router/fail-on-warnings",
+    "blib_ui_transformer/fail-on-warnings",
 ]

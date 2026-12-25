@@ -167,9 +167,9 @@ pub mod unsync {
         }
     }
 
-    // And switchy_async's, when the selected backend's are its own (under the simulator, or
-    // the native runtime), so code using switchy_async::io works with these files too.
-    switchy_async::impl_backend_io_for_tokio_newtype!(File);
+    // And blib_async's, when the selected backend's are its own (under the simulator, or
+    // the native runtime), so code using blib_async::io works with these files too.
+    blib_async::impl_backend_io_for_tokio_newtype!(File);
 
     pub use crate::types::{Metadata, Permissions};
 
@@ -457,7 +457,7 @@ pub mod unsync {
     ) -> std::io::Result<()> {
         let from = from.as_ref().to_path_buf();
         let to = to.as_ref().to_path_buf();
-        switchy_async::task::spawn_blocking(move || {
+        blib_async::task::spawn_blocking(move || {
             #[cfg(unix)]
             {
                 crate::native::rename_noreplace(rustix::fs::CWD, &from, rustix::fs::CWD, &to)

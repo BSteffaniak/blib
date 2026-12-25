@@ -5,7 +5,7 @@ description = "Generic log watching, filtering, and optional TUI"
 edition     = { workspace = true }
 keywords    = ["bmux", "log", "tail", "watch"]
 license     = { workspace = true }
-name        = "moosicbox_log_watch"
+name        = "blib_log_watch"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -16,25 +16,25 @@ path              = "src/main.rs"
 required-features = ["cli", "tui"]
 
 [dependencies]
-switchy_regex = { workspace = true }
-switchy_time  = { workspace = true }
+blib_regex = { workspace = true }
+blib_time  = { workspace = true }
 
 bmux_terminal         = { workspace = true, optional = true }
 bmux_tui              = { workspace = true, optional = true }
 bmux_tui_components   = { workspace = true, features = ["pane"], optional = true }
 clap                  = { workspace = true, features = ["derive", "env"], optional = true }
-moosicbox_log_runtime = { workspace = true, optional = true }
+blib_log_runtime = { workspace = true, optional = true }
 serde                 = { workspace = true, features = ["derive", "std"], optional = true }
 serde_json            = { workspace = true, optional = true, features = ["std"] }
 
 [features]
 default = []
 fail-on-warnings = [
-    "moosicbox_log_runtime?/fail-on-warnings",
-    "switchy_regex/fail-on-warnings",
-    "switchy_time/fail-on-warnings",
+    "blib_log_runtime?/fail-on-warnings",
+    "blib_regex/fail-on-warnings",
+    "blib_time/fail-on-warnings",
 ]
 
-cli              = ["dep:clap", "dep:moosicbox_log_runtime"]
+cli              = ["dep:clap", "dep:blib_log_runtime"]
 persistence-json = ["dep:serde", "dep:serde_json"]
 tui              = ["dep:bmux_terminal", "dep:bmux_tui", "dep:bmux_tui_components"]

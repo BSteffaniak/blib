@@ -4,14 +4,14 @@
 
 use std::{io::Write as _, sync::Arc};
 
-use switchy_fs::{
+use blib_fs::{
     simulator::{Filesystem, Personality, set_run_personality, with_filesystem},
     sync::{
         Dir, File, OpenOptions, create_dir, create_dir_all, hard_link, metadata, read_dir_sorted,
         read_to_string, remove_dir_all, remove_file, rename, symlink, write,
     },
 };
-use switchy_simulation::{Context, with_context};
+use blib_sim_context::{Context, with_context};
 
 fn in_namespace<T>(personality: Personality, work: impl FnOnce() -> T) -> T {
     let filesystem = Arc::new(Filesystem::new());
@@ -184,19 +184,19 @@ fn personality_survives_reset_and_crash() {
     let filesystem = Arc::new(Filesystem::new());
     filesystem.set_personality(Personality::Windows);
     filesystem.reset();
-    filesystem.crash(&switchy_fs::simulator::CrashPolicy::process_crash());
+    filesystem.crash(&blib_fs::simulator::CrashPolicy::process_crash());
     assert_eq!(filesystem.personality(), Personality::Windows);
 }
 
 #[test]
 fn case_changing_renames_are_durable_and_crash_atomic() {
-    use switchy_fs::simulator::CrashPolicy;
+    use blib_fs::simulator::CrashPolicy;
     let filesystem = Arc::new(Filesystem::new());
     filesystem.set_personality(Personality::Windows);
     let synced = |work: &dyn Fn()| {
         with_filesystem(&filesystem, || {
             work();
-            switchy_fs::sync::sync_directory("/").unwrap();
+            blib_fs::sync::sync_directory("/").unwrap();
         });
     };
     synced(&|| {

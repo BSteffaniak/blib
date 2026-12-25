@@ -59,9 +59,9 @@ fn primary(c: u32) -> u32 {
 impl Collator {
     #[allow(clippy::many_single_char_names)] // c, n, i, d, m: code point walking.
     fn elements(&self, s: &[u16]) -> Vec<Element> {
-        let nfd = switchy_unicode_normalization::normalize_utf16(
+        let nfd = blib_unicode_normalization::normalize_utf16(
             s,
-            switchy_unicode_normalization::Form::Nfd,
+            blib_unicode_normalization::Form::Nfd,
         );
         let units: &[u16] = &nfd;
         let upper_first = self.case_first == "upper";

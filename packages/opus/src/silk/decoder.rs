@@ -186,9 +186,9 @@ impl CoefficientMemo {
 ///
 /// ```rust,no_run
 /// # #[cfg(feature = "silk")]
-/// # fn example() -> Result<(), moosicbox_opus_native::Error> {
-/// use moosicbox_opus_native::silk::SilkDecoder;
-/// use moosicbox_opus_native::{SampleRate, Channels};
+/// # fn example() -> Result<(), blib_opus::Error> {
+/// use blib_opus::silk::SilkDecoder;
+/// use blib_opus::{SampleRate, Channels};
 ///
 /// let mut decoder = SilkDecoder::new(
 ///     SampleRate::Hz16000,  // Wideband

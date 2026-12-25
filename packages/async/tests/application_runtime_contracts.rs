@@ -3,7 +3,7 @@
 //! Run this target separately with `tokio,macros,sync,time` and
 //! `simulator,macros,sync,time`. These tests do not certify host crash behavior.
 // Tests on a runtime of the backend's own: the injected backend has none (its tests are in
-// `switchy_async_injected_tests`).
+// `blib_async_injected_tests`).
 #![cfg(not(switchy_injected))]
 #![cfg(all(
     feature = "_any_backend",
@@ -26,7 +26,7 @@ fn mpsc_async_send_is_lazy_and_completes_on_first_poll() {
     use std::future::Future as _;
     use std::task::{Context, Poll};
 
-    let (sender, mut receiver) = switchy_async::sync::mpsc::unbounded();
+    let (sender, mut receiver) = blib_async::sync::mpsc::unbounded();
     let waker = std::task::Waker::noop().clone();
     let mut context = Context::from_waker(&waker);
     let abandoned = sender.send_async(1_u8);
@@ -49,7 +49,7 @@ fn mpsc_async_send_observes_receiver_drop_before_first_poll() {
     use std::future::Future as _;
     use std::task::{Context, Poll};
 
-    let (sender, receiver) = switchy_async::sync::mpsc::unbounded();
+    let (sender, receiver) = blib_async::sync::mpsc::unbounded();
     let payload = String::from("undelivered");
     let mut send = std::pin::pin!(sender.send_async(payload));
     drop(receiver);
@@ -58,7 +58,7 @@ fn mpsc_async_send_observes_receiver_drop_before_first_poll() {
     let Poll::Ready(Err(error)) = send.as_mut().poll(&mut context) else {
         panic!("closed unbounded send must fail on its first poll");
     };
-    let switchy_async::sync::mpsc::SendError::Disconnected(payload) = error;
+    let blib_async::sync::mpsc::SendError::Disconnected(payload) = error;
     assert_eq!(payload, "undelivered");
 }
 
@@ -72,8 +72,8 @@ fn mpmc_unpolled_send_is_lazy_and_releases_payload() {
         (Some(2), true),
     ] {
         let (sender, receiver) = capacity.map_or_else(
-            switchy_async::sync::mpmc::unbounded,
-            switchy_async::sync::mpmc::bounded,
+            blib_async::sync::mpmc::unbounded,
+            blib_async::sync::mpmc::bounded,
         );
         let queued = Arc::new(String::from("queued"));
         // Cover empty, full, partially filled and unbounded queues.
@@ -105,7 +105,7 @@ fn mpmc_full_queue_send_yields_and_resumes_after_receive() {
     use std::future::Future as _;
     use std::task::{Context, Poll};
 
-    let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
+    let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
     sender.try_send(Arc::new(1_u8)).unwrap();
     let signal = Arc::new(WakeSignal(AtomicBool::new(false)));
     let weak_signal = Arc::downgrade(&signal);
@@ -150,7 +150,7 @@ fn mpmc_full_queue_send_yields_and_resumes_after_receive() {
 fn mpmc_cancelled_full_queue_send_releases_payload_without_delivery() {
     use std::future::Future as _;
 
-    let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
+    let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
     sender.try_send(Arc::new(1_u8)).unwrap();
     let payload = Arc::new(2_u8);
     let weak = Arc::downgrade(&payload);
@@ -183,7 +183,7 @@ fn mpmc_cancelled_full_queue_send_releases_payload_without_delivery() {
 fn mpmc_cancelled_send_after_capacity_release_preserves_single_ownership() {
     use std::future::Future as _;
 
-    let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
+    let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
     sender.try_send(Arc::new(1_u8)).unwrap();
     let payload = Arc::new(2_u8);
     let payload_probe = Arc::downgrade(&payload);
@@ -219,7 +219,7 @@ fn mpmc_cancelled_send_after_capacity_release_preserves_single_ownership() {
 fn mpmc_cancelled_disconnected_send_releases_payload_and_task_state() {
     use std::future::Future as _;
 
-    let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
+    let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
     sender.try_send(Arc::new(1_u8)).unwrap();
     let payload = Arc::new(2_u8);
     let payload_probe = Arc::downgrade(&payload);
@@ -247,7 +247,7 @@ fn mpmc_pending_send_returns_payload_after_last_receiver_drops() {
     use std::future::Future as _;
     use std::task::Poll;
 
-    let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
+    let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
     sender.try_send(Arc::new(String::from("buffered"))).unwrap();
     let signal = Arc::new(WakeSignal(AtomicBool::new(false)));
     let weak_signal = Arc::downgrade(&signal);
@@ -287,7 +287,7 @@ fn mpmc_cancelled_sender_does_not_block_competing_send() {
     use std::task::Poll;
 
     for cancel_first in [false, true] {
-        let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
+        let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
         sender.try_send(0_u8).unwrap();
         let other_sender = sender.clone();
         let first_signal = Arc::new(WakeSignal(AtomicBool::new(false)));
@@ -330,7 +330,7 @@ fn mpmc_cancellation_after_drain_preserves_survivor_progress() {
     use std::task::{Context, Poll, Waker};
 
     for cancel_first in [false, true] {
-        let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
+        let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
         sender.try_send(0_u8).unwrap();
         let other_sender = sender.clone();
         let signal = Arc::new(WakeSignal(AtomicBool::new(false)));
@@ -357,7 +357,7 @@ fn mpmc_cancellation_after_drain_preserves_survivor_progress() {
         for _ in 0..2 {
             match receiver.try_recv() {
                 Ok(value) => delivered.push(value),
-                Err(switchy_async::sync::mpmc::TryRecvError::Empty) => break,
+                Err(blib_async::sync::mpmc::TryRecvError::Empty) => break,
                 Err(error) => panic!("unexpected receive error: {error:?}"),
             }
         }
@@ -393,7 +393,7 @@ fn mpmc_cancelled_receive_does_not_consume_later_delivery() {
         (true, false, true),
         (true, true, true),
     ] {
-        let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
+        let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
         let other_receiver = receiver.clone();
         let cancelled_signal = Arc::new(WakeSignal(AtomicBool::new(false)));
         let live_signal = Arc::new(WakeSignal(AtomicBool::new(false)));
@@ -449,7 +449,7 @@ fn mpmc_cancelled_receive_does_not_consume_later_delivery() {
 fn mpmc_receivers_drain_closed_queue_before_stable_eof() {
     use std::task::{Context, Poll};
 
-    let (sender, first) = switchy_async::sync::mpmc::bounded(2);
+    let (sender, first) = blib_async::sync::mpmc::bounded(2);
     let second = first.clone();
     sender.try_send(1_u8).unwrap();
     sender.try_send(2).unwrap();
@@ -470,7 +470,7 @@ fn mpmc_receivers_drain_closed_queue_before_stable_eof() {
 fn mpmc_final_sender_drop_wakes_each_pending_receiver() {
     use std::task::{Context, Poll, Waker};
 
-    let (sender, first) = switchy_async::sync::mpmc::bounded::<u8>(1);
+    let (sender, first) = blib_async::sync::mpmc::bounded::<u8>(1);
     let other_sender = sender.clone();
     let second = first.clone();
     let first_signal = Arc::new(WakeSignal(AtomicBool::new(false)));
@@ -495,7 +495,7 @@ fn mpmc_final_sender_drop_wakes_each_pending_receiver() {
 
 #[test]
 fn mpsc_drains_buffer_before_reporting_closed() {
-    let (sender, mut receiver) = switchy_async::sync::mpsc::unbounded();
+    let (sender, mut receiver) = blib_async::sync::mpsc::unbounded();
     sender.send(1).expect("open receiver");
     sender.send(2).expect("open receiver");
     drop(sender);
@@ -511,7 +511,7 @@ fn mpsc_drains_buffer_before_reporting_closed() {
 
 #[test]
 fn mpsc_rejects_send_after_receiver_drop() {
-    let (sender, receiver) = switchy_async::sync::mpsc::unbounded::<u8>();
+    let (sender, receiver) = blib_async::sync::mpsc::unbounded::<u8>();
     drop(receiver);
     assert!(sender.send(1).is_err());
 }
@@ -528,7 +528,7 @@ impl std::task::Wake for WakeSignal {
 fn mpsc_pending_receiver_wakes_on_send_and_final_sender_drop() {
     use std::task::{Context, Poll, Waker};
 
-    let (sender, mut receiver) = switchy_async::sync::mpsc::unbounded();
+    let (sender, mut receiver) = blib_async::sync::mpsc::unbounded();
     let other_sender = sender.clone();
     let signal = Arc::new(WakeSignal(AtomicBool::new(false)));
     let waker = Waker::from(signal.clone());
@@ -552,7 +552,7 @@ fn mpsc_pending_receiver_wakes_on_send_and_final_sender_drop() {
 fn mpsc_accepts_borrowed_payload_and_remains_send_sync() {
     fn send_sync<T: Send + Sync>(_: &T) {}
     let text = String::from("borrowed");
-    let (sender, mut receiver) = switchy_async::sync::mpsc::unbounded();
+    let (sender, mut receiver) = blib_async::sync::mpsc::unbounded();
     send_sync(&sender);
     send_sync(&receiver);
     sender.send(text.as_str()).expect("borrowed payload");
@@ -564,7 +564,7 @@ fn mpsc_accepts_borrowed_payload_and_remains_send_sync() {
 fn mpmc_rendezvous_wakes_each_registered_receiver() {
     use std::future::Future as _;
     use std::task::{Context, Poll, Waker};
-    let (sender, receiver) = switchy_async::sync::mpmc::bounded(0);
+    let (sender, receiver) = blib_async::sync::mpmc::bounded(0);
     let other = receiver.clone();
     let first = Arc::new(WakeSignal(AtomicBool::new(false)));
     let second = Arc::new(WakeSignal(AtomicBool::new(false)));
@@ -593,11 +593,11 @@ fn mpmc_rendezvous_wakes_each_registered_receiver() {
 fn mpmc_bounded_backpressure_resumes_after_drain() {
     use std::future::Future as _;
     use std::task::{Context, Poll, Waker};
-    let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
+    let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
     sender.try_send(1).unwrap();
     assert!(matches!(
         sender.try_send(2),
-        Err(switchy_async::sync::mpmc::TrySendError::Full(2))
+        Err(blib_async::sync::mpmc::TrySendError::Full(2))
     ));
     let signal = Arc::new(WakeSignal(AtomicBool::new(false)));
     let waker = Waker::from(signal.clone());
@@ -620,7 +620,7 @@ fn mpmc_cancelled_pending_send_does_not_deliver() {
     use std::future::Future as _;
     use std::task::Context;
     for capacity in [0, 1] {
-        let (sender, receiver) = switchy_async::sync::mpmc::bounded(capacity);
+        let (sender, receiver) = blib_async::sync::mpmc::bounded(capacity);
         if capacity == 1 {
             sender.try_send(1).unwrap();
         }
@@ -649,7 +649,7 @@ fn mpmc_cancelled_pending_send_does_not_deliver() {
 fn mpmc_mixed_receive_apis_do_not_reserve_values_for_pollers() {
     use std::future::Future as _;
     use std::task::{Context, Poll};
-    let (sender, receiver) = switchy_async::sync::mpmc::unbounded();
+    let (sender, receiver) = blib_async::sync::mpmc::unbounded();
     let other = receiver.clone();
     let waker = std::task::Waker::noop().clone();
     let mut context = Context::from_waker(&waker);
@@ -677,7 +677,7 @@ fn mpmc_blocking_rendezvous_notifies_pending_poller() {
             let _ = self.0.send(());
         }
     }
-    let (sender, receiver) = switchy_async::sync::mpmc::bounded(0);
+    let (sender, receiver) = blib_async::sync::mpmc::bounded(0);
     let (notification, notified) = std::sync::mpsc::channel();
     let waker = Waker::from(Arc::new(Notify(notification)));
     let mut context = Context::from_waker(&waker);
@@ -698,7 +698,7 @@ fn mpmc_blocking_rendezvous_notifies_pending_poller() {
 fn mpmc_waker_can_reenter_receiver_clone_registration() {
     use std::task::{Context, Poll, Waker};
     struct Reenter {
-        receiver: switchy_async::sync::mpmc::Receiver<u8>,
+        receiver: blib_async::sync::mpmc::Receiver<u8>,
         called: AtomicBool,
     }
     impl std::task::Wake for Reenter {
@@ -708,7 +708,7 @@ fn mpmc_waker_can_reenter_receiver_clone_registration() {
             self.called.store(true, Ordering::SeqCst);
         }
     }
-    let (sender, receiver) = switchy_async::sync::mpmc::unbounded();
+    let (sender, receiver) = blib_async::sync::mpmc::unbounded();
     let callback = Arc::new(Reenter {
         receiver: receiver.clone(),
         called: AtomicBool::new(false),
@@ -725,7 +725,7 @@ fn mpmc_waker_can_reenter_receiver_clone_registration() {
 #[test]
 fn mpmc_ready_poll_releases_task_waker() {
     use std::task::{Context, Poll, Waker};
-    let (sender, receiver) = switchy_async::sync::mpmc::unbounded();
+    let (sender, receiver) = blib_async::sync::mpmc::unbounded();
     sender.try_send(1).unwrap();
     let signal = Arc::new(WakeSignal(AtomicBool::new(false)));
     let weak = Arc::downgrade(&signal);
@@ -753,7 +753,7 @@ fn mpmc_receiver_drop_wakes_pending_sender_and_returns_payload() {
     use std::future::Future as _;
     use std::task::{Context, Poll, Waker};
     for capacity in [0, 1] {
-        let (sender, receiver) = switchy_async::sync::mpmc::bounded(capacity);
+        let (sender, receiver) = blib_async::sync::mpmc::bounded(capacity);
         if capacity == 1 {
             sender.try_send(1).unwrap();
         }
@@ -775,7 +775,7 @@ fn mpmc_receiver_drop_wakes_pending_sender_and_returns_payload() {
 #[test]
 fn mpsc_repoll_replaces_previous_task_waker() {
     use std::task::{Context, Poll, Waker};
-    let (sender, mut receiver) = switchy_async::sync::mpsc::unbounded();
+    let (sender, mut receiver) = blib_async::sync::mpsc::unbounded();
     let first = Arc::new(WakeSignal(AtomicBool::new(false)));
     let second = Arc::new(WakeSignal(AtomicBool::new(false)));
     let first_waker = Waker::from(first.clone());
@@ -797,7 +797,7 @@ fn mpsc_repoll_replaces_previous_task_waker() {
 #[test]
 fn mpsc_dropped_pending_receiver_releases_task_waker() {
     use std::task::{Context, Poll, Waker};
-    let (sender, mut receiver) = switchy_async::sync::mpsc::unbounded::<u8>();
+    let (sender, mut receiver) = blib_async::sync::mpsc::unbounded::<u8>();
     let signal = Arc::new(WakeSignal(AtomicBool::new(false)));
     let weak = Arc::downgrade(&signal);
     let waker = Waker::from(signal);
@@ -827,7 +827,7 @@ fn mpmc_send_and_close_racing_registration_do_not_lose_wakeup() {
     // completed notification before the wake assertion, without sleeping.
     for deliver in [false, true] {
         for _ in 0..128 {
-            let (sender, receiver) = switchy_async::sync::mpmc::unbounded();
+            let (sender, receiver) = blib_async::sync::mpmc::unbounded();
             let barrier = Arc::new(std::sync::Barrier::new(2));
             let other = barrier.clone();
             let thread = std::thread::spawn(move || {
@@ -867,33 +867,33 @@ fn mpmc_send_and_close_racing_registration_do_not_lose_wakeup() {
 #[cfg(all(feature = "tokio", feature = "simulator"))]
 #[test]
 fn additive_backend_features_select_simulator_runtime() {
-    fn is_simulator(_: &switchy_async::simulator::runtime::Runtime) {}
-    let runtime = switchy_async::Builder::new().build().unwrap();
+    fn is_simulator(_: &blib_async::simulator::runtime::Runtime) {}
+    let runtime = blib_async::Builder::new().build().unwrap();
     is_simulator(&runtime);
     runtime.wait().unwrap();
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn zero_interval_period_is_rejected() {
-    assert!(std::panic::catch_unwind(|| switchy_async::time::interval(Duration::ZERO)).is_err());
+    assert!(std::panic::catch_unwind(|| blib_async::time::interval(Duration::ZERO)).is_err());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn interval_missed_ticks_retain_scheduled_deadlines() {
     #[cfg(feature = "simulator")]
-    let period = Duration::from_millis(switchy_time::simulator::step_multiplier());
+    let period = Duration::from_millis(blib_time::simulator::step_multiplier());
     #[cfg(not(feature = "simulator"))]
     let period = Duration::from_millis(10);
     assert!(!period.is_zero());
-    let mut interval = switchy_async::time::interval(period);
+    let mut interval = blib_async::time::interval(period);
     let first = interval.tick().await;
 
     #[cfg(feature = "simulator")]
-    let original_step = switchy_time::simulator::current_step();
+    let original_step = blib_time::simulator::current_step();
     #[cfg(feature = "simulator")]
-    let _ = switchy_time::simulator::set_step(original_step + 3);
+    let _ = blib_time::simulator::set_step(original_step + 3);
     #[cfg(not(feature = "simulator"))]
-    switchy_async::time::sleep(period * 3).await;
+    blib_async::time::sleep(period * 3).await;
 
     // Poll explicitly: missing catch-up must fail rather than hang the simulator.
     let waker = std::task::Waker::noop().clone();
@@ -905,15 +905,15 @@ async fn interval_missed_ticks_retain_scheduled_deadlines() {
         );
     }
     #[cfg(feature = "simulator")]
-    let _ = switchy_time::simulator::set_step(original_step);
+    let _ = blib_time::simulator::set_step(original_step);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn interval_reset_discards_immediately_due_tick() {
     use std::future::Future as _;
 
     // A long period keeps this pending without relying on tight host timing.
-    let mut interval = switchy_async::time::interval(Duration::from_hours(24));
+    let mut interval = blib_async::time::interval(Duration::from_hours(24));
     interval.reset();
     let waker = std::task::Waker::noop().clone();
     let mut context = std::task::Context::from_waker(&waker);
@@ -933,7 +933,7 @@ impl Drop for DropSignal {
     }
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn timeout_drops_pending_work() {
     let dropped = Arc::new(AtomicBool::new(false));
     let signal = DropSignal(dropped.clone());
@@ -941,7 +941,7 @@ async fn timeout_drops_pending_work() {
         let _signal = signal;
         std::future::pending::<()>().await;
     };
-    let timeout = switchy_async::time::timeout(Duration::from_millis(2), work);
+    let timeout = blib_async::time::timeout(Duration::from_millis(2), work);
     #[cfg(not(feature = "simulator"))]
     assert!(timeout.await.is_err());
     #[cfg(feature = "simulator")]
@@ -955,14 +955,14 @@ async fn timeout_drops_pending_work() {
         let waker = std::task::Waker::noop().clone();
         let mut context = Context::from_waker(&waker);
         assert!(timeout.as_mut().poll(&mut context).is_pending());
-        let step = switchy_time::simulator::current_step();
-        let _ = switchy_time::simulator::set_step(step + 10);
+        let step = blib_time::simulator::current_step();
+        let _ = blib_time::simulator::set_step(step + 10);
         assert!(matches!(
             timeout.as_mut().poll(&mut context),
             Poll::Ready(Err(_))
         ));
         drop(timeout);
-        let _ = switchy_time::simulator::set_step(step);
+        let _ = blib_time::simulator::set_step(step);
     }
     assert!(
         dropped.load(Ordering::SeqCst),
@@ -970,7 +970,7 @@ async fn timeout_drops_pending_work() {
     );
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn timeout_prefers_ready_work_when_deadline_is_also_elapsed() {
     use std::future::Future as _;
     use std::task::Poll;
@@ -985,21 +985,21 @@ async fn timeout_prefers_ready_work_when_deadline_is_also_elapsed() {
         }
     });
     #[cfg(feature = "simulator")]
-    let duration = Duration::from_millis(switchy_time::simulator::step_multiplier());
+    let duration = Duration::from_millis(blib_time::simulator::step_multiplier());
     #[cfg(not(feature = "simulator"))]
     let duration = Duration::from_millis(10);
     assert!(!duration.is_zero());
-    let mut timeout = Box::pin(switchy_async::time::timeout(duration, work));
+    let mut timeout = Box::pin(blib_async::time::timeout(duration, work));
     let waker = std::task::Waker::noop().clone();
     let mut context = std::task::Context::from_waker(&waker);
     assert!(timeout.as_mut().poll(&mut context).is_pending());
 
     #[cfg(feature = "simulator")]
-    let original_step = switchy_time::simulator::current_step();
+    let original_step = blib_time::simulator::current_step();
     #[cfg(feature = "simulator")]
-    let _ = switchy_time::simulator::set_step(original_step + 2);
+    let _ = blib_time::simulator::set_step(original_step + 2);
     #[cfg(not(feature = "simulator"))]
-    switchy_async::time::sleep(duration * 2).await;
+    blib_async::time::sleep(duration * 2).await;
 
     // Do not poll the timeout between deadline expiry and making work ready.
     ready.store(true, Ordering::SeqCst);
@@ -1009,20 +1009,20 @@ async fn timeout_prefers_ready_work_when_deadline_is_also_elapsed() {
     ));
     drop(timeout);
     #[cfg(feature = "simulator")]
-    let _ = switchy_time::simulator::set_step(original_step);
+    let _ = blib_time::simulator::set_step(original_step);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn zero_timeout_allows_immediately_ready_work() {
     assert_eq!(
-        switchy_async::time::timeout(Duration::ZERO, async { 17 })
+        blib_async::time::timeout(Duration::ZERO, async { 17 })
             .await
             .unwrap(),
         17
     );
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn zero_timeout_releases_pending_work() {
     let dropped = Arc::new(AtomicBool::new(false));
     let signal = DropSignal(dropped.clone());
@@ -1031,24 +1031,24 @@ async fn zero_timeout_releases_pending_work() {
         std::future::pending::<()>().await;
     };
     assert!(
-        switchy_async::time::timeout(Duration::ZERO, work)
+        blib_async::time::timeout(Duration::ZERO, work)
             .await
             .is_err()
     );
     assert!(dropped.load(Ordering::SeqCst));
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn ready_work_completes_before_deadline() {
-    let result = switchy_async::time::timeout(Duration::from_secs(1), async { 42 }).await;
+    let result = blib_async::time::timeout(Duration::from_secs(1), async { 42 }).await;
     assert_eq!(result.expect("ready work completes"), 42);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn bounded_mpmc_tasks_make_progress_under_backpressure() {
-    let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
-    let (started, start) = switchy_async::sync::oneshot::channel();
-    let producer = switchy_async::task::spawn(async move {
+    let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
+    let (started, start) = blib_async::sync::oneshot::channel();
+    let producer = blib_async::task::spawn(async move {
         sender.send_async(0_u8).await.unwrap();
         started.send(()).unwrap();
         for value in 1..16 {
@@ -1057,23 +1057,23 @@ async fn bounded_mpmc_tasks_make_progress_under_backpressure() {
     });
     start.await.unwrap();
     // Give the producer an opportunity to encounter the full queue before drain.
-    switchy_async::task::yield_now().await;
+    blib_async::task::yield_now().await;
     for expected in 0..16 {
         assert_eq!(receiver.recv_async().await.unwrap(), expected);
-        switchy_async::task::yield_now().await;
+        blib_async::task::yield_now().await;
     }
     producer.await.unwrap();
     assert!(receiver.recv_async().await.is_err());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn spawned_work_delivers_once_and_releases_owned_state() {
     let dropped = Arc::new(AtomicBool::new(false));
     let signal = DropSignal(dropped.clone());
-    let (sender, receiver) = switchy_async::sync::oneshot::channel();
-    let handle = switchy_async::task::spawn(async move {
+    let (sender, receiver) = blib_async::sync::oneshot::channel();
+    let handle = blib_async::task::spawn(async move {
         let _signal = signal;
-        switchy_async::task::yield_now().await;
+        blib_async::task::yield_now().await;
         sender.send(42).expect("receiver remains alive");
     });
     assert_eq!(receiver.await.expect("delivery"), 42);
@@ -1081,12 +1081,12 @@ async fn spawned_work_delivers_once_and_releases_owned_state() {
     assert!(dropped.load(Ordering::SeqCst));
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn abort_releases_pending_task_and_join_returns_error() {
     let dropped = Arc::new(AtomicBool::new(false));
     let signal = DropSignal(dropped.clone());
-    let (started, receiver) = switchy_async::sync::oneshot::channel();
-    let handle = switchy_async::task::spawn(async move {
+    let (started, receiver) = blib_async::sync::oneshot::channel();
+    let handle = blib_async::task::spawn(async move {
         let _signal = signal;
         started.send(()).expect("start observer");
         std::future::pending::<()>().await;
@@ -1098,17 +1098,17 @@ async fn abort_releases_pending_task_and_join_returns_error() {
     assert!(dropped.load(Ordering::SeqCst));
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn abort_blocked_sender_releases_payload_without_delivery() {
     use std::future::Future as _;
 
-    let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
+    let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
     sender.try_send(Arc::new(1_u8)).unwrap();
     let payload = Arc::new(2_u8);
     let payload_probe = Arc::downgrade(&payload);
     let producer = sender.clone();
-    let (started, observed) = switchy_async::sync::oneshot::channel();
-    let handle = switchy_async::task::spawn(async move {
+    let (started, observed) = blib_async::sync::oneshot::channel();
+    let handle = blib_async::task::spawn(async move {
         let mut send = Box::pin(producer.send_async(payload));
         let mut started = Some(started);
         std::future::poll_fn(|cx| {
@@ -1133,16 +1133,16 @@ async fn abort_blocked_sender_releases_payload_without_delivery() {
     assert!(receiver.try_recv().is_err());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn timeout_blocked_sender_releases_payload_without_delivery() {
     use std::future::Future as _;
 
-    let (sender, receiver) = switchy_async::sync::mpmc::bounded(1);
+    let (sender, receiver) = blib_async::sync::mpmc::bounded(1);
     sender.try_send(Arc::new(1_u8)).unwrap();
     let payload = Arc::new(2_u8);
     let payload_probe = Arc::downgrade(&payload);
     let mut polled = false;
-    let timeout = switchy_async::time::timeout(Duration::from_millis(10), async {
+    let timeout = blib_async::time::timeout(Duration::from_millis(10), async {
         let mut send = Box::pin(sender.send_async(payload));
         std::future::poll_fn(|cx| {
             polled = true;
@@ -1161,11 +1161,11 @@ async fn timeout_blocked_sender_releases_payload_without_delivery() {
         let mut context = std::task::Context::from_waker(&waker);
         assert!(timeout.as_mut().poll(&mut context).is_pending());
         // The harness owns clock advancement; the bare runtime does not.
-        let step = switchy_time::simulator::current_step();
-        let _ = switchy_time::simulator::set_step(step + 100);
+        let step = blib_time::simulator::current_step();
+        let _ = blib_time::simulator::set_step(step + 100);
         let result = timeout.as_mut().poll(&mut context);
         drop(timeout);
-        let _ = switchy_time::simulator::set_step(step);
+        let _ = blib_time::simulator::set_step(step);
         let std::task::Poll::Ready(result) = result else {
             panic!("blocked send deadline must complete after clock advancement");
         };
@@ -1181,46 +1181,46 @@ async fn timeout_blocked_sender_releases_payload_without_delivery() {
     assert!(receiver.try_recv().is_err());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn abort_preserves_completed_result() {
-    let handle = switchy_async::task::spawn(async { 42 });
+    let handle = blib_async::task::spawn(async { 42 });
     // Simulator caches the received result when checking completion.
     #[cfg(feature = "simulator")]
     let handle = handle;
     while !handle.is_finished() {
-        switchy_async::task::yield_now().await;
+        blib_async::task::yield_now().await;
     }
     handle.abort();
     assert_eq!(handle.await.expect("completed result"), 42);
 }
 
 #[cfg(feature = "simulator")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn local_task_can_spawn_and_join_another_local_task() {
     let value = std::rc::Rc::new(42);
-    let parent = switchy_async::task::spawn_local(async move {
-        let child = switchy_async::task::spawn_local(async move { *value });
+    let parent = blib_async::task::spawn_local(async move {
+        let child = blib_async::task::spawn_local(async move { *value });
         child.await.expect("nested child joins")
     });
     assert_eq!(parent.await.expect("parent joins"), 42);
 }
 
 #[cfg(feature = "simulator")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn cancelled_local_task_destructor_can_spawn_local_work() {
-    struct SpawnOnDrop(Option<switchy_async::sync::oneshot::Sender<()>>);
+    struct SpawnOnDrop(Option<blib_async::sync::oneshot::Sender<()>>);
     impl Drop for SpawnOnDrop {
         fn drop(&mut self) {
             let sender = self.0.take().expect("drop once");
-            drop(switchy_async::task::spawn_local(async move {
+            drop(blib_async::task::spawn_local(async move {
                 let _ = sender.send(());
             }));
         }
     }
-    let (sender, receiver) = switchy_async::sync::oneshot::channel();
+    let (sender, receiver) = blib_async::sync::oneshot::channel();
     let cleanup = SpawnOnDrop(Some(sender));
-    let (started, observed) = switchy_async::sync::oneshot::channel();
-    let handle = switchy_async::task::spawn_local(async move {
+    let (started, observed) = blib_async::sync::oneshot::channel();
+    let handle = blib_async::task::spawn_local(async move {
         let _cleanup = cleanup;
         started.send(()).expect("observer");
         std::future::pending::<()>().await;
@@ -1232,12 +1232,12 @@ async fn cancelled_local_task_destructor_can_spawn_local_work() {
 }
 
 #[cfg(feature = "simulator")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn abort_local_task_releases_non_send_state() {
     let owned = std::rc::Rc::new(());
     let weak = std::rc::Rc::downgrade(&owned);
-    let (started, receiver) = switchy_async::sync::oneshot::channel();
-    let handle = switchy_async::task::spawn_local(async move {
+    let (started, receiver) = blib_async::sync::oneshot::channel();
+    let handle = blib_async::task::spawn_local(async move {
         started.send(()).expect("start observer");
         std::future::pending::<()>().await;
         drop(owned);
@@ -1248,22 +1248,22 @@ async fn abort_local_task_releases_non_send_state() {
     assert!(weak.upgrade().is_none());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn dropping_join_handle_does_not_cancel_task() {
-    let (sender, receiver) = switchy_async::sync::oneshot::channel();
-    let handle = switchy_async::task::spawn(async move {
-        switchy_async::task::yield_now().await;
+    let (sender, receiver) = blib_async::sync::oneshot::channel();
+    let handle = blib_async::task::spawn(async move {
+        blib_async::task::yield_now().await;
         sender.send(42).expect("receiver alive");
     });
     drop(handle);
     assert_eq!(receiver.await.expect("detached task completes"), 42);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn dropping_sender_wakes_receiver_with_closed_result() {
-    let (sender, receiver) = switchy_async::sync::oneshot::channel::<()>();
-    let handle = switchy_async::task::spawn(async move {
-        switchy_async::task::yield_now().await;
+    let (sender, receiver) = blib_async::sync::oneshot::channel::<()>();
+    let handle = blib_async::task::spawn(async move {
+        blib_async::task::yield_now().await;
         drop(sender);
     });
     assert!(receiver.await.is_err());
@@ -1272,16 +1272,16 @@ async fn dropping_sender_wakes_receiver_with_closed_result() {
 
 #[test]
 fn blocking_work_can_use_the_runtime_it_was_started_from() {
-    let runtime = switchy_async::runtime::Builder::new().build().unwrap();
+    let runtime = blib_async::runtime::Builder::new().build().unwrap();
     let (spawned, blocked_on) = runtime.block_on(async {
-        switchy_async::task::spawn_blocking(|| {
-            let spawned = switchy_async::task::spawn(async {
-                switchy_async::task::yield_now().await;
+        blib_async::task::spawn_blocking(|| {
+            let spawned = blib_async::task::spawn(async {
+                blib_async::task::yield_now().await;
                 1
             });
-            let runtime = switchy_async::runtime::Handle::try_current().expect("a runtime");
+            let runtime = blib_async::runtime::Handle::try_current().expect("a runtime");
             let blocked_on = runtime.block_on(async {
-                switchy_async::task::yield_now().await;
+                blib_async::task::yield_now().await;
                 2
             });
             (spawned, blocked_on)

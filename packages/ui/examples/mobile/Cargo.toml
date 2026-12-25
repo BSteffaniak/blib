@@ -3,13 +3,13 @@ description = "A HyperChad app shown with native Android and iOS views"
 edition     = { workspace = true }
 keywords    = ["android", "example", "hyperchad", "ios", "mobile"]
 license     = { workspace = true }
-name        = "hyperchad_mobile_example"
+name        = "blib_ui_mobile_example"
 publish     = false
 repository  = { workspace = true }
 version     = { workspace = true }
 
 # The app as `hyperchad-app` builds it, with any toolkit:
-# `cargo run -p hyperchad_app_cli -- run -p hyperchad_mobile_example --toolkit android-egui`.
+# `cargo run -p blib_ui_app_cli -- run -p blib_ui_mobile_example --toolkit android-egui`.
 [package.metadata.hyperchad.app]
 id          = "com.hyperchad.example"
 name        = "HyperChad"
@@ -27,7 +27,7 @@ tests = false
 crate-type = ["cdylib", "rlib", "staticlib"]
 
 [dependencies]
-hyperchad = { workspace = true, features = [
+blib_ui = { workspace = true, features = [
     "actions",
     "color",
     "renderer",
@@ -36,38 +36,38 @@ hyperchad = { workspace = true, features = [
     "transformer",
 ] }
 # The egui build's async runtime.
-switchy = { workspace = true, optional = true, features = [
+blib = { workspace = true, optional = true, features = [
     "async-rt-multi-thread",
     "async-tokio",
 ] }
 
 [target.'cfg(target_os = "android")'.dependencies]
-hyperchad_renderer_android = { workspace = true }
+blib_ui_android = { workspace = true }
 # The C interface the Flutter toolkit loads (the `flutter` feature).
-hyperchad_renderer_native = { workspace = true, optional = true, features = ["ffi"] }
+blib_ui_native = { workspace = true, optional = true, features = ["ffi"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
-hyperchad_renderer_ios = { workspace = true }
+blib_ui_ios = { workspace = true }
 
 [features]
 # On Android, draw the app with the egui renderer in a `GameActivity` (the
 # `example-egui` Gradle module) instead of exporting it to the native-view
 # toolkits.
 egui = [
-    "dep:switchy",
-    "hyperchad/app",
-    "hyperchad/renderer-egui",
-    "hyperchad/renderer-egui-android",
+    "dep:blib",
+    "blib_ui/app",
+    "blib_ui/renderer-egui",
+    "blib_ui/renderer-egui-android",
 ]
 
 # On Android, export the app to the Flutter toolkit (the C interface, as on
 # iOS) instead of the native-view toolkits; its pages name Flutter.
-flutter = ["dep:hyperchad_renderer_native"]
+flutter = ["dep:blib_ui_native"]
 
 fail-on-warnings = [
-    "hyperchad/fail-on-warnings",
-    "hyperchad_renderer_android/fail-on-warnings",
-    "hyperchad_renderer_ios/fail-on-warnings",
-    "hyperchad_renderer_native?/fail-on-warnings",
-    "switchy?/fail-on-warnings",
+    "blib_ui/fail-on-warnings",
+    "blib_ui_android/fail-on-warnings",
+    "blib_ui_ios/fail-on-warnings",
+    "blib_ui_native?/fail-on-warnings",
+    "blib?/fail-on-warnings",
 ]

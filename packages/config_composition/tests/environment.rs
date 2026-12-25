@@ -1,4 +1,4 @@
-use bmux_config_composition::{
+use blib_config_composition::{
     ErrorKind, ExplicitMode, Layer, Limits, LoadContext, Loader, PathSegment, Requirement,
     TomlCodec,
 };
@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 #[test]
 fn environment_documents_are_ordered_captured_and_attributed() {
-    let root = switchy_fs::standard::temp_dir::tempdir().unwrap();
+    let root = blib_fs::standard::temp_dir::tempdir().unwrap();
     std::fs::write(root.path().join("overlay"), "answer=2\nkeep=true").unwrap();
     let context = LoadContext::new(
         root.path().to_owned(),
@@ -36,7 +36,7 @@ fn environment_documents_are_ordered_captured_and_attributed() {
     let captured = loader.capture(&context).unwrap();
     std::fs::remove_file(root.path().join("overlay")).unwrap();
     let resolved = captured.resolve(&TomlCodec).unwrap();
-    let output: bmux_toml::Value = resolved.decode().unwrap();
+    let output: blib_toml::Value = resolved.decode().unwrap();
     assert_eq!(output["answer"].as_integer(), Some(4));
     assert_eq!(output["keep"].as_bool(), Some(true));
     let origin = resolved.document.provenance[&vec![PathSegment::Key("answer".into())]];
@@ -46,7 +46,7 @@ fn environment_documents_are_ordered_captured_and_attributed() {
 
 #[test]
 fn absent_and_empty_environment_text_are_distinct_sources() {
-    let root = switchy_fs::standard::temp_dir::tempdir().unwrap();
+    let root = blib_fs::standard::temp_dir::tempdir().unwrap();
     let loader = Loader::builder()
         .layer(
             "env",
@@ -70,7 +70,7 @@ fn absent_and_empty_environment_text_are_distinct_sources() {
 
 #[test]
 fn exclusive_file_excludes_ambient_environment_documents() {
-    let root = switchy_fs::standard::temp_dir::tempdir().unwrap();
+    let root = blib_fs::standard::temp_dir::tempdir().unwrap();
     std::fs::write(root.path().join("only"), "answer=7").unwrap();
     let context = LoadContext::new(
         root.path().to_owned(),
@@ -105,14 +105,14 @@ fn exclusive_file_excludes_ambient_environment_documents() {
         .unwrap()
         .resolve(&TomlCodec)
         .unwrap();
-    let output: bmux_toml::Value = resolved.decode().unwrap();
+    let output: blib_toml::Value = resolved.decode().unwrap();
     assert_eq!(output["answer"].as_integer(), Some(7));
     assert_eq!(resolved.sources.len(), 2);
 }
 
 #[test]
 fn inline_text_errors_are_redacted_and_capture_is_bounded() {
-    let root = switchy_fs::standard::temp_dir::tempdir().unwrap();
+    let root = blib_fs::standard::temp_dir::tempdir().unwrap();
     let context = LoadContext::new(root.path().to_owned(), BTreeMap::new()).unwrap();
     let captured = Loader::builder()
         .layer("text", Layer::Text("private = [invalid".into()))

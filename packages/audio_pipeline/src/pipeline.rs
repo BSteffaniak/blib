@@ -29,12 +29,12 @@ use std::{
     time::Duration,
 };
 
-use moosicbox_audio_pipeline_models::{
+use blib_audio_pipeline_models::{
     Epoch, ExecutorKind, MediaPos, NodeDescriptor, NodeId, NodeSnapshot, PipelineDescription,
     PipelineEvent, PipelineSnapshot, PipelineState, QueueDescription, QueueId, SegmentDescription,
     SegmentId,
 };
-use switchy_thread::sync::{Arc, Mutex, PoisonError};
+use blib_thread::sync::{Arc, Mutex, PoisonError};
 
 use crate::{
     buffer::BlockPool,
@@ -159,13 +159,13 @@ type PathNode = (NodeId, NodeDescriptor, usize);
 /// then a sink, or a tee into several branches each ending in its own sink.
 ///
 /// ```rust
-/// use moosicbox_audio_pipeline::{
+/// use blib_audio_pipeline::{
 ///     models::{ChannelLayout, PortKind, SampleFormat, StreamSpec},
 ///     nodes::{Gain, NullSink, Signal, ToneSource},
 ///     pipeline::PipelineBuilder,
 /// };
 ///
-/// # fn main() -> Result<(), moosicbox_audio_pipeline::PipelineError> {
+/// # fn main() -> Result<(), blib_audio_pipeline::PipelineError> {
 /// let spec = StreamSpec::new(48_000, ChannelLayout::Stereo, SampleFormat::F32);
 /// let tone = ToneSource::new(spec, Signal::Sine { frequency: 440.0, amplitude: 0.5 }, 48_000)?;
 ///
@@ -314,7 +314,7 @@ impl PipelineBuilder {
         }
         let queue = Arc::new(BoundedQueue::new(
             QueueId(u32::try_from(self.segments.len() - 1).unwrap_or(u32::MAX)),
-            moosicbox_audio_pipeline_models::CostUnit::Bytes,
+            blib_audio_pipeline_models::CostUnit::Bytes,
             capacity,
         ));
         let link = Arc::new(SeekLink::default());
@@ -325,7 +325,7 @@ impl PipelineBuilder {
         let source = make(reader);
         let mut descriptor = source.descriptor();
         // It reads the upstream bytes: its input port is the byte queue.
-        descriptor.input = Some(moosicbox_audio_pipeline_models::PortKind::Bytes);
+        descriptor.input = Some(blib_audio_pipeline_models::PortKind::Bytes);
         self.segments.push(SegmentPlan {
             source: PlanSource::Reader {
                 id,
@@ -499,10 +499,10 @@ impl PipelineBuilder {
             let kind = trunk
                 .last()
                 .and_then(|(_, descriptor, _)| descriptor.output)
-                .unwrap_or(moosicbox_audio_pipeline_models::PortKind::Pcm);
+                .unwrap_or(blib_audio_pipeline_models::PortKind::Pcm);
             let descriptor = NodeDescriptor::new(
                 "tee",
-                moosicbox_audio_pipeline_models::NodeKind::Processor,
+                blib_audio_pipeline_models::NodeKind::Processor,
                 Some(kind),
                 Some(kind),
             )
@@ -782,7 +782,7 @@ impl PipelineBuilder {
             .iter()
             .any(|(_, executor)| *executor != ExecutorKind::Thread);
         let runtime = if needs_runtime {
-            Some(switchy_async::runtime::Handle::try_current().map_err(|_| {
+            Some(blib_async::runtime::Handle::try_current().map_err(|_| {
                 PipelineError::new(
                     ErrorKind::Unsupported,
                     "async and blocking-pool segments need a running async runtime",
@@ -841,7 +841,7 @@ impl PipelineBuilder {
             let name = format!("audio_pipeline: segment {index}");
             match executor {
                 ExecutorKind::Thread => {
-                    let thread = switchy_thread::thread::Builder::new()
+                    let thread = blib_thread::thread::Builder::new()
                         .name(name)
                         .spawn(move || run_blocking(segment, index, &shared))
                         .map_err(PipelineError::from)?;
@@ -867,7 +867,7 @@ impl PipelineBuilder {
         if !shared.clocks.is_empty() {
             let monitor = Arc::clone(&shared);
             threads.push(
-                switchy_thread::thread::Builder::new()
+                blib_thread::thread::Builder::new()
                     .name("audio_pipeline: clock monitor".to_string())
                     .spawn(move || monitor_clock(&monitor))
                     .map_err(PipelineError::from)?,
@@ -961,7 +961,7 @@ fn monitor_clock(shared: &Shared) {
             }
             return;
         }
-        switchy_thread::thread::sleep(shared.options.clock_interval);
+        blib_thread::thread::sleep(shared.options.clock_interval);
     }
 }
 
@@ -1109,7 +1109,7 @@ struct Shared {
     segments: Vec<SegmentDescription>,
     options: PipelineOptions,
     /// Dedicated segment threads, joined by blocking waiters so none outlives the wait.
-    threads: Mutex<Vec<switchy_thread::thread::JoinHandle<()>>>,
+    threads: Mutex<Vec<blib_thread::thread::JoinHandle<()>>>,
     /// The device sinks and their clocks (the first is the primary, which progress follows).
     clocks: Vec<(NodeId, SinkClock)>,
 }
@@ -1482,7 +1482,7 @@ async fn run_async(mut segment: Segment, index: usize, shared: Arc<Shared>) {
 pub(crate) struct HandleInner {
     shared: Arc<Shared>,
     /// The id in the process-wide registry, once listed there.
-    live_id: std::sync::OnceLock<moosicbox_audio_pipeline_models::PipelineId>,
+    live_id: std::sync::OnceLock<blib_audio_pipeline_models::PipelineId>,
 }
 
 impl Drop for HandleInner {
@@ -1517,19 +1517,19 @@ impl PipelineHandle {
     ///
     /// [`PipelineRegistry`]: crate::live::PipelineRegistry
     #[must_use]
-    pub fn live_id(&self) -> Option<moosicbox_audio_pipeline_models::PipelineId> {
+    pub fn live_id(&self) -> Option<blib_audio_pipeline_models::PipelineId> {
         self.inner.live_id.get().copied()
     }
 
-    pub(crate) fn downgrade(&self) -> switchy_thread::sync::Weak<HandleInner> {
+    pub(crate) fn downgrade(&self) -> blib_thread::sync::Weak<HandleInner> {
         Arc::downgrade(&self.inner)
     }
 
-    pub(crate) fn upgrade(inner: &switchy_thread::sync::Weak<HandleInner>) -> Option<Self> {
+    pub(crate) fn upgrade(inner: &blib_thread::sync::Weak<HandleInner>) -> Option<Self> {
         inner.upgrade().map(|inner| Self { inner })
     }
 
-    pub(crate) fn set_live_id(&self, id: moosicbox_audio_pipeline_models::PipelineId) {
+    pub(crate) fn set_live_id(&self, id: blib_audio_pipeline_models::PipelineId) {
         let _ = self.inner.live_id.set(id);
     }
 

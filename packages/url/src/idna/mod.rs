@@ -10,12 +10,12 @@ mod tables;
 
 use std::cmp::Ordering;
 
-use switchy_unicode_normalization::{canonical_combining_class, is_nfc, nfc};
+use blib_unicode_normalization::{canonical_combining_class, is_nfc, nfc};
 
 use tables::{BIDI_CLASSES, IDNA_MAPPING_DATA, IDNA_RANGES, JOINING_TYPES, MARKS};
 
 /// The Unicode version of the IDNA tables (normalization comes from
-/// `switchy_unicode_normalization`, at the same version).
+/// `blib_unicode_normalization`, at the same version).
 pub const UNICODE_VERSION: &str = "18.0.0";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -353,7 +353,7 @@ mod tests {
     fn normalization_matches_unicode_version() {
         assert_eq!(
             UNICODE_VERSION,
-            switchy_unicode_normalization::UNICODE_VERSION
+            blib_unicode_normalization::UNICODE_VERSION
         );
     }
 

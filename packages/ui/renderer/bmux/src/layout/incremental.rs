@@ -11,8 +11,8 @@
 
 use std::{cell::RefCell, collections::BTreeMap, sync::Arc};
 
-use hyperchad_transformer::{Container, Element};
-use hyperchad_transformer_models::Position;
+use blib_ui_transformer::{Container, Element};
+use blib_ui_transformer_models::Position;
 
 use super::{
     CellRect, Draft, Edges, Engine, LayoutError, LayoutOptions, LayoutTree, LeafMeasure,
@@ -520,8 +520,8 @@ fn overflow(source: &Container, node: &super::ResolvedNode) -> CellRect {
 
 #[cfg(test)]
 mod tests {
-    use hyperchad_transformer::{HeaderSize, Number};
-    use hyperchad_transformer_models::{
+    use blib_ui_transformer::{HeaderSize, Number};
+    use blib_ui_transformer_models::{
         AlignItems, JustifyContent, LayoutDirection, LayoutOverflow, TextAlign,
     };
 
@@ -814,7 +814,7 @@ mod tests {
             } else {
                 LayoutOverflow::Auto
             },
-            flex: random.chance(15).then_some(hyperchad_transformer::Flex {
+            flex: random.chance(15).then_some(blib_ui_transformer::Flex {
                 grow: Number::Integer(1),
                 shrink: Number::Integer(1),
                 basis: Some(Number::IntegerPercent(0)),

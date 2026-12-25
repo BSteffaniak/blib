@@ -4,14 +4,14 @@
 
 use std::fmt::Write as _;
 
-use bmux_layout::fragment::FragmentKind;
-use bmux_layout::geom::{AvailableSpace, Size};
-use bmux_layout::input::{LayoutSource, NodeKey};
-use bmux_layout::markup;
-use bmux_layout::simple::{SimpleTree, style_from_css};
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_layout::tree::{FragmentTree, ScrollState};
-use bmux_layout::{FlowGroups, LayoutConfig, LayoutTree, StyleChange};
+use blib_layout::fragment::FragmentKind;
+use blib_layout::geom::{AvailableSpace, Size};
+use blib_layout::input::{LayoutSource, NodeKey};
+use blib_layout::markup;
+use blib_layout::simple::{SimpleTree, style_from_css};
+use blib_layout::text::MonospaceMeasurer;
+use blib_layout::tree::{FragmentTree, ScrollState};
+use blib_layout::{FlowGroups, LayoutConfig, LayoutTree, StyleChange};
 
 fn viewport() -> Size<AvailableSpace> {
     Size::new(

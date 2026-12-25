@@ -1,7 +1,7 @@
-use hyperchad_renderer_html::{DefaultHtmlTagRenderer, html::elements_to_html};
-use hyperchad_template::container;
+use blib_ui_html::{DefaultHtmlTagRenderer, html::elements_to_html};
+use blib_ui_template::container;
 
-fn render_to_html(containers: &[hyperchad_transformer::Container]) -> String {
+fn render_to_html(containers: &[blib_ui_transformer::Container]) -> String {
     let mut buf = Vec::new();
     let renderer = DefaultHtmlTagRenderer::default();
     elements_to_html(&mut buf, containers, &renderer, false).unwrap();

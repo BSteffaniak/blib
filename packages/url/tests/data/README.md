@@ -12,9 +12,9 @@
 
 Fetched 2026-12-20. To refresh, download the same paths from
 `https://raw.githubusercontent.com/web-platform-tests/wpt/master/` and from unicode.org, then
-run `cargo test -p switchy_url -- --nocapture`. Keep `IdnaTestV2.txt` at the Unicode version
+run `cargo test -p blib_url -- --nocapture`. Keep `IdnaTestV2.txt` at the Unicode version
 of `src/idna/tables.rs`.
 
 `tests/wpt.rs` mirrors WPT's `url-constructor.any.js`, `url-origin.any.js`,
 `url-setters.any.js`, `toascii.window.js` and `IdnaTestV2.any.js`; `tests/uts46.rs` runs
-`IdnaTestV2.txt` against `switchy_url::idna` with the URL Standard's flags.
+`IdnaTestV2.txt` against `blib_url::idna` with the URL Standard's flags.

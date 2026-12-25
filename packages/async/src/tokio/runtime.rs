@@ -77,12 +77,12 @@ impl Handle {
         name: &str,
         future: impl std::future::Future<Output = T> + Send + 'static,
     ) -> JoinHandle<T> {
-        if switchy_log::enabled!(switchy_log::Level::TRACE) {
-            switchy_log::trace!("spawn start: {name}");
+        if blib_log::enabled!(blib_log::Level::TRACE) {
+            blib_log::trace!("spawn start: {name}");
             let name = name.to_owned();
             let future = async move {
                 let response = future.await;
-                switchy_log::trace!("spawn finished: {name}");
+                blib_log::trace!("spawn finished: {name}");
                 response
             };
             self.inner.spawn(future)
@@ -109,12 +109,12 @@ impl Handle {
         name: &str,
         f: impl FnOnce() -> T + Send + 'static,
     ) -> JoinHandle<T> {
-        if switchy_log::enabled!(switchy_log::Level::TRACE) {
-            switchy_log::trace!("spawn_blocking start: {name}");
+        if blib_log::enabled!(blib_log::Level::TRACE) {
+            blib_log::trace!("spawn_blocking start: {name}");
             let name = name.to_owned();
             let f = move || {
                 let response = f();
-                switchy_log::trace!("spawn_blocking finished: {name}");
+                blib_log::trace!("spawn_blocking finished: {name}");
                 response
             };
             self.inner.spawn_blocking(f)
@@ -142,12 +142,12 @@ impl Handle {
         name: &str,
         future: impl std::future::Future<Output = T> + 'static,
     ) -> JoinHandle<T> {
-        if switchy_log::enabled!(switchy_log::Level::TRACE) {
-            switchy_log::trace!("spawn_local start: {name}");
+        if blib_log::enabled!(blib_log::Level::TRACE) {
+            blib_log::trace!("spawn_local start: {name}");
             let name = name.to_owned();
             let future = async move {
                 let response = future.await;
-                switchy_log::trace!("spawn_local finished: {name}");
+                blib_log::trace!("spawn_local finished: {name}");
                 response
             };
             tokio::task::spawn_local(future)
@@ -298,7 +298,7 @@ impl Runtime {
         match Arc::try_unwrap(self.inner) {
             Ok(runtime) => runtime.shutdown_timeout(timeout),
             Err(_) => {
-                switchy_log::warn!("Runtime has outstanding references, not shutting it down");
+                blib_log::warn!("Runtime has outstanding references, not shutting it down");
             }
         }
     }
@@ -308,7 +308,7 @@ impl Runtime {
         match Arc::try_unwrap(self.inner) {
             Ok(runtime) => runtime.shutdown_background(),
             Err(_) => {
-                switchy_log::warn!("Runtime has outstanding references, not shutting it down");
+                blib_log::warn!("Runtime has outstanding references, not shutting it down");
             }
         }
     }
@@ -326,7 +326,7 @@ impl GenericRuntime for Runtime {
         Arc::try_unwrap(self.inner).map_or_else(
             |_| {
                 // Other references exist, cannot cleanly shutdown
-                switchy_log::warn!("Runtime has outstanding references, forcing shutdown");
+                blib_log::warn!("Runtime has outstanding references, forcing shutdown");
                 Ok(())
             },
             |runtime| {
@@ -377,7 +377,7 @@ pub(crate) fn build_runtime(#[allow(unused)] options: &Builder) -> Result<Runtim
     #[cfg(not(feature = "test-util"))]
     assert!(
         !options.start_paused,
-        "a paused clock on the Tokio backend needs switchy_async's `test-util` feature"
+        "a paused clock on the Tokio backend needs blib_async's `test-util` feature"
     );
 
     Ok(Runtime {

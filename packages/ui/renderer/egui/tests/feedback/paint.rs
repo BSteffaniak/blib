@@ -2,8 +2,8 @@
 //! stacking and scrollbars, driven through the production frame.
 
 use eframe::egui::{self, epaint::Shape};
-use hyperchad_renderer_egui::text_layout::FontRegistry;
-use hyperchad_transformer::Container;
+use blib_ui_egui::text_layout::FontRegistry;
+use blib_ui_transformer::Container;
 
 use crate::driver::Driver;
 
@@ -546,7 +546,7 @@ fn scroll_containers_paint_a_scrollbar_thumb() {
     // 200 visible of 500: the thumb is 40% of the track.
     assert!((thumb.height() + 2.0 - 80.0).abs() < 0.01, "{thumb:?}");
     assert!(
-        (thumb.width() + 2.0 - hyperchad_renderer_egui::scrollbar::SCROLLBAR_GUTTER_WIDTH).abs()
+        (thumb.width() + 2.0 - blib_ui_egui::scrollbar::SCROLLBAR_GUTTER_WIDTH).abs()
             < 0.01
     );
 }

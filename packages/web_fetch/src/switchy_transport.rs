@@ -1,4 +1,4 @@
-//! A [`Transport`] over `switchy_http`'s native async client.
+//! A [`Transport`] over `blib_http`'s native async client.
 //!
 //! Enabled by the `switchy-http` feature (or `switchy-http-simulator` for the
 //! simulator's TCP). Redirects, cookies and caching are turned off in the client: fetch
@@ -11,9 +11,9 @@ use crate::error::{NetworkError, NetworkErrorKind};
 use crate::headers::HeaderList;
 use crate::transport::{HttpRequest, HttpResponse, Transport};
 
-use switchy_http::native::{Client, Error, Response};
+use blib_http::native::{Client, Error, Response};
 
-/// `switchy_http`'s native client as a fetch transport.
+/// `blib_http`'s native client as a fetch transport.
 #[derive(Debug, Clone)]
 pub struct SwitchyTransport {
     client: Client,

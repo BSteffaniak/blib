@@ -2,8 +2,8 @@
 //! with per-character fallback) plus BMUX's bundled diagram face, which also answers when
 //! nothing else matches.
 //!
-//! Layout's script geometry (`native::fonts`), SVG text (`bmux_svg`), canvas text
-//! (`bmux_canvas`) and script text measurement (`text_metrics`: canvas `measureText`, SVG
+//! Layout's script geometry (`native::fonts`), SVG text (`blib_svg`), canvas text
+//! (`blib_canvas`) and script text measurement (`text_metrics`: canvas `measureText`, SVG
 //! `getBBox` and `getComputedTextLength`) all select faces here, so text a script measures
 //! is set in the face that is painted, and labels libraries such as D3 or Mermaid lay out
 //! fit the space they reserved.
@@ -14,14 +14,14 @@
 // Each backend uses part of this: SVG text alone does not measure, layout alone does not
 // fall back per character.
 #![cfg_attr(
-    not(all(any(feature = "bmux_js", feature = "quickjs"), feature = "svg-raster")),
+    not(all(any(feature = "blib_js", feature = "quickjs"), feature = "svg-raster")),
     allow(dead_code)
 )]
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use bmux_fonts::system::{FaceId, Family, FontDatabase, FontQuery};
+use blib_fonts::system::{FaceId, Family, FontDatabase, FontQuery};
 
 /// A face: SFNT data and its index in a collection.
 #[derive(Debug, Clone)]
@@ -57,7 +57,7 @@ pub fn page_fonts() -> &'static PageFonts {
     FONTS.get_or_init(|| {
         let mut database = FontDatabase::new();
         database.load_system_fonts();
-        let bundled: Arc<[u8]> = Arc::from(bmux_fonts::DIAGRAM_FONT);
+        let bundled: Arc<[u8]> = Arc::from(blib_fonts::DIAGRAM_FONT);
         database.load_font_data(Arc::clone(&bundled));
         PageFonts {
             inner: Mutex::new(Inner {
@@ -125,40 +125,40 @@ impl PageFonts {
     }
 }
 
-/// `bmux_svg` text through the page fonts.
+/// `blib_svg` text through the page fonts.
 #[cfg(feature = "svg-raster")]
 #[derive(Debug, Clone, Copy, Default)]
 pub struct SvgFonts;
 
 #[cfg(feature = "svg-raster")]
-impl bmux_svg::FontResolver for SvgFonts {
-    fn select(&self, query: &FontQuery) -> Option<bmux_svg::FontData> {
+impl blib_svg::FontResolver for SvgFonts {
+    fn select(&self, query: &FontQuery) -> Option<blib_svg::FontData> {
         let face = page_fonts().select(query);
-        Some(bmux_svg::FontData {
+        Some(blib_svg::FontData {
             data: face.data,
             index: face.index,
         })
     }
 
-    fn fallback(&self, ch: char, query: &FontQuery) -> Option<bmux_svg::FontData> {
+    fn fallback(&self, ch: char, query: &FontQuery) -> Option<blib_svg::FontData> {
         page_fonts()
             .fallback(ch, query)
-            .map(|face| bmux_svg::FontData {
+            .map(|face| blib_svg::FontData {
                 data: face.data,
                 index: face.index,
             })
     }
 }
 
-/// `bmux_canvas` text through the page fonts.
-#[cfg(all(feature = "canvas", any(feature = "bmux_js", feature = "quickjs")))]
+/// `blib_canvas` text through the page fonts.
+#[cfg(all(feature = "canvas", any(feature = "blib_js", feature = "quickjs")))]
 #[derive(Debug, Clone, Copy, Default)]
 pub struct CanvasFonts;
 
-#[cfg(all(feature = "canvas", any(feature = "bmux_js", feature = "quickjs")))]
+#[cfg(all(feature = "canvas", any(feature = "blib_js", feature = "quickjs")))]
 impl CanvasFonts {
-    fn query(font: &bmux_canvas::text::Font) -> FontQuery {
-        use bmux_canvas::text::Family as CanvasFamily;
+    fn query(font: &blib_canvas::text::Font) -> FontQuery {
+        use blib_canvas::text::Family as CanvasFamily;
         FontQuery {
             families: font
                 .families
@@ -171,19 +171,19 @@ impl CanvasFonts {
             weight: font.weight,
             stretch: font.stretch,
             style: match font.style {
-                bmux_canvas::text::FontStyle::Normal => bmux_fonts::system::Style::Normal,
-                bmux_canvas::text::FontStyle::Italic => bmux_fonts::system::Style::Italic,
-                bmux_canvas::text::FontStyle::Oblique(_) => bmux_fonts::system::Style::Oblique,
+                blib_canvas::text::FontStyle::Normal => blib_fonts::system::Style::Normal,
+                blib_canvas::text::FontStyle::Italic => blib_fonts::system::Style::Italic,
+                blib_canvas::text::FontStyle::Oblique(_) => blib_fonts::system::Style::Oblique,
             },
         }
     }
 }
 
-#[cfg(all(feature = "canvas", any(feature = "bmux_js", feature = "quickjs")))]
-impl bmux_canvas::text::FontProvider for CanvasFonts {
-    fn resolve(&self, font: &bmux_canvas::text::Font) -> Option<bmux_canvas::text::FontData> {
+#[cfg(all(feature = "canvas", any(feature = "blib_js", feature = "quickjs")))]
+impl blib_canvas::text::FontProvider for CanvasFonts {
+    fn resolve(&self, font: &blib_canvas::text::Font) -> Option<blib_canvas::text::FontData> {
         let face = page_fonts().select(&Self::query(font));
-        Some(bmux_canvas::text::FontData {
+        Some(blib_canvas::text::FontData {
             data: face.data,
             index: face.index,
         })
@@ -191,12 +191,12 @@ impl bmux_canvas::text::FontProvider for CanvasFonts {
 
     fn fallback(
         &self,
-        font: &bmux_canvas::text::Font,
+        font: &blib_canvas::text::Font,
         ch: char,
-    ) -> Option<bmux_canvas::text::FontData> {
+    ) -> Option<blib_canvas::text::FontData> {
         page_fonts()
             .fallback(ch, &Self::query(font))
-            .map(|face| bmux_canvas::text::FontData {
+            .map(|face| blib_canvas::text::FontData {
                 data: face.data,
                 index: face.index,
             })

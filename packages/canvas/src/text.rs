@@ -1,5 +1,5 @@
-//! Text: the `font` attribute (CSS font shorthand through `bmux_css`), font resolution
-//! through a [`FontProvider`] (`bmux_fonts` faces), shaping, glyph outlines and
+//! Text: the `font` attribute (CSS font shorthand through `blib_css`), font resolution
+//! through a [`FontProvider`] (`blib_fonts` faces), shaping, glyph outlines and
 //! `TextMetrics`.
 
 use std::collections::BTreeMap;
@@ -8,14 +8,14 @@ use std::sync::Arc;
 #[cfg(feature = "system")]
 use std::sync::Mutex;
 
-use bmux_css::properties::keywords::FontVariantCaps;
-use bmux_css::properties::values::{
+use blib_css::properties::keywords::FontVariantCaps;
+use blib_css::properties::values::{
     FontFamily, FontSize, FontStyle as CssFontStyle, GenericFamily,
 };
-use bmux_css::properties::{PropertyDeclaration, PropertyDeclarationBlock};
-use bmux_css::values::length::{ClampMode, FontMetrics as CssFontMetrics, LengthContext};
-use bmux_fonts::shape::{Feature, Script, shape_directed};
-use bmux_fonts::{Face, OutlineSink};
+use blib_css::properties::{PropertyDeclaration, PropertyDeclarationBlock};
+use blib_css::values::length::{ClampMode, FontMetrics as CssFontMetrics, LengthContext};
+use blib_fonts::shape::{Feature, Script, shape_directed};
+use blib_fonts::{Face, OutlineSink};
 
 use crate::matrix::Matrix;
 use crate::path::Path2D;
@@ -261,7 +261,7 @@ pub struct BundledFonts;
 impl FontProvider for BundledFonts {
     fn resolve(&self, _font: &Font) -> Option<FontData> {
         Some(FontData {
-            data: Arc::from(bmux_fonts::DIAGRAM_FONT),
+            data: Arc::from(blib_fonts::DIAGRAM_FONT),
             index: 0,
         })
     }
@@ -322,11 +322,11 @@ impl FontProvider for FontSet {
     }
 }
 
-/// System fonts through `bmux_fonts::system::FontDatabase` (CSS font matching and
+/// System fonts through `blib_fonts::system::FontDatabase` (CSS font matching and
 /// per-character fallback).
 #[cfg(feature = "system")]
 pub struct SystemFonts {
-    database: Mutex<bmux_fonts::system::FontDatabase>,
+    database: Mutex<blib_fonts::system::FontDatabase>,
     cache: Mutex<BTreeMap<usize, FontData>>,
 }
 
@@ -342,22 +342,22 @@ impl SystemFonts {
     /// Scan the platform font directories.
     #[must_use]
     pub fn load() -> Self {
-        let mut database = bmux_fonts::system::FontDatabase::new();
+        let mut database = blib_fonts::system::FontDatabase::new();
         database.load_system_fonts();
         Self::from_database(database)
     }
 
     /// Use an existing database.
     #[must_use]
-    pub const fn from_database(database: bmux_fonts::system::FontDatabase) -> Self {
+    pub const fn from_database(database: blib_fonts::system::FontDatabase) -> Self {
         Self {
             database: Mutex::new(database),
             cache: Mutex::new(BTreeMap::new()),
         }
     }
 
-    fn query(font: &Font) -> bmux_fonts::system::FontQuery {
-        use bmux_fonts::system::{Family as SysFamily, FontQuery, Style};
+    fn query(font: &Font) -> blib_fonts::system::FontQuery {
+        use blib_fonts::system::{Family as SysFamily, FontQuery, Style};
         FontQuery {
             families: font
                 .families
@@ -377,7 +377,7 @@ impl SystemFonts {
         }
     }
 
-    fn data(&self, id: bmux_fonts::system::FaceId) -> Option<FontData> {
+    fn data(&self, id: blib_fonts::system::FaceId) -> Option<FontData> {
         if let Some(data) = self.cache.lock().ok()?.get(&id.0) {
             return Some(data.clone());
         }
@@ -732,7 +732,7 @@ impl TextLayout {
         let mut features = Vec::new();
         if style.kerning == FontKerning::None {
             features.push(Feature {
-                tag: bmux_fonts::Tag::new(b"kern"),
+                tag: blib_fonts::Tag::new(b"kern"),
                 value: 0,
                 start: 0,
                 end: u32::MAX,
@@ -855,7 +855,7 @@ impl TextLayout {
 /// The hanging and ideographic baselines from the `BASE` table (font units, relative to
 /// the alphabetic baseline, y up), for the Latin script or the default one.
 fn base_baselines(face: &Face<'_>) -> (Option<f64>, Option<f64>) {
-    let Some(data) = face.table(bmux_fonts::Tag::new(b"BASE")) else {
+    let Some(data) = face.table(blib_fonts::Tag::new(b"BASE")) else {
         return (None, None);
     };
     let u16_at = |at: usize| -> Option<usize> {

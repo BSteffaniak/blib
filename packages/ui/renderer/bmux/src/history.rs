@@ -11,7 +11,7 @@ use std::{
 };
 
 use crate::layout::ScrollOffset;
-use hyperchad_transformer::Container;
+use blib_ui_transformer::Container;
 
 const MAX_DOCUMENTS: usize = 8;
 // The production 100-album tree has 1,870 Containers: 3,201,440 bytes
@@ -281,9 +281,9 @@ fn charge(
         }
         if matches!(
             root.element,
-            hyperchad_transformer::Element::Input {
-                input: hyperchad_transformer::Input::Password { .. }
-                    | hyperchad_transformer::Input::File,
+            blib_ui_transformer::Element::Input {
+                input: blib_ui_transformer::Input::Password { .. }
+                    | blib_ui_transformer::Input::File,
                 ..
             }
         ) {

@@ -9,11 +9,11 @@
 
 use async_trait::async_trait;
 use std::{collections::BTreeMap, sync::Arc};
-use switchy_database::{
+use blib_database::{
     Database,
     schema::{Column, DataType, create_table},
 };
-use switchy_schema::{
+use blib_schema::{
     Result,
     discovery::code::CodeMigration,
     migration::{Migration, MigrationSource},
@@ -321,7 +321,7 @@ fn create_blog_schema_migrations<'a>() -> Vec<CodeMigration<'a>> {
 /// # Errors
 ///
 /// * Returns error if migration source fails to generate migrations
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<()> {
     println!("Borrowed Migrations Example");
     println!("===========================");
@@ -404,7 +404,7 @@ async fn main() -> Result<()> {
 mod tests {
     use super::*;
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_config_based_migration() {
         let config = DatabaseConfig::new();
         let migration = ConfigBasedMigration::new(String::from("test_migration"), &config, "users");
@@ -416,7 +416,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_config_based_migration_source() {
         let config = DatabaseConfig::new();
         let source = ConfigBasedMigrationSource::new(&config);
@@ -446,7 +446,7 @@ mod tests {
 
         let ids: Vec<&str> = migrations
             .iter()
-            .map(switchy_schema::discovery::code::CodeMigration::id)
+            .map(blib_schema::discovery::code::CodeMigration::id)
             .collect();
         assert!(ids.contains(&"create_authors"));
         assert!(ids.contains(&"create_categories"));

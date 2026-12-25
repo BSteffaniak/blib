@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 #[allow(unused_imports)]
-use switchy_database::{Database, query::FilterableQuery as _};
+use blib_database::{Database, query::FilterableQuery as _};
 
 mod common;
 
@@ -14,8 +14,8 @@ use common::integration_tests::IntegrationTestSuite;
 mod duckdb_integration {
     use super::*;
     use ::duckdb::Connection;
-    use switchy_async::sync::Mutex;
-    use switchy_database::duckdb::DuckDbDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::duckdb::DuckDbDatabase;
 
     struct DuckDbIntegrationTests;
 
@@ -39,73 +39,73 @@ mod duckdb_integration {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_duckdb_insert() {
         let suite = DuckDbIntegrationTests;
         suite.test_insert().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_duckdb_update() {
         let suite = DuckDbIntegrationTests;
         suite.test_update().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_duckdb_delete() {
         let suite = DuckDbIntegrationTests;
         suite.test_delete().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_duckdb_delete_with_limit() {
         let suite = DuckDbIntegrationTests;
         suite.test_delete_with_limit().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_transaction_commit() {
         let suite = DuckDbIntegrationTests;
         suite.test_transaction_commit().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_transaction_rollback() {
         let suite = DuckDbIntegrationTests;
         suite.test_transaction_rollback().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_nested_transaction_rejection() {
         let suite = DuckDbIntegrationTests;
         suite.test_nested_transaction_rejection().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_duckdb_transaction_crud_operations() {
         let suite = DuckDbIntegrationTests;
         suite.test_transaction_crud_operations().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_duckdb_query_raw_with_valid_sql() {
         let suite = DuckDbIntegrationTests;
         suite.test_query_raw_with_valid_sql().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_duckdb_query_raw_with_empty_result() {
         let suite = DuckDbIntegrationTests;
         suite.test_query_raw_with_empty_result().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_duckdb_query_raw_with_invalid_sql() {
         let suite = DuckDbIntegrationTests;
         suite.test_query_raw_with_invalid_sql().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_duckdb_query_raw_in_transaction() {
         let suite = DuckDbIntegrationTests;
         suite.test_query_raw_in_transaction().await;
@@ -115,7 +115,7 @@ mod duckdb_integration {
     // are intentionally omitted. DuckDB in-memory databases are isolated per connection,
     // making cross-connection isolation and concurrency testing impractical.
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_query_raw_with_ddl_statement() {
         DuckDbIntegrationTests
             .test_query_raw_with_ddl_statement()
@@ -128,8 +128,8 @@ mod duckdb_integration {
 mod duckdb_transaction_mode_matrix {
     use super::*;
     use ::duckdb::Connection;
-    use switchy_async::sync::Mutex;
-    use switchy_database::duckdb::{DuckDbConfig, DuckDbConsistency, DuckDbDatabase, DuckDbMode};
+    use blib_async::sync::Mutex;
+    use blib_database::duckdb::{DuckDbConfig, DuckDbConsistency, DuckDbDatabase, DuckDbMode};
 
     const CONNECTION_POOL_SIZE: u8 = 5;
 
@@ -194,7 +194,7 @@ mod duckdb_transaction_mode_matrix {
         Some(Arc::new(Box::new(db) as Box<dyn Database>))
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_deterministic_strict_shared_connection_visibility() {
         let Some(db) = create_database(DuckDbConfig {
             mode: DuckDbMode::Deterministic,
@@ -226,7 +226,7 @@ mod duckdb_transaction_mode_matrix {
         tx.rollback().await.expect("rollback should succeed");
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_pooled_strict_serializes_transaction_entry() {
         let Some(db) = create_database(DuckDbConfig {
             mode: DuckDbMode::Pooled,
@@ -244,7 +244,7 @@ mod duckdb_transaction_mode_matrix {
 
         let db_clone = Arc::clone(&db);
         #[allow(unused_mut)]
-        let mut task = switchy_async::task::spawn(async move {
+        let mut task = blib_async::task::spawn(async move {
             let tx2 = db_clone
                 .begin_transaction()
                 .await
@@ -257,7 +257,7 @@ mod duckdb_transaction_mode_matrix {
             tx2.commit().await.expect("tx2 commit should succeed");
         });
 
-        switchy_async::time::sleep(std::time::Duration::from_millis(150)).await;
+        blib_async::time::sleep(std::time::Duration::from_millis(150)).await;
         assert!(
             !task.is_finished(),
             "second transaction should wait while first transaction holds strict gate"
@@ -265,7 +265,7 @@ mod duckdb_transaction_mode_matrix {
 
         tx1.commit().await.expect("tx1 commit should succeed");
 
-        switchy_async::time::timeout(std::time::Duration::from_secs(5), task)
+        blib_async::time::timeout(std::time::Duration::from_secs(5), task)
             .await
             .expect("tx2 should complete after tx1 commit")
             .expect("tx2 task should not panic");
@@ -275,7 +275,7 @@ mod duckdb_transaction_mode_matrix {
             .expect("database should remain queryable after strict serialized transactions");
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_pooled_relaxed_concurrency_completes_without_deadlock() {
         let Some(db) = create_database(DuckDbConfig {
             mode: DuckDbMode::Pooled,
@@ -285,7 +285,7 @@ mod duckdb_transaction_mode_matrix {
         };
 
         let db1 = Arc::clone(&db);
-        let task1 = switchy_async::task::spawn(async move {
+        let task1 = blib_async::task::spawn(async move {
             let Ok(tx) = db1.begin_transaction().await else {
                 return false;
             };
@@ -305,7 +305,7 @@ mod duckdb_transaction_mode_matrix {
         });
 
         let db2 = Arc::clone(&db);
-        let task2 = switchy_async::task::spawn(async move {
+        let task2 = blib_async::task::spawn(async move {
             let Ok(tx) = db2.begin_transaction().await else {
                 return false;
             };
@@ -325,8 +325,8 @@ mod duckdb_transaction_mode_matrix {
         });
 
         let (result1, result2) =
-            switchy_async::time::timeout(std::time::Duration::from_secs(10), async {
-                switchy_async::join!(task1, task2)
+            blib_async::time::timeout(std::time::Duration::from_secs(10), async {
+                blib_async::join!(task1, task2)
             })
             .await
             .expect("relaxed mode transaction tasks should not deadlock");
@@ -352,8 +352,8 @@ mod duckdb_introspection_tests {
     use super::*;
     use ::duckdb::Connection;
     use common::introspection_tests::IntrospectionTestSuite;
-    use switchy_async::sync::Mutex;
-    use switchy_database::duckdb::DuckDbDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::duckdb::DuckDbDatabase;
 
     struct DuckDbIntrospectionTests;
 
@@ -367,43 +367,43 @@ mod duckdb_introspection_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_duckdb_introspection_table_exists() {
         let suite = DuckDbIntrospectionTests;
         suite.test_table_exists().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_duckdb_introspection_column_exists() {
         let suite = DuckDbIntrospectionTests;
         suite.test_column_exists().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_duckdb_introspection_get_table_columns() {
         let suite = DuckDbIntrospectionTests;
         suite.test_get_table_columns().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_duckdb_introspection_get_table_info() {
         let suite = DuckDbIntrospectionTests;
         suite.test_get_table_info().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_duckdb_introspection_unsupported_types() {
         let suite = DuckDbIntrospectionTests;
         suite.test_unsupported_types().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_duckdb_introspection_transaction_context() {
         let suite = DuckDbIntrospectionTests;
         suite.test_transaction_context().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_duckdb_introspection_edge_cases() {
         let suite = DuckDbIntrospectionTests;
         suite.test_edge_cases().await;
@@ -430,7 +430,7 @@ mod sqlx_sqlite {
                 timestamp,
                 thread_id
             ));
-            let db = switchy_database_connection::init_sqlite_sqlx(Some(&temp_file))
+            let db = blib_database_connection::init_sqlite_sqlx(Some(&temp_file))
                 .await
                 .ok()?;
 
@@ -442,91 +442,91 @@ mod sqlx_sqlite {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_insert() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_insert().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_update() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_update().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_delete() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_delete().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_delete_with_limit() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_delete_with_limit().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_sqlx_sqlite_transaction_commit() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_transaction_commit().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_sqlx_sqlite_transaction_rollback() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_transaction_rollback().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_sqlx_sqlite_transaction_isolation() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_transaction_isolation().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_sqlx_sqlite_nested_transaction_rejection() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_nested_transaction_rejection().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_sqlx_sqlite_concurrent_transactions() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_concurrent_transactions().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_transaction_crud_operations() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_transaction_crud_operations().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_query_raw_with_valid_sql() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_query_raw_with_valid_sql().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_query_raw_with_empty_result() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_query_raw_with_empty_result().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_query_raw_with_invalid_sql() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_query_raw_with_invalid_sql().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_query_raw_with_ddl_statement() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_query_raw_with_ddl_statement().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_query_raw_in_transaction() {
         let suite = SqlxSqliteIntegrationTests;
         suite.test_query_raw_in_transaction().await;
@@ -541,7 +541,7 @@ mod rusqlite {
 
     impl IntegrationTestSuite for RusqliteIntegrationTests {
         async fn get_database(&self) -> Option<Arc<Box<dyn Database>>> {
-            let db = switchy_database_connection::init_sqlite_rusqlite(None).ok()?;
+            let db = blib_database_connection::init_sqlite_rusqlite(None).ok()?;
 
             db.exec_raw("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
                 .await
@@ -551,91 +551,91 @@ mod rusqlite {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_insert() {
         let suite = RusqliteIntegrationTests;
         suite.test_insert().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_update() {
         let suite = RusqliteIntegrationTests;
         suite.test_update().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_delete() {
         let suite = RusqliteIntegrationTests;
         suite.test_delete().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_delete_with_limit() {
         let suite = RusqliteIntegrationTests;
         suite.test_delete_with_limit().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_rusqlite_transaction_commit() {
         let suite = RusqliteIntegrationTests;
         suite.test_transaction_commit().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_rusqlite_transaction_rollback() {
         let suite = RusqliteIntegrationTests;
         suite.test_transaction_rollback().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_rusqlite_transaction_isolation() {
         let suite = RusqliteIntegrationTests;
         suite.test_transaction_isolation().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_rusqlite_nested_transaction_rejection() {
         let suite = RusqliteIntegrationTests;
         suite.test_nested_transaction_rejection().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_rusqlite_concurrent_transactions() {
         let suite = RusqliteIntegrationTests;
         suite.test_concurrent_transactions().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_transaction_crud_operations() {
         let suite = RusqliteIntegrationTests;
         suite.test_transaction_crud_operations().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_query_raw_with_valid_sql() {
         let suite = RusqliteIntegrationTests;
         suite.test_query_raw_with_valid_sql().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_query_raw_with_empty_result() {
         let suite = RusqliteIntegrationTests;
         suite.test_query_raw_with_empty_result().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_query_raw_with_invalid_sql() {
         let suite = RusqliteIntegrationTests;
         suite.test_query_raw_with_invalid_sql().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_query_raw_with_ddl_statement() {
         let suite = RusqliteIntegrationTests;
         suite.test_query_raw_with_ddl_statement().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_query_raw_in_transaction() {
         let suite = RusqliteIntegrationTests;
         suite.test_query_raw_in_transaction().await;
@@ -652,7 +652,7 @@ mod simulator {
 
     impl IntegrationTestSuite for SimulatorIntegrationTests {
         async fn get_database(&self) -> Option<Arc<Box<dyn Database>>> {
-            let db = switchy_database::simulator::SimulationDatabase::new().ok()?;
+            let db = blib_database::simulator::SimulationDatabase::new().ok()?;
             let db = Box::new(db) as Box<dyn Database>;
 
             db.exec_raw("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
@@ -663,98 +663,98 @@ mod simulator {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_insert() {
         let suite = SimulatorIntegrationTests;
         suite.test_insert().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_update() {
         let suite = SimulatorIntegrationTests;
         suite.test_update().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_delete() {
         let suite = SimulatorIntegrationTests;
         suite.test_delete().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_delete_with_limit() {
         let suite = SimulatorIntegrationTests;
         suite.test_delete_with_limit().await;
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_simulator_transaction_commit() {
         let suite = SimulatorIntegrationTests;
         suite.test_transaction_commit().await;
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_simulator_transaction_rollback() {
         let suite = SimulatorIntegrationTests;
         suite.test_transaction_rollback().await;
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_simulator_transaction_isolation() {
         let suite = SimulatorIntegrationTests;
         suite.test_transaction_isolation().await;
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_simulator_nested_transaction_rejection() {
         let suite = SimulatorIntegrationTests;
         suite.test_nested_transaction_rejection().await;
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_simulator_concurrent_transactions() {
         let suite = SimulatorIntegrationTests;
         suite.test_concurrent_transactions().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_transaction_crud_operations() {
         let suite = SimulatorIntegrationTests;
         suite.test_transaction_crud_operations().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_query_raw_with_valid_sql() {
         let suite = SimulatorIntegrationTests;
         suite.test_query_raw_with_valid_sql().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_query_raw_with_empty_result() {
         let suite = SimulatorIntegrationTests;
         suite.test_query_raw_with_empty_result().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_query_raw_with_invalid_sql() {
         let suite = SimulatorIntegrationTests;
         suite.test_query_raw_with_invalid_sql().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_query_raw_with_ddl_statement() {
         let suite = SimulatorIntegrationTests;
         suite.test_query_raw_with_ddl_statement().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_query_raw_in_transaction() {
         let suite = SimulatorIntegrationTests;
         suite.test_query_raw_in_transaction().await;
     }
 
     async fn setup_db() -> Arc<Box<dyn Database>> {
-        let db = switchy_database::simulator::SimulationDatabase::new().unwrap();
+        let db = blib_database::simulator::SimulationDatabase::new().unwrap();
         let db = Arc::new(Box::new(db) as Box<dyn Database>);
 
         db.exec_raw("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
@@ -763,7 +763,7 @@ mod simulator {
         db
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_operation_after_commit_verification() {
         let db = setup_db().await;
         let db = &**db;
@@ -785,7 +785,7 @@ mod simulator {
         assert_eq!(rows.len(), 1);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_operation_after_rollback_verification() {
         let db = setup_db().await;
         let db = &**db;
@@ -808,7 +808,7 @@ mod simulator {
     }
 
     #[cfg(feature = "schema")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_drop_table_operations() {
         let db = setup_db().await;
         let db = &**db;
@@ -840,7 +840,7 @@ mod simulator {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_create_index_operations() {
         let db = setup_db().await;
         let db = &**db;
@@ -890,7 +890,7 @@ mod simulator {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_drop_index_operations() {
         let db = setup_db().await;
         let db = &**db;
@@ -941,7 +941,7 @@ mod simulator {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_alter_table_add_column() {
         let db = setup_db().await;
         let db = &**db;
@@ -953,9 +953,9 @@ mod simulator {
         db.alter_table("alter_test")
             .add_column(
                 "email".to_string(),
-                switchy_database::schema::DataType::VarChar(255),
+                blib_database::schema::DataType::VarChar(255),
                 false,
-                Some(switchy_database::DatabaseValue::String(
+                Some(blib_database::DatabaseValue::String(
                     "default@example.com".to_string(),
                 )),
             )
@@ -979,7 +979,7 @@ mod simulator {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_alter_table_drop_column() {
         let db = setup_db().await;
         let db = &**db;
@@ -1017,7 +1017,7 @@ mod simulator {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_alter_table_rename_column() {
         let db = setup_db().await;
         let db = &**db;
@@ -1052,7 +1052,7 @@ mod simulator {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_alter_table_modify_column() {
         let db = setup_db().await;
         let db = &**db;
@@ -1070,9 +1070,9 @@ mod simulator {
         db.alter_table("alter_modify_test")
             .modify_column(
                 "data".to_string(),
-                switchy_database::schema::DataType::BigInt,
+                blib_database::schema::DataType::BigInt,
                 Some(true),
-                Some(switchy_database::DatabaseValue::Int64(0)),
+                Some(blib_database::DatabaseValue::Int64(0)),
             )
             .execute(db)
             .await
@@ -1093,7 +1093,7 @@ mod simulator {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_alter_table_multiple_operations() {
         let db = setup_db().await;
         let db = &**db;
@@ -1114,9 +1114,9 @@ mod simulator {
         db.alter_table("alter_multi_test")
             .add_column(
                 "new_col".to_string(),
-                switchy_database::schema::DataType::VarChar(100),
+                blib_database::schema::DataType::VarChar(100),
                 true,
-                Some(switchy_database::DatabaseValue::String(
+                Some(blib_database::DatabaseValue::String(
                     "default".to_string(),
                 )),
             )
@@ -1148,7 +1148,7 @@ mod simulator {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_alter_table_transaction_rollback() {
         let db = setup_db().await;
         let db = &**db;
@@ -1168,7 +1168,7 @@ mod simulator {
         db.alter_table("alter_rollback_test")
             .add_column(
                 "email".to_string(),
-                switchy_database::schema::DataType::VarChar(255),
+                blib_database::schema::DataType::VarChar(255),
                 true,
                 None,
             )
@@ -1184,7 +1184,7 @@ mod simulator {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_alter_table_constraint_detection() {
         let db = setup_db().await;
         let db = &**db;
@@ -1202,7 +1202,7 @@ mod simulator {
         db.alter_table("simple_test")
             .modify_column(
                 "data".to_string(),
-                switchy_database::schema::DataType::VarChar(255),
+                blib_database::schema::DataType::VarChar(255),
                 Some(true),
                 None,
             )
@@ -1232,7 +1232,7 @@ mod simulator {
             .alter_table("pk_test")
             .modify_column(
                 "id".to_string(),
-                switchy_database::schema::DataType::BigInt,
+                blib_database::schema::DataType::BigInt,
                 Some(false),
                 None,
             )
@@ -1248,7 +1248,7 @@ mod simulator {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_alter_table_table_recreation_applies_changes() {
         let db = setup_db().await;
         let db = &**db;
@@ -1267,9 +1267,9 @@ mod simulator {
             .alter_table("recreation_test")
             .modify_column(
                 "id".to_string(),
-                switchy_database::schema::DataType::BigInt,
+                blib_database::schema::DataType::BigInt,
                 Some(false),
-                Some(switchy_database::DatabaseValue::Int64(999)),
+                Some(blib_database::DatabaseValue::Int64(999)),
             )
             .execute(db)
             .await;
@@ -1289,8 +1289,8 @@ mod simulator {
                 );
                 if let Some(name_value) = rows[0].get("name") {
                     let name_str = match name_value {
-                        switchy_database::DatabaseValue::String(s) => s.clone(),
-                        switchy_database::DatabaseValue::StringOpt(Some(s)) => s.clone(),
+                        blib_database::DatabaseValue::String(s) => s.clone(),
+                        blib_database::DatabaseValue::StringOpt(Some(s)) => s.clone(),
                         _ => panic!("Unexpected name value type: {:?}", name_value),
                     };
                     assert_eq!(name_str, "original", "Name value should be preserved");
@@ -1309,7 +1309,7 @@ mod simulator {
         db.exec_raw("DROP TABLE recreation_test").await.unwrap();
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_query_raw_delegation() {
         let db = setup_db().await;
         let db = &**db;
@@ -1329,8 +1329,8 @@ mod simulator {
         assert_eq!(rows[0].columns.len(), 1);
         assert_eq!(rows[0].columns[0].0, "name");
         match &rows[0].columns[0].1 {
-            switchy_database::DatabaseValue::String(s) => assert_eq!(s, "SimulatorQuery"),
-            switchy_database::DatabaseValue::StringOpt(Some(s)) => assert_eq!(s, "SimulatorQuery"),
+            blib_database::DatabaseValue::String(s) => assert_eq!(s, "SimulatorQuery"),
+            blib_database::DatabaseValue::StringOpt(Some(s)) => assert_eq!(s, "SimulatorQuery"),
             other => panic!("Unexpected value type: {:?}", other),
         }
     }
@@ -1344,7 +1344,7 @@ mod turso {
 
     impl IntegrationTestSuite for TursoIntegrationTests {
         async fn get_database(&self) -> Option<Arc<Box<dyn Database>>> {
-            let db = switchy_database_connection::init_turso_local(None)
+            let db = blib_database_connection::init_turso_local(None)
                 .await
                 .ok()?;
 
@@ -1356,43 +1356,43 @@ mod turso {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_turso_insert() {
         let suite = TursoIntegrationTests;
         suite.test_insert().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_turso_update() {
         let suite = TursoIntegrationTests;
         suite.test_update().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_turso_delete() {
         let suite = TursoIntegrationTests;
         suite.test_delete().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_turso_delete_with_limit() {
         let suite = TursoIntegrationTests;
         suite.test_delete_with_limit().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_turso_transaction_commit() {
         let suite = TursoIntegrationTests;
         suite.test_transaction_commit().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_turso_transaction_rollback() {
         let suite = TursoIntegrationTests;
         suite.test_transaction_rollback().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_turso_transaction_isolation() {
         let suite = TursoIntegrationTests;
         let db = suite.get_database().await.expect("Turso database");
@@ -1411,7 +1411,7 @@ mod turso {
                 .execute(&**reader_db)
                 .await
         });
-        switchy_async::time::sleep(std::time::Duration::from_millis(25)).await;
+        blib_async::time::sleep(std::time::Duration::from_millis(25)).await;
         assert!(
             !reader.is_finished(),
             "regular access must serialize behind the active Turso transaction"
@@ -1427,20 +1427,20 @@ mod turso {
         );
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_turso_nested_transaction_rejection() {
         let suite = TursoIntegrationTests;
         suite.test_nested_transaction_rejection().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_turso_concurrent_transactions() {
         let suite = TursoIntegrationTests;
         let db = suite.get_database().await.expect("Turso database");
         let tx1 = db.begin_transaction().await.expect("first transaction");
         let second_db = Arc::clone(&db);
         let second = tokio::task::spawn(async move { second_db.begin_transaction().await });
-        switchy_async::time::sleep(std::time::Duration::from_millis(25)).await;
+        blib_async::time::sleep(std::time::Duration::from_millis(25)).await;
         assert!(
             !second.is_finished(),
             "a second Turso transaction must wait for the operation guard"
@@ -1454,37 +1454,37 @@ mod turso {
     }
 
     #[ignore = "Turso doesn't properly handle transaction operations in the way we expect yet"]
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_turso_transaction_crud_operations() {
         let suite = TursoIntegrationTests;
         suite.test_transaction_crud_operations().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_turso_query_raw_with_valid_sql() {
         let suite = TursoIntegrationTests;
         suite.test_query_raw_with_valid_sql().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_turso_query_raw_with_empty_result() {
         let suite = TursoIntegrationTests;
         suite.test_query_raw_with_empty_result().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_turso_query_raw_with_invalid_sql() {
         let suite = TursoIntegrationTests;
         suite.test_query_raw_with_invalid_sql().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_turso_query_raw_with_ddl_statement() {
         let suite = TursoIntegrationTests;
         suite.test_query_raw_with_ddl_statement().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_turso_query_raw_in_transaction() {
         let suite = TursoIntegrationTests;
         suite.test_query_raw_in_transaction().await;
@@ -1502,8 +1502,8 @@ mod rusqlite_introspection_tests {
     use super::*;
     use ::rusqlite::Connection;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::rusqlite::RusqliteDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::rusqlite::RusqliteDatabase;
 
     struct RusqliteIntrospectionTests;
 
@@ -1530,49 +1530,49 @@ mod rusqlite_introspection_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_introspection_table_exists() {
         let suite = RusqliteIntrospectionTests;
         suite.test_table_exists().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_introspection_column_exists() {
         let suite = RusqliteIntrospectionTests;
         suite.test_column_exists().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_introspection_get_table_columns() {
         let suite = RusqliteIntrospectionTests;
         suite.test_get_table_columns().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_introspection_get_table_info() {
         let suite = RusqliteIntrospectionTests;
         suite.test_get_table_info().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_introspection_unsupported_types() {
         let suite = RusqliteIntrospectionTests;
         suite.test_unsupported_types().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_introspection_transaction_context() {
         let suite = RusqliteIntrospectionTests;
         suite.test_transaction_context().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_introspection_edge_cases() {
         let suite = RusqliteIntrospectionTests;
         suite.test_edge_cases().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_introspection_all() {
         let suite = RusqliteIntrospectionTests;
         suite.run_all_tests().await;
@@ -1583,7 +1583,7 @@ mod rusqlite_introspection_tests {
 mod sqlx_sqlite_introspection_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::sqlx::sqlite::SqliteSqlxDatabase;
+    use blib_database::sqlx::sqlite::SqliteSqlxDatabase;
 
     struct SqlxSqliteIntrospectionTests;
 
@@ -1592,7 +1592,7 @@ mod sqlx_sqlite_introspection_tests {
 
         async fn get_database(&self) -> Option<Arc<Self::DatabaseType>> {
             use sqlx::SqlitePool;
-            use switchy_async::sync::Mutex;
+            use blib_async::sync::Mutex;
 
             let db_url = "sqlite::memory:";
             let pool = SqlitePool::connect(db_url).await.ok()?;
@@ -1601,49 +1601,49 @@ mod sqlx_sqlite_introspection_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_introspection_table_exists() {
         let suite = SqlxSqliteIntrospectionTests;
         suite.test_table_exists().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_introspection_column_exists() {
         let suite = SqlxSqliteIntrospectionTests;
         suite.test_column_exists().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_introspection_get_table_columns() {
         let suite = SqlxSqliteIntrospectionTests;
         suite.test_get_table_columns().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_introspection_get_table_info() {
         let suite = SqlxSqliteIntrospectionTests;
         suite.test_get_table_info().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_introspection_unsupported_types() {
         let suite = SqlxSqliteIntrospectionTests;
         suite.test_unsupported_types().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_introspection_transaction_context() {
         let suite = SqlxSqliteIntrospectionTests;
         suite.test_transaction_context().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_introspection_edge_cases() {
         let suite = SqlxSqliteIntrospectionTests;
         suite.test_edge_cases().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_introspection_all() {
         let suite = SqlxSqliteIntrospectionTests;
         suite.run_all_tests().await;
@@ -1654,7 +1654,7 @@ mod sqlx_sqlite_introspection_tests {
 mod postgres_introspection_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::postgres::postgres::PostgresDatabase;
+    use blib_database::postgres::postgres::PostgresDatabase;
 
     struct PostgresIntrospectionTests;
 
@@ -1687,49 +1687,49 @@ mod postgres_introspection_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_introspection_table_exists() {
         let suite = PostgresIntrospectionTests;
         suite.test_table_exists().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_introspection_column_exists() {
         let suite = PostgresIntrospectionTests;
         suite.test_column_exists().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_introspection_get_table_columns() {
         let suite = PostgresIntrospectionTests;
         suite.test_get_table_columns().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_introspection_get_table_info() {
         let suite = PostgresIntrospectionTests;
         suite.test_get_table_info().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_introspection_unsupported_types() {
         let suite = PostgresIntrospectionTests;
         suite.test_unsupported_types().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_introspection_transaction_context() {
         let suite = PostgresIntrospectionTests;
         suite.test_transaction_context().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_introspection_edge_cases() {
         let suite = PostgresIntrospectionTests;
         suite.test_edge_cases().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_introspection_all() {
         let suite = PostgresIntrospectionTests;
         suite.run_all_tests().await;
@@ -1740,7 +1740,7 @@ mod postgres_introspection_tests {
 mod sqlx_postgres_introspection_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::sqlx::postgres::PostgresSqlxDatabase;
+    use blib_database::sqlx::postgres::PostgresSqlxDatabase;
 
     struct SqlxPostgresIntrospectionTests;
 
@@ -1749,7 +1749,7 @@ mod sqlx_postgres_introspection_tests {
 
         async fn get_database(&self) -> Option<Arc<Self::DatabaseType>> {
             use sqlx::PgPool;
-            use switchy_async::sync::Mutex;
+            use blib_async::sync::Mutex;
 
             let url = std::env::var("POSTGRES_TEST_URL").ok()?;
             let pool = PgPool::connect(&url).await.ok()?;
@@ -1759,49 +1759,49 @@ mod sqlx_postgres_introspection_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_postgres_introspection_table_exists() {
         let suite = SqlxPostgresIntrospectionTests;
         suite.test_table_exists().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_postgres_introspection_column_exists() {
         let suite = SqlxPostgresIntrospectionTests;
         suite.test_column_exists().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_postgres_introspection_get_table_columns() {
         let suite = SqlxPostgresIntrospectionTests;
         suite.test_get_table_columns().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_postgres_introspection_get_table_info() {
         let suite = SqlxPostgresIntrospectionTests;
         suite.test_get_table_info().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_postgres_introspection_unsupported_types() {
         let suite = SqlxPostgresIntrospectionTests;
         suite.test_unsupported_types().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_postgres_introspection_transaction_context() {
         let suite = SqlxPostgresIntrospectionTests;
         suite.test_transaction_context().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_postgres_introspection_edge_cases() {
         let suite = SqlxPostgresIntrospectionTests;
         suite.test_edge_cases().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_postgres_introspection_all() {
         let suite = SqlxPostgresIntrospectionTests;
         suite.run_all_tests().await;
@@ -1812,7 +1812,7 @@ mod sqlx_postgres_introspection_tests {
 mod sqlx_mysql_introspection_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::sqlx::mysql::MySqlSqlxDatabase;
+    use blib_database::sqlx::mysql::MySqlSqlxDatabase;
 
     struct SqlxMysqlIntrospectionTests;
 
@@ -1821,7 +1821,7 @@ mod sqlx_mysql_introspection_tests {
 
         async fn get_database(&self) -> Option<Arc<Self::DatabaseType>> {
             use sqlx::MySqlPool;
-            use switchy_async::sync::Mutex;
+            use blib_async::sync::Mutex;
 
             let url = std::env::var("MYSQL_TEST_URL").ok()?;
             let pool = MySqlPool::connect(&url).await.ok()?;
@@ -1831,49 +1831,49 @@ mod sqlx_mysql_introspection_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_mysql_introspection_table_exists() {
         let suite = SqlxMysqlIntrospectionTests;
         suite.test_table_exists().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_mysql_introspection_column_exists() {
         let suite = SqlxMysqlIntrospectionTests;
         suite.test_column_exists().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_mysql_introspection_get_table_columns() {
         let suite = SqlxMysqlIntrospectionTests;
         suite.test_get_table_columns().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_mysql_introspection_get_table_info() {
         let suite = SqlxMysqlIntrospectionTests;
         suite.test_get_table_info().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_mysql_introspection_unsupported_types() {
         let suite = SqlxMysqlIntrospectionTests;
         suite.test_unsupported_types().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_mysql_introspection_transaction_context() {
         let suite = SqlxMysqlIntrospectionTests;
         suite.test_transaction_context().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_mysql_introspection_edge_cases() {
         let suite = SqlxMysqlIntrospectionTests;
         suite.test_edge_cases().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_mysql_introspection_all() {
         let suite = SqlxMysqlIntrospectionTests;
         suite.run_all_tests().await;
@@ -1884,7 +1884,7 @@ mod sqlx_mysql_introspection_tests {
 mod simulator_introspection_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::simulator::SimulationDatabase;
+    use blib_database::simulator::SimulationDatabase;
 
     struct SimulatorIntrospectionTests;
 
@@ -1904,49 +1904,49 @@ mod simulator_introspection_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_introspection_table_exists() {
         let suite = SimulatorIntrospectionTests;
         suite.test_table_exists().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_introspection_column_exists() {
         let suite = SimulatorIntrospectionTests;
         suite.test_column_exists().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_introspection_get_table_columns() {
         let suite = SimulatorIntrospectionTests;
         suite.test_get_table_columns().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_introspection_get_table_info() {
         let suite = SimulatorIntrospectionTests;
         suite.test_get_table_info().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_introspection_unsupported_types() {
         let suite = SimulatorIntrospectionTests;
         suite.test_unsupported_types().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_introspection_transaction_context() {
         let suite = SimulatorIntrospectionTests;
         suite.test_transaction_context().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_introspection_edge_cases() {
         let suite = SimulatorIntrospectionTests;
         suite.test_edge_cases().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_introspection_all() {
         let suite = SimulatorIntrospectionTests;
         suite.run_all_tests().await;
@@ -1957,14 +1957,14 @@ mod simulator_introspection_tests {
 mod mysql_returning_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::sqlx::mysql::MySqlSqlxDatabase;
+    use blib_database::sqlx::mysql::MySqlSqlxDatabase;
 
     struct MysqlReturningTests;
 
     impl ReturningTestSuite for MysqlReturningTests {
         async fn get_database(&self) -> Option<Arc<dyn Database + Send + Sync>> {
             use sqlx::MySqlPool;
-            use switchy_async::sync::Mutex;
+            use blib_async::sync::Mutex;
 
             let url = std::env::var("MYSQL_TEST_URL").ok()?;
             let pool = MySqlPool::connect(&url).await.ok()?;
@@ -1974,43 +1974,43 @@ mod mysql_returning_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_insert_returns_complete_row() {
         let suite = MysqlReturningTests;
         suite.test_insert_returns_complete_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_update_returns_all_updated_rows() {
         let suite = MysqlReturningTests;
         suite.test_update_returns_all_updated_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_update_with_limit_returns_limited_rows() {
         let suite = MysqlReturningTests;
         suite.test_update_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_delete_returns_deleted_rows() {
         let suite = MysqlReturningTests;
         suite.test_delete_returns_deleted_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_delete_with_limit_returns_limited_rows() {
         let suite = MysqlReturningTests;
         suite.test_delete_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_upsert_returns_correct_row() {
         let suite = MysqlReturningTests;
         suite.test_upsert_returns_correct_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_unique_upsert_targets_only_conflicting_row() {
         let suite = MysqlReturningTests;
         suite
@@ -2018,7 +2018,7 @@ mod mysql_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_transaction_unique_upsert_targets_only_conflicting_row() {
         let suite = MysqlReturningTests;
         suite
@@ -2026,25 +2026,25 @@ mod mysql_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_transaction_operations_return_data() {
         let suite = MysqlReturningTests;
         suite.test_transaction_operations_return_data().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_empty_operations_return_empty() {
         let suite = MysqlReturningTests;
         suite.test_empty_operations_return_empty().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_data_type_preservation_in_returns() {
         let suite = MysqlReturningTests;
         suite.test_data_type_preservation_in_returns().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_complex_filters_return_correct_rows() {
         let suite = MysqlReturningTests;
         suite.test_complex_filters_return_correct_rows().await;
@@ -2055,7 +2055,7 @@ mod mysql_returning_tests {
 mod postgres_returning_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::sqlx::postgres::PostgresSqlxDatabase;
+    use blib_database::sqlx::postgres::PostgresSqlxDatabase;
 
     struct PostgresReturningTests;
 
@@ -2066,7 +2066,7 @@ mod postgres_returning_tests {
 
         async fn get_database(&self) -> Option<Arc<dyn Database + Send + Sync>> {
             use sqlx::PgPool;
-            use switchy_async::sync::Mutex;
+            use blib_async::sync::Mutex;
 
             let url = std::env::var("POSTGRES_TEST_URL").ok()?;
             let pool = PgPool::connect(&url).await.ok()?;
@@ -2076,43 +2076,43 @@ mod postgres_returning_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_insert_returns_complete_row() {
         let suite = PostgresReturningTests;
         suite.test_insert_returns_complete_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_update_returns_all_updated_rows() {
         let suite = PostgresReturningTests;
         suite.test_update_returns_all_updated_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_update_with_limit_returns_limited_rows() {
         let suite = PostgresReturningTests;
         suite.test_update_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_delete_returns_deleted_rows() {
         let suite = PostgresReturningTests;
         suite.test_delete_returns_deleted_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_delete_with_limit_returns_limited_rows() {
         let suite = PostgresReturningTests;
         suite.test_delete_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_upsert_returns_correct_row() {
         let suite = PostgresReturningTests;
         suite.test_upsert_returns_correct_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_unique_upsert_targets_only_conflicting_row() {
         let suite = PostgresReturningTests;
         suite
@@ -2120,7 +2120,7 @@ mod postgres_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_transaction_unique_upsert_targets_only_conflicting_row() {
         let suite = PostgresReturningTests;
         suite
@@ -2128,25 +2128,25 @@ mod postgres_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_transaction_operations_return_data() {
         let suite = PostgresReturningTests;
         suite.test_transaction_operations_return_data().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_empty_operations_return_empty() {
         let suite = PostgresReturningTests;
         suite.test_empty_operations_return_empty().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_data_type_preservation_in_returns() {
         let suite = PostgresReturningTests;
         suite.test_data_type_preservation_in_returns().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_complex_filters_return_correct_rows() {
         let suite = PostgresReturningTests;
         suite.test_complex_filters_return_correct_rows().await;
@@ -2157,14 +2157,14 @@ mod postgres_returning_tests {
 mod sqlite_returning_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::sqlx::sqlite::SqliteSqlxDatabase;
+    use blib_database::sqlx::sqlite::SqliteSqlxDatabase;
 
     struct SqliteReturningTests;
 
     impl ReturningTestSuite for SqliteReturningTests {
         async fn get_database(&self) -> Option<Arc<dyn Database + Send + Sync>> {
             use sqlx::SqlitePool;
-            use switchy_async::sync::Mutex;
+            use blib_async::sync::Mutex;
 
             let db_url = "sqlite::memory:";
             let pool = SqlitePool::connect(db_url).await.ok()?;
@@ -2173,43 +2173,43 @@ mod sqlite_returning_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_insert_returns_complete_row() {
         let suite = SqliteReturningTests;
         suite.test_insert_returns_complete_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_update_returns_all_updated_rows() {
         let suite = SqliteReturningTests;
         suite.test_update_returns_all_updated_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_update_with_limit_returns_limited_rows() {
         let suite = SqliteReturningTests;
         suite.test_update_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_delete_returns_deleted_rows() {
         let suite = SqliteReturningTests;
         suite.test_delete_returns_deleted_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_delete_with_limit_returns_limited_rows() {
         let suite = SqliteReturningTests;
         suite.test_delete_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_upsert_returns_correct_row() {
         let suite = SqliteReturningTests;
         suite.test_upsert_returns_correct_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_unique_upsert_targets_only_conflicting_row() {
         let suite = SqliteReturningTests;
         suite
@@ -2217,7 +2217,7 @@ mod sqlite_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_transaction_unique_upsert_targets_only_conflicting_row() {
         let suite = SqliteReturningTests;
         suite
@@ -2225,25 +2225,25 @@ mod sqlite_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_transaction_operations_return_data() {
         let suite = SqliteReturningTests;
         suite.test_transaction_operations_return_data().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_empty_operations_return_empty() {
         let suite = SqliteReturningTests;
         suite.test_empty_operations_return_empty().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_data_type_preservation_in_returns() {
         let suite = SqliteReturningTests;
         suite.test_data_type_preservation_in_returns().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_complex_filters_return_correct_rows() {
         let suite = SqliteReturningTests;
         suite.test_complex_filters_return_correct_rows().await;
@@ -2254,8 +2254,8 @@ mod rusqlite_returning_tests {
     use super::*;
     use ::rusqlite::Connection;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::rusqlite::RusqliteDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::rusqlite::RusqliteDatabase;
 
     struct RusqliteReturningTests;
 
@@ -2281,43 +2281,43 @@ mod rusqlite_returning_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_insert_returns_complete_row() {
         let suite = RusqliteReturningTests;
         suite.test_insert_returns_complete_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_update_returns_all_updated_rows() {
         let suite = RusqliteReturningTests;
         suite.test_update_returns_all_updated_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_update_with_limit_returns_limited_rows() {
         let suite = RusqliteReturningTests;
         suite.test_update_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_delete_returns_deleted_rows() {
         let suite = RusqliteReturningTests;
         suite.test_delete_returns_deleted_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_delete_with_limit_returns_limited_rows() {
         let suite = RusqliteReturningTests;
         suite.test_delete_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_upsert_returns_correct_row() {
         let suite = RusqliteReturningTests;
         suite.test_upsert_returns_correct_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_unique_upsert_targets_only_conflicting_row() {
         let suite = RusqliteReturningTests;
         suite
@@ -2325,7 +2325,7 @@ mod rusqlite_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_transaction_unique_upsert_targets_only_conflicting_row() {
         let suite = RusqliteReturningTests;
         suite
@@ -2333,25 +2333,25 @@ mod rusqlite_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_transaction_operations_return_data() {
         let suite = RusqliteReturningTests;
         suite.test_transaction_operations_return_data().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_empty_operations_return_empty() {
         let suite = RusqliteReturningTests;
         suite.test_empty_operations_return_empty().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_data_type_preservation_in_returns() {
         let suite = RusqliteReturningTests;
         suite.test_data_type_preservation_in_returns().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_complex_filters_return_correct_rows() {
         let suite = RusqliteReturningTests;
         suite.test_complex_filters_return_correct_rows().await;
@@ -2362,7 +2362,7 @@ mod rusqlite_returning_tests {
 mod turso_returning_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::turso::TursoDatabase;
+    use blib_database::turso::TursoDatabase;
 
     struct TursoReturningTests;
 
@@ -2375,43 +2375,43 @@ mod turso_returning_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_insert_returns_complete_row() {
         let suite = TursoReturningTests;
         suite.test_insert_returns_complete_row().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_update_returns_all_updated_rows() {
         let suite = TursoReturningTests;
         suite.test_update_returns_all_updated_rows().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_update_with_limit_returns_limited_rows() {
         let suite = TursoReturningTests;
         suite.test_update_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_delete_returns_deleted_rows() {
         let suite = TursoReturningTests;
         suite.test_delete_returns_deleted_rows().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_delete_with_limit_returns_limited_rows() {
         let suite = TursoReturningTests;
         suite.test_delete_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_upsert_returns_correct_row() {
         let suite = TursoReturningTests;
         suite.test_upsert_returns_correct_row().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_unique_upsert_targets_only_conflicting_row() {
         let suite = TursoReturningTests;
         suite
@@ -2419,7 +2419,7 @@ mod turso_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_transaction_unique_upsert_targets_only_conflicting_row() {
         let suite = TursoReturningTests;
         suite
@@ -2428,25 +2428,25 @@ mod turso_returning_tests {
     }
 
     #[ignore = "Turso does not properly return auto-incremented ID from inserts yet"]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_transaction_operations_return_data() {
         let suite = TursoReturningTests;
         suite.test_transaction_operations_return_data().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_empty_operations_return_empty() {
         let suite = TursoReturningTests;
         suite.test_empty_operations_return_empty().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_data_type_preservation_in_returns() {
         let suite = TursoReturningTests;
         suite.test_data_type_preservation_in_returns().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_complex_filters_return_correct_rows() {
         let suite = TursoReturningTests;
         suite.test_complex_filters_return_correct_rows().await;
@@ -2457,7 +2457,7 @@ mod turso_returning_tests {
 mod postgres_native_returning_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::postgres::postgres::PostgresDatabase;
+    use blib_database::postgres::postgres::PostgresDatabase;
 
     struct PostgresNativeReturningTests;
 
@@ -2493,43 +2493,43 @@ mod postgres_native_returning_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_insert_returns_complete_row() {
         let suite = PostgresNativeReturningTests;
         suite.test_insert_returns_complete_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_update_returns_all_updated_rows() {
         let suite = PostgresNativeReturningTests;
         suite.test_update_returns_all_updated_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_update_with_limit_returns_limited_rows() {
         let suite = PostgresNativeReturningTests;
         suite.test_update_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_delete_returns_deleted_rows() {
         let suite = PostgresNativeReturningTests;
         suite.test_delete_returns_deleted_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_delete_with_limit_returns_limited_rows() {
         let suite = PostgresNativeReturningTests;
         suite.test_delete_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_upsert_returns_correct_row() {
         let suite = PostgresNativeReturningTests;
         suite.test_upsert_returns_correct_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_unique_upsert_targets_only_conflicting_row() {
         let suite = PostgresNativeReturningTests;
         suite
@@ -2537,7 +2537,7 @@ mod postgres_native_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_transaction_unique_upsert_targets_only_conflicting_row() {
         let suite = PostgresNativeReturningTests;
         suite
@@ -2545,25 +2545,25 @@ mod postgres_native_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_transaction_operations_return_data() {
         let suite = PostgresNativeReturningTests;
         suite.test_transaction_operations_return_data().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_empty_operations_return_empty() {
         let suite = PostgresNativeReturningTests;
         suite.test_empty_operations_return_empty().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_data_type_preservation_in_returns() {
         let suite = PostgresNativeReturningTests;
         suite.test_data_type_preservation_in_returns().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_native_complex_filters_return_correct_rows() {
         let suite = PostgresNativeReturningTests;
         suite.test_complex_filters_return_correct_rows().await;
@@ -2574,7 +2574,7 @@ mod postgres_native_returning_tests {
 mod simulator_returning_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::simulator::SimulationDatabase;
+    use blib_database::simulator::SimulationDatabase;
 
     struct SimulatorReturningTests;
 
@@ -2585,43 +2585,43 @@ mod simulator_returning_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_simulator_insert_returns_complete_row() {
         let suite = SimulatorReturningTests;
         suite.test_insert_returns_complete_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_simulator_update_returns_all_updated_rows() {
         let suite = SimulatorReturningTests;
         suite.test_update_returns_all_updated_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_simulator_update_with_limit_returns_limited_rows() {
         let suite = SimulatorReturningTests;
         suite.test_update_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_simulator_delete_returns_deleted_rows() {
         let suite = SimulatorReturningTests;
         suite.test_delete_returns_deleted_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_simulator_delete_with_limit_returns_limited_rows() {
         let suite = SimulatorReturningTests;
         suite.test_delete_with_limit_returns_limited_rows().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_simulator_upsert_returns_correct_row() {
         let suite = SimulatorReturningTests;
         suite.test_upsert_returns_correct_row().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_unique_upsert_targets_only_conflicting_row() {
         let suite = SimulatorReturningTests;
         suite
@@ -2629,7 +2629,7 @@ mod simulator_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_transaction_unique_upsert_targets_only_conflicting_row() {
         let suite = SimulatorReturningTests;
         suite
@@ -2637,25 +2637,25 @@ mod simulator_returning_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_simulator_transaction_operations_return_data() {
         let suite = SimulatorReturningTests;
         suite.test_transaction_operations_return_data().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_simulator_empty_operations_return_empty() {
         let suite = SimulatorReturningTests;
         suite.test_empty_operations_return_empty().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_simulator_data_type_preservation_in_returns() {
         let suite = SimulatorReturningTests;
         suite.test_data_type_preservation_in_returns().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_simulator_complex_filters_return_correct_rows() {
         let suite = SimulatorReturningTests;
         suite.test_complex_filters_return_correct_rows().await;
@@ -2667,8 +2667,8 @@ mod duckdb_returning_tests {
     use super::*;
     use common::returning_tests::ReturningTestSuite;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::duckdb::DuckDbDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::duckdb::DuckDbDatabase;
 
     struct DuckDbReturningTests;
 
@@ -2681,82 +2681,82 @@ mod duckdb_returning_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_insert_returns_complete_row() {
         DuckDbReturningTests
             .test_insert_returns_complete_row()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_update_returns_all_updated_rows() {
         DuckDbReturningTests
             .test_update_returns_all_updated_rows()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_update_with_limit_returns_limited_rows() {
         DuckDbReturningTests
             .test_update_with_limit_returns_limited_rows()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_delete_returns_deleted_rows() {
         DuckDbReturningTests
             .test_delete_returns_deleted_rows()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_delete_with_limit_returns_limited_rows() {
         DuckDbReturningTests
             .test_delete_with_limit_returns_limited_rows()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_upsert_returns_correct_row() {
         DuckDbReturningTests.test_upsert_returns_correct_row().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_unique_upsert_targets_only_conflicting_row() {
         DuckDbReturningTests
             .test_unique_upsert_targets_only_conflicting_row()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_transaction_unique_upsert_targets_only_conflicting_row() {
         DuckDbReturningTests
             .test_transaction_unique_upsert_targets_only_conflicting_row()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_transaction_operations_return_data() {
         DuckDbReturningTests
             .test_transaction_operations_return_data()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_empty_operations_return_empty() {
         DuckDbReturningTests
             .test_empty_operations_return_empty()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_data_type_preservation_in_returns() {
         DuckDbReturningTests
             .test_data_type_preservation_in_returns()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_complex_filters_return_correct_rows() {
         DuckDbReturningTests
             .test_complex_filters_return_correct_rows()
@@ -2769,8 +2769,8 @@ mod duckdb_cascade_tests {
     use super::*;
     use common::cascade_tests::CascadeTestSuite;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::duckdb::DuckDbDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::duckdb::DuckDbDatabase;
 
     struct DuckDbCascadeTests;
 
@@ -2783,24 +2783,24 @@ mod duckdb_cascade_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_cascade_find_targets_linear() {
         DuckDbCascadeTests.test_cascade_find_targets_linear().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_cascade_has_any_dependents() {
         DuckDbCascadeTests.test_cascade_has_any_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_cascade_get_direct_dependents() {
         DuckDbCascadeTests
             .test_cascade_get_direct_dependents()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_cascade_drop_restrict() {
         DuckDbCascadeTests.test_cascade_drop_restrict().await;
     }
@@ -2809,25 +2809,25 @@ mod duckdb_cascade_tests {
     // tables (returns "main key table" error), and does not allow dropping
     // columns that have index or FK dependencies via ALTER TABLE.
     #[ignore = "DuckDB does not support CASCADE DROP TABLE for FK-dependent tables"]
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_cascade_drop_execution() {
         DuckDbCascadeTests.test_cascade_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_restrict_drop_execution() {
         DuckDbCascadeTests.test_restrict_drop_execution().await;
     }
 
     #[ignore = "DuckDB does not allow dropping columns with index dependencies"]
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_drop_column_cascade_with_index() {
         DuckDbCascadeTests
             .test_drop_column_cascade_with_index()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_drop_column_restrict_with_index() {
         DuckDbCascadeTests
             .test_drop_column_restrict_with_index()
@@ -2835,14 +2835,14 @@ mod duckdb_cascade_tests {
     }
 
     #[ignore = "DuckDB does not allow dropping columns with FK dependencies"]
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_drop_column_cascade_with_foreign_key() {
         DuckDbCascadeTests
             .test_drop_column_cascade_with_foreign_key()
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_drop_column_restrict_no_dependencies() {
         DuckDbCascadeTests
             .test_drop_column_restrict_no_dependencies()
@@ -2856,8 +2856,8 @@ mod rusqlite_cascade_tests {
     use ::rusqlite::Connection;
     use common::cascade_tests::CascadeTestSuite;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::rusqlite::RusqliteDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::rusqlite::RusqliteDatabase;
 
     struct RusqliteCascadeTests;
 
@@ -2883,61 +2883,61 @@ mod rusqlite_cascade_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_cascade_find_targets_linear() {
         let suite = RusqliteCascadeTests;
         suite.test_cascade_find_targets_linear().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_cascade_has_any_dependents() {
         let suite = RusqliteCascadeTests;
         suite.test_cascade_has_any_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_cascade_get_direct_dependents() {
         let suite = RusqliteCascadeTests;
         suite.test_cascade_get_direct_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_cascade_drop_restrict() {
         let suite = RusqliteCascadeTests;
         suite.test_cascade_drop_restrict().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_cascade_drop_execution() {
         let suite = RusqliteCascadeTests;
         suite.test_cascade_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_restrict_drop_execution() {
         let suite = RusqliteCascadeTests;
         suite.test_restrict_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_drop_column_cascade_with_index() {
         let suite = RusqliteCascadeTests;
         suite.test_drop_column_cascade_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_drop_column_restrict_with_index() {
         let suite = RusqliteCascadeTests;
         suite.test_drop_column_restrict_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_drop_column_cascade_with_foreign_key() {
         let suite = RusqliteCascadeTests;
         suite.test_drop_column_cascade_with_foreign_key().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_rusqlite_drop_column_restrict_no_dependencies() {
         let suite = RusqliteCascadeTests;
         suite.test_drop_column_restrict_no_dependencies().await;
@@ -2949,8 +2949,8 @@ mod sqlx_sqlite_cascade_tests {
     use super::*;
     use common::cascade_tests::CascadeTestSuite;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::sqlx::sqlite::SqliteSqlxDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::sqlx::sqlite::SqliteSqlxDatabase;
 
     struct SqlxSqliteCascadeTests;
 
@@ -2971,61 +2971,61 @@ mod sqlx_sqlite_cascade_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_cascade_find_targets_linear() {
         let suite = SqlxSqliteCascadeTests;
         suite.test_cascade_find_targets_linear().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_cascade_has_any_dependents() {
         let suite = SqlxSqliteCascadeTests;
         suite.test_cascade_has_any_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_cascade_get_direct_dependents() {
         let suite = SqlxSqliteCascadeTests;
         suite.test_cascade_get_direct_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_cascade_drop_restrict() {
         let suite = SqlxSqliteCascadeTests;
         suite.test_cascade_drop_restrict().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_cascade_drop_execution() {
         let suite = SqlxSqliteCascadeTests;
         suite.test_cascade_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_restrict_drop_execution() {
         let suite = SqlxSqliteCascadeTests;
         suite.test_restrict_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_drop_column_cascade_with_index() {
         let suite = SqlxSqliteCascadeTests;
         suite.test_drop_column_cascade_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_drop_column_restrict_with_index() {
         let suite = SqlxSqliteCascadeTests;
         suite.test_drop_column_restrict_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_drop_column_cascade_with_foreign_key() {
         let suite = SqlxSqliteCascadeTests;
         suite.test_drop_column_cascade_with_foreign_key().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlx_sqlite_drop_column_restrict_no_dependencies() {
         let suite = SqlxSqliteCascadeTests;
         suite.test_drop_column_restrict_no_dependencies().await;
@@ -3037,7 +3037,7 @@ mod simulator_cascade_tests {
     use super::*;
     use common::cascade_tests::CascadeTestSuite;
     use std::sync::Arc;
-    use switchy_database::simulator::SimulationDatabase;
+    use blib_database::simulator::SimulationDatabase;
 
     struct SimulatorCascadeTests;
 
@@ -3048,61 +3048,61 @@ mod simulator_cascade_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_cascade_find_targets_linear() {
         let suite = SimulatorCascadeTests;
         suite.test_cascade_find_targets_linear().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_cascade_has_any_dependents() {
         let suite = SimulatorCascadeTests;
         suite.test_cascade_has_any_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_cascade_get_direct_dependents() {
         let suite = SimulatorCascadeTests;
         suite.test_cascade_get_direct_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_cascade_drop_restrict() {
         let suite = SimulatorCascadeTests;
         suite.test_cascade_drop_restrict().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_cascade_drop_execution() {
         let suite = SimulatorCascadeTests;
         suite.test_cascade_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_restrict_drop_execution() {
         let suite = SimulatorCascadeTests;
         suite.test_restrict_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_drop_column_cascade_with_index() {
         let suite = SimulatorCascadeTests;
         suite.test_drop_column_cascade_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_drop_column_restrict_with_index() {
         let suite = SimulatorCascadeTests;
         suite.test_drop_column_restrict_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_drop_column_cascade_with_foreign_key() {
         let suite = SimulatorCascadeTests;
         suite.test_drop_column_cascade_with_foreign_key().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_drop_column_restrict_no_dependencies() {
         let suite = SimulatorCascadeTests;
         suite.test_drop_column_restrict_no_dependencies().await;
@@ -3114,7 +3114,7 @@ mod postgres_cascade_tests {
     use super::*;
     use common::cascade_tests::CascadeTestSuite;
     use std::sync::Arc;
-    use switchy_database::postgres::postgres::PostgresDatabase;
+    use blib_database::postgres::postgres::PostgresDatabase;
 
     struct PostgresCascadeTests;
 
@@ -3146,61 +3146,61 @@ mod postgres_cascade_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_cascade_find_targets_linear() {
         let suite = PostgresCascadeTests;
         suite.test_cascade_find_targets_linear().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_cascade_has_any_dependents() {
         let suite = PostgresCascadeTests;
         suite.test_cascade_has_any_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_cascade_get_direct_dependents() {
         let suite = PostgresCascadeTests;
         suite.test_cascade_get_direct_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_cascade_drop_restrict() {
         let suite = PostgresCascadeTests;
         suite.test_cascade_drop_restrict().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_cascade_drop_execution() {
         let suite = PostgresCascadeTests;
         suite.test_cascade_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_restrict_drop_execution() {
         let suite = PostgresCascadeTests;
         suite.test_restrict_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_drop_column_cascade_with_index() {
         let suite = PostgresCascadeTests;
         suite.test_drop_column_cascade_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_drop_column_restrict_with_index() {
         let suite = PostgresCascadeTests;
         suite.test_drop_column_restrict_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_drop_column_cascade_with_foreign_key() {
         let suite = PostgresCascadeTests;
         suite.test_drop_column_cascade_with_foreign_key().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_drop_column_restrict_no_dependencies() {
         let suite = PostgresCascadeTests;
         suite.test_drop_column_restrict_no_dependencies().await;
@@ -3212,8 +3212,8 @@ mod postgres_sqlx_cascade_tests {
     use super::*;
     use common::cascade_tests::CascadeTestSuite;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::sqlx::postgres::PostgresSqlxDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::sqlx::postgres::PostgresSqlxDatabase;
 
     struct PostgresSqlxCascadeTests;
 
@@ -3228,61 +3228,61 @@ mod postgres_sqlx_cascade_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_cascade_find_targets_linear() {
         let suite = PostgresSqlxCascadeTests;
         suite.test_cascade_find_targets_linear().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_cascade_has_any_dependents() {
         let suite = PostgresSqlxCascadeTests;
         suite.test_cascade_has_any_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_cascade_get_direct_dependents() {
         let suite = PostgresSqlxCascadeTests;
         suite.test_cascade_get_direct_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_cascade_drop_restrict() {
         let suite = PostgresSqlxCascadeTests;
         suite.test_cascade_drop_restrict().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_cascade_drop_execution() {
         let suite = PostgresSqlxCascadeTests;
         suite.test_cascade_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_restrict_drop_execution() {
         let suite = PostgresSqlxCascadeTests;
         suite.test_restrict_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_drop_column_cascade_with_index() {
         let suite = PostgresSqlxCascadeTests;
         suite.test_drop_column_cascade_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_drop_column_restrict_with_index() {
         let suite = PostgresSqlxCascadeTests;
         suite.test_drop_column_restrict_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_drop_column_cascade_with_foreign_key() {
         let suite = PostgresSqlxCascadeTests;
         suite.test_drop_column_cascade_with_foreign_key().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_drop_column_restrict_no_dependencies() {
         let suite = PostgresSqlxCascadeTests;
         suite.test_drop_column_restrict_no_dependencies().await;
@@ -3294,8 +3294,8 @@ mod mysql_sqlx_cascade_tests {
     use super::*;
     use common::cascade_tests::CascadeTestSuite;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::sqlx::mysql::MySqlSqlxDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::sqlx::mysql::MySqlSqlxDatabase;
 
     struct MySqlSqlxCascadeTests;
 
@@ -3310,61 +3310,61 @@ mod mysql_sqlx_cascade_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_cascade_find_targets_linear() {
         let suite = MySqlSqlxCascadeTests;
         suite.test_cascade_find_targets_linear().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_cascade_has_any_dependents() {
         let suite = MySqlSqlxCascadeTests;
         suite.test_cascade_has_any_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_cascade_get_direct_dependents() {
         let suite = MySqlSqlxCascadeTests;
         suite.test_cascade_get_direct_dependents().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_cascade_drop_restrict() {
         let suite = MySqlSqlxCascadeTests;
         suite.test_cascade_drop_restrict().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_cascade_drop_execution() {
         let suite = MySqlSqlxCascadeTests;
         suite.test_cascade_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_restrict_drop_execution() {
         let suite = MySqlSqlxCascadeTests;
         suite.test_restrict_drop_execution().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_drop_column_cascade_with_index() {
         let suite = MySqlSqlxCascadeTests;
         suite.test_drop_column_cascade_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_drop_column_restrict_with_index() {
         let suite = MySqlSqlxCascadeTests;
         suite.test_drop_column_restrict_with_index().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_drop_column_cascade_with_foreign_key() {
         let suite = MySqlSqlxCascadeTests;
         suite.test_drop_column_cascade_with_foreign_key().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_drop_column_restrict_no_dependencies() {
         let suite = MySqlSqlxCascadeTests;
         suite.test_drop_column_restrict_no_dependencies().await;

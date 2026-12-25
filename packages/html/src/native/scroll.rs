@@ -1,7 +1,7 @@
 //! Scroll containers (CSS Overflow 3, CSSOM View).
 //!
 //! The host scrolls the document: the viewport is the root scroller, and the root
-//! element's (or the body's) `overflow` propagates to it (`bmux_layout` makes that element
+//! element's (or the body's) `overflow` propagates to it (`blib_layout` makes that element
 //! `visible`). Every other element with `overflow` other than `visible` / `clip` is a scroll
 //! container the page scrolls itself: offsets live here in CSS px, clamped to each
 //! container's scrollable overflow in the painted (cell) layout. The painted layout
@@ -10,11 +10,11 @@
 //! Changing an offset moves the latest fragment tree's layers ([`FragmentTree::set_scroll`])
 //! so hit tests follow at once; the next layout repaints from it without laying out.
 
-use bmux_css::properties::keywords::Overflow;
-use bmux_layout::geom::{Point, Rect};
-use bmux_layout::input::NodeKey;
-use bmux_layout::snap::{CellSize, snap_rect};
-use bmux_layout::tree::{FragmentTree, ScrollState};
+use blib_css::properties::keywords::Overflow;
+use blib_layout::geom::{Point, Rect};
+use blib_layout::input::NodeKey;
+use blib_layout::snap::{CellSize, snap_rect};
+use blib_layout::tree::{FragmentTree, ScrollState};
 
 use super::NativePage;
 use super::dom::ext;
@@ -23,7 +23,7 @@ use crate::models::{CellPoint, CellRect, NodeId, ScrollContainer};
 use crate::seams::{ScrollAlign, ScrollPort};
 
 /// A snapped cell rectangle as facade cells (clamped to the canvas).
-pub(super) fn to_cells(rect: bmux_layout::snap::CellRect) -> CellRect {
+pub(super) fn to_cells(rect: blib_layout::snap::CellRect) -> CellRect {
     let col = rect.col.max(0);
     let row = rect.row.max(0);
     let right = rect.col_end().max(col);

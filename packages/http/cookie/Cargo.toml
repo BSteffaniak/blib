@@ -5,7 +5,7 @@ description = "Switchy RFC 6265bis cookie jar: Set-Cookie parsing, storage and r
 edition     = { workspace = true }
 keywords    = ["cookie", "http", "psl", "samesite"]
 license     = { workspace = true }
-name        = "switchy_http_cookie"
+name        = "blib_http_cookie"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,10 +17,10 @@ examples = false
 group = "switchy"
 
 [dependencies]
-switchy_url = { workspace = true }
+blib_url = { workspace = true }
 
 serde        = { workspace = true, optional = true, features = ["derive", "std"] }
-switchy_time = { workspace = true, optional = true, features = ["std"] }
+blib_time = { workspace = true, optional = true, features = ["std"] }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["std"] }
@@ -29,14 +29,14 @@ serde_json = { workspace = true, features = ["std"] }
 default = []
 
 fail-on-warnings = [
-    "switchy_time?/fail-on-warnings",
-    "switchy_url/fail-on-warnings",
+    "blib_time?/fail-on-warnings",
+    "blib_url/fail-on-warnings",
 ]
 
 # The Public Suffix List, for rejecting `Domain` attributes that are public suffixes
-# and computing registrable domains (`switchy_http_cookie::psl`).
+# and computing registrable domains (`blib_http_cookie::psl`).
 psl = []
 # Serialize stored cookies for persistence.
 serde = ["dep:serde"]
-# `*_now` helpers that read the clock from `switchy_time` (which follows the simulator).
-time = ["dep:switchy_time"]
+# `*_now` helpers that read the clock from `blib_time` (which follows the simulator).
+time = ["dep:blib_time"]

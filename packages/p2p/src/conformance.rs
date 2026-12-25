@@ -16,21 +16,21 @@
 //! struct Pair;
 //!
 //! #[async_trait::async_trait]
-//! impl switchy_p2p::conformance::Harness for Pair {
+//! impl blib_p2p::conformance::Harness for Pair {
 //!     type Endpoint = MyEndpoint;
 //!     async fn pair(&self) -> (MyEndpoint, MyEndpoint) { /* bind two */ }
 //! }
 //!
 //! #[test]
 //! fn conforms() {
-//!     runtime.block_on(switchy_p2p::conformance::run_all(&Pair));
+//!     runtime.block_on(blib_p2p::conformance::run_all(&Pair));
 //! }
 //! ```
 
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 use crate::addr::PeerAddr;
 use crate::endpoint::{
@@ -61,7 +61,7 @@ pub trait Harness: Send + Sync {
 type Conn<H> = <<H as Harness>::Endpoint as Endpoint>::Connection;
 
 async fn within<T>(what: &str, future: impl Future<Output = T>) -> T {
-    switchy_async::time::timeout(TIMEOUT, future)
+    blib_async::time::timeout(TIMEOUT, future)
         .await
         .unwrap_or_else(|_| panic!("timed out: {what}"))
 }
@@ -84,7 +84,7 @@ pub async fn connected<H: Harness>(harness: &H) -> (H::Endpoint, H::Endpoint, Co
     b.set_protocols(vec![PROTOCOL.to_vec()])
         .expect("set protocols");
     let acceptor = b.clone();
-    let accept = switchy_async::task::spawn(async move {
+    let accept = blib_async::task::spawn(async move {
         let incoming = acceptor.accept().await.expect("an incoming connection");
         incoming.accept().await
     });
@@ -129,7 +129,7 @@ pub async fn wrong_protocol_is_refused<H: Harness>(harness: &H) {
         .expect("set protocols");
     let acceptor = b.clone();
     // Accepting keeps the acceptor's side running, for backends that need it.
-    let accept = switchy_async::task::spawn(async move {
+    let accept = blib_async::task::spawn(async move {
         while let Some(incoming) = acceptor.accept().await {
             let _ = incoming.accept().await;
         }
@@ -163,7 +163,7 @@ pub async fn wrong_peer_id_is_refused<H: Harness>(harness: &H) {
     b.set_protocols(vec![PROTOCOL.to_vec()])
         .expect("set protocols");
     let acceptor = b.clone();
-    let accept = switchy_async::task::spawn(async move {
+    let accept = blib_async::task::spawn(async move {
         let mut accepted = 0;
         while let Some(incoming) = acceptor.accept().await {
             if incoming.accept().await.is_ok() {
@@ -204,7 +204,7 @@ pub async fn wrong_peer_id_is_refused<H: Harness>(harness: &H) {
 /// * If the backend does not conform
 pub async fn bidirectional_round_trip<H: Harness>(harness: &H) {
     let (_a, _b, dialed, accepted) = connected(harness).await;
-    let server = switchy_async::task::spawn(async move {
+    let server = blib_async::task::spawn(async move {
         let (mut send, mut recv) = accepted.accept_bi().await.expect("accept_bi");
         let mut request = vec![];
         recv.read_to_end(&mut request).await.expect("read request");
@@ -243,9 +243,9 @@ pub async fn bidirectional_round_trip<H: Harness>(harness: &H) {
 pub async fn large_transfer<H: Harness>(harness: &H) {
     const SIZE: usize = 4 * 1024 * 1024;
     let (_a, _b, dialed, accepted) = connected(harness).await;
-    let server = switchy_async::task::spawn(async move {
+    let server = blib_async::task::spawn(async move {
         let (mut send, mut recv) = accepted.accept_bi().await.expect("accept_bi");
-        let writer = switchy_async::task::spawn(async move {
+        let writer = blib_async::task::spawn(async move {
             send.write_all(&pattern(2, SIZE))
                 .await
                 .expect("server write");
@@ -262,7 +262,7 @@ pub async fn large_transfer<H: Harness>(harness: &H) {
         accepted
     });
     let (mut send, mut recv) = within("open_bi", dialed.open_bi()).await.expect("open_bi");
-    let writer = switchy_async::task::spawn(async move {
+    let writer = blib_async::task::spawn(async move {
         send.write_all(&pattern(1, SIZE))
             .await
             .expect("client write");
@@ -293,11 +293,11 @@ pub async fn many_concurrent_streams<H: Harness>(harness: &H) {
     const STREAMS: u8 = 32;
     const SIZE: usize = 64 * 1024;
     let (_a, _b, dialed, accepted) = connected(harness).await;
-    let server = switchy_async::task::spawn(async move {
+    let server = blib_async::task::spawn(async move {
         let mut echoes = vec![];
         for _ in 0..STREAMS {
             let (mut send, mut recv) = accepted.accept_bi().await.expect("accept_bi");
-            echoes.push(switchy_async::task::spawn(async move {
+            echoes.push(blib_async::task::spawn(async move {
                 let mut data = vec![];
                 recv.read_to_end(&mut data).await.expect("server read");
                 send.write_all(&data).await.expect("server write");
@@ -313,7 +313,7 @@ pub async fn many_concurrent_streams<H: Harness>(harness: &H) {
     let mut clients = vec![];
     for index in 0..STREAMS {
         let (mut send, mut recv) = within("open_bi", dialed.open_bi()).await.expect("open_bi");
-        clients.push(switchy_async::task::spawn(async move {
+        clients.push(blib_async::task::spawn(async move {
             let data = pattern(index, SIZE + usize::from(index));
             let writer = async {
                 send.write_all(&data).await.expect("client write");
@@ -379,7 +379,7 @@ pub async fn stopped_outlives_its_stream<H: Harness>(harness: &H) {
 
     let (mut send, _recv) = within("open_bi", dialed.open_bi()).await.expect("open_bi");
     let stopped = send.stopped();
-    let writer = switchy_async::task::spawn(async move {
+    let writer = blib_async::task::spawn(async move {
         send.write_all(&pattern(3, SIZE)).await.expect("write");
         send.finish().expect("finish");
     });
@@ -536,7 +536,7 @@ pub async fn endpoint_close_ends_accept<H: Harness>(harness: &H) {
     b.set_protocols(vec![PROTOCOL.to_vec()])
         .expect("set protocols");
     let acceptor = b.clone();
-    let accept = switchy_async::task::spawn(async move { acceptor.accept().await.is_none() });
+    let accept = blib_async::task::spawn(async move { acceptor.accept().await.is_none() });
     assert!(!b.is_closed());
     b.close().await;
     assert!(b.is_closed());
@@ -608,14 +608,14 @@ pub async fn datagrams<H: Harness>(harness: &H) {
         return;
     };
     let reader = accepted.clone();
-    let read = switchy_async::task::spawn(async move { reader.read_datagram().await });
+    let read = blib_async::task::spawn(async move { reader.read_datagram().await });
     let payload = pattern(5, limit.min(512));
     // Datagrams are unreliable: send until one arrives.
     for _ in 0..50 {
         dialed
             .send_datagram(payload.clone())
             .expect("send a datagram");
-        switchy_async::time::sleep(Duration::from_millis(100)).await;
+        blib_async::time::sleep(Duration::from_millis(100)).await;
         if read.is_finished() {
             break;
         }
@@ -785,7 +785,7 @@ pub async fn refused_protocol_is_observable<H: Harness>(harness: &H) {
     b.set_protocols(vec![PROTOCOL.to_vec()])
         .expect("set protocols");
     let acceptor = b.clone();
-    let accept = switchy_async::task::spawn(async move {
+    let accept = blib_async::task::spawn(async move {
         while let Some(incoming) = acceptor.accept().await {
             let _ = incoming.accept().await;
         }
@@ -1022,7 +1022,7 @@ pub async fn subscribe_and_replay<H: Harness>(harness: &H) {
     b.set_protocols(vec![PROTOCOL.to_vec()])
         .expect("set protocols");
     let acceptor = b.clone();
-    let accept = switchy_async::task::spawn(async move {
+    let accept = blib_async::task::spawn(async move {
         let mut connections = vec![];
         while let Some(incoming) = acceptor.accept().await {
             if let Ok(connection) = incoming.accept().await {
@@ -1162,7 +1162,7 @@ pub async fn abandoned_dial_and_accept_are_observable<H: Harness>(harness: &H) {
         .expect("set protocols");
     let dialer = a.clone();
     let b_addr = b.addr();
-    let dial = switchy_async::task::spawn(async move {
+    let dial = blib_async::task::spawn(async move {
         let _ = dialer
             .connect(&b_addr, PROTOCOL, &TransportLimits::default())
             .await;
@@ -1210,7 +1210,7 @@ pub async fn refusal_reason_is_observable<H: Harness>(harness: &H) {
     b.set_protocols(vec![PROTOCOL.to_vec()])
         .expect("set protocols");
     let acceptor = b.clone();
-    let refuse = switchy_async::task::spawn(async move {
+    let refuse = blib_async::task::spawn(async move {
         let incoming = acceptor.accept().await.expect("an incoming connection");
         incoming.refuse_with("busy: a conformance test");
     });
@@ -1279,7 +1279,7 @@ pub async fn dial_tags_are_observable<H: Harness>(harness: &H) {
     b.set_protocols(vec![PROTOCOL.to_vec()])
         .expect("set protocols");
     let acceptor = b.clone();
-    let accept = switchy_async::task::spawn(async move {
+    let accept = blib_async::task::spawn(async move {
         while let Some(incoming) = acceptor.accept().await {
             let _ = incoming.accept().await;
         }
@@ -1380,7 +1380,7 @@ mod tests {
 
     use crate::observe::{Missed, Recorder};
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_reader_behind_a_tiny_recorder_learns_what_it_missed() {
         let recorder = Recorder::new(2);
         let observer = recorder.observer();

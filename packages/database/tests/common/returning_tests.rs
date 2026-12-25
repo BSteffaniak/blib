@@ -7,9 +7,9 @@
 //! must emulate this functionality using transactions and additional queries.
 
 use std::sync::Arc;
-use switchy_database::query::FilterableQuery;
-use switchy_database::schema::{Column, DataType, create_table};
-use switchy_database::{Database, DatabaseValue};
+use blib_database::query::FilterableQuery;
+use blib_database::schema::{Column, DataType, create_table};
+use blib_database::{Database, DatabaseValue};
 
 /// Helper function to extract boolean value from DatabaseValue (handles SQLite's 0/1 representation)
 fn extract_bool(value: &DatabaseValue) -> bool {
@@ -25,7 +25,7 @@ fn extract_bool(value: &DatabaseValue) -> bool {
 pub async fn create_returning_test_schema_with_name(
     db: &dyn Database,
     table_name: &str,
-) -> Result<(), switchy_database::DatabaseError> {
+) -> Result<(), blib_database::DatabaseError> {
     // Clean up any existing test data
     db.drop_table(table_name)
         .if_exists(true)
@@ -88,7 +88,7 @@ pub async fn create_returning_test_schema_with_name(
 async fn create_unique_upsert_test_schema(
     db: &dyn Database,
     table_name: &str,
-) -> Result<(), switchy_database::DatabaseError> {
+) -> Result<(), blib_database::DatabaseError> {
     // Drop leftovers from an earlier run that panicked before cleanup.
     db.drop_table(table_name)
         .if_exists(true)
@@ -309,9 +309,9 @@ pub trait ReturningTestSuite {
         let results = db
             .delete(&table_name)
             .where_or(vec![
-                Box::new(switchy_database::query::where_eq("name", "ToDelete1")),
-                Box::new(switchy_database::query::where_eq("name", "ToDelete2")),
-                Box::new(switchy_database::query::where_eq("name", "ToDelete3")),
+                Box::new(blib_database::query::where_eq("name", "ToDelete1")),
+                Box::new(blib_database::query::where_eq("name", "ToDelete2")),
+                Box::new(blib_database::query::where_eq("name", "ToDelete3")),
             ])
             .execute(&*db)
             .await
@@ -359,9 +359,9 @@ pub trait ReturningTestSuite {
         let remaining = db
             .select(&table_name)
             .where_or(vec![
-                Box::new(switchy_database::query::where_eq("name", "ToDelete1")),
-                Box::new(switchy_database::query::where_eq("name", "ToDelete2")),
-                Box::new(switchy_database::query::where_eq("name", "ToDelete3")),
+                Box::new(blib_database::query::where_eq("name", "ToDelete1")),
+                Box::new(blib_database::query::where_eq("name", "ToDelete2")),
+                Box::new(blib_database::query::where_eq("name", "ToDelete3")),
             ])
             .execute(&*db)
             .await
@@ -509,7 +509,7 @@ pub trait ReturningTestSuite {
 
         let stored = db
             .select(&table_name)
-            .sort("item_key", switchy_database::query::SortDirection::Asc)
+            .sort("item_key", blib_database::query::SortDirection::Asc)
             .execute(&*db)
             .await
             .unwrap();
@@ -570,7 +570,7 @@ pub trait ReturningTestSuite {
 
         let stored = db
             .select(&table_name)
-            .sort("item_key", switchy_database::query::SortDirection::Asc)
+            .sort("item_key", blib_database::query::SortDirection::Asc)
             .execute(&*db)
             .await
             .unwrap();

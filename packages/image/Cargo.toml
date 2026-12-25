@@ -5,7 +5,7 @@ description = "MoosicBox image package"
 edition     = { workspace = true }
 keywords    = ["compression", "image", "resize"]
 license     = { workspace = true }
-name        = "moosicbox_image"
+name        = "blib_image"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -28,8 +28,8 @@ log           = { workspace = true }
 profiling     = { workspace = true, optional = true }
 strum         = { workspace = true, features = ["std"] }
 strum_macros  = { workspace = true }
-switchy_async = { workspace = true, features = ["macros", "tokio"] }
-switchy_fs    = { workspace = true, features = ["std"], optional = true }
+blib_async = { workspace = true, features = ["macros", "tokio"] }
+blib_fs    = { workspace = true, features = ["std"], optional = true }
 thiserror     = { workspace = true, features = ["std"] }
 webp          = { workspace = true, optional = true }
 
@@ -45,11 +45,11 @@ libvips = { workspace = true, optional = true }
 default = ["image", "libvips"]
 
 fail-on-warnings = [
-    "switchy_async/fail-on-warnings",
-    "switchy_fs?/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_fs?/fail-on-warnings",
 ]
 
-build-binary = ["dep:clap", "dep:switchy_fs", "image"]
+build-binary = ["dep:clap", "dep:blib_fs", "image"]
 image        = ["dep:image", "dep:webp"]
 libvips      = ["dep:libvips"]
 

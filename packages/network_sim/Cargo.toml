@@ -5,7 +5,7 @@ description = "Deterministic simulated network with partitions, latency, loss an
 edition     = { workspace = true }
 keywords    = ["deterministic", "network", "partition", "simulation", "testing"]
 license     = { workspace = true }
-name        = "switchy_network"
+name        = "blib_network_sim"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,8 +17,8 @@ examples = false
 group = "switchy"
 
 [dependencies]
-switchy_simulation = { workspace = true }
-switchy_time       = { workspace = true, features = ["simulator"] }
+blib_sim_context = { workspace = true }
+blib_time       = { workspace = true, features = ["simulator"] }
 
 log       = { workspace = true }
 thiserror = { workspace = true, features = ["std"] }
@@ -30,6 +30,6 @@ test-log = { workspace = true }
 default = []
 
 fail-on-warnings = [
-    "switchy_simulation/fail-on-warnings",
-    "switchy_time/fail-on-warnings",
+    "blib_sim_context/fail-on-warnings",
+    "blib_time/fail-on-warnings",
 ]

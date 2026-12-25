@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use futures::{StreamExt as _, TryStreamExt as _};
 use pretty_assertions::assert_eq;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseError, DatabaseValue,
     query::{FilterableQuery as _, SortDirection},
     rusqlite::RusqliteDatabase,
@@ -20,7 +20,7 @@ const ROWS: i64 = 1_000;
 
 fn rusqlite() -> Box<dyn Database> {
     Box::new(RusqliteDatabase::new(vec![Arc::new(
-        switchy_async::sync::Mutex::new(rusqlite::Connection::open_in_memory().unwrap()),
+        blib_async::sync::Mutex::new(rusqlite::Connection::open_in_memory().unwrap()),
     )]))
 }
 
@@ -31,7 +31,7 @@ async fn sqlx() -> Box<dyn Database> {
         .await
         .unwrap();
     Box::new(SqliteSqlxDatabase::new(Arc::new(
-        switchy_async::sync::Mutex::new(pool),
+        blib_async::sync::Mutex::new(pool),
     )))
 }
 

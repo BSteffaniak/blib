@@ -2,7 +2,7 @@
 //! copies of <https://bmux.dev/docs> and its install page) and on synthetic large DOMs.
 //!
 //! ```sh
-//! cargo test --release -p bmux_html --features native --test bench_pages -- --ignored --nocapture
+//! cargo test --release -p blib_html --features native --test bench_pages -- --ignored --nocapture
 //! ```
 //!
 //! For each page it reports the median of:
@@ -27,8 +27,8 @@ use pages::{DOCS, content_visible, load, root_scrolled, synthetic_docs};
 
 use std::time::{Duration, Instant};
 
-use bmux_html::models::{CellPoint, InputEvent, Modifiers, NodeId, Viewport};
-use bmux_html::{Document, NodeKind};
+use blib_html::models::{CellPoint, InputEvent, Modifiers, NodeId, Viewport};
+use blib_html::{Document, NodeKind};
 
 const INSTALL: &str = include_str!("fixtures/bmuxdev/install.html");
 
@@ -257,7 +257,7 @@ fn bench_pages() {
 /// with 1 500 sections (about 20 000 elements):
 ///
 /// ```sh
-/// cargo test --release -p bmux_html --features native --test bench_pages -- --ignored --nocapture bench_scroll
+/// cargo test --release -p blib_html --features native --test bench_pages -- --ignored --nocapture bench_scroll
 /// ```
 #[test]
 #[ignore = "benchmark"]
@@ -303,7 +303,7 @@ fn bench_scroll() {
 /// times.
 ///
 /// ```sh
-/// cargo test --release -p bmux_html --features native --test bench_pages -- --ignored --nocapture bench_relayout
+/// cargo test --release -p blib_html --features native --test bench_pages -- --ignored --nocapture bench_relayout
 /// ```
 #[test]
 #[ignore = "benchmark"]
@@ -390,7 +390,7 @@ fn bench_relayout() {
 /// root window.
 ///
 /// ```sh
-/// cargo test --release -p bmux_html --features native --test bench_pages -- --ignored --nocapture bench_queries
+/// cargo test --release -p blib_html --features native --test bench_pages -- --ignored --nocapture bench_queries
 /// ```
 #[test]
 #[ignore = "benchmark"]
@@ -448,7 +448,7 @@ fn bench_queries() {
                 assert!(document.anchor("#s1400").unwrap().is_some());
             }),
             ("links_in", &|| {
-                let area = bmux_html::models::CellRect::new(0, 6000, 60, 40);
+                let area = blib_html::models::CellRect::new(0, 6000, 60, 40);
                 assert!(!document.links_in(area).unwrap().is_empty());
             }),
         ];
@@ -485,7 +485,7 @@ fn bench_queries() {
 /// 2 000, 20 000, 100 000 and 500 000 elements (`BENCH_PAGE` picks pages by name).
 ///
 /// ```sh
-/// cargo test --release -p bmux_html --features native --test bench_pages -- --ignored --nocapture bench_insert
+/// cargo test --release -p blib_html --features native --test bench_pages -- --ignored --nocapture bench_insert
 /// ```
 #[test]
 #[ignore = "benchmark"]
@@ -577,13 +577,13 @@ fn real_pages_lay_out_quickly() {
 }
 
 /// The docs page with its own scripts (`HyperChad`'s runtime and the live page module).
-#[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+#[cfg(any(feature = "blib_js", feature = "quickjs"))]
 mod scripted {
     use std::sync::Arc;
     use std::time::{Duration, Instant};
 
-    use bmux_html::models::{PagePolicy, Viewport};
-    use bmux_html::{AssetRequest, Document, HtmlEngine};
+    use blib_html::models::{PagePolicy, Viewport};
+    use blib_html::{AssetRequest, Document, HtmlEngine};
 
     use super::{
         DOCS, INSTALL, Times, VIEWPORT, document_element, inner_html, median, swap, wheel,

@@ -3,8 +3,8 @@
 
 use std::rc::Rc;
 
-use bmux_js::object::HostId;
-use bmux_js::{JsResult, Runtime, RuntimeOptions, Value};
+use blib_js::object::HostId;
+use blib_js::{JsResult, Runtime, RuntimeOptions, Value};
 
 /// The realm's host data is a label; the datum picks a suffix and the key a separator.
 fn greet(

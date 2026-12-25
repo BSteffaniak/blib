@@ -64,7 +64,7 @@ fn channel() -> MutexGuard<'static, Channel> {
 pub fn send(plugin: &str, method: &str, payload: &impl serde::Serialize) {
     match serde_json::to_string(payload) {
         Ok(json) => send_json(plugin, method, &json),
-        Err(e) => log::error!("hyperchad_platform: {plugin}.{method}: {e}"),
+        Err(e) => log::error!("blib_ui_platform: {plugin}.{method}: {e}"),
     }
 }
 
@@ -112,7 +112,7 @@ pub fn on_typed_event<T: serde::de::DeserializeOwned>(
         let message = serde_json::json!({ "event": event, "payload": payload });
         match serde_json::from_value(message) {
             Ok(event) => handler(event),
-            Err(e) => log::warn!("hyperchad_platform: {name}: unknown event {event}: {e}"),
+            Err(e) => log::warn!("blib_ui_platform: {name}: unknown event {event}: {e}"),
         }
     });
 }
@@ -121,7 +121,7 @@ pub fn on_typed_event<T: serde::de::DeserializeOwned>(
 pub fn emit(plugin: &str, event: &str, payload: &str) {
     let handlers = channel().handlers.get(plugin).cloned().unwrap_or_default();
     if handlers.is_empty() {
-        log::debug!("hyperchad_platform: no handler for {plugin}.{event}");
+        log::debug!("blib_ui_platform: no handler for {plugin}.{event}");
     }
     for handler in handlers {
         handler(event, payload);

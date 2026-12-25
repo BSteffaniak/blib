@@ -5,18 +5,18 @@ description = "Owned arena DOM for the BMUX web engine: nodes, mutation, events,
 edition     = { workspace = true }
 keywords    = ["bmux", "dom", "html", "shadow-dom", "whatwg"]
 license     = { workspace = true }
-name        = "bmux_dom"
+name        = "blib_dom"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-bmux_css         = { workspace = true }
-bmux_html_parser = { workspace = true }
+blib_css         = { workspace = true }
+blib_html_parser = { workspace = true }
 
 [features]
 default = []
 fail-on-warnings = [
-    "bmux_css/fail-on-warnings",
-    "bmux_html_parser/fail-on-warnings",
+    "blib_css/fail-on-warnings",
+    "blib_html_parser/fail-on-warnings",
 ]

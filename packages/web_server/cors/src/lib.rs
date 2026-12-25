@@ -6,8 +6,8 @@
 //! # Example
 //!
 //! ```rust
-//! use switchy_web_server_cors::Cors;
-//! use switchy_http_models::Method;
+//! use blib_web_server_cors::Cors;
+//! use blib_http_models::Method;
 //!
 //! let cors = Cors::default()
 //!     .allow_origin("https://example.com")
@@ -21,7 +21,7 @@
 //! For permissive CORS policies during development:
 //!
 //! ```rust
-//! use switchy_web_server_cors::Cors;
+//! use blib_web_server_cors::Cors;
 //!
 //! let cors = Cors::default()
 //!     .allow_any_origin()
@@ -33,12 +33,12 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-/// Re-exported HTTP models from the `switchy_http_models` crate.
+/// Re-exported HTTP models from the `blib_http_models` crate.
 ///
-/// This includes types like [`switchy_http_models::Method`] used in CORS configuration.
-pub use switchy_http_models;
+/// This includes types like [`blib_http_models::Method`] used in CORS configuration.
+pub use blib_http_models;
 
-use switchy_http_models::Method;
+use blib_http_models::Method;
 
 /// An enum signifying that some of type `T` is allowed, or `All` (anything is allowed).
 #[derive(Debug, Clone, PartialEq, Eq)]

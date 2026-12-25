@@ -21,7 +21,7 @@
 //! ```rust,no_run
 //! # #[cfg(all(not(target_os = "windows"), feature = "libvips"))]
 //! # {
-//! use moosicbox_image::libvips::resize_local_file;
+//! use blib_image::libvips::resize_local_file;
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! // Resize an image to 800x600
 //! let resized = resize_local_file(800, 600, "/path/to/image.jpg")?;
@@ -74,7 +74,7 @@ pub fn get_error() -> String {
 /// ```rust,no_run
 /// # #[cfg(all(not(target_os = "windows"), feature = "libvips"))]
 /// # {
-/// use moosicbox_image::libvips::resize_local_file;
+/// use blib_image::libvips::resize_local_file;
 ///
 /// # fn main() -> Result<(), libvips::error::Error> {
 /// let bytes = resize_local_file(1024, 1024, "./cover.jpg")?;
@@ -123,7 +123,7 @@ pub fn resize_local_file(
 /// ```rust,no_run
 /// # #[cfg(all(not(target_os = "windows"), feature = "libvips"))]
 /// # {
-/// use moosicbox_image::libvips::resize_bytes;
+/// use blib_image::libvips::resize_bytes;
 ///
 /// # fn main() -> Result<(), libvips::error::Error> {
 /// let source = std::fs::read("./cover.jpg").expect("cover image should exist");

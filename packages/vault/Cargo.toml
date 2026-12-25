@@ -3,7 +3,7 @@ authors.workspace    = true
 description          = "sshenv vault file I/O, crypto, and recipient management"
 edition.workspace    = true
 license.workspace    = true
-name                 = "sshenv_vault"
+name                 = "blib_vault"
 repository.workspace = true
 version.workspace    = true
 
@@ -13,7 +13,7 @@ app-vault             = ["device-seal", "profile-keys", "ssh-key/getrandom"]
 default               = ["ssh-hardening", "rekey", "passphrase-factor", "profile-keys"]
 device-seal           = []
 device-seal-file      = ["device-seal"]
-fail-on-warnings      = ["sshenv_vault_models/fail-on-warnings"]
+fail-on-warnings      = ["blib_vault_models/fail-on-warnings"]
 hardware-recipient    = []
 kms-factor            = ["remote-factor"]
 linux-secret-service  = ["device-seal"]
@@ -25,16 +25,16 @@ rekey                 = []
 remote-factor         = []
 secure-enclave        = ["device-seal"]
 shamir-sharing        = ["recovery-shares"]
-simulated-directories = ["switchy_fs/simulator"]
-simulator             = ["switchy_age/simulator"]
+simulated-directories = ["blib_fs/simulator"]
+simulator             = ["blib_age/simulator"]
 ssh-hardening         = []
 threshold-policies    = []
 tpm-device-seal       = ["device-seal"]
 windows-dpapi         = ["device-seal"]
 
 [dependencies]
-sshenv_vault_models = { workspace = true }
-switchy_age         = { workspace = true, features = ["native"] }
+blib_vault_models = { workspace = true }
+blib_age         = { workspace = true, features = ["native"] }
 
 aes-siv = { workspace = true, features = ["alloc"] }
 age     = { workspace = true }
@@ -51,7 +51,7 @@ libc = { workspace = true }
 rpassword = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-switchy_fs = { workspace = true, features = ["native-directories"] }
+blib_fs = { workspace = true, features = ["native-directories"] }
 tempfile = { workspace = true }
 thiserror = { workspace = true }
 windows-sys = { workspace = true, features = [

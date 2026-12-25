@@ -3,7 +3,7 @@ description = "Example demonstrating shared-state multiplayer transport with no 
 edition     = { workspace = true }
 keywords    = ["example", "hyperchad", "multiplayer", "shared-state", "web-server"]
 license     = { workspace = true }
-name        = "hyperchad_shared_state_transport_example"
+name        = "blib_ui_shared_state_transport_example"
 publish     = false
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -16,7 +16,7 @@ name = "shared_state_transport_example"
 path = "src/main.rs"
 
 [dependencies]
-hyperchad = { workspace = true, features = [
+blib_ui = { workspace = true, features = [
     "actions",
     "app",
     "color",
@@ -37,12 +37,12 @@ hyperchad = { workspace = true, features = [
     "transformer-models",
 ] }
 
-switchy = { workspace = true, features = [
+blib = { workspace = true, features = [
     "async-net",
     "async-time",
     "async-tokio",
 ] }
-switchy_database_connection = { workspace = true, features = ["sqlite-sqlx"] }
+blib_database_connection = { workspace = true, features = ["sqlite-sqlx"] }
 
 env_logger = { workspace = true }
 flume      = { workspace = true }
@@ -51,27 +51,27 @@ log        = { workspace = true }
 [features]
 # Run natively on egui (Wgpu, X11 and Wayland) instead of serving HTML.
 egui = [
-    "hyperchad/renderer-egui",
-    "hyperchad/renderer-egui-wayland",
-    "hyperchad/renderer-egui-wgpu",
-    "hyperchad/renderer-egui-x11",
+    "blib_ui/renderer-egui",
+    "blib_ui/renderer-egui-wayland",
+    "blib_ui/renderer-egui-wgpu",
+    "blib_ui/renderer-egui-x11",
 ]
 
 fail-on-warnings = [
-    "hyperchad/fail-on-warnings",
-    "switchy/fail-on-warnings",
-    "switchy_database_connection/fail-on-warnings",
+    "blib_ui/fail-on-warnings",
+    "blib/fail-on-warnings",
+    "blib_database_connection/fail-on-warnings",
 ]
 
-actix = ["hyperchad/renderer-html-actix"]
-assets = ["hyperchad/renderer-assets"]
+actix = ["blib_ui/renderer-html-actix"]
+assets = ["blib_ui/renderer-assets"]
 default = ["actix", "assets", "vanilla-js"]
-insecure = ["hyperchad/renderer-vanilla-js-plugin-uuid-insecure"]
+insecure = ["blib_ui/renderer-vanilla-js-plugin-uuid-insecure"]
 vanilla-js = [
-    "hyperchad/renderer-vanilla-js",
-    "hyperchad/renderer-vanilla-js-plugin-actions",
-    "hyperchad/renderer-vanilla-js-plugin-idiomorph",
-    "hyperchad/renderer-vanilla-js-plugin-nav",
-    "hyperchad/renderer-vanilla-js-plugin-routing",
-    "hyperchad/renderer-vanilla-js-plugin-shared-state",
+    "blib_ui/renderer-vanilla-js",
+    "blib_ui/renderer-vanilla-js-plugin-actions",
+    "blib_ui/renderer-vanilla-js-plugin-idiomorph",
+    "blib_ui/renderer-vanilla-js-plugin-nav",
+    "blib_ui/renderer-vanilla-js-plugin-routing",
+    "blib_ui/renderer-vanilla-js-plugin-shared-state",
 ]

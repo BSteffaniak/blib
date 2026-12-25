@@ -5,7 +5,7 @@ description = "HyperChad template macros package"
 edition     = { workspace = true }
 keywords    = ["async"]
 license     = { workspace = true }
-name        = "hyperchad_template_macros"
+name        = "blib_ui_template_macros"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -20,8 +20,8 @@ group = "hyperchad"
 proc-macro = true
 
 [dependencies]
-hyperchad_transformer        = { workspace = true }
-hyperchad_transformer_models = { workspace = true }
+blib_ui_transformer        = { workspace = true }
+blib_ui_transformer_models = { workspace = true }
 proc-macro-crate             = { workspace = true }
 proc-macro2                  = { workspace = true }
 proc-macro2-diagnostics      = { workspace = true }
@@ -29,13 +29,13 @@ quote                        = { workspace = true }
 syn                          = { workspace = true, features = ["extra-traits", "full"] }
 
 [dev-dependencies]
-hyperchad_template = { workspace = true }
+blib_ui_template = { workspace = true }
 test-log           = { workspace = true }
 
 [features]
 default = []
 
 fail-on-warnings = [
-    "hyperchad_transformer/fail-on-warnings",
-    "hyperchad_transformer_models/fail-on-warnings",
+    "blib_ui_transformer/fail-on-warnings",
+    "blib_ui_transformer_models/fail-on-warnings",
 ]

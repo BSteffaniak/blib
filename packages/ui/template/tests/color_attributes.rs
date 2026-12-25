@@ -1,5 +1,5 @@
-use hyperchad_color::Color;
-use hyperchad_template::*;
+use blib_ui_color::Color;
+use blib_ui_template::*;
 
 #[test]
 fn raw_color_names() {

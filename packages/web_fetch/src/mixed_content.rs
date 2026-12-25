@@ -1,7 +1,7 @@
 //! Mixed Content (W3C Mixed Content Level 2) and `upgrade-insecure-requests` (W3C
 //! Upgrade Insecure Requests).
 
-use switchy_url::{HostRef, Url};
+use blib_url::{HostRef, Url};
 
 use crate::request::{Destination, FetchClient, Initiator, Request};
 use crate::site::{is_trustworthy_origin, is_trustworthy_url};
@@ -115,8 +115,8 @@ pub fn upgrade_insecure_request(request: &mut Request) -> bool {
         // insecure navigations set) are upgraded.
         let host = url.hostname().to_ascii_lowercase();
         let own = match &client.origin {
-            switchy_url::Origin::Tuple { host: h, .. } => h.to_string() == host,
-            switchy_url::Origin::Opaque => false,
+            blib_url::Origin::Tuple { host: h, .. } => h.to_string() == host,
+            blib_url::Origin::Opaque => false,
         };
         client.policy_container.csp_list.upgrade_insecure_requests()
             && (own
@@ -139,7 +139,7 @@ pub fn upgrade_insecure_request(request: &mut Request) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use switchy_url::Url;
+    use blib_url::Url;
 
     use super::{should_block_request, upgrade_mixed_content, upgrade_url};
     use crate::request::{Destination, FetchClient, Request};

@@ -1,4 +1,4 @@
-# bmux_perf_telemetry
+# blib_perf_telemetry
 
 Runtime performance telemetry helpers for bmux.
 

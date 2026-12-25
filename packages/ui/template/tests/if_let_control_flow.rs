@@ -1,4 +1,4 @@
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 struct Settings {
     auth_method: Option<String>,

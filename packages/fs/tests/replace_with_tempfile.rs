@@ -4,7 +4,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use switchy_fs::standard::{sync::replace_with_tempfile, temp_dir::TempDir};
+use blib_fs::standard::{sync::replace_with_tempfile, temp_dir::TempDir};
 
 #[test]
 fn replaces_without_truncating_old_file_and_cleans_failed_stage() {

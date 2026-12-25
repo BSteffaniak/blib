@@ -1,8 +1,8 @@
-//! The `tracing` crate's events and spans, sent to `switchy_log`'s subscriber.
+//! The `tracing` crate's events and spans, sent to `blib_log`'s subscriber.
 //!
 //! Third-party crates that write through `tracing` keep reaching the same filter and sinks:
-//! their spans become `switchy_log` spans (on the same per-thread stack, so either crate's
-//! events show either crate's spans), and their events `switchy_log` events.
+//! their spans become `blib_log` spans (on the same per-thread stack, so either crate's
+//! events show either crate's spans), and their events `blib_log` events.
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -41,7 +41,7 @@ const fn level_filter(filter: LevelFilter) -> TracingLevelFilter {
     }
 }
 
-/// A `tracing` call site, described for `switchy_log` once and kept for the process.
+/// A `tracing` call site, described for `blib_log` once and kept for the process.
 fn describe(metadata: &TracingMetadata) -> &'static Metadata<'static> {
     let fields: Vec<&'static str> = metadata.fields().iter().map(|field| field.name()).collect();
     Box::leak(Box::new(Metadata::new(
@@ -60,13 +60,13 @@ fn describe(metadata: &TracingMetadata) -> &'static Metadata<'static> {
     )))
 }
 
-/// A `switchy_log` span made from a `tracing` one: how `tracing` refers to it.
+/// A `blib_log` span made from a `tracing` one: how `tracing` refers to it.
 struct TracingSpan {
     id: u64,
     metadata: &'static TracingMetadata,
 }
 
-/// `tracing` values, read through a `switchy_log` visitor.
+/// `tracing` values, read through a `blib_log` visitor.
 struct TracingFields<F: Fn(&mut dyn tracing_core::field::Visit)>(F);
 
 impl<F: Fn(&mut dyn tracing_core::field::Visit)> Fields for TracingFields<F> {
@@ -123,7 +123,7 @@ impl tracing_core::field::Visit for Visitor<'_> {
     }
 }
 
-/// A `tracing` subscriber that hands everything to `switchy_log`'s current subscriber.
+/// A `tracing` subscriber that hands everything to `blib_log`'s current subscriber.
 #[derive(Default)]
 pub struct TracingBridge {
     described: RwLock<HashMap<tracing_core::callsite::Identifier, &'static Metadata<'static>>>,

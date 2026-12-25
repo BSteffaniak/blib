@@ -1,9 +1,9 @@
 //! Native interoperability checks must run only on an explicitly isolated display.
 
-use bmux_clipboard::{ClipboardPayload, copy_png_image, native_text, read_payload};
+use blib_clipboard::{ClipboardPayload, copy_png_image, native_text, read_payload};
 
 fn decode_pixels(bytes: &[u8]) -> (u32, u32, Vec<u8>) {
-    let image = bmux_raster::decode(bytes, u32::MAX, u32::MAX, 512 * 1024 * 1024).unwrap();
+    let image = blib_raster::decode(bytes, u32::MAX, u32::MAX, 512 * 1024 * 1024).unwrap();
     (image.width, image.height, image.rgba)
 }
 
@@ -33,7 +33,7 @@ fn native_text_and_image_roundtrip() {
         2,
         vec![255, 0, 0, 255, 0, 255, 0, 128, 0, 0, 255, 0, 1, 2, 3, 255],
     );
-    let png = bmux_raster::encode_png(rgba.0, rgba.1, 4, &rgba.2).unwrap();
+    let png = blib_raster::encode_png(rgba.0, rgba.1, 4, &rgba.2).unwrap();
     copy_png_image(&png).unwrap();
     assert!(
         native_text::read().unwrap().is_none(),
@@ -136,7 +136,7 @@ fn independent_text_interoperability(wayland: bool) {
         .unwrap()
         .write_all(text.as_bytes())
         .unwrap();
-    let deadline = std::time::Instant::now() + bmux_test_support::wait::HANG_GUARD;
+    let deadline = std::time::Instant::now() + blib_test_support::wait::HANG_GUARD;
     let result = loop {
         match native_text::read() {
             Ok(Some(value)) if value == text => break true,
@@ -149,7 +149,7 @@ fn independent_text_interoperability(wayland: bool) {
     assert!(result, "external text not received intact");
 
     let rgba = (2, 1, vec![255, 0, 0, 128, 0, 1, 2, 255]);
-    let png = bmux_raster::encode_png(rgba.0, rgba.1, 4, &rgba.2).unwrap();
+    let png = blib_raster::encode_png(rgba.0, rgba.1, 4, &rgba.2).unwrap();
     copy_png_image(&png).unwrap();
     let output = Command::new("timeout")
         .args(if wayland {
@@ -172,7 +172,7 @@ fn independent_text_interoperability(wayland: bool) {
 
     let external_rgba = (1, 2, vec![0, 255, 0, 255, 0, 0, 255, 64]);
     let external_png =
-        bmux_raster::encode_png(external_rgba.0, external_rgba.1, 4, &external_rgba.2).unwrap();
+        blib_raster::encode_png(external_rgba.0, external_rgba.1, 4, &external_rgba.2).unwrap();
     let mut owner = Command::new("timeout")
         .args(if wayland {
             vec!["15s", "wl-copy", "--foreground", "--type", "image/png"]
@@ -199,7 +199,7 @@ fn independent_text_interoperability(wayland: bool) {
         .unwrap()
         .write_all(&external_png)
         .unwrap();
-    let deadline = std::time::Instant::now() + bmux_test_support::wait::HANG_GUARD;
+    let deadline = std::time::Instant::now() + blib_test_support::wait::HANG_GUARD;
     let result = loop {
         let result = read_payload(true).map(|payload| match payload {
             ClipboardPayload::ImagePng(bytes) => decode_pixels(&bytes),

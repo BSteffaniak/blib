@@ -1,6 +1,6 @@
 //! The 2D affine transformation matrix (the `DOMMatrix` 2D subset canvases use).
 
-use bmux_raster::path::Transform;
+use blib_raster::path::Transform;
 
 /// An affine matrix `[a b c d e f]`: `x' = a x + c y + e`, `y' = b x + d y + f`.
 #[derive(Debug, Clone, Copy, PartialEq)]

@@ -7,7 +7,7 @@ use std::path::Path;
 
 use async_trait::async_trait;
 use serde::{Serialize, de::DeserializeOwned};
-use switchy::database::{
+use blib::database::{
     Database,
     query::FilterableQuery as _,
     schema::{Column, DataType},
@@ -33,15 +33,15 @@ impl SqlitePersistence {
     /// # Examples
     ///
     /// ```rust,no_run
-    /// use hyperchad_state::sqlite::SqlitePersistence;
+    /// use blib_ui_state::sqlite::SqlitePersistence;
     ///
-    /// # async fn example() -> Result<(), hyperchad_state::Error> {
+    /// # async fn example() -> Result<(), blib_ui_state::Error> {
     /// let _persistence = SqlitePersistence::new_in_memory().await?;
     /// # Ok(())
     /// # }
     /// ```
     pub async fn new_in_memory() -> Result<Self, Error> {
-        let db = switchy::database_connection::init(None, None).await?;
+        let db = blib::database_connection::init(None, None).await?;
 
         Self::init_tables(&*db).await?;
 
@@ -80,15 +80,15 @@ impl SqlitePersistence {
     /// # Examples
     ///
     /// ```rust,no_run
-    /// use hyperchad_state::sqlite::SqlitePersistence;
+    /// use blib_ui_state::sqlite::SqlitePersistence;
     ///
-    /// # async fn example() -> Result<(), hyperchad_state::Error> {
+    /// # async fn example() -> Result<(), blib_ui_state::Error> {
     /// let _persistence = SqlitePersistence::new("hyperchad-state.db").await?;
     /// # Ok(())
     /// # }
     /// ```
     pub async fn new<P: AsRef<Path>>(db_path: P) -> Result<Self, Error> {
-        let db = switchy::database_connection::init(Some(db_path.as_ref()), None).await?;
+        let db = blib::database_connection::init(Some(db_path.as_ref()), None).await?;
 
         Self::init_tables(&*db).await?;
 
@@ -204,7 +204,7 @@ mod tests {
         completely_different_field: Vec<bool>,
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_sqlite_persistence() -> Result<(), crate::Error> {
         let persistence = SqlitePersistence::new_in_memory().await?;
         let store = StateStore::new(persistence);
@@ -242,7 +242,7 @@ mod tests {
         Ok::<(), crate::Error>(())
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_persistence_trait_take_returns_correct_value() -> Result<(), crate::Error> {
         // Test that StatePersistence::take returns the deleted value directly
         // (without going through StateStore cache)
@@ -267,7 +267,7 @@ mod tests {
         Ok(())
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_persistence_trait_take_nonexistent_returns_none() -> Result<(), crate::Error> {
         // Test that StatePersistence::take returns None for nonexistent keys
         let persistence = SqlitePersistence::new_in_memory().await?;
@@ -278,7 +278,7 @@ mod tests {
         Ok(())
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_persistence_trait_remove_default_impl() -> Result<(), crate::Error> {
         // Test the default remove implementation which calls take internally
         let persistence = SqlitePersistence::new_in_memory().await?;
@@ -304,7 +304,7 @@ mod tests {
         Ok(())
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_persistence_upsert_updates_existing_key() -> Result<(), crate::Error> {
         // Test that set performs an upsert (insert or update)
         let persistence = SqlitePersistence::new_in_memory().await?;
@@ -331,7 +331,7 @@ mod tests {
         Ok(())
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_persistence_clear_removes_all_entries() -> Result<(), crate::Error> {
         // Test clear removes multiple entries at once
         let persistence = SqlitePersistence::new_in_memory().await?;
@@ -369,7 +369,7 @@ mod tests {
         Ok(())
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_persistence_get_nonexistent_key_returns_none() -> Result<(), crate::Error> {
         // Test that getting a nonexistent key returns None (not an error)
         let persistence = SqlitePersistence::new_in_memory().await?;
@@ -380,7 +380,7 @@ mod tests {
         Ok(())
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_persistence_type_mismatch_returns_serde_error() -> Result<(), crate::Error> {
         // Test that deserializing to an incompatible type returns a serde error
         let persistence = SqlitePersistence::new_in_memory().await?;

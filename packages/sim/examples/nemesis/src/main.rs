@@ -4,8 +4,8 @@
 
 //! Runs the replicated counter under a nemesis.
 
-use simvar::run_simulation;
-use simvar_nemesis_example::CounterBootstrap;
+use blib_sim::run_simulation;
+use blib_sim_nemesis_example::CounterBootstrap;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let results = run_simulation(CounterBootstrap)?;

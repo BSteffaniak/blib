@@ -4,7 +4,7 @@
 
 use std::cell::Cell;
 
-use bmux_css::properties::keywords::Clear;
+use blib_css::properties::keywords::Clear;
 
 use crate::geom::{Point, Rect, Size};
 

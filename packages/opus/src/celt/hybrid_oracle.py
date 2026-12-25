@@ -17,7 +17,7 @@ corpus = pathlib.Path(
     json.loads((here / "c6_before.jsonl").read_text().splitlines()[0])["root"]
 )
 build = (
-    root / "target/debug/build/moosicbox_opus_native_libopus-149a3fe3b4ebb7e6/out/build"
+    root / "target/debug/build/blib_opus_libopus-149a3fe3b4ebb7e6/out/build"
 )
 archive = build / "libopus.a"
 assert (

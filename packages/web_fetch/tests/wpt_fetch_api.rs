@@ -11,10 +11,10 @@ mod common;
 
 use std::sync::Arc;
 
-use bmux_web_fetch::headers::{Guard, Headers, HeadersError};
-use bmux_web_fetch::host::BlobEntry;
-use bmux_web_fetch::transport::{HttpRequest, HttpResponse};
-use bmux_web_fetch::{
+use blib_web_fetch::headers::{Guard, Headers, HeadersError};
+use blib_web_fetch::host::BlobEntry;
+use blib_web_fetch::transport::{HttpRequest, HttpResponse};
+use blib_web_fetch::{
     CacheMode, CredentialsMode, Destination, FetchConfig, HeaderList, Mode, NetworkErrorKind,
     ReferrerPolicy, Request, ResponseType,
 };
@@ -736,7 +736,7 @@ fn request_cache_default_serves_fresh_responses() {
     assert_eq!(h.net.requests().len(), 1);
     assert_eq!(
         second.internal_response().cache_state,
-        bmux_web_fetch::response::CacheState::Local
+        blib_web_fetch::response::CacheState::Local
     );
 }
 
@@ -797,7 +797,7 @@ fn request_cache_no_cache_revalidates() {
     assert_eq!(body, b"cached body");
     assert_eq!(
         response.internal_response().cache_state,
-        bmux_web_fetch::response::CacheState::Validated
+        blib_web_fetch::response::CacheState::Validated
     );
 }
 
@@ -862,7 +862,7 @@ fn unsafe_methods_invalidate_the_cache() {
 
 #[test]
 fn cookies_follow_credentials_and_same_site() {
-    let jar = bmux_web_fetch::cookies::shared_jar();
+    let jar = blib_web_fetch::cookies::shared_jar();
     let h = common::harness_with(FetchConfig {
         cookies: Some(Arc::new(jar.clone())),
         ..FetchConfig::default()

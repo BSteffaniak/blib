@@ -17,7 +17,7 @@
 //! ```rust
 //! # #[cfg(feature = "viewport-immediate")]
 //! # {
-//! use hyperchad_renderer::viewport::immediate::{ViewportListener, Viewport, Pos};
+//! use blib_ui_renderer::viewport::immediate::{ViewportListener, Viewport, Pos};
 //!
 //! # fn example() {
 //! let viewport = Viewport {
@@ -163,7 +163,7 @@ impl ViewportListener {
     /// # Examples
     ///
     /// ```rust
-    /// use hyperchad_renderer::viewport::immediate::ViewportListener;
+    /// use blib_ui_renderer::viewport::immediate::ViewportListener;
     ///
     /// let mut listener = ViewportListener::new(None, 10.0, 10.0, 20.0, 20.0);
     /// let ((visible, previous_visible), (distance, previous_distance)) = listener.check();

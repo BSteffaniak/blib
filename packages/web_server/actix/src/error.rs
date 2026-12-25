@@ -1,13 +1,13 @@
 //! Error conversion utilities for Actix Web backend.
 //!
-//! This module provides functions and traits to convert between `switchy_web_server::Error`
+//! This module provides functions and traits to convert between `blib_web_server::Error`
 //! and `actix_web::Error`. These utilities enable seamless error handling when using the
-//! Actix Web backend with the `switchy_web_server` framework.
+//! Actix Web backend with the `blib_web_server` framework.
 
 use actix_web::{Error, error};
-use switchy_http_models::{StatusCode, TryFromU16StatusCodeError};
+use blib_http_models::{StatusCode, TryFromU16StatusCodeError};
 
-/// Converts a `switchy_web_server::Error` to an `actix_web::Error`.
+/// Converts a `blib_web_server::Error` to an `actix_web::Error`.
 ///
 /// This function provides the same functionality as the `From` implementation
 /// in the main crate, but as a standalone function to work around orphan rules.
@@ -15,8 +15,8 @@ use switchy_http_models::{StatusCode, TryFromU16StatusCodeError};
 /// # Examples
 ///
 /// ```rust
-/// use switchy_web_server::Error as WebServerError;
-/// use switchy_web_server_actix::into_actix_error;
+/// use blib_web_server::Error as WebServerError;
+/// use blib_web_server_actix::into_actix_error;
 ///
 /// let source = std::io::Error::other("invalid request");
 /// let error = WebServerError::bad_request(source);
@@ -25,9 +25,9 @@ use switchy_http_models::{StatusCode, TryFromU16StatusCodeError};
 /// assert_eq!(actix_error.error_response().status().as_u16(), 400);
 /// ```
 #[must_use]
-pub fn into_actix_error(value: switchy_web_server::Error) -> Error {
+pub fn into_actix_error(value: blib_web_server::Error) -> Error {
     match value {
-        switchy_web_server::Error::Http {
+        blib_web_server::Error::Http {
             status_code,
             source,
         } => match status_code {
@@ -105,7 +105,7 @@ pub fn into_actix_error(value: switchy_web_server::Error) -> Error {
     }
 }
 
-/// Attempts to convert an `actix_web::Error` to a `switchy_web_server::Error`.
+/// Attempts to convert an `actix_web::Error` to a `blib_web_server::Error`.
 ///
 /// # Errors
 ///
@@ -116,26 +116,26 @@ pub fn into_actix_error(value: switchy_web_server::Error) -> Error {
 ///
 /// ```rust
 /// use actix_web::error;
-/// use switchy_web_server_actix::try_from_actix_error;
+/// use blib_web_server_actix::try_from_actix_error;
 ///
 /// let actix_error = error::ErrorBadRequest("invalid payload");
 /// let web_server_error = try_from_actix_error(&actix_error)
-///     .expect("status code should map to switchy_http_models::StatusCode");
+///     .expect("status code should map to blib_http_models::StatusCode");
 ///
-/// assert_eq!(web_server_error.status_code(), switchy_http_models::StatusCode::BadRequest);
+/// assert_eq!(web_server_error.status_code(), blib_http_models::StatusCode::BadRequest);
 /// ```
 pub fn try_from_actix_error(
     value: &Error,
-) -> Result<switchy_web_server::Error, TryFromU16StatusCodeError> {
+) -> Result<blib_web_server::Error, TryFromU16StatusCodeError> {
     let status_code = StatusCode::try_from_u16(value.error_response().status().as_u16())?;
     let error_message = format!("Actix error: {value}");
-    Ok(switchy_web_server::Error::from_http_status_code(
+    Ok(blib_web_server::Error::from_http_status_code(
         status_code,
         std::io::Error::other(error_message),
     ))
 }
 
-/// Extension trait for converting `switchy_web_server::Error` to `actix_web::Error`.
+/// Extension trait for converting `blib_web_server::Error` to `actix_web::Error`.
 pub trait IntoActixError {
     /// Converts this error into an Actix web error.
     ///
@@ -144,15 +144,15 @@ pub trait IntoActixError {
     fn into_actix_error(self) -> Error;
 }
 
-impl IntoActixError for switchy_web_server::Error {
+impl IntoActixError for blib_web_server::Error {
     fn into_actix_error(self) -> Error {
         into_actix_error(self)
     }
 }
 
-/// Extension trait for converting `actix_web::Error` to `switchy_web_server::Error`.
+/// Extension trait for converting `actix_web::Error` to `blib_web_server::Error`.
 pub trait TryIntoWebServerError {
-    /// Attempts to convert this Actix error to a `switchy_web_server::Error`.
+    /// Attempts to convert this Actix error to a `blib_web_server::Error`.
     ///
     /// This method extracts the HTTP status code from the Actix error response
     /// and constructs a framework-agnostic error.
@@ -163,13 +163,13 @@ pub trait TryIntoWebServerError {
     ///   converted to a known [`StatusCode`] variant.
     fn try_into_web_server_error(
         self,
-    ) -> Result<switchy_web_server::Error, TryFromU16StatusCodeError>;
+    ) -> Result<blib_web_server::Error, TryFromU16StatusCodeError>;
 }
 
 impl TryIntoWebServerError for Error {
     fn try_into_web_server_error(
         self,
-    ) -> Result<switchy_web_server::Error, TryFromU16StatusCodeError> {
+    ) -> Result<blib_web_server::Error, TryFromU16StatusCodeError> {
         try_from_actix_error(&self)
     }
 }

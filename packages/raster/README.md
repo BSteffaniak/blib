@@ -1,10 +1,10 @@
-# bmux_raster
+# blib_raster
 
 Neutral, bounded pixel operations for BMUX, with BMUX's own image codecs. PNG
 decoding and encoding is always available (`png`); `gif` adds GIF decoding
 (every frame, with placement and disposal) and encoding, `jpeg` adds baseline
 and progressive JPEG decoding, `webp` adds WebP decoding, and `formats`
-enables all three plus BMP input for `decode`. With `gif` (the `bmux_gif`
+enables all three plus BMP input for `decode`. With `gif` (the `blib_gif`
 crate, re-exported as `gif`), `AnimationEncoder` writes RGBA animations
 compactly (only each frame's changed rectangle, unchanged pixels transparent,
 exact palettes whenever a frame's colours fit, duplicate frames merged) and
@@ -17,12 +17,12 @@ dimensions alone does not establish validity.
 The codecs are checked against outputs frozen from the crates they replaced
 (png 0.18.1, gif 0.14.2, zune-jpeg 0.5.15) by `tools/codec-reference`, over
 PngSuite, encoder-made and hand-built corpora and deterministic corruptions of
-each. GIF animation encoding and compositing are further checked in `bmux_gif`
+each. GIF animation encoding and compositing are further checked in `blib_gif`
 against ImageMagick and giflib.
 
 ## PNG encoding
 
-The encoder is BMUX's own (no third-party PNG crate), over `switchy_deflate`:
+The encoder is BMUX's own (no third-party PNG crate), over `blib_deflate`:
 
 - `png::encode_image` and `png::RowEncoder::with_spec` write any color type
   at every bit depth PNG allows (gray 1-16, indexed 1-8, RGB, gray-alpha and
@@ -35,7 +35,7 @@ The encoder is BMUX's own (no third-party PNG crate), over `switchy_deflate`:
   absolute signed residuals (ties to the later filter). Paeth runs in
   eight-bit arithmetic so it vectorizes.
 - `Compression::{Stored, Fast, Balanced, Best}` (`from_level` maps zlib
-  levels 0-9) pick the deflate level: `Fast` is `switchy_deflate`'s
+  levels 0-9) pick the deflate level: `Fast` is `blib_deflate`'s
   adaptive run-length coder. Image data that compression would grow is
   stored instead.
 - `png::encode_rgba8_reduced` losslessly picks the smallest form for RGBA8
@@ -48,7 +48,7 @@ Output is byte-for-byte deterministic (frozen digests in
 palette and transparency against independently assembled files, and every
 valid PngSuite image through the decoder.
 
-`cargo test --release -p bmux_raster -- --ignored bench --nocapture` times the
+`cargo test --release -p blib_raster -- --ignored bench --nocapture` times the
 encoder (fastest of several runs, RGBA8 input). Against the png 0.18.1 crate's
 `Compression::Fast` (fdeflate) it replaced, on the same machine:
 
@@ -60,14 +60,14 @@ encoder (fastest of several runs, RGBA8 input). Against the png 0.18.1 crate's
 | resvg render 300x300 | 0.21 ms, 52,744 B | 0.40 ms, 54,410 B | 0.43 ms, 54,410 B | 6.0 ms, 30,752 B |
 
 Filtering is now faster than the old encoder's (about 1.7 ms of the photo's
-time); the remaining gap is `switchy_deflate`'s run-length coder, which
+time); the remaining gap is `blib_deflate`'s run-length coder, which
 builds an adaptive Huffman code per 256 KiB block where fdeflate uses one
 fixed table: slower per literal but up to 2.4x smaller on synthetic images.
-Closing it needs a faster literal path in `switchy_deflate`.
+Closing it needs a faster literal path in `blib_deflate`.
 
 ## WebP (`webp` feature)
 
-`bmux_raster::webp::decode` (and `decode` with `formats`, which detects the
+`blib_raster::webp::decode` (and `decode` with `formats`, which detects the
 `RIFF....WEBP` signature) returns straight RGBA8 for:
 
 - lossy (`VP8` chunk) keyframes (RFC 6386): all intra modes, segments,
@@ -105,8 +105,8 @@ interframes (never used by WebP) are rejected. Lossy decoding is scalar: about
 
 ## Vector paths (`vector` feature)
 
-`bmux_raster::path` is the shared, font-independent vector rasterizer used by
-`bmux_fonts` for glyphs and intended for SVG and Canvas 2D:
+`blib_raster::path` is the shared, font-independent vector rasterizer used by
+`blib_fonts` for glyphs and intended for SVG and Canvas 2D:
 
 - `Path` (lines, quadratic and cubic Béziers), `Transform`, and the `PathSink`
   trait producers draw into.
@@ -125,7 +125,7 @@ interframes (never used by WebP) are rejected. Lossy decoding is scalar: about
   modes of Compositing and Blending Level 1 (`fill_path`, `fill_mask`).
 - `gradient`: linear and two-point conical (radial) gradient shaders with pad /
   reflect / repeat spread, interpolated in straight sRGB through a colour
-  table, for `Paint::Shader` (used by `bmux_svg`).
+  table, for `Paint::Shader` (used by `blib_svg`).
 
-Hinting is left to the callers (`bmux_canvas` evaluates its own gradients and
+Hinting is left to the callers (`blib_canvas` evaluates its own gradients and
 patterns as shaders).

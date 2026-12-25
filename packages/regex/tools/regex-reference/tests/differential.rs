@@ -1,4 +1,4 @@
-//! switchy_regex against regex 1.x, the crate it replaces: generated patterns (valid and not)
+//! blib_regex against regex 1.x, the crate it replaces: generated patterns (valid and not)
 //! and haystacks, compared on compile errors (their exact text), `is_match`, `find_iter`,
 //! `captures_iter`, group names and counts, and Unicode word boundaries (against regex-automata's
 //! NFA), for `&str` and byte haystacks and the builder options callers use. The generator is
@@ -328,7 +328,7 @@ fn compare(pattern: &str, ci: bool, unicode: bool, rng: &mut Rng, failures: &mut
         .case_insensitive(ci)
         .unicode(unicode)
         .build();
-    let ours = switchy_regex::RegexBuilder::new(pattern)
+    let ours = blib_regex::RegexBuilder::new(pattern)
         .case_insensitive(ci)
         .unicode(unicode)
         .build();
@@ -400,7 +400,7 @@ fn compare(pattern: &str, ci: bool, unicode: bool, rng: &mut Rng, failures: &mut
         .case_insensitive(ci)
         .unicode(unicode)
         .build();
-    let ours = switchy_regex::bytes::RegexBuilder::new(pattern)
+    let ours = blib_regex::bytes::RegexBuilder::new(pattern)
         .case_insensitive(ci)
         .unicode(unicode)
         .build();
@@ -548,7 +548,7 @@ fn literal_heavy_patterns_agree() {
             .case_insensitive(ci)
             .unicode(unicode)
             .build();
-        let ours = switchy_regex::RegexBuilder::new(&pattern)
+        let ours = blib_regex::RegexBuilder::new(&pattern)
             .case_insensitive(ci)
             .unicode(unicode)
             .build();
@@ -677,7 +677,7 @@ fn size_limits_accept_what_regex_accepts() {
             }
             let pattern = format!("{unit}{{{lo}}}");
             assert!(
-                switchy_regex::RegexBuilder::new(&pattern)
+                blib_regex::RegexBuilder::new(&pattern)
                     .size_limit(limit)
                     .build()
                     .is_ok(),

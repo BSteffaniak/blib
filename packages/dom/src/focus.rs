@@ -4,7 +4,7 @@
 //! order, the focusing and unfocusing steps with their events, and focus fixup on removal.
 //! Also the hover and active designations.
 
-use bmux_css::selectors::ElementState;
+use blib_css::selectors::ElementState;
 
 use crate::dom::Dom;
 use crate::events::{Event, EventHost, EventInit, EventTarget, UiEventData, dispatch};

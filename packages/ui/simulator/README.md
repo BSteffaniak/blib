@@ -6,8 +6,8 @@ Simulation framework for HyperChad applications using simvar for deterministic t
 
 - **Simulation Framework**: Provides infrastructure for simulating HyperChad applications
 - **Multi-Renderer Support**: Supports HTML, Vanilla JS, egui, and FLTK renderer types
-- **Test Plan Execution**: Integrates with `hyperchad_test_utils` for test automation
-- **Web Server Simulation**: Uses `switchy_web_server_simulator` for backend mocking
+- **Test Plan Execution**: Integrates with `blib_ui_test_utils` for test automation
+- **Web Server Simulation**: Uses `blib_web_server_simulator` for backend mocking
 - **Configuration**: Supports app configuration, mock data, and multiple renderers
 
 **Note**: Renderer simulation implementations are currently placeholders. Full renderer testing capabilities are planned.
@@ -23,8 +23,8 @@ Simulation framework for HyperChad applications using simvar for deterministic t
 ## Usage
 
 ```rust
-use hyperchad_simulator::{AppConfig, HyperChadSimulator, RendererType, SimulationData};
-use hyperchad_test_utils::{TestPlan, FormData};
+use blib_ui_simulator::{AppConfig, HyperChadSimulator, RendererType, SimulationData};
+use blib_ui_test_utils::{TestPlan, FormData};
 
 // Create simulation data
 let simulation_data = SimulationData {
@@ -60,9 +60,9 @@ Start a simulation web server:
 ```rust
 use std::sync::Arc;
 
-use hyperchad_simulator::{web_server::SimulationWebServer, HyperChadSimulator};
+use blib_ui_simulator::{web_server::SimulationWebServer, HyperChadSimulator};
 
-# async fn example() -> Result<(), hyperchad_simulator::SimulatorError> {
+# async fn example() -> Result<(), blib_ui_simulator::SimulatorError> {
 let web_server = Arc::new(SimulationWebServer::new());
 let simulator = HyperChadSimulator::new().with_web_server(web_server);
 simulator.start_simulation_server().await?;
@@ -76,5 +76,5 @@ Enable the `test-utils` feature to use `TestPlan` execution:
 
 ```toml
 [dependencies]
-hyperchad_simulator = { version = "0.1.0", features = ["test-utils"] }
+blib_ui_simulator = { version = "0.1.0", features = ["test-utils"] }
 ```

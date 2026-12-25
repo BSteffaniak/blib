@@ -5,8 +5,8 @@ use std::sync::{
     atomic::{AtomicU64, Ordering},
 };
 
-use moosicbox_audio_pipeline_models::{Epoch, MediaPos, StreamSpec, TrackTag};
-use switchy_thread::sync::Mutex;
+use blib_audio_pipeline_models::{Epoch, MediaPos, StreamSpec, TrackTag};
+use blib_thread::sync::Mutex;
 
 /// Recycles sample buffers so that steady-state processing allocates nothing.
 ///
@@ -424,7 +424,7 @@ impl OutputSample for i32 {
 mod tests {
     use std::num::NonZeroU32;
 
-    use moosicbox_audio_pipeline_models::{ChannelLayout, SampleFormat};
+    use blib_audio_pipeline_models::{ChannelLayout, SampleFormat};
     use pretty_assertions::assert_eq;
 
     use super::*;

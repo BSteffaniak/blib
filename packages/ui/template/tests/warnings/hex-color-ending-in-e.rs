@@ -1,4 +1,4 @@
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 fn main() {
     // This should fail at the lexer level with a helpful message

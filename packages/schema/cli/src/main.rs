@@ -65,13 +65,13 @@ pub enum CliError {
     /// Wrapper for errors from the migration engine, including failed migrations,
     /// checksum validation failures, and migration state issues.
     #[error(transparent)]
-    Migration(#[from] switchy_schema::MigrationError),
+    Migration(#[from] blib_schema::MigrationError),
     /// Database connection or query error.
     ///
     /// Wrapper for database-level errors including connection failures, query
     /// execution errors, and transaction issues.
     #[error(transparent)]
-    Database(#[from] switchy_database::DatabaseError),
+    Database(#[from] blib_database::DatabaseError),
     /// File system I/O error.
     ///
     /// Wrapper for standard I/O errors such as missing files, permission errors,
@@ -104,7 +104,7 @@ enum DuckDbModeArg {
     Pooled,
 }
 
-impl From<DuckDbModeArg> for switchy_database::duckdb::DuckDbMode {
+impl From<DuckDbModeArg> for blib_database::duckdb::DuckDbMode {
     fn from(value: DuckDbModeArg) -> Self {
         match value {
             DuckDbModeArg::Deterministic => Self::Deterministic,
@@ -119,7 +119,7 @@ enum DuckDbConsistencyArg {
     Relaxed,
 }
 
-impl From<DuckDbConsistencyArg> for switchy_database::duckdb::DuckDbConsistency {
+impl From<DuckDbConsistencyArg> for blib_database::duckdb::DuckDbConsistency {
     fn from(value: DuckDbConsistencyArg) -> Self {
         match value {
             DuckDbConsistencyArg::Strict => Self::Strict,
@@ -392,7 +392,7 @@ enum Commands {
 }
 
 #[allow(clippy::too_many_lines)]
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
 
@@ -572,7 +572,7 @@ fn create_migration(name: &str, migrations_dir: &PathBuf) -> Result<()> {
 
     // Create migrations directory if it doesn't exist
     if !migrations_dir.exists() {
-        switchy_fs::sync::create_dir_all(migrations_dir)?;
+        blib_fs::sync::create_dir_all(migrations_dir)?;
         println!("Created migrations directory: {}", migrations_dir.display());
     }
 
@@ -585,7 +585,7 @@ fn create_migration(name: &str, migrations_dir: &PathBuf) -> Result<()> {
         )));
     }
 
-    switchy_fs::sync::create_dir_all(&migration_path)?;
+    blib_fs::sync::create_dir_all(&migration_path)?;
 
     // Create up.sql file
     let up_path = migration_path.join("up.sql");
@@ -600,7 +600,7 @@ fn create_migration(name: &str, migrations_dir: &PathBuf) -> Result<()> {
         chrono::Utc::now().format("%Y-%m-%d %H:%M:%S UTC")
     );
 
-    let mut up_file = switchy_fs::sync::OpenOptions::new()
+    let mut up_file = blib_fs::sync::OpenOptions::new()
         .create(true)
         .write(true)
         .truncate(true)
@@ -622,7 +622,7 @@ fn create_migration(name: &str, migrations_dir: &PathBuf) -> Result<()> {
         chrono::Utc::now().format("%Y-%m-%d %H:%M:%S UTC")
     );
 
-    let mut down_file = switchy_fs::sync::OpenOptions::new()
+    let mut down_file = blib_fs::sync::OpenOptions::new()
         .create(true)
         .write(true)
         .truncate(true)
@@ -656,7 +656,7 @@ async fn show_status(
     show_failed: bool,
     duckdb_options: utils::database::DuckDbConnectOptions,
 ) -> Result<()> {
-    use switchy_schema::runner::MigrationRunner;
+    use blib_schema::runner::MigrationRunner;
 
     // Connect to database
     let db = utils::database::connect_with_options(&database_url, duckdb_options).await?;
@@ -692,7 +692,7 @@ async fn show_status(
         if show_failed {
             // Enhanced status display with colors
             use colored::Colorize;
-            use switchy_schema::migration::MigrationStatus;
+            use blib_schema::migration::MigrationStatus;
 
             let (status_symbol, status_text, color_fn): (_, _, fn(&str) -> colored::ColoredString) =
                 match migration.status {
@@ -836,7 +836,7 @@ async fn run_migrations(
     require_checksum_validation: bool,
     duckdb_options: utils::database::DuckDbConnectOptions,
 ) -> Result<()> {
-    use switchy_schema::runner::{ChecksumConfig, ExecutionStrategy, MigrationRunner};
+    use blib_schema::runner::{ChecksumConfig, ExecutionStrategy, MigrationRunner};
 
     // Validate arguments
     if up_to.is_some() && steps.is_some() {
@@ -957,7 +957,7 @@ async fn run_migrations(
             eprintln!("  1. Run without --require-checksum-validation flag");
             eprintln!("  2. Use 'validate' command with --update flag to update checksums");
             return Err(
-                switchy_schema::MigrationError::ChecksumValidationFailed { mismatches }.into(),
+                blib_schema::MigrationError::ChecksumValidationFailed { mismatches }.into(),
             );
         }
     }
@@ -1020,7 +1020,7 @@ async fn rollback_migrations(
     duckdb_options: utils::database::DuckDbConnectOptions,
 ) -> Result<()> {
     use std::io::{self, Write};
-    use switchy_schema::runner::{MigrationRunner, RollbackStrategy};
+    use blib_schema::runner::{MigrationRunner, RollbackStrategy};
 
     // Validate arguments
     let strategy_count = [steps.is_some(), to.is_some(), all]
@@ -1161,7 +1161,7 @@ async fn retry_migration(
     duckdb_options: utils::database::DuckDbConnectOptions,
 ) -> Result<()> {
     use colored::Colorize;
-    use switchy_schema::runner::MigrationRunner;
+    use blib_schema::runner::MigrationRunner;
 
     // Connect to database
     let db = utils::database::connect_with_options(&database_url, duckdb_options).await?;
@@ -1216,7 +1216,7 @@ async fn mark_migration_completed(
 ) -> Result<()> {
     use colored::Colorize;
     use dialoguer::Confirm;
-    use switchy_schema::runner::MigrationRunner;
+    use blib_schema::runner::MigrationRunner;
 
     // Connect to database
     let db = utils::database::connect_with_options(&database_url, duckdb_options).await?;
@@ -1308,7 +1308,7 @@ async fn mark_all_migrations_completed(
 ) -> Result<()> {
     use colored::Colorize;
     use dialoguer::Confirm;
-    use switchy_schema::runner::{MarkCompletedScope, MigrationRunner};
+    use blib_schema::runner::{MarkCompletedScope, MigrationRunner};
 
     // Connect to database
     let db = utils::database::connect_with_options(&database_url, duckdb_options).await?;
@@ -1690,7 +1690,7 @@ async fn validate_checksums(
     duckdb_options: utils::database::DuckDbConnectOptions,
 ) -> Result<()> {
     use colored::Colorize;
-    use switchy_schema::runner::MigrationRunner;
+    use blib_schema::runner::MigrationRunner;
 
     // Connect to database
     let db = utils::database::connect_with_options(&database_url, duckdb_options).await?;
@@ -1731,8 +1731,8 @@ async fn validate_checksums(
             "•".yellow(),
             mismatch.migration_id.cyan(),
             match mismatch.checksum_type {
-                switchy_schema::ChecksumType::Up => "UP".green(),
-                switchy_schema::ChecksumType::Down => "DOWN".blue(),
+                blib_schema::ChecksumType::Up => "UP".green(),
+                blib_schema::ChecksumType::Down => "DOWN".blue(),
             },
             if verbose {
                 format!(
@@ -1759,7 +1759,7 @@ async fn validate_checksums(
     if strict {
         println!("{} Exiting with error due to --strict flag", "✗".red());
         return Err(CliError::Migration(
-            switchy_schema::MigrationError::ChecksumValidationFailed { mismatches },
+            blib_schema::MigrationError::ChecksumValidationFailed { mismatches },
         ));
     }
 
@@ -1770,7 +1770,7 @@ async fn validate_checksums(
 mod tests {
     use super::*;
     use clap::Parser;
-    use switchy_fs::TempDir;
+    use blib_fs::TempDir;
 
     #[test_log::test]
     fn test_cli_parsing_create_command() {
@@ -1980,7 +1980,7 @@ mod tests {
         );
 
         // Check that migration directory was created
-        let entries: Vec<_> = switchy_fs::sync::read_dir_sorted(&migrations_dir)
+        let entries: Vec<_> = blib_fs::sync::read_dir_sorted(&migrations_dir)
             .expect("Failed to read migrations directory")
             .into_iter()
             .collect();
@@ -2007,13 +2007,13 @@ mod tests {
         let up_sql = migrations_dir.join("up.sql");
         let down_sql = migrations_dir.join("down.sql");
 
-        assert!(switchy_fs::exists(&up_sql), "up.sql should exist");
-        assert!(switchy_fs::exists(&down_sql), "down.sql should exist");
+        assert!(blib_fs::exists(&up_sql), "up.sql should exist");
+        assert!(blib_fs::exists(&down_sql), "down.sql should exist");
 
         // Check file contents
-        let up_content = switchy_fs::sync::read_to_string(&up_sql).expect("Failed to read up.sql");
+        let up_content = blib_fs::sync::read_to_string(&up_sql).expect("Failed to read up.sql");
         let down_content =
-            switchy_fs::sync::read_to_string(&down_sql).expect("Failed to read down.sql");
+            blib_fs::sync::read_to_string(&down_sql).expect("Failed to read down.sql");
 
         assert!(up_content.contains("-- Add your forward migration SQL here"));
         assert!(down_content.contains("-- Add your rollback migration SQL here"));
@@ -2259,7 +2259,7 @@ mod tests {
     }
 
     // CLI command execution tests
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_retry_command_error_handling() {
         // Test retry with invalid database URL should give clear error
         let result = retry_migration(
@@ -2283,7 +2283,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_mark_completed_error_handling() {
         // Test mark_completed with invalid database should fail gracefully
         let result = mark_migration_completed(
@@ -2308,7 +2308,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_migrate_with_force_error_handling() {
         // Test that migrate with force flag handles errors properly
         let result = run_migrations(
@@ -2448,12 +2448,12 @@ mod tests {
 
         // Verify the migrations directory was created
         assert!(
-            switchy_fs::exists(&migrations_dir),
+            blib_fs::exists(&migrations_dir),
             "Migrations directory should exist"
         );
 
         // Find the created migration directory
-        let entries: Vec<_> = switchy_fs::sync::read_dir_sorted(&migrations_dir)
+        let entries: Vec<_> = blib_fs::sync::read_dir_sorted(&migrations_dir)
             .expect("Failed to read migrations directory")
             .into_iter()
             .collect();
@@ -2465,8 +2465,8 @@ mod tests {
         // Verify both SQL files exist in the migration directory
         let up_sql = created_migration_dir.join("up.sql");
         let down_sql = created_migration_dir.join("down.sql");
-        assert!(switchy_fs::exists(&up_sql), "up.sql should exist");
-        assert!(switchy_fs::exists(&down_sql), "down.sql should exist");
+        assert!(blib_fs::exists(&up_sql), "up.sql should exist");
+        assert!(blib_fs::exists(&down_sql), "down.sql should exist");
     }
 
     #[test_log::test]
@@ -2489,7 +2489,7 @@ mod tests {
 
         // Verify all migrations were created
         assert_eq!(
-            switchy_fs::sync::read_dir_sorted(&migrations_dir)
+            blib_fs::sync::read_dir_sorted(&migrations_dir)
                 .expect("Failed to read migrations directory")
                 .len(),
             4,
@@ -2507,7 +2507,7 @@ mod tests {
         assert!(result.is_ok(), "Failed to create migration");
 
         // Find the migration directory
-        let entries: Vec<_> = switchy_fs::sync::read_dir_sorted(&migrations_dir)
+        let entries: Vec<_> = blib_fs::sync::read_dir_sorted(&migrations_dir)
             .expect("Failed to read migrations directory")
             .into_iter()
             .collect();
@@ -2515,7 +2515,7 @@ mod tests {
         let migration_path = entries[0].path();
 
         // Read and verify up.sql content
-        let up_content = switchy_fs::sync::read_to_string(migration_path.join("up.sql"))
+        let up_content = blib_fs::sync::read_to_string(migration_path.join("up.sql"))
             .expect("Failed to read up.sql");
         assert!(
             up_content.contains(&format!("-- Migration: {migration_name}")),
@@ -2531,7 +2531,7 @@ mod tests {
         );
 
         // Read and verify down.sql content
-        let down_content = switchy_fs::sync::read_to_string(migration_path.join("down.sql"))
+        let down_content = blib_fs::sync::read_to_string(migration_path.join("down.sql"))
             .expect("Failed to read down.sql");
         assert!(
             down_content.contains(&format!("-- Rollback: {migration_name}")),
@@ -2694,7 +2694,7 @@ mod tests {
     #[test_log::test]
     fn test_cli_error_from_migration_error() {
         let migration_error =
-            switchy_schema::MigrationError::Discovery("test_migration not found".to_string());
+            blib_schema::MigrationError::Discovery("test_migration not found".to_string());
         let cli_error = CliError::Migration(migration_error);
 
         let error_string = format!("{cli_error}");
@@ -2716,7 +2716,7 @@ mod tests {
     #[test_log::test]
     fn test_cli_error_from_validation_error() {
         let migration_error =
-            switchy_schema::MigrationError::Validation("Invalid migration format".to_string());
+            blib_schema::MigrationError::Validation("Invalid migration format".to_string());
         let cli_error = CliError::Migration(migration_error);
 
         let error_string = format!("{cli_error}");
@@ -2724,7 +2724,7 @@ mod tests {
     }
 
     // Tests for internal validation logic
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_run_migrations_conflicting_strategies() {
         // Test that specifying both up_to and steps is rejected
         let result = run_migrations(
@@ -2754,7 +2754,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_rollback_migrations_conflicting_strategies() {
         // Test that specifying multiple rollback strategies is rejected
         let result = rollback_migrations(
@@ -2785,7 +2785,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_rollback_migrations_all_with_steps_conflict() {
         // Test that --all and --steps conflict
         let result = rollback_migrations(
@@ -2816,7 +2816,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_rollback_migrations_all_with_to_conflict() {
         // Test that --all and --to conflict
         let result = rollback_migrations(
@@ -2847,7 +2847,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_validate_checksums_error_handling() {
         // Test that validate_checksums properly handles invalid database
         let result = validate_checksums(
@@ -2873,7 +2873,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_show_status_error_handling() {
         // Test that show_status properly handles invalid database
         let result = show_status(
@@ -2898,7 +2898,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_mark_all_migrations_completed_error_handling() {
         // Test that mark_all_migrations_completed properly handles invalid database
         let result = mark_all_migrations_completed(
@@ -2942,12 +2942,12 @@ mod tests {
 
         // Verify the entire path was created
         assert!(
-            switchy_fs::exists(&nested_migrations_dir),
+            blib_fs::exists(&nested_migrations_dir),
             "Nested migrations directory should be created"
         );
 
         // Verify migration files exist
-        let entries: Vec<_> = switchy_fs::sync::read_dir_sorted(&nested_migrations_dir)
+        let entries: Vec<_> = blib_fs::sync::read_dir_sorted(&nested_migrations_dir)
             .expect("Failed to read migrations directory")
             .into_iter()
             .collect();
@@ -2956,11 +2956,11 @@ mod tests {
 
         let migration_dir = entries[0].path();
         assert!(
-            switchy_fs::exists(migration_dir.join("up.sql")),
+            blib_fs::exists(migration_dir.join("up.sql")),
             "up.sql should exist in nested location"
         );
         assert!(
-            switchy_fs::exists(migration_dir.join("down.sql")),
+            blib_fs::exists(migration_dir.join("down.sql")),
             "down.sql should exist in nested location"
         );
     }
@@ -2975,7 +2975,7 @@ mod tests {
         assert!(result.is_ok(), "Failed to create migration");
 
         // Get the created migration directory name
-        let entries: Vec<_> = switchy_fs::sync::read_dir_sorted(&migrations_dir)
+        let entries: Vec<_> = blib_fs::sync::read_dir_sorted(&migrations_dir)
             .expect("Failed to read migrations directory")
             .into_iter()
             .collect();
@@ -3039,7 +3039,7 @@ mod tests {
         );
 
         // Read the first migration's content
-        let first_entries: Vec<_> = switchy_fs::sync::read_dir_sorted(&migrations_dir)
+        let first_entries: Vec<_> = blib_fs::sync::read_dir_sorted(&migrations_dir)
             .expect("Failed to read migrations directory")
             .into_iter()
             .collect();
@@ -3047,7 +3047,7 @@ mod tests {
         assert_eq!(first_entries.len(), 1, "Should have one migration");
 
         let first_migration_dir = first_entries[0].path();
-        let first_up_content = switchy_fs::sync::read_to_string(first_migration_dir.join("up.sql"))
+        let first_up_content = blib_fs::sync::read_to_string(first_migration_dir.join("up.sql"))
             .expect("Failed to read first up.sql");
 
         // Create second migration
@@ -3060,7 +3060,7 @@ mod tests {
 
         // Verify first migration's content is preserved
         let first_up_content_after =
-            switchy_fs::sync::read_to_string(first_migration_dir.join("up.sql"))
+            blib_fs::sync::read_to_string(first_migration_dir.join("up.sql"))
                 .expect("Failed to read first up.sql after second migration");
 
         assert_eq!(
@@ -3069,7 +3069,7 @@ mod tests {
         );
 
         // Verify we now have two migrations
-        let entries_count = switchy_fs::sync::read_dir_sorted(&migrations_dir)
+        let entries_count = blib_fs::sync::read_dir_sorted(&migrations_dir)
             .expect("Failed to read migrations directory")
             .len();
 

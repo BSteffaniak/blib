@@ -6,9 +6,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bmux_layout::fragment::FragmentKind;
-use bmux_layout::input::NodeKey;
-use bmux_layout::tree::FragmentTree;
+use blib_layout::fragment::FragmentKind;
+use blib_layout::input::NodeKey;
+use blib_layout::tree::FragmentTree;
 
 use crate::source::{PaintSource, Pseudo};
 

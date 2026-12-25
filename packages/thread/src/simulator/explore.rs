@@ -45,7 +45,7 @@
 //! Everything else makes a transition dependent on every other one: spawning a thread,
 //! sleeping, reading the scheduler's state (`snapshot`, `others_alive`, ...). A run that uses
 //! the scheduler's public switch points or wakeups (as other simulators, such as
-//! `switchy_pty` and `switchy_async`, do), kills a group or models weak memory is *untracked*:
+//! `blib_pty` and `blib_async`, do), kills a group or models weak memory is *untracked*:
 //! none of its transitions counts as independent, so nothing in it is pruned.
 //!
 //! Pruning assumes threads share state only through this crate's primitives. State shared

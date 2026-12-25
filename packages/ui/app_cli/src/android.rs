@@ -35,7 +35,7 @@ pub fn generate(
 ) -> Result<std::path::PathBuf> {
     let toolkit_dir = Project::require(
         project.android_toolkit.as_ref(),
-        "hyperchad_renderer_android",
+        "blib_ui_android",
     )?;
     let dir = project.build_dir(toolkit.name());
     let id = project.android_id();
@@ -104,7 +104,7 @@ pub fn build(
     )?;
     let toolkit_dir = Project::require(
         project.android_toolkit.as_ref(),
-        "hyperchad_renderer_android",
+        "blib_ui_android",
     )?;
     let variant = if options.release { "release" } else { "debug" };
     let task = format!(
@@ -479,7 +479,7 @@ pub fn icons(project: &Project, res: &Path) -> Result<()> {
         files::write(&res.join("mipmap-anydpi-v26/ic_launcher.xml"), xml)?;
         files::write(&res.join("mipmap-anydpi-v26/ic_launcher_round.xml"), xml)?;
     }
-    // `ic_notification`, which `hyperchad_notifications` shows notifications
+    // `ic_notification`, which `blib_ui_notifications` shows notifications
     // with: 24dp.
     if let Some(icon) = &project.config.android.notification_icon {
         let icon = Icon::load(&project.path(icon))?;

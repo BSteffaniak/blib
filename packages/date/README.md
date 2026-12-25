@@ -27,14 +27,14 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_date_utils = { path = "../date_utils" }
+blib_date = { path = "../date_utils" }
 ```
 
 The `chrono` feature is enabled by default. To use without chrono:
 
 ```toml
 [dependencies]
-moosicbox_date_utils = { path = "../date_utils", default-features = false }
+blib_date = { path = "../date_utils", default-features = false }
 ```
 
 ## Usage
@@ -42,7 +42,7 @@ moosicbox_date_utils = { path = "../date_utils", default-features = false }
 ### Basic Date Parsing
 
 ```rust
-use moosicbox_date_utils::chrono::parse_date_time;
+use blib_date::chrono::parse_date_time;
 
 // Parse various formats
 let year_only = parse_date_time("2023")?;

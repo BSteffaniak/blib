@@ -1,10 +1,10 @@
 //! Case mapping, `text-transform` and white space processing.
 
-use bmux_text::case::{
+use blib_text::case::{
     CaseLanguage, CaseTransform, TextTransform, apply_text_transform, full_width, to_lowercase,
     to_titlecase_char, to_uppercase,
 };
-use bmux_text::whitespace::{WhiteSpace, WhiteSpaceCollapse, collapse_white_space};
+use blib_text::whitespace::{WhiteSpace, WhiteSpaceCollapse, collapse_white_space};
 
 fn collapse(pieces: &[(&str, WhiteSpace)]) -> Vec<String> {
     let input: Vec<(&str, WhiteSpaceCollapse)> =

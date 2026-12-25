@@ -1,7 +1,7 @@
 #![cfg(feature = "schema")]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     query::{FilterableQuery as _, SortDirection},
     schema::{Column, DataType, create_table, drop_table},
@@ -1858,7 +1858,7 @@ pub trait DataTypeTestSuite {
     }
 
     async fn test_array_types(&self) {
-        use switchy_database::DatabaseArray;
+        use blib_database::DatabaseArray;
 
         let Some(db) = self.get_database().await else {
             return;

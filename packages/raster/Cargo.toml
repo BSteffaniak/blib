@@ -5,37 +5,37 @@ description = "Bounded raster decoding and pixel operations for BMUX"
 edition     = { workspace = true }
 keywords    = ["bmux", "pixels", "raster", "terminal"]
 license     = { workspace = true }
-name        = "bmux_raster"
+name        = "blib_raster"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-bmux_cpu_dispatch = { workspace = true }
-bmux_gif          = { workspace = true, optional = true }
+blib_cpu_dispatch = { workspace = true }
+blib_gif          = { workspace = true, optional = true }
 libm              = { workspace = true }
-switchy_deflate   = { workspace = true }
-switchy_thread    = { workspace = true, optional = true, features = ["std"] }
+blib_deflate   = { workspace = true }
+blib_thread    = { workspace = true, optional = true, features = ["std"] }
 
 [dev-dependencies]
 # Fixtures record decoded pixels as SHA-256 digests.
-switchy_digest = { workspace = true }
+blib_digest = { workspace = true }
 
 [features]
 default = []
 fail-on-warnings = [
-    "bmux_gif?/fail-on-warnings",
-    "bmux_cpu_dispatch/fail-on-warnings",
-    "switchy_deflate/fail-on-warnings",
-    "switchy_thread?/fail-on-warnings",
+    "blib_gif?/fail-on-warnings",
+    "blib_cpu_dispatch/fail-on-warnings",
+    "blib_deflate/fail-on-warnings",
+    "blib_thread?/fail-on-warnings",
 ]
 formats = ["gif", "jpeg", "webp"]
-# GIF decoding, compositing and encoding (bmux_gif).
-gif = ["dep:bmux_gif"]
+# GIF decoding, compositing and encoding (blib_gif).
+gif = ["dep:blib_gif"]
 # Baseline and progressive JPEG decoding.
 jpeg = []
 # Resample large images on several threads.
-threads = ["dep:switchy_thread"]
+threads = ["dep:blib_thread"]
 # Lossy (VP8), lossless (VP8L), alpha and extended WebP decoding.
 webp = []
 # Font-independent vector paths: anti-aliased fills, stroking, compositing.

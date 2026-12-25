@@ -3,8 +3,8 @@
 
 #[test]
 fn inspect_existing_and_missing_entries() {
-    use switchy_fs::sync::{symlink_metadata, write};
-    let root = switchy_fs::temp_dir::TempDir::new().unwrap();
+    use blib_fs::sync::{symlink_metadata, write};
+    let root = blib_fs::temp_dir::TempDir::new().unwrap();
     assert!(symlink_metadata(root.path()).unwrap().is_dir());
     let path = root.path().join("file");
     write(&path, b"data").unwrap();
@@ -23,10 +23,10 @@ fn inspect_existing_and_missing_entries() {
 #[cfg(all(unix, not(feature = "simulator")))]
 #[test]
 fn native_inspection_does_not_follow_dangling_link() {
-    let root = switchy_fs::temp_dir::TempDir::new().unwrap();
+    let root = blib_fs::temp_dir::TempDir::new().unwrap();
     let link = root.path().join("link");
     std::os::unix::fs::symlink(root.path().join("missing"), &link).unwrap();
-    let metadata = switchy_fs::sync::symlink_metadata(&link).unwrap();
+    let metadata = blib_fs::sync::symlink_metadata(&link).unwrap();
     assert!(metadata.is_symlink());
     assert!(!metadata.is_file());
     assert!(!metadata.is_dir());

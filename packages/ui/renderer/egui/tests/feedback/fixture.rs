@@ -1,7 +1,7 @@
 //! Network-free HyperChad fixture shared by headless and native feedback runners.
 
-use hyperchad_actions::{Action, ActionTrigger, ActionType};
-use hyperchad_transformer::Container;
+use blib_ui_actions::{Action, ActionTrigger, ActionType};
+use blib_ui_transformer::Container;
 
 pub const WIDTH: f32 = 640.0;
 pub const HEIGHT: f32 = 480.0;
@@ -53,7 +53,7 @@ pub fn view() -> Container {
                         action: Box::new(ActionType::Custom {
                             action: name.to_owned(),
                         }),
-                        value: hyperchad_actions::logic::CalcValue::EventValue.into(),
+                        value: blib_ui_actions::logic::CalcValue::EventValue.into(),
                     }
                 } else {
                     ActionType::Custom {
@@ -88,7 +88,7 @@ pub fn parse(html: &str) -> Container {
 /// Change the authored visible background, not the parser's transparent wrapper.
 /// The wrapper is a real ancestor; painting it behind an opaque child cannot
 /// produce a visible mismatch and must not override the child's authored color.
-pub fn set_background(root: &mut Container, color: hyperchad_color::Color) {
+pub fn set_background(root: &mut Container, color: blib_ui_color::Color) {
     find_mut(root, "feedback-root")
         .expect("fixture background host")
         .background = Some(color);

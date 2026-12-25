@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use switchy_zstd::{Decoder, Dictionary, Error, Options, decompress};
+use blib_zstd::{Decoder, Dictionary, Error, Options, decompress};
 
 fn dir(sub: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))

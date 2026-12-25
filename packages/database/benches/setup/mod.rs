@@ -3,14 +3,14 @@
 //! This module provides functions to initialize database backends for benchmarking.
 //! Each backend is conditionally compiled based on feature flags.
 //!
-//! Uses `switchy_database_connection` for consistent initialization with the rest
+//! Uses `blib_database_connection` for consistent initialization with the rest
 //! of the codebase.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use switchy_database::Database;
+use blib_database::Database;
 
 /// Type alias for the database
 /// We use `Box<dyn Database>` wrapped in `Arc` for shared ownership across benchmarks.
@@ -126,7 +126,7 @@ pub async fn get_available_backends() -> Vec<BackendInfo> {
 
 #[cfg(feature = "sqlite-rusqlite")]
 async fn init_rusqlite() -> Option<BackendInfo> {
-    let db = switchy_database_connection::init_sqlite_rusqlite(None).ok()?;
+    let db = blib_database_connection::init_sqlite_rusqlite(None).ok()?;
 
     Some(BackendInfo {
         name: "sqlite-rusqlite",
@@ -140,7 +140,7 @@ async fn init_rusqlite() -> Option<BackendInfo> {
 
 #[cfg(feature = "sqlite-sqlx")]
 async fn init_sqlx_sqlite() -> Option<BackendInfo> {
-    let db = switchy_database_connection::init_sqlite_sqlx(None)
+    let db = blib_database_connection::init_sqlite_sqlx(None)
         .await
         .ok()?;
 
@@ -156,7 +156,7 @@ async fn init_sqlx_sqlite() -> Option<BackendInfo> {
 
 #[cfg(feature = "turso")]
 async fn init_turso() -> Option<BackendInfo> {
-    let db = switchy_database_connection::init_turso_local(None)
+    let db = blib_database_connection::init_turso_local(None)
         .await
         .ok()?;
 
@@ -173,12 +173,12 @@ async fn init_turso() -> Option<BackendInfo> {
 #[cfg(feature = "postgres-raw")]
 async fn init_postgres_raw() -> Option<BackendInfo> {
     let url = std::env::var("POSTGRES_BENCH_URL").ok()?;
-    let creds = switchy_database_connection::Credentials::from_url(&url).ok()?;
+    let creds = blib_database_connection::Credentials::from_url(&url).ok()?;
 
     // Try native-tls first, then fall back to no-tls
     #[cfg(feature = "tls")]
     {
-        if let Ok(db) = switchy_database_connection::init_postgres_raw_native_tls(creds).await {
+        if let Ok(db) = blib_database_connection::init_postgres_raw_native_tls(creds).await {
             return Some(BackendInfo {
                 name: "postgres-raw",
                 db: Arc::new(db),
@@ -188,7 +188,7 @@ async fn init_postgres_raw() -> Option<BackendInfo> {
 
     #[cfg(not(feature = "tls"))]
     {
-        if let Ok(db) = switchy_database_connection::init_postgres_raw_no_tls(creds).await {
+        if let Ok(db) = blib_database_connection::init_postgres_raw_no_tls(creds).await {
             return Some(BackendInfo {
                 name: "postgres-raw",
                 db: Arc::new(db),
@@ -206,9 +206,9 @@ async fn init_postgres_raw() -> Option<BackendInfo> {
 #[cfg(feature = "postgres-sqlx")]
 async fn init_postgres_sqlx() -> Option<BackendInfo> {
     let url = std::env::var("POSTGRES_BENCH_URL").ok()?;
-    let creds = switchy_database_connection::Credentials::from_url(&url).ok()?;
+    let creds = blib_database_connection::Credentials::from_url(&url).ok()?;
 
-    let db = switchy_database_connection::init_postgres_sqlx(creds)
+    let db = blib_database_connection::init_postgres_sqlx(creds)
         .await
         .ok()?;
 
@@ -225,9 +225,9 @@ async fn init_postgres_sqlx() -> Option<BackendInfo> {
 #[cfg(feature = "mysql-sqlx")]
 async fn init_mysql_sqlx() -> Option<BackendInfo> {
     let url = std::env::var("MYSQL_BENCH_URL").ok()?;
-    let creds = switchy_database_connection::Credentials::from_url(&url).ok()?;
+    let creds = blib_database_connection::Credentials::from_url(&url).ok()?;
 
-    let db = switchy_database_connection::init_mysql_sqlx(creds)
+    let db = blib_database_connection::init_mysql_sqlx(creds)
         .await
         .ok()?;
 

@@ -6,7 +6,7 @@
 
 use std::time::Duration;
 
-use switchy_thread::{
+use blib_thread::{
     simulator::{self, Config, Outcome},
     sync::{
         Arc, Condvar, Mutex,
@@ -133,12 +133,12 @@ fn bounded_channels_apply_backpressure_and_keep_order() {
 fn timed_waits_follow_simulated_time() {
     let (result, _) = outcome(simulator::run(1, || {
         let (tx, rx) = mpsc::channel::<()>();
-        let start = switchy_time::simulator::instant_now();
+        let start = blib_time::simulator::instant_now();
         assert_eq!(
             rx.recv_timeout(Duration::from_secs(30)),
             Err(mpsc::RecvTimeoutError::Timeout)
         );
-        let waited = switchy_time::simulator::instant_now() - start;
+        let waited = blib_time::simulator::instant_now() - start;
         drop(tx);
         assert_eq!(
             rx.recv_timeout(Duration::from_secs(30)),
@@ -153,7 +153,7 @@ fn timed_waits_follow_simulated_time() {
 fn sleeping_threads_never_wake_early_and_wake_in_deadline_order() {
     for seed in 0..10 {
         let (woken, _) = outcome(simulator::run(seed, || {
-            let start = switchy_time::simulator::instant_now();
+            let start = blib_time::simulator::instant_now();
             let woken = Arc::new(Mutex::new(Vec::new()));
             let handles: Vec<_> = [300_u64, 100, 200]
                 .into_iter()
@@ -161,7 +161,7 @@ fn sleeping_threads_never_wake_early_and_wake_in_deadline_order() {
                     let woken = Arc::clone(&woken);
                     thread::spawn(move || {
                         thread::sleep(Duration::from_millis(ms));
-                        let at = switchy_time::simulator::instant_now() - start;
+                        let at = blib_time::simulator::instant_now() - start;
                         woken.lock().unwrap().push((ms, at));
                     })
                 })
@@ -347,7 +347,7 @@ fn message_passing(flag_order: (Ordering, Ordering)) -> Vec<(bool, usize)> {
         .map(|seed| {
             outcome(simulator::run_with(weak(), seed, move || {
                 let data = Arc::new(AtomicUsize::new(0));
-                let flag = Arc::new(switchy_thread::sync::atomic::AtomicBool::new(false));
+                let flag = Arc::new(blib_thread::sync::atomic::AtomicBool::new(false));
                 let writer = {
                     let (data, flag) = (Arc::clone(&data), Arc::clone(&flag));
                     thread::spawn(move || {

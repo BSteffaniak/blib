@@ -11,7 +11,7 @@
 use std::collections::BTreeMap;
 
 #[cfg(test)]
-extern crate self as hyperchad_docs_config;
+extern crate self as blib_docs_config;
 
 /// Nested schema metadata for a field that expands into dotted sub-keys.
 #[derive(Clone)]
@@ -103,7 +103,7 @@ pub trait ConfigDocSchema: Default {
 #[cfg(test)]
 mod tests {
     use super::{ConfigDocSchema, NestedFieldDoc};
-    use hyperchad_docs_config_derive::{ConfigDoc, ConfigDocEnum};
+    use blib_docs_config_derive::{ConfigDoc, ConfigDocEnum};
     use serde::{Deserialize, Serialize};
     use std::collections::BTreeMap;
 

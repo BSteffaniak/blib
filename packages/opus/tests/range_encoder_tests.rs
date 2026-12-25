@@ -1,6 +1,6 @@
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 
-use moosicbox_opus_native::range::{RangeDecoder, RangeEncoder, RangeEncoderError};
+use blib_opus::range::{RangeDecoder, RangeEncoder, RangeEncoderError};
 use std::{
     io::Write,
     path::PathBuf,

@@ -17,7 +17,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_async_service = "0.1.4"
+blib_async_service = "0.1.4"
 ```
 
 ## Usage
@@ -25,7 +25,7 @@ moosicbox_async_service = "0.1.4"
 ### Creating a Service
 
 ```rust
-use moosicbox_async_service::*;
+use blib_async_service::*;
 
 // Define your command types
 #[derive(Debug)]
@@ -89,7 +89,7 @@ impl Processor for Service {
 ### Running the Service
 
 ```rust
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Create service context
     let context = MyContext {
@@ -180,7 +180,7 @@ Define how your service processes commands and handles lifecycle events.
 
 The library re-exports commonly used async utilities:
 
-- `switchy_async`: Cross-runtime async compatibility layer (supports both tokio and async-std)
+- `blib_async`: Cross-runtime async compatibility layer (supports both tokio and async-std)
 - `async_trait`: Async trait support
 - `flume`: Fast MPMC channels
 - `futures`: Additional async utilities

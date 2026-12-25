@@ -2,10 +2,10 @@
 
 mod support;
 
-use bmux_text::bidi::{
+use blib_text::bidi::{
     BracketInfo, Direction, REMOVED, line_levels, reorder_visual, resolve_paragraph,
 };
-use bmux_text::props::{BidiClass, bidi_class};
+use blib_text::props::{BidiClass, bidi_class};
 
 fn class_by_name(name: &str) -> BidiClass {
     support::bidi_class_by_name(name)
@@ -167,6 +167,6 @@ fn deep_nesting_overflows_gracefully() {
         .filter(|&l| l != REMOVED)
         .max()
         .unwrap();
-    assert!(max <= bmux_text::bidi::MAX_DEPTH + 1, "{max}");
+    assert!(max <= blib_text::bidi::MAX_DEPTH + 1, "{max}");
     assert_eq!(*resolved.levels.last().unwrap(), 1);
 }

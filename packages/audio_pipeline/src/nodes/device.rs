@@ -1,13 +1,13 @@
 //! Device sinks (spec/audio-pipeline Phase 8): the output segment's end of an
-//! [`rt_ring`](crate::rt_ring), and a simulated device that plays it on `switchy_time`.
+//! [`rt_ring`](crate::rt_ring), and a simulated device that plays it on `blib_time`.
 
 use std::{
     collections::{BTreeMap, BTreeSet},
     time::Duration,
 };
 
-use moosicbox_audio_pipeline_models::{MediaPos, NodeDescriptor, PortKind, StreamSpec};
-use switchy_thread::sync::{Arc, Mutex, PoisonError};
+use blib_audio_pipeline_models::{MediaPos, NodeDescriptor, PortKind, StreamSpec};
+use blib_thread::sync::{Arc, Mutex, PoisonError};
 
 use crate::{
     Data, FormatConstraint, FormatInfo, Item, Negotiated, PipelineError, Result, Sink, StreamEvent,
@@ -101,7 +101,7 @@ impl RtRingSink {
                 if self.clock.is_closed() {
                     return Err(PipelineError::cancelled());
                 }
-                switchy_thread::thread::sleep(self.poll);
+                blib_thread::thread::sleep(self.poll);
             }
             offset += written;
         }
@@ -114,7 +114,7 @@ impl RtRingSink {
             if self.clock.is_closed() {
                 return Err(PipelineError::cancelled());
             }
-            switchy_thread::thread::sleep(self.poll);
+            blib_thread::thread::sleep(self.poll);
         }
         Ok(())
     }
@@ -188,14 +188,14 @@ impl DeviceCapture {
     }
 }
 
-/// A simulated audio device, playing its ring on `switchy_time` like a device callback.
+/// A simulated audio device, playing its ring on `blib_time` like a device callback.
 ///
 /// A thread wakes every period and plays the frames owed for the time passed.
 /// Deterministic under the simulator, so underruns, progress, pause, and seek latency are
 /// testable by seed.
 pub struct ClockedSink {
     sink: RtRingSink,
-    device: Option<switchy_thread::thread::JoinHandle<()>>,
+    device: Option<blib_thread::thread::JoinHandle<()>>,
     capture: DeviceCapture,
 }
 
@@ -217,7 +217,7 @@ impl ClockedSink {
         };
         let (producer, consumer) = rt_ring(frames_in(ring), channels, rate, clock.clone());
         let capture = DeviceCapture::default();
-        let device = switchy_thread::thread::Builder::new()
+        let device = blib_thread::thread::Builder::new()
             .name("audio_pipeline: simulated device".to_string())
             .spawn({
                 let capture = capture.clone();
@@ -258,11 +258,11 @@ fn play(
     capture: &DeviceCapture,
 ) {
     let mut buffer = vec![0.0; period_frames * consumer.channels()];
-    let start = switchy_time::instant_now();
+    let start = blib_time::instant_now();
     let mut played: u64 = 0;
     while !consumer.clock().is_closed() {
-        switchy_thread::thread::sleep(period);
-        let elapsed = switchy_time::instant_now().saturating_duration_since(start);
+        blib_thread::thread::sleep(period);
+        let elapsed = blib_time::instant_now().saturating_duration_since(start);
         let due =
             u64::try_from(elapsed.as_micros() * u128::from(rate) / 1_000_000).unwrap_or(u64::MAX);
         // Catch up at most one second at a time (a coarse simulated clock can jump far).

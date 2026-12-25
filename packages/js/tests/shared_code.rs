@@ -6,8 +6,8 @@
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
-use bmux_js::code_cache::{KeptCode, shared_tree_loads};
-use bmux_js::{ModuleCodeCache, Runtime, RuntimeOptions, Value};
+use blib_js::code_cache::{KeptCode, shared_tree_loads};
+use blib_js::{ModuleCodeCache, Runtime, RuntimeOptions, Value};
 
 /// The bytes every runtime's cache hands out (one buffer, as a process-wide cache keeps it),
 /// and, when it keeps code, the tree a load of them made.
@@ -38,7 +38,7 @@ impl Store {
     }
 
     /// The kept tree's top level.
-    fn kept_top(&self) -> std::sync::Weak<bmux_js::bytecode::Code> {
+    fn kept_top(&self) -> std::sync::Weak<blib_js::bytecode::Code> {
         self.code
             .lock()
             .unwrap()

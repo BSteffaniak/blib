@@ -5,7 +5,7 @@
 
 #[cfg(feature = "celt")]
 mod enabled {
-    use moosicbox_opus_native::{Channels, Decoder, Encoder, EncoderConfig, SampleRate};
+    use blib_opus::{Channels, Decoder, Encoder, EncoderConfig, SampleRate};
     use serde_json::json;
     use sha2::{Digest, Sha256};
     use std::fmt::Write as _;

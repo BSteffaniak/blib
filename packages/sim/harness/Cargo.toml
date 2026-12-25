@@ -5,7 +5,7 @@ description = "Simulator Harness package"
 edition     = { workspace = true }
 keywords    = ["deterministic", "harness", "simulator", "test"]
 license     = { workspace = true }
-name        = "simvar_harness"
+name        = "blib_sim_harness"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -21,10 +21,10 @@ group = "simvar"
 libc = { workspace = true }
 
 [dependencies]
-simvar_observer = { workspace = true }
-simvar_ratatui = { workspace = true, optional = true }
-simvar_utils = { workspace = true }
-switchy = { workspace = true, features = [
+blib_sim_observer = { workspace = true }
+blib_sim_ratatui = { workspace = true, optional = true }
+blib_sim_utils = { workspace = true }
+blib = { workspace = true, features = [
     "async",
     "network",
     "random",
@@ -33,7 +33,7 @@ switchy = { workspace = true, features = [
     "tcp",
     "time",
 ] }
-switchy_web_server = { workspace = true, optional = true }
+blib_web_server = { workspace = true, optional = true }
 
 btparse         = { workspace = true }
 color-backtrace = { workspace = true }
@@ -47,38 +47,38 @@ thiserror       = { workspace = true, features = ["std"] }
 pretty_env_logger = { workspace = true, optional = true }
 
 [dev-dependencies]
-switchy  = { workspace = true, features = ["async-io"] }
+blib  = { workspace = true, features = ["async-io"] }
 test-log = { workspace = true }
 
 [features]
 default = ["pretty_env_logger", "tui"]
 
 fail-on-warnings = [
-    "simvar_observer/fail-on-warnings",
-    "simvar_ratatui?/fail-on-warnings",
-    "simvar_utils/fail-on-warnings",
-    "switchy/fail-on-warnings",
-    "switchy_web_server?/fail-on-warnings",
+    "blib_sim_observer/fail-on-warnings",
+    "blib_sim_ratatui?/fail-on-warnings",
+    "blib_sim_utils/fail-on-warnings",
+    "blib/fail-on-warnings",
+    "blib_web_server?/fail-on-warnings",
 ]
 
-async                = ["switchy/async"]
-database             = ["switchy/database", "switchy/database-connection"]
-fs                   = ["switchy/fs", "switchy/fs-tokio"]
-fs-simulator-real-fs = ["switchy/fs-simulator-real-fs"]
-http                 = ["switchy/http"]
-mdns                 = ["switchy/mdns"]
-random               = ["switchy/random"]
-tcp                  = ["switchy/tcp"]
-telemetry            = ["switchy/telemetry"]
-thread               = ["switchy/thread", "switchy/thread-simulator"]
+async                = ["blib/async"]
+database             = ["blib/database", "blib/database-connection"]
+fs                   = ["blib/fs", "blib/fs-tokio"]
+fs-simulator-real-fs = ["blib/fs-simulator-real-fs"]
+http                 = ["blib/http"]
+mdns                 = ["blib/mdns"]
+random               = ["blib/random"]
+tcp                  = ["blib/tcp"]
+telemetry            = ["blib/telemetry"]
+thread               = ["blib/thread", "blib/thread-simulator"]
 # The run always keeps a simulated clock (switchy's `time` is always enabled above); this
 # feature only remains for compatibility.
-time = ["switchy/time"]
-upnp = ["switchy/upnp"]
+time = ["blib/time"]
+upnp = ["blib/upnp"]
 web-server = [
-    "dep:switchy_web_server",
-    "switchy/web-server",
-    "switchy_web_server/simulator",
+    "dep:blib_web_server",
+    "blib/web-server",
+    "blib_web_server/simulator",
 ]
 
-tui = ["dep:simvar_ratatui"]
+tui = ["dep:blib_sim_ratatui"]

@@ -2,7 +2,7 @@
 
 mod support;
 
-use bmux_text::linebreak::{LineBreakOptions, line_breaks};
+use blib_text::linebreak::{LineBreakOptions, line_breaks};
 
 #[test]
 fn line_break_test_txt() {

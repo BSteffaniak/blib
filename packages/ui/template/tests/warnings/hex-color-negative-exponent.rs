@@ -6,7 +6,7 @@
 //!
 //! This is not a valid hex color pattern in any case.
 
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 fn main() {
     // This will fail - minus sign is not a valid hex digit

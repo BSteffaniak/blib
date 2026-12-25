@@ -6,12 +6,12 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::time::Duration;
 
-use bmux_html_models::{NetworkPolicy, PagePolicy};
-use bmux_web_fetch::body::ChunkStream;
-use bmux_web_fetch::page::{PageFetcher, ScriptRequest};
-use bmux_web_fetch::policy::PolicyDecision;
-use bmux_web_fetch::transport::{HttpResponse, Transport};
-use bmux_web_fetch::{
+use blib_html_models::{NetworkPolicy, PagePolicy};
+use blib_web_fetch::body::ChunkStream;
+use blib_web_fetch::page::{PageFetcher, ScriptRequest};
+use blib_web_fetch::policy::PolicyDecision;
+use blib_web_fetch::transport::{HttpResponse, Transport};
+use blib_web_fetch::{
     Body, Destination, FetchConfig, FetchLimits, Fetcher, HeaderList, HttpRequest, NetworkError,
     NetworkErrorKind, Request, ResourceBlocking, ResourcePolicy, Response,
 };
@@ -68,7 +68,7 @@ fn network_policy_from_bmux_html() {
 fn redirects_are_checked_against_the_policy() {
     let h = common::harness_with(FetchConfig {
         policy: ResourcePolicy {
-            network: bmux_web_fetch::NetworkAccess::Hosts(BTreeSet::from(["a.test".to_string()])),
+            network: blib_web_fetch::NetworkAccess::Hosts(BTreeSet::from(["a.test".to_string()])),
             ..ResourcePolicy::default()
         },
         ..FetchConfig::default()
@@ -251,7 +251,7 @@ fn concurrency_limit() {
         .map(|i| {
             let fetcher = fetcher.clone();
             std::thread::spawn(move || {
-                bmux_web_fetch::block_on(fetcher.fetch(page(&format!("https://a.test/{i}")))).status
+                blib_web_fetch::block_on(fetcher.fetch(page(&format!("https://a.test/{i}")))).status
             })
         })
         .collect();
@@ -280,20 +280,20 @@ fn async_front_end_streams_bodies() {
         ]))),
     });
     let fetcher = h.fetcher.as_async().clone();
-    let mut response: Response = bmux_web_fetch::block_on(fetcher.fetch(page("https://a.test/s")));
+    let mut response: Response = blib_web_fetch::block_on(fetcher.fetch(page("https://a.test/s")));
     assert!(
         matches!(response.body, Some(Body::Stream(_))),
         "same-origin bodies stay streams"
     );
     assert_eq!(
-        bmux_web_fetch::blocking::read_body(&mut response).unwrap(),
+        blib_web_fetch::blocking::read_body(&mut response).unwrap(),
         b"hello"
     );
 }
 
 struct AssetHost;
 
-impl bmux_web_fetch::FetchHost for AssetHost {
+impl blib_web_fetch::FetchHost for AssetHost {
     fn now(&self) -> std::time::SystemTime {
         std::time::SystemTime::UNIX_EPOCH
     }
@@ -311,7 +311,7 @@ impl bmux_web_fetch::FetchHost for AssetHost {
 
 #[test]
 fn page_fetcher_assets_and_scripts() {
-    let net = bmux_web_fetch::loopback::LoopbackNetwork::new();
+    let net = blib_web_fetch::loopback::LoopbackNetwork::new();
     net.serve(
         "https://a.test",
         "/logo",
@@ -366,7 +366,7 @@ fn page_fetcher_assets_and_scripts() {
     let mut bad = ScriptRequest::get("https://b.test/api");
     bad.body = Some(b"x".to_vec());
     assert!(page_fetcher.fetch_script(&bad).is_err());
-    // A host scheme (bmux_html's asset base) goes through the custom scheme hook.
+    // A host scheme (blib_html's asset base) goes through the custom scheme hook.
     let local = PageFetcher::new(
         net,
         Arc::new(AssetHost),

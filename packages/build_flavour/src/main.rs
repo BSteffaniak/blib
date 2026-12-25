@@ -3,7 +3,7 @@
 #![allow(clippy::multiple_crate_versions)]
 
 //! `bmux-flavour`: build a release flavour of one cargo executable (see
-//! [`bmux_build_flavour`]).
+//! [`blib_build_flavour`]).
 //!
 //! ```text
 //! bmux-flavour build [--flavour speed|lean|plain] [--train CMD]... [--strict]
@@ -21,7 +21,7 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use bmux_build_flavour::{Flavour, Options};
+use blib_build_flavour::{Flavour, Options};
 
 const USAGE: &str = "usage: bmux-flavour build|profile [options] -- CARGO ARGS | check speed EXE";
 
@@ -41,7 +41,7 @@ fn run(args: &[String]) -> Result<(), String> {
         return match rest {
             [kind, exe] if kind == "speed" => {
                 let bytes = std::fs::read(exe).map_err(|e| format!("{exe}: {e}"))?;
-                let summary = bmux_build_flavour::check_speed(&bytes)?;
+                let summary = blib_build_flavour::check_speed(&bytes)?;
                 println!("profile applied: {summary}");
                 Ok(())
             }
@@ -85,7 +85,7 @@ fn run(args: &[String]) -> Result<(), String> {
     match command.as_str() {
         "build" => {
             let outcome =
-                bmux_build_flavour::build(&options, &mut log).map_err(|e| e.to_string())?;
+                blib_build_flavour::build(&options, &mut log).map_err(|e| e.to_string())?;
             let mut path = outcome.executable;
             if let Some(install) = install {
                 if let Some(parent) = install.parent() {
@@ -101,7 +101,7 @@ fn run(args: &[String]) -> Result<(), String> {
             println!("{}", path.display());
             Ok(())
         }
-        "profile" => match bmux_build_flavour::profile(&options, &mut log) {
+        "profile" => match blib_build_flavour::profile(&options, &mut log) {
             Ok(profile) => {
                 let mut flags: Vec<String> = std::env::var("RUSTFLAGS")
                     .unwrap_or_default()

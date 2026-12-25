@@ -1,7 +1,7 @@
 //! Referrer Policy (W3C Referrer Policy): parsing, stripping URLs, and determining a
 //! request's referrer.
 
-use switchy_url::{Origin, Url};
+use blib_url::{Origin, Url};
 
 use crate::headers::HeaderList;
 use crate::site::is_trustworthy_url;
@@ -161,7 +161,7 @@ pub const fn is_opaque(origin: &Origin) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use switchy_url::Url;
+    use blib_url::Url;
 
     use super::{ReferrerPolicy, determine_referrer, strip_for_referrer};
     use crate::headers::HeaderList;

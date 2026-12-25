@@ -4,7 +4,7 @@
 //! collection of detached nodes.
 
 #![cfg(all(
-    any(feature = "bmux_js", feature = "quickjs"),
+    any(feature = "blib_js", feature = "quickjs"),
     any(feature = "simulator", feature = "native")
 ))]
 
@@ -12,11 +12,11 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use bmux_html::models::{
+use blib_html::models::{
     Activation, CellPoint, ColorScheme, ConsoleLevel, ConsoleMessage, InputEvent, LayoutSnapshot,
     Modifiers, NetworkPolicy, PagePolicy, ResourceLimits, ScriptPolicy, TextRunKind, Viewport,
 };
-use bmux_html::{AssetRequest, BridgeConfig, ConsoleSink, HostBridge, HtmlEngine, StorageHook};
+use blib_html::{AssetRequest, BridgeConfig, ConsoleSink, HostBridge, HtmlEngine, StorageHook};
 
 /// The painted text, one line per row.
 fn text(snapshot: &LayoutSnapshot) -> String {
@@ -38,7 +38,7 @@ fn text(snapshot: &LayoutSnapshot) -> String {
                     line.push(' ');
                     col += 1;
                 }
-                col += u32::try_from(bmux_cell_geometry::display_width(&text)).unwrap_or(1);
+                col += u32::try_from(blib_cell_geometry::display_width(&text)).unwrap_or(1);
                 line.push_str(&text);
             }
             line.trim_end().to_string()
@@ -48,7 +48,7 @@ fn text(snapshot: &LayoutSnapshot) -> String {
 }
 
 /// The first cell of the element with `id` in the latest layout.
-fn cell_of(document: &bmux_html::Document, id: &str) -> CellPoint {
+fn cell_of(document: &blib_html::Document, id: &str) -> CellPoint {
     let id = id.to_string();
     document
         .with_page(move |hosted| {
@@ -60,18 +60,18 @@ fn cell_of(document: &bmux_html::Document, id: &str) -> CellPoint {
         .unwrap()
 }
 
-fn node_of(document: &bmux_html::Document, id: &str) -> bmux_html::models::NodeId {
+fn node_of(document: &blib_html::Document, id: &str) -> blib_html::models::NodeId {
     let id = id.to_string();
     document
         .with_page(move |hosted| hosted.page.borrow().element_by_id(&id).expect("element"))
         .unwrap()
 }
 
-fn eval(document: &bmux_html::Document, source: &str) -> String {
+fn eval(document: &blib_html::Document, source: &str) -> String {
     document.evaluate(source).expect("evaluate")
 }
 
-fn key(document: &bmux_html::Document, key: &str) -> bmux_html::models::DispatchOutcome {
+fn key(document: &blib_html::Document, key: &str) -> blib_html::models::DispatchOutcome {
     document
         .dispatch(InputEvent::Key {
             key: key.to_string(),
@@ -174,7 +174,7 @@ macro_rules! script_suite {
                 $engine
             }
 
-            fn load(source: &str) -> bmux_html::Document {
+            fn load(source: &str) -> blib_html::Document {
                 engine()
                     .load(source, Some("https://pages.local/guide/"), PagePolicy::default())
                     .expect("load")
@@ -577,7 +577,7 @@ macro_rules! script_suite {
                     .with_page(move |hosted| {
                         let page = hosted.page.borrow();
                         ids.iter()
-                            .filter(|&&id| page.kind(bmux_html::models::NodeId(id)).is_some())
+                            .filter(|&&id| page.kind(blib_html::models::NodeId(id)).is_some())
                             .count()
                     })
                     .unwrap();
@@ -647,7 +647,7 @@ macro_rules! script_suite {
                 let (freed, alive) = document
                     .with_page(move |hosted| {
                         let page = hosted.page.borrow();
-                        let live = |id: &u64| page.kind(bmux_html::models::NodeId(*id)).is_some();
+                        let live = |id: &u64| page.kind(blib_html::models::NodeId(*id)).is_some();
                         (ids.iter().filter(|id| !live(id)).count(), kept.iter().all(live))
                     })
                     .unwrap();
@@ -678,9 +678,9 @@ macro_rules! script_suite {
                 assert_eq!(eval(&document, "typeof document.getElementById('b').onclick"), "function");
                 document
                     .dispatch(InputEvent::Pointer {
-                        action: bmux_html::models::PointerAction::Move,
+                        action: blib_html::models::PointerAction::Move,
                         point: button,
-                        button: bmux_html::models::PointerButton::Primary,
+                        button: blib_html::models::PointerButton::Primary,
                         modifiers: Modifiers::default(),
                     })
                     .unwrap();
@@ -734,12 +734,12 @@ macro_rules! script_suite {
                         .dispatch(InputEvent::Pointer {
                             action,
                             point,
-                            button: bmux_html::models::PointerButton::Primary,
+                            button: blib_html::models::PointerButton::Primary,
                             modifiers: Modifiers::default(),
                         })
                         .unwrap();
                 };
-                use bmux_html::models::PointerAction;
+                use blib_html::models::PointerAction;
                 pointer(PointerAction::Down, end);
                 // A layout between the press and the drag, as hosts lay out after each input.
                 let _ = document.layout(Viewport::new(40, 10));
@@ -747,7 +747,7 @@ macro_rules! script_suite {
                     .dispatch(InputEvent::Pointer {
                         action: PointerAction::Move,
                         point: track.origin,
-                        button: bmux_html::models::PointerButton::Primary,
+                        button: blib_html::models::PointerButton::Primary,
                         modifiers: Modifiers::default(),
                     })
                     .unwrap();

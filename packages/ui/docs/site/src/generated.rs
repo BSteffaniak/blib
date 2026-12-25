@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use clap::builder::ValueHint;
-use hyperchad_docs_config::{ConfigDocSchema, FieldDoc, NestedFieldDoc};
+use blib_docs_config::{ConfigDocSchema, FieldDoc, NestedFieldDoc};
 
 /// Builder for CLI reference generation.
 pub struct CliReference {
@@ -605,7 +605,7 @@ fn escape_inline_code(value: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use hyperchad_docs_config::{ConfigDocSchema, FieldDoc, NestedFieldDoc};
+    use blib_docs_config::{ConfigDocSchema, FieldDoc, NestedFieldDoc};
     use std::collections::BTreeMap;
 
     use super::*;

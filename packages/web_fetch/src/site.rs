@@ -1,7 +1,7 @@
 //! Origins and sites (HTML section 7.1.1) and potential trustworthiness (Secure
 //! Contexts section 3).
 
-use switchy_url::{Host, Origin, Url};
+use blib_url::{Host, Origin, Url};
 
 /// The registrable domain of `host` (`None` for IP addresses and when unknown).
 ///
@@ -16,7 +16,7 @@ pub fn registrable_domain(host: &Host) -> Option<String> {
     let domain = domain.trim_end_matches('.');
     #[cfg(feature = "psl")]
     {
-        switchy_http_cookie::psl::registrable_domain(domain).map(str::to_string)
+        blib_http_cookie::psl::registrable_domain(domain).map(str::to_string)
     }
     #[cfg(not(feature = "psl"))]
     {
@@ -145,7 +145,7 @@ pub const fn explicit_port(url: &Url) -> Option<u16> {
 
 #[cfg(test)]
 mod tests {
-    use switchy_url::Url;
+    use blib_url::Url;
 
     use super::{is_bad_port, is_trustworthy_url, same_site};
 

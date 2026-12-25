@@ -1,10 +1,10 @@
-//! Input on the native backend reaches `bmux_dom`'s element state: `:focus` and `:hover`
+//! Input on the native backend reaches `blib_dom`'s element state: `:focus` and `:hover`
 //! restyle the page, and hit tests use the laid-out fragments.
 
 #![cfg(feature = "native")]
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{
+use blib_html::HtmlEngine;
+use blib_html::models::{
     CellPoint, InputEvent, LayoutSnapshot, Modifiers, PagePolicy, PointerAction, PointerButton,
     Viewport,
 };
@@ -12,7 +12,7 @@ use bmux_html::models::{
 const PAGE: &str = "<style>button:focus { font-weight: bold } p:hover { text-decoration: underline }</style>\
     <button id=b>Press</button><p id=p>hover me</p><p>other</p>";
 
-fn run<'a>(snapshot: &'a LayoutSnapshot, text: &str) -> &'a bmux_html::models::TextRun {
+fn run<'a>(snapshot: &'a LayoutSnapshot, text: &str) -> &'a blib_html::models::TextRun {
     snapshot
         .runs
         .iter()

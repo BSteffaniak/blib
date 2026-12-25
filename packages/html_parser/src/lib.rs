@@ -13,7 +13,7 @@
 //! [`Parser`] streams: feed bytes (or strings) in any pieces and call [`Parser::finish`].
 //!
 //! ```
-//! use bmux_html_parser::{Dom, ParseOpts, parse_document, serialize::serialize_children};
+//! use blib_html_parser::{Dom, ParseOpts, parse_document, serialize::serialize_children};
 //!
 //! let dom = parse_document(Dom::new(), b"<p>Hello <b>world", ParseOpts::default());
 //! let html = serialize_children(&dom, dom.root(), Default::default());

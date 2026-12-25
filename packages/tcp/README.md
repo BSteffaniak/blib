@@ -41,10 +41,10 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_tcp = { path = "../tcp" }
+blib_tcp = { path = "../tcp" }
 
 # With specific features (both enabled by default)
-switchy_tcp = {
+blib_tcp = {
     path = "../tcp",
     default-features = false,
     features = ["tokio"]  # or ["simulator"]
@@ -56,7 +56,7 @@ switchy_tcp = {
 ### Basic TCP Server
 
 ```rust
-use switchy_tcp::{TcpListener, TcpStream};
+use blib_tcp::{TcpListener, TcpStream};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 #[tokio::main]
@@ -100,7 +100,7 @@ async fn handle_connection(mut stream: TcpStream) -> Result<(), Box<dyn std::err
 ### TCP Client
 
 ```rust
-use switchy_tcp::TcpStream;
+use blib_tcp::TcpStream;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 #[tokio::main]
@@ -127,7 +127,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Stream Splitting
 
 ```rust
-use switchy_tcp::TcpStream;
+use blib_tcp::TcpStream;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 async fn handle_bidirectional_stream(stream: TcpStream) -> Result<(), Box<dyn std::error::Error>> {
@@ -172,14 +172,14 @@ async fn handle_bidirectional_stream(stream: TcpStream) -> Result<(), Box<dyn st
 ### Generic TCP Usage
 
 ```rust
-use switchy_tcp::{GenericTcpListener, GenericTcpStream};
+use blib_tcp::{GenericTcpListener, GenericTcpStream};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
-async fn generic_server<S, R, W, L>(listener: L) -> Result<(), switchy_tcp::Error>
+async fn generic_server<S, R, W, L>(listener: L) -> Result<(), blib_tcp::Error>
 where
     S: GenericTcpStream<R, W>,
-    R: switchy_tcp::GenericTcpStreamReadHalf,
-    W: switchy_tcp::GenericTcpStreamWriteHalf,
+    R: blib_tcp::GenericTcpStreamReadHalf,
+    W: blib_tcp::GenericTcpStreamWriteHalf,
     L: GenericTcpListener<S>,
 {
     loop {
@@ -200,7 +200,7 @@ where
 
 ```rust
 #[cfg(feature = "simulator")]
-use switchy_tcp::simulator::{TcpListener, TcpStream};
+use blib_tcp::simulator::{TcpListener, TcpStream};
 
 #[tokio::test]
 async fn test_tcp_communication() {
@@ -219,8 +219,8 @@ async fn test_tcp_communication() {
 ### Simulated Network Faults
 
 The simulator applies the faults of the run's simulated network
-(`switchy_network`) between the network nodes at the two ends of a connection
-(the current `switchy_network` node, or else the current simulator host):
+(`blib_network_sim`) between the network nodes at the two ends of a connection
+(the current `blib_network_sim` node, or else the current simulator host):
 
 - Connecting to a listener whose node is down, or crashed since it bound, is
   refused.
@@ -240,7 +240,7 @@ connections not yet accepted.
 ### GenericTcpListener
 
 ```rust
-use switchy_tcp::{GenericTcpListener, Error};
+use blib_tcp::{GenericTcpListener, Error};
 use std::net::SocketAddr;
 use async_trait::async_trait;
 
@@ -253,7 +253,7 @@ pub trait GenericTcpListener<T>: Send + Sync {
 ### GenericTcpStream
 
 ```rust
-use switchy_tcp::{GenericTcpStream, GenericTcpStreamReadHalf, GenericTcpStreamWriteHalf};
+use blib_tcp::{GenericTcpStream, GenericTcpStreamReadHalf, GenericTcpStreamWriteHalf};
 use tokio::io::{AsyncRead, AsyncWrite};
 use std::net::SocketAddr;
 
@@ -269,10 +269,10 @@ pub trait GenericTcpStream<R: GenericTcpStreamReadHalf, W: GenericTcpStreamWrite
 ## Error Handling
 
 ```rust
-use switchy_tcp::{Error, TcpListener, TcpStream};
+use blib_tcp::{Error, TcpListener, TcpStream};
 
 async fn handle_tcp_errors() {
-    // Listener binding uses switchy_tcp::Error
+    // Listener binding uses blib_tcp::Error
     match TcpListener::bind("invalid-address").await {
         Ok(listener) => {
             // Handle successful bind
@@ -332,15 +332,15 @@ pub type TcpStreamWriteHalf = TokioTcpStreamWriteHalf;
 To access specific implementations when both features are enabled:
 
 ```rust
-use switchy_tcp::tokio::{TcpListener as TokioTcpListener, TcpStream as TokioTcpStream};
-use switchy_tcp::simulator::{TcpListener as SimTcpListener, TcpStream as SimTcpStream};
+use blib_tcp::tokio::{TcpListener as TokioTcpListener, TcpStream as TokioTcpStream};
+use blib_tcp::simulator::{TcpListener as SimTcpListener, TcpStream as SimTcpStream};
 ```
 
 ## Dependencies
 
 Core dependencies:
 
-- **switchy_async**: Async runtime abstraction with I/O, macros, sync, time, and util support
+- **blib_async**: Async runtime abstraction with I/O, macros, sync, time, and util support
 - **tokio**: Networking primitives (required, with `net` feature)
 - **async-trait**: Async trait support
 - **thiserror**: Error handling

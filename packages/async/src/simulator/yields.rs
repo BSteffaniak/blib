@@ -1,7 +1,7 @@
 //! Seeded yield points: where `#[inject_yields]` and `select!` let other tasks run.
 //!
 //! Each simulation run picks how often an injected point yields: with probability 0, ¼, ½ or
-//! 1, drawn from the run's seed (named stream `switchy_async::yields`). Runs then differ in how
+//! 1, drawn from the run's seed (named stream `blib_async::yields`). Runs then differ in how
 //! often tasks give way, and a probability of 0 reproduces a run without injected yields: the
 //! point does not even poll a yield.
 //!
@@ -21,8 +21,8 @@ use std::{
 /// The environment variable that overrides each run's yield probability.
 pub const YIELD_PROBABILITY_ENV: &str = "SIMULATOR_YIELD_PROBABILITY";
 
-/// The named `switchy_simulation` stream the yield probability and each yield are drawn from.
-pub const YIELD_STREAM: &str = "switchy_async::yields";
+/// The named `blib_sim_context` stream the yield probability and each yield are drawn from.
+pub const YIELD_STREAM: &str = "blib_async::yields";
 
 /// The probabilities a run draws among when none is configured.
 const SWARM: [f64; 4] = [0.0, 0.25, 0.5, 1.0];
@@ -63,15 +63,15 @@ fn parse_probability(value: &str) -> Option<f64> {
 }
 
 fn state() -> Arc<YieldProbability> {
-    switchy_simulation::state_with(|| {
+    blib_sim_context::state_with(|| {
         let probability = configured().unwrap_or_else(|| SWARM[draw(|rng| rng.index(SWARM.len()))]);
         YieldProbability(AtomicU64::new(probability.to_bits()))
     })
 }
 
 /// A draw from the run's yield stream.
-fn draw<T>(f: impl FnOnce(&mut switchy_simulation::Rng) -> T) -> T {
-    let stream = switchy_simulation::stream(YIELD_STREAM);
+fn draw<T>(f: impl FnOnce(&mut blib_sim_context::Rng) -> T) -> T {
+    let stream = blib_sim_context::stream(YIELD_STREAM);
     let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
     f(&mut rng)
 }
@@ -103,7 +103,7 @@ fn should_yield() -> bool {
     if probability >= 1.0 {
         return true;
     }
-    let bits = draw(switchy_simulation::Rng::next_u64) >> 11;
+    let bits = draw(blib_sim_context::Rng::next_u64) >> 11;
     // 53 random bits as a fraction of 2^53: exact in an f64.
     #[allow(clippy::cast_precision_loss)]
     let draw = bits as f64 / (1u64 << 53) as f64;
@@ -211,7 +211,7 @@ mod tests {
 
     #[test_log::test]
     fn set_clamps() {
-        switchy_simulation::with_context(switchy_simulation::Context::new(1), || {
+        blib_sim_context::with_context(blib_sim_context::Context::new(1), || {
             set_yield_probability(2.0);
             assert!((yield_probability() - 1.0).abs() < f64::EPSILON);
             set_yield_probability(f64::NAN);

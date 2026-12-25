@@ -7,7 +7,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cargo run --quiet --release -p bmux_gif --example gif_oracle -- "$work/cases" \
+cargo run --quiet --release -p blib_gif --example gif_oracle -- "$work/cases" \
   >"$work/cases.tsv"
 nix shell nixpkgs#imagemagick nixpkgs#giflib nixpkgs#python3 --command \
   python3 -I "$here/verify.py" "$work/cases" "$work/cases.tsv" >"$work/oracle.tsv"

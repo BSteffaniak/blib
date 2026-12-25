@@ -1,7 +1,7 @@
 //! Direct assertions for every expression/statement variant, including explicit rejections.
 use super::eval::Datum;
 use super::*;
-use hyperchad_actions::{
+use blib_ui_actions::{
     dsl::*,
     logic::{CalcValue, Value},
 };

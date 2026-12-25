@@ -1,4 +1,4 @@
-# bmux_vmem
+# blib_vmem
 
 Reserve a contiguous range of address space once, then commit, decommit and discard
 granule-aligned parts of it on demand. Built for garbage-collected heaps with compressed
@@ -7,7 +7,7 @@ growable buffers and ring buffers. No dependencies beyond `libc` (Unix) and `win
 (Windows).
 
 ```rust
-use bmux_vmem::{Decommit, Reservation, ReservationOptions};
+use blib_vmem::{Decommit, Reservation, ReservationOptions};
 
 let options = ReservationOptions::new(32 << 30) // 32 GiB of address space, no memory
     .alignment(4 << 30)
@@ -72,7 +72,7 @@ the reservation stays protected; `protects_uncommitted()` tells. Windows always 
 
 ## Performance
 
-`cargo bench -p bmux_vmem --bench throughput` on Linux 6.12, x86-64, 4 KiB pages (mean per
+`cargo bench -p blib_vmem --bench throughput` on Linux 6.12, x86-64, 4 KiB pages (mean per
 operation; "touch" writes one byte per page, faulting every page in, which dominates):
 
 | one 256 KiB region: commit + touch + decommit | time | throughput |
@@ -149,7 +149,7 @@ locks: callers that share one across threads wrap it themselves.
 - `tests/stress.rs` runs random commit, decommit, discard and write sequences against a model of
   committed state and contents for every backend, policy and protection mode.
 - The bitset and the `Heap` backend are safe Rust or plain `std::alloc`, and `Native` is `Heap`
-  under Miri, so `cargo miri test -p bmux_vmem` runs the bookkeeping, the heap backend and the
+  under Miri, so `cargo miri test -p blib_vmem` runs the bookkeeping, the heap backend and the
   stress model (the `Os` cases are compiled out).
 
 ## Simulation

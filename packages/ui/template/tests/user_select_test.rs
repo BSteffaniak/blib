@@ -1,5 +1,5 @@
-use hyperchad_template::container;
-use hyperchad_transformer_models::UserSelect;
+use blib_ui_template::container;
+use blib_ui_transformer_models::UserSelect;
 
 #[test_log::test]
 fn test_user_select_with_quoted_string_literals() {

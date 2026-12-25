@@ -5,4 +5,4 @@ os = 'ubuntu'
 toolchain = 'pnpm'
 
 [machete]
-ignored = ["hyperchad_js_bundler", "hyperchad_renderer_vanilla_js_hash"]
+ignored = ["blib_ui_js_bundler", "blib_ui_vanilla_js_hash"]

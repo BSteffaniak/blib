@@ -41,7 +41,7 @@ impl Instant {
             return Self {
                 value: crate::simulator::monotonic_instant_now(),
                 clock: Clock::Simulated(
-                    switchy_simulation::current().id(),
+                    blib_sim_context::current().id(),
                     crate::simulator::clock_generation(),
                 ),
             };
@@ -140,7 +140,7 @@ impl Instant {
             Clock::Simulated(run, generation) => {
                 assert_eq!(
                     run,
-                    switchy_simulation::current().id(),
+                    blib_sim_context::current().id(),
                     "simulation clock belongs to another simulation run"
                 );
                 assert_eq!(
@@ -255,10 +255,10 @@ mod tests {
                 .join()
                 .is_err()
         );
-        // A thread given the run's context (as switchy_thread does) shares its clock.
-        let run = switchy_simulation::current();
+        // A thread given the run's context (as blib_thread does) shares its clock.
+        let run = blib_sim_context::current();
         let elapsed = std::thread::spawn(move || {
-            switchy_simulation::set_current(Some(run));
+            blib_sim_context::set_current(Some(run));
             started.elapsed()
         })
         .join()

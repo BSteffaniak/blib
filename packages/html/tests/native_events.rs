@@ -1,11 +1,11 @@
-//! Script listeners on native go through `bmux_dom`'s event dispatch: one path for host
+//! Script listeners on native go through `blib_dom`'s event dispatch: one path for host
 //! events and script events, with capture / target / bubble, shadow retargeting, passive
 //! defaults and `once`.
 
-#![cfg(all(feature = "native", any(feature = "bmux_js", feature = "quickjs")))]
+#![cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{CellPoint, InputEvent, PagePolicy, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{CellPoint, InputEvent, PagePolicy, Viewport};
 
 const PAGE: &str = r#"<!DOCTYPE html><body>
 <div id="outer"><button id="plain">Plain</button></div>
@@ -40,7 +40,7 @@ const PAGE: &str = r#"<!DOCTYPE html><body>
 </script></body>"#;
 
 /// The first cell of the element with `id` in the latest layout.
-fn cell_of(document: &bmux_html::Document, id: &str) -> CellPoint {
+fn cell_of(document: &blib_html::Document, id: &str) -> CellPoint {
     let id = id.to_string();
     document
         .with_page(move |hosted| {
@@ -52,7 +52,7 @@ fn cell_of(document: &bmux_html::Document, id: &str) -> CellPoint {
         .unwrap()
 }
 
-fn log(document: &bmux_html::Document) -> String {
+fn log(document: &blib_html::Document) -> String {
     document.evaluate("log.join(' ')").unwrap()
 }
 

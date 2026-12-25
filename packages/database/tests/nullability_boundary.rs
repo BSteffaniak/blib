@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     query::select,
     rusqlite::{RusqliteDatabase, relax_integer_nullability_on_connection, select_on_connection},
@@ -20,7 +20,7 @@ fn column(name: &str) -> Column {
 
 #[tokio::test]
 async fn indexed_column_failure_rolls_back_partial_ddl_without_committing_owner() {
-    let connection = Arc::new(switchy_async::sync::Mutex::new(
+    let connection = Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ));
     let db = RusqliteDatabase::new(vec![Arc::clone(&connection)]);
@@ -64,7 +64,7 @@ async fn indexed_column_failure_rolls_back_partial_ddl_without_committing_owner(
 
 #[tokio::test]
 async fn adversarial_identifiers_and_autocommit_fail_closed() {
-    let connection = Arc::new(switchy_async::sync::Mutex::new(
+    let connection = Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ));
     let db = RusqliteDatabase::new(vec![Arc::clone(&connection)]);

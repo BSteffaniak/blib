@@ -16,7 +16,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// A task's identifier, unique among the tasks of this copy of `switchy_async`.
+/// A task's identifier, unique among the tasks of this copy of `blib_async`.
 ///
 /// That is the process on the native backend. On the injected backend each image (the host and
 /// each dynamic library linking its own copy) numbers its tasks from 1, so ids from different

@@ -25,13 +25,13 @@ use std::{
     time::Duration,
 };
 
-use switchy_async::{Builder, RuntimeFlavor, io::ReadBuf, net::UdpSocket, task, time};
+use blib_async::{Builder, RuntimeFlavor, io::ReadBuf, net::UdpSocket, task, time};
 
-fn current_thread() -> switchy_async::runtime::Runtime {
+fn current_thread() -> blib_async::runtime::Runtime {
     Builder::new().build().unwrap()
 }
 
-fn multi_thread() -> switchy_async::runtime::Runtime {
+fn multi_thread() -> blib_async::runtime::Runtime {
     let mut builder = Builder::new();
     builder.flavor(RuntimeFlavor::MultiThread);
     builder.worker_threads(2);

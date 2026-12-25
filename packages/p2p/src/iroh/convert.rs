@@ -1,4 +1,4 @@
-//! Conversions between `switchy_p2p`'s types and iroh's.
+//! Conversions between `blib_p2p`'s types and iroh's.
 
 use std::io;
 
@@ -49,7 +49,7 @@ impl From<::iroh::PublicKey> for PeerId {
 
 /// The iroh public key (an iroh `EndpointId`) of a peer id. Every
 /// [`PeerId`] is a valid Ed25519 key, so this fails only if iroh validated
-/// keys more strictly than `switchy_p2p` does.
+/// keys more strictly than `blib_p2p` does.
 impl TryFrom<&PeerId> for ::iroh::PublicKey {
     type Error = KeyError;
 

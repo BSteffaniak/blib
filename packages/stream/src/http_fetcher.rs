@@ -1,7 +1,7 @@
 //! Fetching byte ranges over HTTP, as [`HttpRangeSource`] does.
 //!
 //! [`HttpFetcher`] is the seam: [`DefaultHttpFetcher`] requests ranges with
-//! [`switchy_http::Client`]; tests and callers with headers supply their own (see
+//! [`blib_http::Client`]; tests and callers with headers supply their own (see
 //! [`HeaderHttpFetcher`]).
 //!
 //! [`HttpRangeSource`]: crate::http_range_source::HttpRangeSource
@@ -9,12 +9,12 @@
 
 use bytes::Bytes;
 use futures::StreamExt;
-use switchy_http::Client;
+use blib_http::Client;
 
 /// Trait for HTTP fetching to enable dependency injection in tests.
 ///
 /// Implementations can fetch byte ranges from HTTP URLs. The default implementation
-/// uses [`switchy_http::Client`], but custom implementations can be provided for testing
+/// uses [`blib_http::Client`], but custom implementations can be provided for testing
 /// or alternative HTTP clients.
 #[async_trait::async_trait]
 pub trait HttpFetcher: Send + Sync + Clone + 'static {
@@ -97,7 +97,7 @@ pub async fn probe_resource_len(
         .and_then(|(_, total)| total.trim().parse().ok()))
 }
 
-/// Default implementation of [`HttpFetcher`] using [`switchy_http::Client`].
+/// Default implementation of [`HttpFetcher`] using [`blib_http::Client`].
 ///
 /// Makes HTTP range requests using the `Range` header to fetch specific byte ranges.
 #[derive(Clone)]
@@ -134,8 +134,8 @@ impl HttpFetcher for DefaultHttpFetcher {
             .map_err(|e| Box::new(e) as Box<dyn std::error::Error + Send + Sync>)?;
 
         match response.status() {
-            switchy_http::models::StatusCode::Ok
-            | switchy_http::models::StatusCode::PartialContent => {
+            blib_http::models::StatusCode::Ok
+            | blib_http::models::StatusCode::PartialContent => {
                 // Log the actual Content-Length from server
                 if let Some(content_length) = response.headers().get("content-length") {
                     log::debug!("Server reports Content-Length: {content_length:?}");

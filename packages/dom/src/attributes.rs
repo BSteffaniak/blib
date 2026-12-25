@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use bmux_css::properties::PropertyDeclarationBlock;
+use blib_css::properties::PropertyDeclarationBlock;
 
 use crate::dom::Dom;
 use crate::error::{DomError, DomResult};
@@ -528,14 +528,14 @@ impl Dom {
         &mut self,
         element: NodeId,
         local: &str,
-        before: bmux_css::selectors::ElementState,
+        before: blib_css::selectors::ElementState,
     ) {
         {
             let after = self.element_state(element);
             if before != after {
                 self.invalidations.push(Invalidation::State {
                     node: element,
-                    changed: bmux_css::selectors::ElementState(before.0 ^ after.0),
+                    changed: blib_css::selectors::ElementState(before.0 ^ after.0),
                 });
             }
             if local == "disabled"
@@ -547,9 +547,9 @@ impl Dom {
                     if self.node(d).is_element() {
                         self.invalidations.push(Invalidation::State {
                             node: d,
-                            changed: bmux_css::selectors::ElementState(
-                                bmux_css::selectors::ElementState::DISABLED.0
-                                    | bmux_css::selectors::ElementState::ENABLED.0,
+                            changed: blib_css::selectors::ElementState(
+                                blib_css::selectors::ElementState::DISABLED.0
+                                    | blib_css::selectors::ElementState::ENABLED.0,
                             ),
                         });
                     }

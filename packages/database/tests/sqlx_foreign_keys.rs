@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-sqlx", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database,
     schema::{Column, DataType},
     sqlx::sqlite::SqliteSqlxDatabase,
@@ -14,7 +14,7 @@ async fn typed_foreign_keys_enforce_constraints_and_preserve_metadata() {
         .connect("sqlite::memory:")
         .await
         .unwrap();
-    let db = SqliteSqlxDatabase::new(Arc::new(switchy_async::sync::Mutex::new(pool)));
+    let db = SqliteSqlxDatabase::new(Arc::new(blib_async::sync::Mutex::new(pool)));
     db.sqlite_foreign_keys(false).await.unwrap();
     db.sqlite_foreign_keys(true).await.unwrap();
     let column = |name: &str| Column {

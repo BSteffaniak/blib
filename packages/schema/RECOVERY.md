@@ -1,6 +1,6 @@
 # Migration Recovery Guide
 
-This guide provides comprehensive procedures for recovering from migration failures in the switchy_schema system. Understanding these recovery patterns is essential for maintaining database integrity in production environments.
+This guide provides comprehensive procedures for recovering from migration failures in the blib_schema system. Understanding these recovery patterns is essential for maintaining database integrity in production environments.
 
 ## Table of Contents
 
@@ -268,7 +268,7 @@ watch -n 1 "switchy-migrate status --show-failed"
 
 ### Use Transactions Where Possible
 
-The switchy_schema system automatically wraps migrations in transactions where supported by the database. This ensures:
+The blib_schema system automatically wraps migrations in transactions where supported by the database. This ensures:
 
 - Failed migrations don't leave partial changes
 - Rollback on error is automatic
@@ -457,8 +457,8 @@ ORDER BY run_on DESC;
 
 ## Related Documentation
 
-- [README.md](./README.md) - Main switchy_schema documentation
+- [README.md](./README.md) - Main blib_schema documentation
 - [CLI README](./cli/README.md) - Command-line interface documentation
 - [Test Utils README](./test_utils/README.md) - Testing utilities for migrations
 
-For additional help or complex recovery scenarios, consider consulting the switchy_schema source code or opening an issue in the project repository.
+For additional help or complex recovery scenarios, consider consulting the blib_schema source code or opening an issue in the project repository.

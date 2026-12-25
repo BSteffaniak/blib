@@ -1,10 +1,10 @@
-# moosicbox_log_runtime
+# blib_log_runtime
 
 Generic log runtime paths and initialization.
 
 ## Description
 
-`moosicbox_log_runtime` provides:
+`blib_log_runtime` provides:
 
 - OS-aware state and log directory resolution with environment variable overrides
 - directory creation helpers for resolved paths
@@ -12,7 +12,7 @@ Generic log runtime paths and initialization.
 
 ## Features
 
-- `simulator`: resolves platform base directories from the selected `switchy_fs`
+- `simulator`: resolves platform base directories from the selected `blib_fs`
   filesystem. Native lookup is used otherwise; dependency feature unification can
   also enable the simulator. Application environment overrides (including
   `XDG_STATE_HOME`) still take precedence exactly as in native builds.
@@ -30,8 +30,8 @@ that resolves paths.
 - `writer`: the bounded background writer and the sink configuration (`sinks`) alone,
   without any subscriber.
 - `switchy-log`: enables `switchy_init`, the same sinks and filter directives through
-  `switchy_log` instead of `tracing` (identical output); `switchy_init::install` installs a
-  hand-built `switchy_log` registry.
+  `blib_log` instead of `tracing` (identical output); `switchy_init::install` installs a
+  hand-built `blib_log` registry.
 - `log-bridge` / `tracing-bridge`: with `switchy-log`, records of the `log` and `tracing`
   crates (third-party dependencies) reach the same sinks.
 
@@ -39,14 +39,14 @@ that resolves paths.
 
 ```toml
 [dependencies]
-moosicbox_log_runtime = "0.1.0"
+blib_log_runtime = "0.1.0"
 ```
 
 With optional features:
 
 ```toml
 [dependencies]
-moosicbox_log_runtime = { version = "0.1.0", features = ["init", "file"] }
+blib_log_runtime = { version = "0.1.0", features = ["init", "file"] }
 ```
 
 ## Usage
@@ -54,7 +54,7 @@ moosicbox_log_runtime = { version = "0.1.0", features = ["init", "file"] }
 Resolve and create runtime directories:
 
 ```rust
-use moosicbox_log_runtime::{ensure_paths, resolve_paths, LogRuntimePathsConfig};
+use blib_log_runtime::{ensure_paths, resolve_paths, LogRuntimePathsConfig};
 
 let paths = resolve_paths(&LogRuntimePathsConfig {
     app_name: "my_app",
@@ -68,8 +68,8 @@ ensure_paths(&paths)?;
 Initialize tracing (requires `init`):
 
 ```rust
-use moosicbox_log_runtime::init::{init, InitConfig, LogLevel};
-use moosicbox_log_runtime::{resolve_paths, LogRuntimePathsConfig};
+use blib_log_runtime::init::{init, InitConfig, LogLevel};
+use blib_log_runtime::{resolve_paths, LogRuntimePathsConfig};
 
 let paths = resolve_paths(&LogRuntimePathsConfig {
     app_name: "my_app",

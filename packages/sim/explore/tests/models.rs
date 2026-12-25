@@ -2,7 +2,7 @@
 
 use std::{borrow::Cow, num::NonZeroUsize};
 
-use simvar_explore::{Checker, Model, Outcome, Properties, Report, SeedSource, Strategy, replay};
+use blib_sim_explore::{Checker, Model, Outcome, Properties, Report, SeedSource, Strategy, replay};
 
 // ---------------------------------------------------------------------------------------
 // Mutual exclusion
@@ -104,7 +104,7 @@ impl Model for Peterson {
     }
 }
 
-fn violation<'r, S, A>(report: &'r Report<S, A>, name: &str) -> &'r simvar_explore::Trace<S, A> {
+fn violation<'r, S, A>(report: &'r Report<S, A>, name: &str) -> &'r blib_sim_explore::Trace<S, A> {
     match &report.property(name).expect("property exists").outcome {
         Outcome::Violated(trace) => trace,
         _ => panic!("expected a counterexample for {name}"),
@@ -581,7 +581,7 @@ fn random_walks_reproduce_from_their_seed() {
 #[test]
 fn random_walks_follow_the_simulation_runs_seed() {
     let run = |seed| {
-        switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
+        blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
             Checker::new()
                 .walks(500)
                 .max_depth(40)

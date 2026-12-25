@@ -25,7 +25,7 @@ pub fn interval_at(start: Instant, period: Duration) -> crate::simulator::future
     crate::simulator::futures::Interval::starting_at(start, period)
 }
 pub use std::time::Duration;
-pub use switchy_time::Instant;
+pub use blib_time::Instant;
 
 /// Sleep until `deadline` on the run's clock.
 #[must_use]
@@ -47,7 +47,7 @@ where
 ///
 /// This module provides functions for controlling simulator time behavior.
 pub mod simulator {
-    pub use switchy_time::simulator::with_real_time;
+    pub use blib_time::simulator::with_real_time;
 }
 
 /// Creates a future that completes after the specified duration.

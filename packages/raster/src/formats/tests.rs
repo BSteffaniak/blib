@@ -1,4 +1,4 @@
-use bmux_cpu_dispatch::testing::for_each_tier;
+use blib_cpu_dispatch::testing::for_each_tier;
 
 use super::{decode_other, transcode_other};
 

@@ -5,9 +5,9 @@ use std::collections::BTreeMap;
 use std::time::Duration;
 
 use pretty_assertions::assert_eq;
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
-use switchy_async::time::timeout;
-use switchy_p2p::{ConnectionEvent, Missed, Observed, RouteKind, SecretKey, TransportLimits};
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use blib_async::time::timeout;
+use blib_p2p::{ConnectionEvent, Missed, Observed, RouteKind, SecretKey, TransportLimits};
 
 use crate::link::{Link, LinkEvent};
 use crate::link_tests::{Host, PROTOCOL, connect, round_trip, until};
@@ -64,7 +64,7 @@ fn untimed(event: ConnectorEvent) -> ConnectorEvent {
     }
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_connect_records_each_backend_dialed_failed_and_skipped() {
     let _clock = Clock::drive();
     let net = FakeNet::new();
@@ -160,7 +160,7 @@ async fn a_connect_records_each_backend_dialed_failed_and_skipped() {
         of_attempt.contains(&ConnectorEvent::DialFailed {
             attempt,
             backend: "broken".to_string(),
-            error: switchy_p2p::ConnectError::dial("broken: unreachable"),
+            error: blib_p2p::ConnectError::dial("broken: unreachable"),
             elapsed: Duration::ZERO,
         }),
         "{of_attempt:#?}"
@@ -229,7 +229,7 @@ async fn a_connect_records_each_backend_dialed_failed_and_skipped() {
     );
 
     // A connect nothing can reach fails, saying why each was skipped.
-    let nowhere = switchy_p2p::PeerAddr::new(SecretKey::generate().public());
+    let nowhere = blib_p2p::PeerAddr::new(SecretKey::generate().public());
     let error = a
         .connector
         .connect(&nowhere, PROTOCOL)
@@ -256,7 +256,7 @@ async fn a_connect_records_each_backend_dialed_failed_and_skipped() {
     link.close(0, b"done");
     let closed = ConnectorEvent::LinkClosed {
         link: link.stable_id(),
-        reason: switchy_p2p::CloseReason::LocallyClosed,
+        reason: blib_p2p::CloseReason::LocallyClosed,
     };
     assert!(events(&a.connector.observer().history()).contains(&closed));
     assert_eq!(a.connector.counters().links_closed, 1);
@@ -265,7 +265,7 @@ async fn a_connect_records_each_backend_dialed_failed_and_skipped() {
 /// A link's periodic redial of a backend that cannot reach the peer is
 /// counted as a redial, not as a connect (nor a failed one), every time,
 /// while the history keeps the first failure and summarizes the repeats.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn redials_are_counted_apart_from_connects() {
     let _clock = Clock::drive();
     let (a, b) = crate::link_tests::pair(
@@ -330,7 +330,7 @@ async fn redials_are_counted_apart_from_connects() {
     );
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_link_records_routes_decisions_and_switches() {
     let _clock = Clock::drive();
     let net = FakeNet::new();
@@ -489,7 +489,7 @@ async fn a_link_records_routes_decisions_and_switches() {
 
 /// A failover with only a draining route left falls back to it, and its
 /// decision scores the draining routes it chose from and names the route.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_failover_to_a_draining_route_decides_for_it() {
     let _clock = Clock::drive();
     let policy = RoutePolicy {
@@ -555,7 +555,7 @@ async fn a_failover_to_a_draining_route_decides_for_it() {
     );
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn reports_count_what_went_over_each_route() {
     let _clock = Clock::drive();
     let (a, b) = crate::link_tests::pair(
@@ -595,7 +595,7 @@ async fn reports_count_what_went_over_each_route() {
     assert_eq!(counters.backends["direct"].bytes_sent, 1300);
     assert_eq!(
         link.report().closed,
-        Some(switchy_p2p::CloseReason::LocallyClosed)
+        Some(blib_p2p::CloseReason::LocallyClosed)
     );
     assert!(matches!(
         events(&link.observer().history()).last(),
@@ -604,7 +604,7 @@ async fn reports_count_what_went_over_each_route() {
     assert!(link.observer().is_closed());
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_slow_reader_misses_events_and_slows_nothing() {
     let _clock = Clock::drive();
     let (a, b) = crate::link_tests::pair(
@@ -634,7 +634,7 @@ async fn a_slow_reader_misses_events_and_slows_nothing() {
     round_trip(&links[0], &accepted, b"still fast").await;
     assert_eq!(
         observer.history().len(),
-        switchy_p2p::observe::DEFAULT_HISTORY
+        blib_p2p::observe::DEFAULT_HISTORY
     );
     let Some(Err(Missed { count })) = stalled.try_next() else {
         panic!("the reader missed events");
@@ -647,7 +647,7 @@ async fn a_slow_reader_misses_events_and_slows_nothing() {
     assert_eq!(first.seq, observer.history()[0].seq);
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn refused_inbound_channels_are_recorded() {
     let _clock = Clock::drive();
     let (a, b) = crate::link_tests::pair(
@@ -688,7 +688,7 @@ async fn refused_inbound_channels_are_recorded() {
 /// A channel that comes up but does not join its link is recorded, on
 /// both sides: one for a route id the link already has, and one whose link
 /// closed while it was dialed.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn channels_that_do_not_join_their_link_are_recorded() {
     let _clock = Clock::drive();
     let (a, b) = crate::link_tests::pair(
@@ -775,7 +775,7 @@ async fn channels_that_do_not_join_their_link_are_recorded() {
 
 /// A link closing aborts its periodic redial in flight: the dial and the
 /// redial are recorded as cancelled, so every start has an end.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_redial_cancelled_by_its_link_closing_is_recorded() {
     let _clock = Clock::drive();
     let (a, b) = crate::link_tests::pair(
@@ -844,7 +844,7 @@ async fn a_redial_cancelled_by_its_link_closing_is_recorded() {
 /// A throttle only the peer measures (it does the sending) is recorded on
 /// this side too, as the peer's, before the switch it causes: the event, the
 /// counter, the route's report.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_throttle_the_peer_reports_is_recorded_before_the_switch() {
     let _clock = Clock::drive();
     let (a, b) = crate::link_tests::pair(
@@ -867,12 +867,12 @@ async fn a_throttle_the_peer_reports_is_recorded_before_the_switch() {
     route.set_rtt(Duration::from_millis(120));
     // The acceptor sends; the dialer only reads.
     let (mut send, _recv) = accepted.open_bi().await.expect("open");
-    let writer = switchy_async::task::spawn(async move {
+    let writer = blib_async::task::spawn(async move {
         let chunk = vec![7; 16 * 1024];
         while send.write_all(&chunk).await.is_ok() {}
     });
     let (_send, mut recv) = link.accept_bi().await.expect("accept");
-    let reader = switchy_async::task::spawn(async move {
+    let reader = blib_async::task::spawn(async move {
         let mut buffer = vec![0; 64 * 1024];
         while recv.read(&mut buffer).await.is_ok_and(|read| read > 0) {}
     });
@@ -940,7 +940,7 @@ async fn a_throttle_the_peer_reports_is_recorded_before_the_switch() {
 
 /// A chatty backend's own events reach the live observer and its own
 /// history, but never push the connector's own events out of its report.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_chatty_backend_does_not_crowd_out_the_connectors_events() {
     let _clock = Clock::drive();
     let (a, b) = crate::link_tests::pair(
@@ -951,11 +951,11 @@ async fn a_chatty_backend_does_not_crowd_out_the_connectors_events() {
     let mut live = a.connector.observer().subscribe();
     let (link, _accepted) = connect(&a, &b).await;
     let backend = a.backend("direct");
-    let note = |n: u64| switchy_p2p::EndpointEvent::Note {
+    let note = |n: u64| blib_p2p::EndpointEvent::Note {
         message: format!("note {n}"),
-        details: switchy_p2p::Details::new(),
+        details: blib_p2p::Details::new(),
     };
-    let notes = switchy_p2p::observe::DEFAULT_HISTORY as u64 * 2;
+    let notes = blib_p2p::observe::DEFAULT_HISTORY as u64 * 2;
     for n in 0..notes {
         backend.record(note(n));
     }
@@ -1018,7 +1018,7 @@ async fn a_chatty_backend_does_not_crowd_out_the_connectors_events() {
 /// Bytes are counted as they move: a connector's and a link's byte counts
 /// never go down while routes come and go, and bytes of a route that is
 /// gone still count.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn byte_counts_never_go_down_as_routes_come_and_go() {
     let _clock = Clock::drive();
     let policy = RoutePolicy {
@@ -1070,7 +1070,7 @@ async fn byte_counts_never_go_down_as_routes_come_and_go() {
         {
             switched = true;
         }
-        switchy_async::time::sleep(Duration::from_millis(50)).await;
+        blib_async::time::sleep(Duration::from_millis(50)).await;
     }
     assert!(switched, "the link moved to the direct route");
     send.finish().expect("finish");
@@ -1100,10 +1100,10 @@ async fn byte_counts_never_go_down_as_routes_come_and_go() {
 mod simulated {
     use pretty_assertions::assert_eq;
     #[cfg(feature = "tcp")]
-    use switchy_network::LinkPolicy;
+    use blib_network_sim::LinkPolicy;
     #[cfg(feature = "tcp")]
-    use switchy_p2p::EndpointEvent;
-    use switchy_p2p::simulator::{SimRelay, simulate};
+    use blib_p2p::EndpointEvent;
+    use blib_p2p::simulator::{SimRelay, simulate};
 
     use super::*;
     use crate::cross_backend_tests::{
@@ -1119,7 +1119,7 @@ mod simulated {
         simulate(37, || async {
             let secrets: Vec<SecretKey> = (0..2).map(|_| SecretKey::generate()).collect();
             let endpoint = sim_endpoint("host", &secrets[0], None).await;
-            let observer = switchy_p2p::Endpoint::observer(&endpoint);
+            let observer = blib_p2p::Endpoint::observer(&endpoint);
             let host = connector(
                 secrets[0].clone(),
                 RoutePolicy::default(),
@@ -1138,7 +1138,7 @@ mod simulated {
             );
             let dial = {
                 let (peer, addr) = (peer.clone(), host.addr());
-                switchy_async::task::spawn(async move {
+                blib_async::task::spawn(async move {
                     let _ = peer
                         .connect(&addr, crate::cross_backend_tests::PROTOCOL)
                         .await;
@@ -1149,7 +1149,7 @@ mod simulated {
                     .history()
                     .into_iter()
                     .find_map(|record| match record.event {
-                        switchy_p2p::EndpointEvent::IncomingFailed { attempt, .. } => {
+                        blib_p2p::EndpointEvent::IncomingFailed { attempt, .. } => {
                             Some((record.seq, attempt))
                         }
                         _ => None,
@@ -1165,7 +1165,7 @@ mod simulated {
                 history.iter().any(|record| record.seq < failed_seq
                     && matches!(
                         record.event,
-                        switchy_p2p::EndpointEvent::IncomingStarted { attempt: started, .. }
+                        blib_p2p::EndpointEvent::IncomingStarted { attempt: started, .. }
                             if started == attempt
                     )),
                 "{history:#?}"
@@ -1173,7 +1173,7 @@ mod simulated {
             assert!(
                 !history.iter().any(|record| matches!(
                     record.event,
-                    switchy_p2p::EndpointEvent::IncomingAccepted { .. }
+                    blib_p2p::EndpointEvent::IncomingAccepted { .. }
                 )),
                 "{history:#?}"
             );
@@ -1188,18 +1188,18 @@ mod simulated {
         what: &str,
         check: impl Fn(&LinkEvent) -> bool + Send + Sync,
     ) -> LinkEvent {
-        let deadline = switchy_time::Instant::now() + Duration::from_secs(60);
+        let deadline = blib_time::Instant::now() + Duration::from_secs(60);
         loop {
             let history = link.observer().history();
             if let Some(found) = history.iter().find(|record| check(&record.event)) {
                 return found.event.clone();
             }
             assert!(
-                switchy_time::Instant::now() < deadline,
+                blib_time::Instant::now() < deadline,
                 "{what}: not within 60s; the link recorded {:#?}",
                 events(&history)
             );
-            switchy_async::time::sleep(Duration::from_millis(50)).await;
+            blib_async::time::sleep(Duration::from_millis(50)).await;
         }
     }
 
@@ -1219,7 +1219,7 @@ mod simulated {
     fn a_hole_punch_shows_on_the_link_and_in_the_counters() {
         simulate(41, || async {
             let _relay = SimRelay::spawn("relay", None).expect("spawn the relay");
-            switchy_network::partition(["a"], ["b"]);
+            blib_network_sim::partition(["a"], ["b"]);
             let (a_secret, b_secret) = (SecretKey::generate(), SecretKey::generate());
             let a = connector(
                 a_secret.clone(),
@@ -1238,7 +1238,7 @@ mod simulated {
             let (link, accepted) = connect(&a, &b).await;
             assert!(current(&link).route.kind.is_relayed());
             round_trip(&link, &accepted, b"over the relay").await;
-            switchy_network::heal();
+            blib_network_sim::heal();
             until(
                 "the link sees the hole punch",
                 Duration::from_secs(20),
@@ -1284,9 +1284,9 @@ mod simulated {
     #[cfg(feature = "tcp")]
     async fn throttling_hosts() -> (SimRelay, crate::Connector, crate::Connector) {
         let relay = SimRelay::spawn("relay", Some(200_000)).expect("spawn the relay");
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         // TCP is slow at first, so the relayed route comes up first.
-        switchy_network::set_link_policy_symmetric(
+        blib_network_sim::set_link_policy_symmetric(
             "a-tcp",
             "b-tcp",
             LinkPolicy::reliable()
@@ -1408,18 +1408,18 @@ mod simulated {
         link: &Link,
         accepted: &Link,
     ) -> (
-        switchy_async::task::JoinHandle<()>,
-        switchy_async::task::JoinHandle<()>,
+        blib_async::task::JoinHandle<()>,
+        blib_async::task::JoinHandle<()>,
     ) {
         let (mut send, _recv) = link.open_bi().await.expect("open");
-        let writer = switchy_async::task::spawn(async move {
-            use switchy_async::io::AsyncWriteExt as _;
+        let writer = blib_async::task::spawn(async move {
+            use blib_async::io::AsyncWriteExt as _;
             let chunk = vec![7; 16 * 1024];
             while send.write_all(&chunk).await.is_ok() {}
         });
         let (_peer_send, mut peer_recv) = accepted.accept_bi().await.expect("accept");
-        let reader = switchy_async::task::spawn(async move {
-            use switchy_async::io::AsyncReadExt as _;
+        let reader = blib_async::task::spawn(async move {
+            use blib_async::io::AsyncReadExt as _;
             let mut buffer = vec![0; 64 * 1024];
             while peer_recv.read(&mut buffer).await.is_ok_and(|read| read > 0) {}
         });
@@ -1453,9 +1453,9 @@ mod simulated {
     fn slow_relay_scenario(seed: u64) {
         simulate(seed, || async {
             let relay = SimRelay::spawn("relay", None).expect("spawn the relay");
-            switchy_network::partition(["a"], ["b"]);
+            blib_network_sim::partition(["a"], ["b"]);
             for host in ["a", "b"] {
-                switchy_network::set_link_policy_symmetric(
+                blib_network_sim::set_link_policy_symmetric(
                     host,
                     "relay",
                     LinkPolicy::reliable()
@@ -1485,7 +1485,7 @@ mod simulated {
             assert!(current(&link).route.kind.is_relayed());
 
             let (writer, reader) = load(&link, &accepted).await;
-            switchy_async::time::sleep(Duration::from_secs(12)).await;
+            blib_async::time::sleep(Duration::from_secs(12)).await;
             // The load was measured (there was demand), and moved more than
             // a throttled relay would let through.
             let route = current(&link);
@@ -1508,7 +1508,7 @@ mod simulated {
             assert_eq!(current(&link).backend, "p2p");
             for _ in 0..15 {
                 round_trip(&link, &accepted, &[3; 4096]).await;
-                switchy_async::time::sleep(Duration::from_secs(1)).await;
+                blib_async::time::sleep(Duration::from_secs(1)).await;
             }
             assert_eq!(current(&link).backend, "p2p");
             assert_never_throttled([&link, &accepted], [&a, &b], "p2p");
@@ -1546,7 +1546,7 @@ mod simulated {
             let (_relay, a, b) = throttling_hosts().await;
             let (link, accepted) = connect(&a, &b).await;
             assert_eq!(current(&link).backend, "p2p");
-            switchy_network::set_link_policy_symmetric("a-tcp", "b-tcp", LinkPolicy::reliable());
+            blib_network_sim::set_link_policy_symmetric("a-tcp", "b-tcp", LinkPolicy::reliable());
             until("tcp stands by", Duration::from_secs(20), || {
                 link.routes().len() == 2
             })
@@ -1644,7 +1644,7 @@ mod simulated {
             assert_eq!(current(&link).backend, "p2p");
             assert!(current(&link).route.kind.is_relayed());
             let p2p_route = current(&link).id;
-            switchy_network::set_link_policy_symmetric("a-tcp", "b-tcp", LinkPolicy::reliable());
+            blib_network_sim::set_link_policy_symmetric("a-tcp", "b-tcp", LinkPolicy::reliable());
             until("tcp stands by", Duration::from_secs(20), || {
                 link.routes().len() == 2
             })
@@ -1685,14 +1685,14 @@ mod simulated {
 
             // Load the relayed route until the relay's limit shows.
             let (mut send, _recv) = link.open_bi().await.expect("open");
-            let writer = switchy_async::task::spawn(async move {
-                use switchy_async::io::AsyncWriteExt as _;
+            let writer = blib_async::task::spawn(async move {
+                use blib_async::io::AsyncWriteExt as _;
                 let chunk = vec![7; 16 * 1024];
                 while send.write_all(&chunk).await.is_ok() {}
             });
             let (_peer_send, mut peer_recv) = accepted.accept_bi().await.expect("accept");
-            let reader = switchy_async::task::spawn(async move {
-                use switchy_async::io::AsyncReadExt as _;
+            let reader = blib_async::task::spawn(async move {
+                use blib_async::io::AsyncReadExt as _;
                 let mut buffer = vec![0; 64 * 1024];
                 while peer_recv.read(&mut buffer).await.is_ok_and(|read| read > 0) {}
             });
@@ -1755,7 +1755,7 @@ mod simulated {
 
             // The partition heals: p2p punches through to a direct path, and
             // the link hears it from its route's connection.
-            switchy_network::heal();
+            blib_network_sim::heal();
             let LinkEvent::Path { route, event } =
                 until_event(&link, "the hole punch reaches the link", |event| {
                     matches!(

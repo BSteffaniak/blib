@@ -7,11 +7,11 @@
 use std::io::{Read as _, Write as _};
 use std::time::Duration;
 
-use switchy_pty::{
+use blib_pty::{
     PtyPair, PtySize, Signal, SpawnCommand, Stdio,
     simulator::{self, Config, Faults, Personality, ProcessState},
 };
-use switchy_thread::simulator as scheduler;
+use blib_thread::simulator as scheduler;
 
 fn config(personality: Personality) -> Config {
     Config {
@@ -78,7 +78,7 @@ fn a_flood_arrives_complete_and_in_order_under_backpressure() {
                     read => output.extend_from_slice(&buffer[..read]),
                 }
                 // A slow reader: the flood must wait rather than lose output.
-                switchy_thread::thread::sleep(Duration::from_millis(1));
+                blib_thread::thread::sleep(Duration::from_millis(1));
             }
             child.wait().unwrap();
             output
@@ -202,7 +202,7 @@ fn interrupt_reaches_the_whole_process_group() {
             let mut reader = master.try_clone_reader().unwrap();
             let mut started = [0_u8; 16];
             let _ = reader.read(&mut started).unwrap();
-            switchy_pty::signal_group(child.id(), Signal::Interrupt).unwrap();
+            blib_pty::signal_group(child.id(), Signal::Interrupt).unwrap();
             let exit = child.wait().unwrap();
             scheduler::run_until_idle();
             (exit, simulator::snapshot())
@@ -228,7 +228,7 @@ fn a_child_that_ignores_hangups_is_killed_after_the_grace() {
         } = PtyPair::open(PtySize::new(80, 24)).unwrap();
         let mut child = slave.spawn(&SpawnCommand::new("ignore-hup")).unwrap();
         drop(slave);
-        switchy_thread::thread::sleep(Duration::from_millis(10));
+        blib_thread::thread::sleep(Duration::from_millis(10));
         child.kill().unwrap();
         child.wait().unwrap()
     });
@@ -311,7 +311,7 @@ fn a_group_kill_racing_a_fork_leaves_no_child_behind() {
             let mut child = slave.spawn(SpawnCommand::new("shell").arg("3")).unwrap();
             drop(slave);
             // Kill at once, while the shell may still be starting its children.
-            switchy_pty::signal_group(child.id(), Signal::Kill).unwrap();
+            blib_pty::signal_group(child.id(), Signal::Kill).unwrap();
             child.wait().unwrap();
             scheduler::run_until_idle();
             simulator::snapshot()
@@ -501,7 +501,7 @@ fn read_until(reader: &mut impl std::io::Read, want: &[u8]) -> Vec<u8> {
 fn a_windows_console_asks_for_the_cursor_and_holds_output_until_answered() {
     for seed in 0..10 {
         let (before, after, exit) = run(seed, Personality::Windows, || {
-            assert!(switchy_pty::behavior().startup_cursor_query);
+            assert!(blib_pty::behavior().startup_cursor_query);
             let PtyPair { slave, master } = PtyPair::open(PtySize::new(80, 24)).unwrap();
             let mut child = slave.spawn(SpawnCommand::new("exit").arg("3")).unwrap();
             let mut reader = master.try_clone_reader().unwrap();
@@ -549,7 +549,7 @@ fn a_windows_cursor_report_never_reaches_the_program_but_other_input_does() {
 fn windows_output_ends_when_the_console_closes_not_when_programs_end() {
     for seed in 0..10 {
         run(seed, Personality::Windows, || {
-            assert!(switchy_pty::behavior().output_ends_with_console);
+            assert!(blib_pty::behavior().output_ends_with_console);
             let PtyPair { slave, master } = PtyPair::open(PtySize::new(80, 24)).unwrap();
             let mut child = slave.spawn(SpawnCommand::new("exit").arg("0")).unwrap();
             let mut reader = master.try_clone_reader().unwrap();
@@ -578,7 +578,7 @@ fn closing_a_windows_console_ends_its_processes_once_its_output_is_read() {
             let mut child = slave.spawn(&SpawnCommand::new("sleep")).unwrap();
             let mut reader = master.try_clone_reader().unwrap();
             // The unread query is drained by this reader while the console closes.
-            let drain = switchy_thread::thread::spawn(move || read_all(&mut reader));
+            let drain = blib_thread::thread::spawn(move || read_all(&mut reader));
             drop(slave);
             drop(master);
             assert_eq!(drain.join().unwrap(), b"\x1b[6n");
@@ -593,15 +593,15 @@ fn closing_a_windows_console_ends_its_processes_once_its_output_is_read() {
 fn windows_processes_are_terminated_never_signalled() {
     for seed in 0..10 {
         let exit = run(seed, Personality::Windows, || {
-            assert!(!switchy_pty::behavior().process_groups);
-            assert!(!switchy_pty::behavior().terminal_device);
+            assert!(!blib_pty::behavior().process_groups);
+            assert!(!blib_pty::behavior().terminal_device);
             let PtyPair { slave, master } = PtyPair::open(PtySize::new(80, 24)).unwrap();
             assert_eq!(master.tty_name(), None);
             assert_eq!(master.foreground_process_group(), None);
             let mut child = slave.spawn(&SpawnCommand::new("ignore-hup")).unwrap();
             let pid = child.id();
             assert_eq!(
-                switchy_pty::signal_group(pid, Signal::Interrupt)
+                blib_pty::signal_group(pid, Signal::Interrupt)
                     .unwrap_err()
                     .kind(),
                 std::io::ErrorKind::Unsupported
@@ -624,8 +624,8 @@ fn windows_processes_are_terminated_never_signalled() {
 fn unix_personalities_behave_as_unix() {
     for personality in [Personality::Linux, Personality::MacOs] {
         run(0, personality, || {
-            let behavior = switchy_pty::behavior();
-            assert_eq!(behavior, switchy_pty::Behavior::of(false));
+            let behavior = blib_pty::behavior();
+            assert_eq!(behavior, blib_pty::Behavior::of(false));
             let PtyPair {
                 slave: _slave,
                 master,
@@ -1001,7 +1001,7 @@ fn a_detached_child_leaves_the_session_on_unix_and_stays_in_the_job_on_windows()
                 {
                     break (find(parent.id()).unwrap(), child.clone());
                 }
-                switchy_thread::thread::sleep(Duration::from_millis(1));
+                blib_thread::thread::sleep(Duration::from_millis(1));
             }
         });
         assert_eq!(child.state, ProcessState::Running, "{personality:?}");
@@ -1042,7 +1042,7 @@ fn killing_the_spawners_thread_group_leaves_their_processes_running() {
     for seed in 0..20 {
         let running = run(seed, Personality::Linux, || {
             let group = scheduler::new_key();
-            let spawner = switchy_thread::thread::Builder::new()
+            let spawner = blib_thread::thread::Builder::new()
                 .group(group)
                 .spawn(|| {
                     let PtyPair { slave, master } = PtyPair::open(PtySize::new(80, 24)).unwrap();
@@ -1081,7 +1081,7 @@ fn ending_a_windows_job_ends_everything_its_process_started() {
     for seed in 0..10 {
         run(seed, Personality::Windows, || {
             let PtyPair { slave, master } = PtyPair::open(PtySize::new(80, 24)).unwrap();
-            let job = switchy_pty::PtyJob::new().unwrap();
+            let job = blib_pty::PtyJob::new().unwrap();
             let mut child = slave
                 .spawn_in(SpawnCommand::new("shell").arg("2"), &job)
                 .unwrap();
@@ -1107,7 +1107,7 @@ fn dropping_a_windows_job_ends_its_processes() {
     for seed in 0..10 {
         run(seed, Personality::Windows, || {
             let PtyPair { slave, master } = PtyPair::open(PtySize::new(80, 24)).unwrap();
-            let job = switchy_pty::PtyJob::new().unwrap();
+            let job = blib_pty::PtyJob::new().unwrap();
             let child = slave
                 .spawn_in(SpawnCommand::new("shell").arg("1"), &job)
                 .unwrap();
@@ -1129,7 +1129,7 @@ fn dropping_a_windows_job_ends_its_processes() {
 #[test]
 fn unix_processes_have_groups_not_jobs() {
     run(0, Personality::Linux, || {
-        let error = switchy_pty::PtyJob::new().unwrap_err();
+        let error = blib_pty::PtyJob::new().unwrap_err();
         assert_eq!(error.kind(), std::io::ErrorKind::Unsupported);
     });
 }
@@ -1138,9 +1138,9 @@ fn unix_processes_have_groups_not_jobs() {
 fn a_windows_console_that_keeps_its_own_cursor_asks_nothing() {
     for seed in 0..10 {
         let (output, exit) = run(seed, Personality::Windows, || {
-            let options = switchy_pty::PtyOptions {
+            let options = blib_pty::PtyOptions {
                 inherit_cursor: false,
-                ..switchy_pty::PtyOptions::default()
+                ..blib_pty::PtyOptions::default()
             };
             let PtyPair { slave, master } =
                 PtyPair::open_with(PtySize::new(80, 24), options).unwrap();
@@ -1190,7 +1190,7 @@ fn standard_output_and_error_each_have_their_own_pipe() {
 fn a_windows_process_with_its_streams_redirected_runs_without_the_console() {
     for seed in 0..10 {
         let (out, err, code) = run(seed, Personality::Windows, || {
-            assert!(switchy_pty::behavior().console_on_all_streams_or_none);
+            assert!(blib_pty::behavior().console_on_all_streams_or_none);
             // No cursor report is ever written: the process does not wait on the console.
             redirected_out_err()
         });

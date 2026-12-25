@@ -4,12 +4,12 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use bmux_layout::geom::{AvailableSpace, Point, Size};
-use bmux_layout::input::NodeKey;
-use bmux_layout::simple::{SimpleTree, style_from_css};
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_layout::tree::FragmentTree;
-use bmux_layout::{LayoutPool, LayoutTree, Parallel};
+use blib_layout::geom::{AvailableSpace, Point, Size};
+use blib_layout::input::NodeKey;
+use blib_layout::simple::{SimpleTree, style_from_css};
+use blib_layout::text::MonospaceMeasurer;
+use blib_layout::tree::FragmentTree;
+use blib_layout::{LayoutPool, LayoutTree, Parallel};
 
 /// Levels of the documents.
 const DEPTH: usize = 3_000;

@@ -1,6 +1,6 @@
 //! Runtime support for flattening nested enums into one serde variant space.
 //!
-//! These items are the runtime half of the `FlattenedEnum` derive in `bmux_codec_derive`. A
+//! These items are the runtime half of the `FlattenedEnum` derive in `blib_codec_derive`. A
 //! proc-macro crate can only export macros, so the shared trait and helper live here.
 //!
 //! # Why a routing table is required

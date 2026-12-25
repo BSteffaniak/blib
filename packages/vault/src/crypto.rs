@@ -7,7 +7,7 @@ use aes_siv::{Aes256SivAead, Key, Nonce};
 use anyhow::Result;
 use hkdf::Hkdf;
 use sha2::Sha256;
-use sshenv_vault_models::{DATA_KEY_LEN, HKDF_INFO, HKDF_SALT, PAYLOAD_AAD, SIV_KEY_LEN};
+use blib_vault_models::{DATA_KEY_LEN, HKDF_INFO, HKDF_SALT, PAYLOAD_AAD, SIV_KEY_LEN};
 use zeroize::Zeroizing;
 
 /// Generate a cryptographically random 32-byte data key.

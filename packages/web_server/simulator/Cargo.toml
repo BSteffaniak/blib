@@ -5,7 +5,7 @@ description = "Switchy Web Server Simulator package"
 edition     = { workspace = true }
 keywords    = ["http", "simulation", "testing", "web"]
 license     = { workspace = true }
-name        = "switchy_web_server_simulator"
+name        = "blib_web_server_simulator"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,9 +17,9 @@ examples = false
 group = "switchy"
 
 [dependencies]
-switchy                 = { workspace = true, features = ["async-sync", "async-tokio"] }
-switchy_http_models     = { workspace = true }
-switchy_web_server_core = { workspace = true }
+blib                 = { workspace = true, features = ["async-sync", "async-tokio"] }
+blib_http_models     = { workspace = true }
+blib_web_server_core = { workspace = true }
 
 bytes      = { workspace = true }
 log        = { workspace = true }
@@ -28,7 +28,7 @@ serde_json = { workspace = true, features = ["std"] }
 thiserror  = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
-switchy_async = { workspace = true, features = ["macros"] }
+blib_async = { workspace = true, features = ["macros"] }
 test-log      = { workspace = true }
 tokio         = { workspace = true, features = ["macros"] }
 
@@ -36,7 +36,7 @@ tokio         = { workspace = true, features = ["macros"] }
 default = []
 
 fail-on-warnings = [
-    "switchy/fail-on-warnings",
-    "switchy_http_models/fail-on-warnings",
-    "switchy_web_server_core/fail-on-warnings",
+    "blib/fail-on-warnings",
+    "blib_http_models/fail-on-warnings",
+    "blib_web_server_core/fail-on-warnings",
 ]

@@ -2,9 +2,9 @@
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
-use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+use blib_opus::{Channels, Decoder, SampleRate};
 #[cfg(feature = "celt")]
-use moosicbox_opus_native::{Encoder, EncoderConfig};
+use blib_opus::{Encoder, EncoderConfig};
 
 const fn next(seed: &mut u32) -> u32 {
     *seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);

@@ -70,7 +70,7 @@ There are no transition/PLC/FEC sequences in this increment.
 ## Focused validation
 
 ```sh
-CARGO_BUILD_JOBS=2 cargo test --offline -p moosicbox_opus_native_test_vectors -p moosicbox_opus_native_libopus
+CARGO_BUILD_JOBS=2 cargo test --offline -p blib_opus_test_vectors -p blib_opus_libopus
 ```
 
 Tests reject mislabeled TOCs and load every mandatory inventory entry, including
@@ -131,7 +131,7 @@ revision, clean tracked source, fixed-point/scalar/no-float configuration, and t
 
 ```sh
 python3 packages/opus_native/test_vectors/audit_reference.py \
-  --build target/debug/build/moosicbox_opus_native_libopus-4d7c577870a89d38/out/build
+  --build target/debug/build/blib_opus_libopus-4d7c577870a89d38/out/build
 ```
 
 Required archive SHA-256:
@@ -145,8 +145,8 @@ regeneration, not byte-identical cross-toolchain archives.
 ### CI validation
 
 ```sh
-CARGO_BUILD_JOBS=2 cargo test --offline -p moosicbox_opus_native_test_vectors --features fail-on-warnings
-CARGO_BUILD_JOBS=2 cargo clippy --offline -p moosicbox_opus_native_test_vectors --all-targets --features fail-on-warnings -- -D warnings
+CARGO_BUILD_JOBS=2 cargo test --offline -p blib_opus_test_vectors --features fail-on-warnings
+CARGO_BUILD_JOBS=2 cargo clippy --offline -p blib_opus_test_vectors --all-targets --features fail-on-warnings -- -D warnings
 ```
 
 Tamper tests cover formerly-unfrozen single packet/PCM and sequence packet/PCM,

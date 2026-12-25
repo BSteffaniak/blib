@@ -9,7 +9,7 @@ use std::{
     },
 };
 
-use switchy_async::{simulator::runtime::Runtime, task::JoinSet};
+use blib_async::{simulator::runtime::Runtime, task::JoinSet};
 
 /// Counts its drops.
 struct DropFlag(Arc<AtomicUsize>);
@@ -40,7 +40,7 @@ fn shutdown_drops_queued_and_parked_tasks_without_polling_them_again() {
 
     let queued = runtime.spawn(forever(Arc::clone(&polls), DropFlag(Arc::clone(&dropped))));
     // Parked: waits on a channel whose sender stays alive.
-    let (tx, rx) = switchy_async::sync::oneshot::channel::<()>();
+    let (tx, rx) = blib_async::sync::oneshot::channel::<()>();
     let parked_flag = DropFlag(Arc::clone(&dropped));
     let parked = runtime.spawn(async move {
         let _flag = parked_flag;
@@ -99,7 +99,7 @@ fn destructors_spawning_during_shutdown_are_dropped_too() {
             let dropped = Arc::clone(&self.0);
             let polls = Arc::new(AtomicUsize::new(0));
             // The shut-down runtime is current while destructors run.
-            drop(switchy_async::task::spawn(forever(
+            drop(blib_async::task::spawn(forever(
                 polls,
                 DropFlag(dropped),
             )));
@@ -153,7 +153,7 @@ fn shutdown_drops_join_set_tasks() {
 mod threads {
     use std::time::Duration;
 
-    use switchy_thread::{simulator, thread};
+    use blib_thread::{simulator, thread};
 
     use super::*;
 

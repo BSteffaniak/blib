@@ -220,7 +220,7 @@ impl ToValue<Vec<OwnedValue>> for &NamedFieldDocument {
 /// ```
 /// use std::collections::BTreeMap;
 ///
-/// use moosicbox_json_utils::tantivy::get_doc_value_types;
+/// use blib_json::tantivy::get_doc_value_types;
 /// use tantivy::schema::{NamedFieldDocument, OwnedValue};
 ///
 /// let mut fields = BTreeMap::new();
@@ -260,7 +260,7 @@ where
 /// ```
 /// use std::collections::BTreeMap;
 ///
-/// use moosicbox_json_utils::tantivy::get_value_type;
+/// use blib_json::tantivy::get_value_type;
 /// use tantivy::schema::{NamedFieldDocument, OwnedValue};
 ///
 /// let mut fields = BTreeMap::new();

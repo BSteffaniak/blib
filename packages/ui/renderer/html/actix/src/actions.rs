@@ -10,18 +10,18 @@
 use std::{collections::BTreeMap, str::FromStr as _, sync::Arc};
 
 use actix_web::{HttpRequest, HttpResponse, Responder, error::ErrorInternalServerError, web};
-use hyperchad_renderer::transformer::actions::logic::Value;
+use blib_ui_renderer::transformer::actions::logic::Value;
 #[cfg(feature = "shared-state-bridge")]
-use hyperchad_router::{ClientInfo, ClientOs, RequestInfo, RouteRequest};
+use blib_ui_router::{ClientInfo, ClientOs, RequestInfo, RouteRequest};
 #[cfg(feature = "shared-state-bridge")]
-use hyperchad_shared_state_bridge::{
+use blib_ui_shared_state_bridge::{
     RouteCommandInput, SharedStateRouteResolver, command_from_route, resolve_route_context,
 };
 #[cfg(feature = "shared-state-bridge")]
-use hyperchad_shared_state_models::CommandEnvelope;
+use blib_ui_shared_state_models::CommandEnvelope;
 use serde::{Deserialize, Serialize};
 #[cfg(feature = "shared-state-bridge")]
-use switchy_http_models::Method;
+use blib_http_models::Method;
 
 use crate::{ActixApp, ActixResponseProcessor};
 
@@ -201,12 +201,12 @@ mod tests {
     use actix_web::{HttpResponse, Responder, http::StatusCode, test, web};
     use async_trait::async_trait;
     use bytes::Bytes;
-    use hyperchad_renderer::RendererEvent;
-    use hyperchad_shared_state_bridge::{BridgeError, RouteCommandInput, SharedStateRouteResolver};
-    use hyperchad_shared_state_models::{
+    use blib_ui_renderer::RendererEvent;
+    use blib_ui_shared_state_bridge::{BridgeError, RouteCommandInput, SharedStateRouteResolver};
+    use blib_ui_shared_state_models::{
         ChannelId, CommandId, IdempotencyKey, ParticipantId, PayloadBlob, Revision,
     };
-    use switchy_http_models::Method;
+    use blib_http_models::Method;
 
     use super::{ActionPayload, handle_action};
     use crate::{ActixApp, ActixResponseProcessor};
@@ -230,7 +230,7 @@ mod tests {
 
         async fn to_body(
             &self,
-            _content: hyperchad_renderer::Content,
+            _content: blib_ui_renderer::Content,
             _data: (),
         ) -> Result<(Bytes, String), actix_web::Error> {
             Ok((Bytes::from_static(b""), "text/plain".to_string()))
@@ -238,7 +238,7 @@ mod tests {
 
         async fn to_fragment_body(
             &self,
-            _fragment: &hyperchad_renderer::ReplaceContainer,
+            _fragment: &blib_ui_renderer::ReplaceContainer,
             _data: (),
         ) -> Result<(Bytes, String), actix_web::Error> {
             Ok((Bytes::from_static(b""), "text/plain".to_string()))
@@ -251,7 +251,7 @@ mod tests {
     impl SharedStateRouteResolver for RequestAssertingResolver {
         fn resolve_channel_id(
             &self,
-            request: &hyperchad_router::RouteRequest,
+            request: &blib_ui_router::RouteRequest,
         ) -> Result<ChannelId, BridgeError> {
             assert_eq!(request.path, "/$action");
             assert_eq!(request.method, Method::Post);
@@ -270,7 +270,7 @@ mod tests {
 
         fn resolve_participant_id(
             &self,
-            _request: &hyperchad_router::RouteRequest,
+            _request: &blib_ui_router::RouteRequest,
         ) -> Result<ParticipantId, BridgeError> {
             Ok(ParticipantId::new("participant-1"))
         }

@@ -7,7 +7,7 @@ use std::{
     time::Duration,
 };
 
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     Chain, Data, Emitter, ErrorKind, FormatConstraint, FormatInfo, Item, Negotiated, PipelineError,
     Processor, Pull, Result, SeekTarget, Source, StreamEvent, TapView,
     models::{
@@ -432,7 +432,7 @@ fn memory_sources_seek_by_time_and_position() {
     // initial epoch whatever the source did.
     assert_eq!(
         first.epoch(),
-        moosicbox_audio_pipeline::models::Epoch::INITIAL
+        blib_audio_pipeline::models::Epoch::INITIAL
     );
 }
 

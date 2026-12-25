@@ -1,7 +1,7 @@
 //! Native temporary files and directories, with explicit lifetimes.
 //!
 //! Every name is `prefix`, then random alphanumeric characters drawn from the operating
-//! system's entropy source (`switchy_random::os_fill_bytes`), then `suffix`. Creation is
+//! system's entropy source (`blib_random::os_fill_bytes`), then `suffix`. Creation is
 //! exclusive (`O_EXCL` / `CREATE_NEW`) and retried with a fresh name when one exists, so an
 //! existing file is never opened or replaced. Files are created owner-only (`0600`) and
 //! directories `0700` on Unix unless [`Builder::permissions`] says otherwise.
@@ -38,7 +38,7 @@ fn random_chars(rand: usize) -> io::Result<String> {
     let mut name = String::with_capacity(rand);
     let mut bytes = [0_u8; 32];
     while name.len() < rand {
-        switchy_random::os_fill_bytes(&mut bytes)?;
+        blib_random::os_fill_bytes(&mut bytes)?;
         for &byte in &bytes {
             if name.len() == rand {
                 break;

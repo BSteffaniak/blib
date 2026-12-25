@@ -1,19 +1,19 @@
-//! A dependency-free differential fuzzer for `bmux_js`.
+//! A dependency-free differential fuzzer for `blib_js`.
 //!
 //! A seeded generator writes random programs over the deterministic parts of the language
 //! (no clocks, randomness, error message text, function source or locale data). Each program
 //! records the value (or thrown error constructor) of every statement in a canonical text
 //! form, and the fuzzer compares that text:
 //!
-//! * `--mode differential` (default): `bmux_js` against QuickJS;
-//! * `--mode gc-stress`: `bmux_js` normally against `bmux_js` collecting every few allocated
+//! * `--mode differential` (default): `blib_js` against QuickJS;
+//! * `--mode gc-stress`: `blib_js` normally against `blib_js` collecting every few allocated
 //!   bytes, which turns a missing root into a different result or a crash;
-//! * `--mode two-document`: `bmux_js` as a process's first document against later documents
+//! * `--mode two-document`: `blib_js` as a process's first document against later documents
 //!   (the frozen atom base, the process's code cache, and a realm image once there is one),
 //!   after checking that their realms dump alike.
 //!
 //! ```sh
-//! cargo test --release -p bmux_web_api --features quickjs,bmux_js --test fuzz_differential -- \
+//! cargo test --release -p blib_web_api --features quickjs,blib_js --test fuzz_differential -- \
 //!     --seconds 600 [--seed 1] [--mode gc-stress] [--out DIR] [--print SEED]
 //! ```
 //!
@@ -567,20 +567,20 @@ fn generate(seed: u64) -> String {
     .program()
 }
 
-/// Runs a program on `bmux_js` (optionally collecting every `gc` bytes).
+/// Runs a program on `blib_js` (optionally collecting every `gc` bytes).
 fn run_bmux(src: &str, gc: Option<usize>) -> String {
     let result = std::panic::catch_unwind(|| {
-        let mut rt = bmux_js::Runtime::new(bmux_js::RuntimeOptions {
+        let mut rt = blib_js::Runtime::new(blib_js::RuntimeOptions {
             max_steps: Some(20_000_000),
             max_heap_bytes: Some(256 << 20),
-            ..bmux_js::RuntimeOptions::default()
+            ..blib_js::RuntimeOptions::default()
         });
         rt.set_gc_interval(gc);
         // Bounds besides steps and heap: wall time (a program the bounds miss is a finding).
         rt.set_deadline(Some(Instant::now() + Duration::from_secs(10)));
         match rt.eval_script(src, "fuzz.js") {
             Ok(v) => rt.display_value(&v),
-            Err(bmux_js::JsError::Terminated(_)) => "<terminated>".to_string(),
+            Err(blib_js::JsError::Terminated(_)) => "<terminated>".to_string(),
             Err(e) => format!("<error {}>", e.error_name()),
         }
     });
@@ -623,7 +623,7 @@ fn run_quickjs(src: &str) -> String {
         return "<no context>".into();
     };
     ctx.with(|ctx| {
-        // A sloppy-mode global script, as `bmux_js::Runtime::eval_script` runs it.
+        // A sloppy-mode global script, as `blib_js::Runtime::eval_script` runs it.
         let mut options = rquickjs::context::EvalOptions::default();
         options.global = true;
         options.strict = false;
@@ -706,7 +706,7 @@ fn main() {
     if let Some(seed) = a.print {
         let src = generate(seed);
         println!(
-            "{src}\n// bmux_js:\n{}\n// quickjs:\n{}",
+            "{src}\n// blib_js:\n{}\n// quickjs:\n{}",
             run_bmux(&src, None),
             run_quickjs(&src)
         );
@@ -751,7 +751,7 @@ fn main() {
             failures += 1;
             let _ = std::fs::create_dir_all(&a.out);
             let report = format!(
-                "{src}\n/* bmux_js:\n{ours}\n*/\n/* {}:\n{theirs}\n*/\n",
+                "{src}\n/* blib_js:\n{ours}\n*/\n/* {}:\n{theirs}\n*/\n",
                 if a.gc { "gc-stress" } else { "quickjs" }
             );
             let _ = std::fs::write(a.out.join(format!("{seed}.js")), report);
@@ -764,7 +764,7 @@ fn main() {
         runs += 1;
     }
     println!(
-        "{runs} programs, {failures} mismatches, {quickjs_only} where node agrees with bmux_js ({} mode)",
+        "{runs} programs, {failures} mismatches, {quickjs_only} where node agrees with blib_js ({} mode)",
         if a.gc { "gc-stress" } else { "differential" }
     );
     assert_eq!(failures, 0, "mismatches written to {}", a.out.display());
@@ -862,10 +862,10 @@ fn huge_main(a: &Args) {
         let job = src.clone();
         let (tx, rx) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
-            let mut rt = bmux_js::Runtime::new(bmux_js::RuntimeOptions {
+            let mut rt = blib_js::Runtime::new(blib_js::RuntimeOptions {
                 max_steps: Some(2_000_000),
                 max_heap_bytes: Some(64 << 20),
-                ..bmux_js::RuntimeOptions::default()
+                ..blib_js::RuntimeOptions::default()
             });
             rt.set_deadline(Some(Instant::now() + Duration::from_secs(5)));
             let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -889,7 +889,7 @@ fn huge_main(a: &Args) {
 /// every runtime, as a real cache does) and keeps nothing offered to it.
 struct DamagedCache(std::sync::Arc<[u8]>);
 
-impl bmux_js::ModuleCodeCache for DamagedCache {
+impl blib_js::ModuleCodeCache for DamagedCache {
     fn lookup(&self, _: &str) -> Option<std::sync::Arc<[u8]>> {
         Some(self.0.clone())
     }
@@ -925,7 +925,7 @@ fn mutation_main(a: &Args) {
     }
     while programs < limit && (a.seconds == 0 || Instant::now() < deadline) {
         let src = generate(seed);
-        let mut rt = bmux_js::Runtime::new(bmux_js::RuntimeOptions::default());
+        let mut rt = blib_js::Runtime::new(blib_js::RuntimeOptions::default());
         let (_, bytes) = rt.eval_script_keeping_bytes(&src, "fuzz.js");
         drop(rt);
         let Some(bytes) = bytes else {
@@ -953,10 +953,10 @@ fn mutation_main(a: &Args) {
             loads += 1;
             let outcome = std::panic::catch_unwind(|| {
                 let bounded = || {
-                    let rt = bmux_js::Runtime::new(bmux_js::RuntimeOptions {
+                    let rt = blib_js::Runtime::new(blib_js::RuntimeOptions {
                         max_steps: Some(200_000),
                         max_heap_bytes: Some(64 << 20),
-                        ..bmux_js::RuntimeOptions::default()
+                        ..blib_js::RuntimeOptions::default()
                     });
                     rt.set_deadline(Some(Instant::now() + Duration::from_secs(10)));
                     rt
@@ -1001,7 +1001,7 @@ struct SharedCache(std::cell::RefCell<std::collections::BTreeMap<String, CachedC
 /// A cached script's shared code bytes and source.
 type CachedCode = (std::sync::Arc<[u8]>, std::sync::Arc<str>);
 
-impl bmux_js::ModuleCodeCache for SharedCache {
+impl blib_js::ModuleCodeCache for SharedCache {
     fn lookup(&self, source: &str) -> Option<std::sync::Arc<[u8]>> {
         self.0.borrow().get(source).map(|(bytes, _)| bytes.clone())
     }
@@ -1039,11 +1039,11 @@ const DEFINITIONS: &str = r#"
 
 /// The process's frozen atom base, frozen from the first document after its definitions (as
 /// the web platform freezes it after a setup).
-fn atom_base() -> std::sync::Arc<bmux_js::atoms::AtomBase> {
-    static BASE: std::sync::OnceLock<std::sync::Arc<bmux_js::atoms::AtomBase>> =
+fn atom_base() -> std::sync::Arc<blib_js::atoms::AtomBase> {
+    static BASE: std::sync::OnceLock<std::sync::Arc<blib_js::atoms::AtomBase>> =
         std::sync::OnceLock::new();
     BASE.get_or_init(|| {
-        let mut rt = bmux_js::Runtime::new(bmux_js::RuntimeOptions::default());
+        let mut rt = blib_js::Runtime::new(blib_js::RuntimeOptions::default());
         rt.eval_script(DEFINITIONS, "definitions.js")
             .expect("the definitions run");
         std::sync::Arc::new(rt.freeze_atoms())
@@ -1063,15 +1063,15 @@ enum Realm {
 
 /// A bounded runtime for one document, its realm made as `realm` says, with `cache` as its
 /// script code cache, after the definitions.
-fn document(realm: Realm, cache: &std::rc::Rc<SharedCache>) -> bmux_js::Runtime {
-    let mut rt = bmux_js::Runtime::new(bmux_js::RuntimeOptions {
+fn document(realm: Realm, cache: &std::rc::Rc<SharedCache>) -> blib_js::Runtime {
+    let mut rt = blib_js::Runtime::new(blib_js::RuntimeOptions {
         max_steps: Some(20_000_000),
         max_heap_bytes: Some(256 << 20),
         atom_base: (realm == Realm::Later).then(atom_base),
-        ..bmux_js::RuntimeOptions::default()
+        ..blib_js::RuntimeOptions::default()
     });
     rt.set_script_code_cache(Some(
-        cache.clone() as std::rc::Rc<dyn bmux_js::ModuleCodeCache>
+        cache.clone() as std::rc::Rc<dyn blib_js::ModuleCodeCache>
     ));
     rt.eval_script(DEFINITIONS, "definitions.js")
         .expect("the definitions run");
@@ -1086,7 +1086,7 @@ fn run_document(src: &str, realm: Realm, cache: &std::rc::Rc<SharedCache>) -> St
         let mut rt = document(realm, cache);
         match rt.eval_script(src, "fuzz.js") {
             Ok(v) => rt.display_value(&v),
-            Err(bmux_js::JsError::Terminated(_)) => "<terminated>".to_string(),
+            Err(blib_js::JsError::Terminated(_)) => "<terminated>".to_string(),
             Err(e) => format!("<error {}>", e.error_name()),
         }
     }))

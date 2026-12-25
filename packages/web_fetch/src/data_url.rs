@@ -1,6 +1,6 @@
 //! The `data:` URL processor (Fetch Standard, "data: URLs").
 
-use switchy_url::Url;
+use blib_url::Url;
 
 use crate::base64::forgiving_decode;
 use crate::headers::isomorphic_decode;
@@ -29,7 +29,7 @@ pub fn process(url: &Url) -> Option<DataUrl> {
     let input = input.strip_prefix("data:")?;
     let (mime, encoded_body) = input.split_once(',')?;
     let mut mime = mime.trim_matches(is_ascii_whitespace_char).to_string();
-    let mut body = switchy_url::percent::decode(encoded_body.as_bytes()).into_owned();
+    let mut body = blib_url::percent::decode(encoded_body.as_bytes()).into_owned();
     if let Some(stripped) = strip_base64_suffix(&mime) {
         body = forgiving_decode(isomorphic_decode(&body).as_bytes())?;
         mime = stripped;

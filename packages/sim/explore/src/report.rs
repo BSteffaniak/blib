@@ -79,8 +79,8 @@ pub enum Strategy {
 /// Where random walks' seeds came from, so a run can be reproduced.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SeedSource {
-    /// Drawn from the simulation run's `simvar_explore` stream
-    /// ([`switchy_simulation::stream`]), so `SIMULATOR_SEED` set to `run_seed` reproduces
+    /// Drawn from the simulation run's `blib_sim_explore` stream
+    /// ([`blib_sim_context::stream`]), so `SIMULATOR_SEED` set to `run_seed` reproduces
     /// them in a fresh process.
     Run {
         /// The run's seed.

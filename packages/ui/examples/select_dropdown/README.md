@@ -26,7 +26,7 @@ Then open your browser to: <http://localhost:3133>
 To open it in a native egui window instead, add the `egui` feature:
 
 ```bash
-cargo run -p hyperchad_select_dropdown_example --features egui -- serve
+cargo run -p blib_ui_select_dropdown_example --features egui -- serve
 ```
 
 ## Key Points

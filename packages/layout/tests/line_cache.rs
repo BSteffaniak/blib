@@ -5,12 +5,12 @@
 
 use std::fmt::Write as _;
 
-use bmux_layout::geom::{AvailableSpace, Size};
-use bmux_layout::input::NodeKey;
-use bmux_layout::simple::{SimpleTree, style_from_css};
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_layout::tree::FragmentTree;
-use bmux_layout::{LayoutTree, markup};
+use blib_layout::geom::{AvailableSpace, Size};
+use blib_layout::input::NodeKey;
+use blib_layout::simple::{SimpleTree, style_from_css};
+use blib_layout::text::MonospaceMeasurer;
+use blib_layout::tree::FragmentTree;
+use blib_layout::{LayoutTree, markup};
 
 /// A small deterministic generator (xorshift64*).
 struct Rng(u64);
@@ -126,7 +126,7 @@ fn geometry(tree: &FragmentTree, nodes: &[NodeKey]) -> Vec<String> {
     let mut texts: Vec<String> = tree
         .fragments()
         .filter_map(|(index, flat)| match &flat.fragment.kind {
-            bmux_layout::fragment::FragmentKind::Text(text) => {
+            blib_layout::fragment::FragmentKind::Text(text) => {
                 Some(format!("{:?} {:?}", text.as_str(), tree.rect(index)))
             }
             _ => None,
@@ -308,7 +308,7 @@ fn lines(tree: &FragmentTree) -> Vec<String> {
         .filter(|(_, flat)| {
             matches!(
                 flat.fragment.kind,
-                bmux_layout::fragment::FragmentKind::Line { .. }
+                blib_layout::fragment::FragmentKind::Line { .. }
             )
         })
         .map(|(index, _)| format!("{:?}", tree.rect(index)))

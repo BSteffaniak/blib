@@ -29,11 +29,11 @@
 //! [`Relays::single_home`]: under `auto`, n0's relays with the
 //! application's own as fallback relays, which join the endpoint's relays
 //! when n0's fail it (it has had no connected relay for
-//! [`RelayConfig::fallback_after`], or one refuses it; `switchy_p2p`'s iroh
+//! [`RelayConfig::fallback_after`], or one refuses it; `blib_p2p`'s iroh
 //! endpoint watches for that).
 //!
 //! ```rust
-//! use switchy_connect::relays::{AddressLookup, HomeRelays, RelayPolicy, Relays};
+//! use blib_connect::relays::{AddressLookup, HomeRelays, RelayPolicy, Relays};
 //!
 //! let relays = Relays::new(RelayPolicy::Auto).own(["https://relay.example"]);
 //! let homes = relays.relay_homes();
@@ -72,7 +72,7 @@ use crate::homes::{Home, Homes};
 
 /// How long an endpoint on n0's relays may go without a connected relay
 /// before its fallback relays join, unless [`RelayConfig::fallback_after`]
-/// says (`switchy_p2p`'s iroh default too).
+/// says (`blib_p2p`'s iroh default too).
 pub const DEFAULT_FALLBACK_AFTER: Duration = Duration::from_secs(30);
 
 /// The name of the home on n0's relays.
@@ -297,8 +297,8 @@ impl RelayHome {
     /// relays is `Fallback`).
     #[cfg(feature = "iroh")]
     #[must_use]
-    pub fn iroh_relay_mode(&self) -> switchy_p2p::iroh::RelayMode {
-        use switchy_p2p::iroh::RelayMode;
+    pub fn iroh_relay_mode(&self) -> blib_p2p::iroh::RelayMode {
+        use blib_p2p::iroh::RelayMode;
 
         match &self.relays {
             HomeRelays::N0 { fallback, .. } if fallback.is_empty() => RelayMode::Default,
@@ -315,8 +315,8 @@ impl RelayHome {
     /// wait, on iroh's default sockets.
     #[cfg(feature = "iroh")]
     #[must_use]
-    pub fn iroh_config(&self, base: switchy_p2p::EndpointConfig) -> switchy_p2p::iroh::IrohConfig {
-        let mut config = switchy_p2p::iroh::IrohConfig::new(base)
+    pub fn iroh_config(&self, base: blib_p2p::EndpointConfig) -> blib_p2p::iroh::IrohConfig {
+        let mut config = blib_p2p::iroh::IrohConfig::new(base)
             .with_relay(self.iroh_relay_mode())
             .with_lookup(self.lookup);
         if let HomeRelays::N0 { fallback_after, .. } = &self.relays {

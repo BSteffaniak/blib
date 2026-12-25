@@ -9,7 +9,7 @@
 
 use std::num::NonZeroU32;
 
-use moosicbox_audio_pipeline_models::{MediaPos, NodeDescriptor, PortKind, StreamSpec, TrackTag};
+use blib_audio_pipeline_models::{MediaPos, NodeDescriptor, PortKind, StreamSpec, TrackTag};
 use rubato::{FftFixedIn, Resampler as _};
 
 use crate::{
@@ -329,7 +329,7 @@ impl BlockTransform for Resample {
 
 #[cfg(test)]
 mod tests {
-    use moosicbox_audio_pipeline_models::{ChannelLayout, SampleFormat};
+    use blib_audio_pipeline_models::{ChannelLayout, SampleFormat};
 
     use super::*;
 

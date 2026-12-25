@@ -5,7 +5,7 @@ description = "Simulator Utils package"
 edition     = { workspace = true }
 keywords    = ["deterministic", "simulator", "test", "utils"]
 license     = { workspace = true }
-name        = "simvar_utils"
+name        = "blib_sim_utils"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,7 +17,7 @@ examples = false
 group = "simvar"
 
 [dependencies]
-switchy = { workspace = true, features = [
+blib = { workspace = true, features = [
     "async",
     "async-macros",
     "async-util",
@@ -25,11 +25,11 @@ switchy = { workspace = true, features = [
 
 [dev-dependencies]
 serial_test   = { workspace = true }
-switchy_async = { workspace = true, features = ["macros", "tokio"] }
+blib_async = { workspace = true, features = ["macros", "tokio"] }
 test-log      = { workspace = true }
 tokio         = { workspace = true }
 
 [features]
 default = []
 
-fail-on-warnings = ["switchy/fail-on-warnings"]
+fail-on-warnings = ["blib/fail-on-warnings"]

@@ -22,7 +22,7 @@ use crate::AppBuilder;
 
 /// Terminal renderer selected explicitly by the `bmux` feature.
 #[cfg(feature = "bmux")]
-pub type DefaultRenderer = hyperchad_renderer_bmux::BmuxRenderer;
+pub type DefaultRenderer = blib_ui_bmux::BmuxRenderer;
 
 /// The default renderer type based on enabled features.
 ///
@@ -154,12 +154,12 @@ mod bmux_host;
 #[cfg(feature = "bmux")]
 pub mod bmux {
     use async_trait::async_trait;
-    use hyperchad_renderer::{Content, View};
-    use hyperchad_renderer_bmux::{
+    use blib_ui_renderer::{Content, View};
+    use blib_ui_bmux::{
         BmuxRenderer,
         renderer::{BmuxConfig, NavigationRequest},
     };
-    use hyperchad_router::{RequestInfo, RouteRequest, Router};
+    use blib_ui_router::{RequestInfo, RouteRequest, Router};
 
     use crate::{App, AppBuilder, BuilderError, Cleaner, Error, Generator};
 
@@ -184,7 +184,7 @@ pub mod bmux {
         // The stamp orders it against pages the App renders on its own.
         let sequence = router.begin_navigation();
         let mut navigation = Box::pin(router.navigate(navigation_request(url)));
-        switchy::unsync::select! {
+        blib::unsync::select! {
             result = &mut navigation => {
                 let view = match result {
                     Ok(Some(Content::View(mut view))) => {
@@ -304,7 +304,7 @@ pub mod bmux {
             }
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn terminal_navigation_routes_path_and_preserves_album_query() {
             let router = Router::new().with_route("/albums", |request| async move {
                 assert_eq!(request.path, "/albums");
@@ -316,7 +316,7 @@ pub mod bmux {
                     request.query.get("source").map(String::as_str),
                     Some("Library")
                 );
-                View::from(hyperchad_renderer::transformer::Container::default())
+                View::from(blib_ui_renderer::transformer::Container::default())
             });
             assert!(matches!(
                 resolve_navigation(
@@ -344,7 +344,7 @@ pub mod bmux {
                 "correlated routes must not publish through the uncorrelated render channel"
             );
         }
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn terminal_navigation_non_document_does_not_commit() {
             let router =
                 Router::new().with_route("/raw", |_| async { "not a document".to_string() });
@@ -354,7 +354,7 @@ pub mod bmux {
             ));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn terminal_navigation_new_request_cancels_pending_route() {
             let cancelled = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
             let (started_tx, started_rx) = flume::bounded(1);
@@ -392,7 +392,7 @@ pub mod bmux {
 ///
 /// [`AppBuilder::build_default_egui`] covers most applications. To configure the
 /// renderer yourself, create it with [`AppBuilder::egui_renderer`] (or
-/// [`hyperchad_renderer_egui::EguiRenderer::new`] with
+/// [`blib_ui_egui::EguiRenderer::new`] with
 /// [`EguiCalculator`](egui::EguiCalculator)) and
 /// pass it to [`AppBuilder::build_egui`].
 #[cfg(feature = "egui")]
@@ -400,9 +400,9 @@ pub mod egui {
     use std::sync::Arc;
 
     use async_trait::async_trait;
-    use hyperchad_renderer::transformer::layout::calc::{Calculator, CalculatorDefaults};
-    use hyperchad_renderer_egui::{eframe::egui, font_metrics::EguiFontMetrics};
-    use hyperchad_router::{ClientInfo, DEFAULT_CLIENT_INFO, Router};
+    use blib_ui_renderer::transformer::layout::calc::{Calculator, CalculatorDefaults};
+    use blib_ui_egui::{eframe::egui, font_metrics::EguiFontMetrics};
+    use blib_ui_router::{ClientInfo, DEFAULT_CLIENT_INFO, Router};
 
     use crate::{App, AppBuilder, BuilderError, Cleaner, Error, Generator};
 
@@ -414,12 +414,12 @@ pub mod egui {
             sync::Arc,
         };
 
-        use hyperchad_renderer::{
+        use blib_ui_renderer::{
             Content,
             assets::{AssetNotFoundBehavior, AssetPathTarget, StaticAssetRoute},
         };
-        use hyperchad_router::{RouteFunc, RoutePath, RouteRequest, Router};
-        use switchy::{http::models::Method, unsync::runtime::Handle};
+        use blib_ui_router::{RouteFunc, RoutePath, RouteRequest, Router};
+        use blib::{http::models::Method, unsync::runtime::Handle};
 
         // Match the native image resolver's bounded-work requirement. Never read a
         // whole arbitrary file before checking the limit (including growing files).
@@ -741,7 +741,7 @@ pub mod egui {
                 path::PathBuf,
                 sync::atomic::{AtomicU64, Ordering},
             };
-            use switchy::unsync::runtime::Runtime;
+            use blib::unsync::runtime::Runtime;
 
             struct Fixture(PathBuf);
             impl Fixture {
@@ -775,7 +775,7 @@ pub mod egui {
                 data.to_vec()
             }
             fn request(path: &str) -> RouteRequest {
-                RouteRequest::from_path(path, hyperchad_router::RequestInfo::default())
+                RouteRequest::from_path(path, blib_ui_router::RequestInfo::default())
             }
 
             #[test]
@@ -990,23 +990,23 @@ pub mod egui {
     ///
     /// Create it with `EguiCalculator::default()`: the renderer initializes it
     /// with its egui context through
-    /// [`EguiCalc::with_context`](hyperchad_renderer_egui::layout::EguiCalc::with_context).
+    /// [`EguiCalc::with_context`](blib_ui_egui::layout::EguiCalc::with_context).
     #[derive(Clone, Default)]
     pub struct EguiCalculator(
         pub Option<Arc<Calculator<EguiFontMetrics>>>,
-        hyperchad_renderer::ElementDefaults,
+        blib_ui_renderer::ElementDefaults,
     );
 
     /// Type alias for the egui renderer with custom calculator.
-    pub type EguiRenderer = hyperchad_renderer_egui::EguiRenderer<EguiCalculator>;
+    pub type EguiRenderer = blib_ui_egui::EguiRenderer<EguiCalculator>;
 
-    impl hyperchad_renderer::transformer::layout::Calc for EguiCalculator {
+    impl blib_ui_renderer::transformer::layout::Calc for EguiCalculator {
         /// Calculates layout for a container using egui font metrics.
         ///
         /// # Panics
         ///
         /// * If the calculator has not been initialized with an egui context
-        fn calc(&self, container: &mut hyperchad_router::Container) -> bool {
+        fn calc(&self, container: &mut blib_ui_router::Container) -> bool {
             self.0.as_ref().unwrap().calc(container)
         }
 
@@ -1018,9 +1018,9 @@ pub mod egui {
         /// * Propagates structural, budget, and geometry errors from the calculator.
         fn try_calc(
             &self,
-            container: &mut hyperchad_router::Container,
-        ) -> Result<bool, hyperchad_renderer::transformer::layout::LayoutError> {
-            use hyperchad_renderer::transformer::layout::{LayoutError, LayoutErrorKind};
+            container: &mut blib_ui_router::Container,
+        ) -> Result<bool, blib_ui_renderer::transformer::layout::LayoutError> {
+            use blib_ui_renderer::transformer::layout::{LayoutError, LayoutErrorKind};
 
             self.0.as_ref().map_or_else(
                 || {
@@ -1034,7 +1034,7 @@ pub mod egui {
         }
     }
 
-    impl hyperchad_renderer_egui::layout::EguiCalc for EguiCalculator {
+    impl blib_ui_egui::layout::EguiCalc for EguiCalculator {
         /// Initializes the calculator with egui context and font metrics.
         ///
         /// This sets up default font sizes and margins for various HTML elements
@@ -1071,12 +1071,12 @@ pub mod egui {
                 .with_element_defaults(&self.1),
             );
             self.0 = Some(Arc::new(calculator.with_scrollbar_size(
-                hyperchad_renderer_egui::scrollbar::SCROLLBAR_GUTTER_WIDTH,
+                blib_ui_egui::scrollbar::SCROLLBAR_GUTTER_WIDTH,
             )));
             self
         }
 
-        fn with_element_defaults(mut self, defaults: &hyperchad_renderer::ElementDefaults) -> Self {
+        fn with_element_defaults(mut self, defaults: &blib_ui_renderer::ElementDefaults) -> Self {
             self.1 = defaults.clone();
             self
         }
@@ -1124,7 +1124,7 @@ pub mod egui {
             let router = self.router.clone().ok_or(BuilderError::MissingRouter)?;
             let action_tx = self.listen_actions(self.action_handlers.clone());
             let resize_tx = self.listen_resize(self.resize_listeners.clone());
-            Ok(hyperchad_renderer_egui::EguiRenderer::new(
+            Ok(blib_ui_egui::EguiRenderer::new(
                 router,
                 action_tx,
                 resize_tx,
@@ -1185,9 +1185,9 @@ pub mod egui {
                             next = renderer.wait_for_navigation().await;
                             continue;
                         }
-                        let request = hyperchad_router::RouteRequest::from_path(
+                        let request = blib_ui_router::RouteRequest::from_path(
                             &path,
-                            hyperchad_router::RequestInfo {
+                            blib_ui_router::RequestInfo {
                                 client: DEFAULT_CLIENT_INFO.clone(),
                             },
                         );
@@ -1195,10 +1195,10 @@ pub mod egui {
                         // future cancels it, so its stale response is never rendered.
                         // The stamp orders it against the renderer's own navigations.
                         let sequence = router.begin_navigation();
-                        next = switchy::unsync::select! {
+                        next = blib::unsync::select! {
                             result = router.navigate(request) => {
                                 match result {
-                                    Ok(Some(hyperchad_renderer::Content::View(mut view))) => {
+                                    Ok(Some(blib_ui_renderer::Content::View(mut view))) => {
                                         view.sequence.get_or_insert(sequence);
                                         if let Err(error) = crate::apply_native_view_response(
                                             &renderer, &router, *view,
@@ -1245,7 +1245,7 @@ pub mod egui {
 
     #[cfg(test)]
     mod checked_layout_tests {
-        use hyperchad_renderer::transformer::layout::{Calc, LayoutErrorKind};
+        use blib_ui_renderer::transformer::layout::{Calc, LayoutErrorKind};
 
         use super::*;
 
@@ -1262,12 +1262,12 @@ pub mod egui {
         #[test]
         #[cfg(feature = "assets")]
         fn a_custom_renderer_gets_the_builders_assets() {
-            use hyperchad_renderer::{
+            use blib_ui_renderer::{
                 Content,
                 assets::{AssetPathTarget, StaticAssetRoute},
             };
 
-            let runtime = switchy::unsync::runtime::Runtime::new();
+            let runtime = blib::unsync::runtime::Runtime::new();
             let router = Router::new();
             let mut builder = AppBuilder::new()
                 .with_router(router.clone())
@@ -1282,7 +1282,7 @@ pub mod egui {
             // Not created through the builder, so its channels are its own.
             let (action_tx, _action_rx) = flume::unbounded();
             let (resize_tx, _resize_rx) = flume::unbounded();
-            let renderer = hyperchad_renderer_egui::EguiRenderer::new(
+            let renderer = blib_ui_egui::EguiRenderer::new(
                 router.clone(),
                 action_tx,
                 resize_tx,
@@ -1303,7 +1303,7 @@ pub mod egui {
 
         #[test]
         fn uninitialized_calculator_rejects_checked_layout() {
-            let mut container = hyperchad_router::Container::default();
+            let mut container = blib_ui_router::Container::default();
             let error = EguiCalculator::default()
                 .try_calc(&mut container)
                 .unwrap_err();
@@ -1313,25 +1313,25 @@ pub mod egui {
 
         #[test]
         fn initialized_calculator_forwards_checked_layout_errors() {
-            let calculator = hyperchad_renderer_egui::layout::EguiCalc::with_context(
+            let calculator = blib_ui_egui::layout::EguiCalc::with_context(
                 EguiCalculator::default(),
                 egui::Context::default(),
             );
             // A root without a seeded viewport size is a checked layout error.
-            let mut unsized_root = hyperchad_router::Container::default();
+            let mut unsized_root = blib_ui_router::Container::default();
             let error = calculator.try_calc(&mut unsized_root).unwrap_err();
             assert_eq!(error.kind, LayoutErrorKind::InvalidGeometry);
 
             // A malformed table degrades like the CSS table model instead.
-            let mut table = hyperchad_router::Container {
-                element: hyperchad_renderer::transformer::Element::Table,
-                children: vec![hyperchad_router::Container {
-                    element: hyperchad_renderer::transformer::Element::Div,
-                    ..hyperchad_router::Container::default()
+            let mut table = blib_ui_router::Container {
+                element: blib_ui_renderer::transformer::Element::Table,
+                children: vec![blib_ui_router::Container {
+                    element: blib_ui_renderer::transformer::Element::Div,
+                    ..blib_ui_router::Container::default()
                 }],
                 calculated_width: Some(100.0),
                 calculated_height: Some(100.0),
-                ..hyperchad_router::Container::default()
+                ..blib_ui_router::Container::default()
             };
             assert!(calculator.try_calc(&mut table).is_ok());
         }
@@ -1343,12 +1343,12 @@ mod fltk {
     //! FLTK renderer integration and builder helpers.
 
     use async_trait::async_trait;
-    use hyperchad_router::{DEFAULT_CLIENT_INFO, Router};
+    use blib_ui_router::{DEFAULT_CLIENT_INFO, Router};
 
     use crate::{App, AppBuilder, BuilderError, Cleaner, Error, Generator};
 
     /// Type alias for the fltk renderer.
-    pub type FltkRenderer = hyperchad_renderer_fltk::FltkRenderer;
+    pub type FltkRenderer = blib_ui_fltk::FltkRenderer;
 
     #[async_trait]
     impl Generator for FltkRenderer {
@@ -1396,7 +1396,7 @@ mod fltk {
 
             let action_tx = self.listen_actions(self.action_handlers.clone());
             let router = self.router.clone().ok_or(BuilderError::MissingRouter)?;
-            let renderer = hyperchad_renderer_fltk::FltkRenderer::new(action_tx);
+            let renderer = blib_ui_fltk::FltkRenderer::new(action_tx);
 
             self.runtime_handle().spawn({
                 let renderer = renderer.clone();
@@ -1405,7 +1405,7 @@ mod fltk {
                         if let Err(e) = router
                             .navigate_send((
                                 &path,
-                                hyperchad_router::RequestInfo {
+                                blib_ui_router::RequestInfo {
                                     client: DEFAULT_CLIENT_INFO.clone(),
                                 },
                             ))
@@ -1431,16 +1431,16 @@ pub mod html {
     use std::{path::PathBuf, sync::LazyLock};
 
     use async_trait::async_trait;
-    use hyperchad_renderer::ToRenderRunner;
-    use hyperchad_renderer_html::{HtmlApp, HtmlRenderer};
-    use hyperchad_router::Router;
+    use blib_ui_renderer::ToRenderRunner;
+    use blib_ui_html::{HtmlApp, HtmlRenderer};
+    use blib_ui_router::Router;
 
     use crate::{App, AppBuilder, BuilderError};
     use crate::{Cleaner, Error, Generator};
 
     /// Type alias for a stub HTML renderer (no backend server).
-    pub type HtmlStubRenderer = hyperchad_renderer_html::HtmlRenderer<
-        hyperchad_renderer_html::stub::StubApp<hyperchad_renderer_html::DefaultHtmlTagRenderer>,
+    pub type HtmlStubRenderer = blib_ui_html::HtmlRenderer<
+        blib_ui_html::stub::StubApp<blib_ui_html::DefaultHtmlTagRenderer>,
     >;
 
     static DEFAULT_OUTPUT_DIR: &str = "gen";
@@ -1483,9 +1483,9 @@ pub mod html {
         async fn generate(&self, router: &Router, output: Option<String>) -> Result<(), Error> {
             use std::io::Write as _;
 
-            use hyperchad_renderer::{Color, Content};
-            use hyperchad_renderer_html::html::container_element_to_html_response;
-            use hyperchad_router::{ClientInfo, ClientOs, RequestInfo, RoutePath, RouteRequest};
+            use blib_ui_renderer::{Color, Content};
+            use blib_ui_html::html::container_element_to_html_response;
+            use blib_ui_router::{ClientInfo, ClientOs, RequestInfo, RoutePath, RouteRequest};
 
             static BACKGROUND_COLOR: LazyLock<Color> = LazyLock::new(|| Color::from_hex("#181a1b"));
             static VIEWPORT: LazyLock<String> = LazyLock::new(|| "width=device-width".to_string());
@@ -1530,7 +1530,7 @@ pub mod html {
 
                 let req = RouteRequest {
                     path: path_str.to_string(),
-                    method: switchy::http::models::Method::Get,
+                    method: blib::http::models::Method::Get,
                     query: std::collections::BTreeMap::new(),
                     headers: std::collections::BTreeMap::new(),
                     cookies: std::collections::BTreeMap::new(),
@@ -1624,7 +1624,7 @@ pub mod html {
 
             #[cfg(feature = "assets")]
             {
-                use hyperchad_renderer::assets::AssetPathTarget;
+                use blib_ui_renderer::assets::AssetPathTarget;
 
                 use std::path::Path;
 
@@ -1737,9 +1737,9 @@ pub mod html {
                 "this returns a stub app. to get a real app, use a proper backend such as build_default_html_vanilla_js_actix or build_default_html_vanilla_js_lambda, or enable the actix/lambda backend features"
             );
 
-            let renderer = hyperchad_renderer_html::HtmlRenderer::new(
-                hyperchad_renderer_html::stub::StubApp::new(
-                    hyperchad_renderer_html::DefaultHtmlTagRenderer::default(),
+            let renderer = blib_ui_html::HtmlRenderer::new(
+                blib_ui_html::stub::StubApp::new(
+                    blib_ui_html::DefaultHtmlTagRenderer::default(),
                 ),
             );
 
@@ -1754,11 +1754,11 @@ pub mod html {
         use crate::{App, AppBuilder, BuilderError};
 
         /// Type alias for an HTML renderer with Actix web server backend.
-        pub type HtmlActixRenderer = hyperchad_renderer_html::HtmlRenderer<
-            hyperchad_renderer_html::actix::ActixApp<
-                hyperchad_renderer_html::actix::PreparedRequest,
-                hyperchad_renderer_html::actix::HtmlActixResponseProcessor<
-                    hyperchad_renderer_html::DefaultHtmlTagRenderer,
+        pub type HtmlActixRenderer = blib_ui_html::HtmlRenderer<
+            blib_ui_html::actix::ActixApp<
+                blib_ui_html::actix::PreparedRequest,
+                blib_ui_html::actix::HtmlActixResponseProcessor<
+                    blib_ui_html::DefaultHtmlTagRenderer,
                 >,
             >,
         >;
@@ -1789,8 +1789,8 @@ pub mod html {
                 let router = self.router.clone().ok_or(BuilderError::MissingRouter)?;
 
                 #[allow(unused_mut)]
-                let mut renderer = hyperchad_renderer_html::router_to_actix(
-                    hyperchad_renderer_html::DefaultHtmlTagRenderer::default(),
+                let mut renderer = blib_ui_html::router_to_actix(
+                    blib_ui_html::DefaultHtmlTagRenderer::default(),
                     router,
                 );
 
@@ -1828,11 +1828,11 @@ pub mod html {
             use crate::{App, AppBuilder, BuilderError};
 
             /// Type alias for an HTML renderer with vanilla JavaScript and Actix web server backend.
-            pub type HtmlVanillaJsActixRenderer = hyperchad_renderer_html::HtmlRenderer<
-                hyperchad_renderer_html::actix::ActixApp<
-                    hyperchad_renderer_html::actix::PreparedRequest,
-                    hyperchad_renderer_html::actix::HtmlActixResponseProcessor<
-                        hyperchad_renderer_vanilla_js::VanillaJsTagRenderer,
+            pub type HtmlVanillaJsActixRenderer = blib_ui_html::HtmlRenderer<
+                blib_ui_html::actix::ActixApp<
+                    blib_ui_html::actix::PreparedRequest,
+                    blib_ui_html::actix::HtmlActixResponseProcessor<
+                        blib_ui_vanilla_js::VanillaJsTagRenderer,
                     >,
                 >,
             >;
@@ -1865,11 +1865,11 @@ pub mod html {
                     let router = self.router.clone().ok_or(BuilderError::MissingRouter)?;
 
                     #[allow(unused_mut)]
-                    let mut renderer = hyperchad_renderer_html::router_to_actix(
-                        hyperchad_renderer_vanilla_js::VanillaJsTagRenderer::default(),
+                    let mut renderer = blib_ui_html::router_to_actix(
+                        blib_ui_vanilla_js::VanillaJsTagRenderer::default(),
                         router,
                     )
-                    .with_extend_html_renderer(hyperchad_renderer_vanilla_js::VanillaJsRenderer {});
+                    .with_extend_html_renderer(blib_ui_vanilla_js::VanillaJsRenderer {});
 
                     if let Some(address) = self.actix_bind_address.as_deref() {
                         renderer.app.set_bind_address(address);
@@ -1930,11 +1930,11 @@ pub mod html {
         use crate::{App, AppBuilder, BuilderError};
 
         /// Type alias for an HTML renderer with AWS Lambda backend.
-        pub type HtmlLambdaRenderer = hyperchad_renderer_html::HtmlRenderer<
-            hyperchad_renderer_html::lambda::LambdaApp<
-                hyperchad_renderer_html::lambda::PreparedRequest,
-                hyperchad_renderer_html::lambda::HtmlLambdaResponseProcessor<
-                    hyperchad_renderer_html::DefaultHtmlTagRenderer,
+        pub type HtmlLambdaRenderer = blib_ui_html::HtmlRenderer<
+            blib_ui_html::lambda::LambdaApp<
+                blib_ui_html::lambda::PreparedRequest,
+                blib_ui_html::lambda::HtmlLambdaResponseProcessor<
+                    blib_ui_html::DefaultHtmlTagRenderer,
                 >,
             >,
         >;
@@ -1964,8 +1964,8 @@ pub mod html {
 
                 let router = self.router.clone().ok_or(BuilderError::MissingRouter)?;
 
-                let renderer = hyperchad_renderer_html::router_to_lambda(
-                    hyperchad_renderer_html::DefaultHtmlTagRenderer::default(),
+                let renderer = blib_ui_html::router_to_lambda(
+                    blib_ui_html::DefaultHtmlTagRenderer::default(),
                     router,
                 );
 
@@ -1991,11 +1991,11 @@ pub mod html {
             use crate::{App, AppBuilder, BuilderError};
 
             /// Type alias for an HTML renderer with vanilla JavaScript and AWS Lambda backend.
-            pub type HtmlVanillaJsLambdaRenderer = hyperchad_renderer_html::HtmlRenderer<
-                hyperchad_renderer_html::lambda::LambdaApp<
-                    hyperchad_renderer_html::lambda::PreparedRequest,
-                    hyperchad_renderer_html::lambda::HtmlLambdaResponseProcessor<
-                        hyperchad_renderer_vanilla_js::VanillaJsTagRenderer,
+            pub type HtmlVanillaJsLambdaRenderer = blib_ui_html::HtmlRenderer<
+                blib_ui_html::lambda::LambdaApp<
+                    blib_ui_html::lambda::PreparedRequest,
+                    blib_ui_html::lambda::HtmlLambdaResponseProcessor<
+                        blib_ui_vanilla_js::VanillaJsTagRenderer,
                     >,
                 >,
             >;
@@ -2027,11 +2027,11 @@ pub mod html {
 
                     let router = self.router.clone().ok_or(BuilderError::MissingRouter)?;
 
-                    let renderer = hyperchad_renderer_html::router_to_lambda(
-                        hyperchad_renderer_vanilla_js::VanillaJsTagRenderer::default(),
+                    let renderer = blib_ui_html::router_to_lambda(
+                        blib_ui_vanilla_js::VanillaJsTagRenderer::default(),
                         router,
                     )
-                    .with_extend_html_renderer(hyperchad_renderer_vanilla_js::VanillaJsRenderer {});
+                    .with_extend_html_renderer(blib_ui_vanilla_js::VanillaJsRenderer {});
 
                     #[cfg(feature = "assets")]
                     let renderer = renderer
@@ -2057,9 +2057,9 @@ pub mod html {
         use crate::{App, AppBuilder, BuilderError};
 
         /// Type alias for an HTML renderer with vanilla JavaScript (no backend server).
-        pub type HtmlVanillaJsRenderer = hyperchad_renderer_html::HtmlRenderer<
-            hyperchad_renderer_html::stub::StubApp<
-                hyperchad_renderer_vanilla_js::VanillaJsTagRenderer,
+        pub type HtmlVanillaJsRenderer = blib_ui_html::HtmlRenderer<
+            blib_ui_html::stub::StubApp<
+                blib_ui_vanilla_js::VanillaJsTagRenderer,
             >,
         >;
 
@@ -2091,9 +2091,9 @@ pub mod html {
                     "this returns a stub app. to get a real app, use a proper backend such as build_default_html_vanilla_js_actix or build_default_html_vanilla_js_lambda, or enable the actix/lambda backend features"
                 );
 
-                let renderer = hyperchad_renderer_html::HtmlRenderer::new(
-                    hyperchad_renderer_html::stub::StubApp::new(
-                        hyperchad_renderer_vanilla_js::VanillaJsTagRenderer::default(),
+                let renderer = blib_ui_html::HtmlRenderer::new(
+                    blib_ui_html::stub::StubApp::new(
+                        blib_ui_vanilla_js::VanillaJsTagRenderer::default(),
                     ),
                 );
 
@@ -2114,7 +2114,7 @@ pub mod html {
 /// no actual rendering. Useful for testing, documentation examples, or as a placeholder.
 pub mod stub {
     use async_trait::async_trait;
-    use hyperchad_renderer::{
+    use blib_ui_renderer::{
         Color, Handle, RenderRunner, Renderer, ToRenderRunner, View, transformer::ResponsiveTrigger,
     };
 
@@ -2148,7 +2148,7 @@ pub mod stub {
         fn add_responsive_trigger(&mut self, _name: String, _trigger: ResponsiveTrigger) {}
 
         /// No-op: the stub renders nothing to style.
-        fn set_element_defaults(&mut self, _defaults: hyperchad_renderer::ElementDefaults) {}
+        fn set_element_defaults(&mut self, _defaults: blib_ui_renderer::ElementDefaults) {}
 
         /// # Errors
         ///
@@ -2181,7 +2181,7 @@ pub mod stub {
         /// * This implementation never returns an error
         async fn generate(
             &self,
-            _router: &hyperchad_router::Router,
+            _router: &blib_ui_router::Router,
             _output: Option<String>,
         ) -> Result<(), Error> {
             Ok(())
@@ -2223,7 +2223,7 @@ pub mod stub {
         fn to_runner(
             self,
             _handle: Handle,
-        ) -> Result<Box<dyn hyperchad_renderer::RenderRunner>, Box<dyn std::error::Error + Send>>
+        ) -> Result<Box<dyn blib_ui_renderer::RenderRunner>, Box<dyn std::error::Error + Send>>
         {
             Ok(Box::new(StubRunner))
         }

@@ -1,11 +1,11 @@
 //! A small multi-producer, multi-consumer queue that wakes its consumers
-//! through [`Notify`] (so it behaves the same on every `switchy_async`
+//! through [`Notify`] (so it behaves the same on every `blib_async`
 //! backend) and can be closed.
 
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
-use switchy_async::sync::Notify;
+use blib_async::sync::Notify;
 
 struct State<T> {
     items: VecDeque<T>,

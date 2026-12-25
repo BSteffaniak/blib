@@ -2,18 +2,18 @@
 
 use std::sync::Arc;
 
-use bmux_layout::fragment::{Fragment, FragmentKind};
-use bmux_layout::geom::Size;
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_layout::{LayoutTree, markup};
+use blib_layout::fragment::{Fragment, FragmentKind};
+use blib_layout::geom::Size;
+use blib_layout::text::MonospaceMeasurer;
+use blib_layout::{LayoutTree, markup};
 
 /// The border boxes of `node`'s fragments on `page` (page coordinates).
-fn boxes_of(page: &Fragment, node: bmux_layout::input::NodeKey) -> Vec<(f32, f32, f32, f32)> {
+fn boxes_of(page: &Fragment, node: blib_layout::input::NodeKey) -> Vec<(f32, f32, f32, f32)> {
     fn walk(
         f: &Fragment,
         x: f32,
         y: f32,
-        node: bmux_layout::input::NodeKey,
+        node: blib_layout::input::NodeKey,
         out: &mut Vec<(f32, f32, f32, f32)>,
     ) {
         if f.node == Some(node) && matches!(f.kind, FragmentKind::Box) {
@@ -31,7 +31,7 @@ fn boxes_of(page: &Fragment, node: bmux_layout::input::NodeKey) -> Vec<(f32, f32
 fn paginate(
     markup_text: &str,
     page: Size,
-) -> (Vec<Arc<Fragment>>, Vec<bmux_layout::input::NodeKey>) {
+) -> (Vec<Arc<Fragment>>, Vec<blib_layout::input::NodeKey>) {
     let (source, nodes) = markup::parse(markup_text);
     let mut layout = LayoutTree::new(&source);
     (layout.paginate(page, &MonospaceMeasurer::ahem()), nodes)

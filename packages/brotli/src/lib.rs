@@ -9,7 +9,7 @@
 //!
 //! ```rust
 //! // The empty stream: a one-byte header with an empty last meta-block.
-//! assert_eq!(switchy_brotli::decompress(&[0x06], 1024).unwrap(), b"");
+//! assert_eq!(blib_brotli::decompress(&[0x06], 1024).unwrap(), b"");
 //! ```
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]

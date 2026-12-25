@@ -6,7 +6,7 @@ edition     = { workspace = true }
 keywords    = ["bcode", "ocr", "tesseract", "ffi"]
 license     = { workspace = true }
 links       = "tesseract"
-name        = "bcode_tesseract_sys"
+name        = "blib_tesseract_sys"
 readme      = { workspace = true }
 repository  = { workspace = true }
 version     = { workspace = true }

@@ -164,7 +164,7 @@ pub fn rasterize_in(
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// Coverage of each row of `data` (`width` bytes) by the area inside `edges`, which are sorted
     /// by their top.
@@ -280,7 +280,7 @@ fn add_span(cover: &mut [f32], diff: &mut [f32], a: f32, b: f32, w: f32) {
 
 #[cfg(test)]
 mod tests {
-    use bmux_cpu_dispatch::testing::assert_tiers_equal;
+    use blib_cpu_dispatch::testing::assert_tiers_equal;
 
     use super::*;
     use crate::path::PathSink;

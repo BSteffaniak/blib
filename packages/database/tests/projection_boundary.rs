@@ -4,7 +4,7 @@
 ))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     query::{FilterableQuery, SortDirection, byte_length, count_all, identifier, max, min},
     schema::{Column, DataType},
@@ -19,13 +19,13 @@ async fn typed_inventory_and_byte_length() {
             .connect("sqlite::memory:")
             .await
             .unwrap();
-        switchy_database::sqlx::sqlite::SqliteSqlxDatabase::new(Arc::new(
-            switchy_async::sync::Mutex::new(pool),
+        blib_database::sqlx::sqlite::SqliteSqlxDatabase::new(Arc::new(
+            blib_async::sync::Mutex::new(pool),
         ))
     };
     #[cfg(not(feature = "sqlite-sqlx"))]
-    let db = switchy_database::rusqlite::RusqliteDatabase::new(vec![Arc::new(
-        switchy_async::sync::Mutex::new(rusqlite::Connection::open_in_memory().unwrap()),
+    let db = blib_database::rusqlite::RusqliteDatabase::new(vec![Arc::new(
+        blib_async::sync::Mutex::new(rusqlite::Connection::open_in_memory().unwrap()),
     )]);
     check(&db).await;
 }
@@ -33,8 +33,8 @@ async fn typed_inventory_and_byte_length() {
 #[cfg(feature = "sqlite-rusqlite")]
 #[tokio::test]
 async fn rusqlite_inventory_and_byte_length() {
-    let db = switchy_database::rusqlite::RusqliteDatabase::new(vec![Arc::new(
-        switchy_async::sync::Mutex::new(rusqlite::Connection::open_in_memory().unwrap()),
+    let db = blib_database::rusqlite::RusqliteDatabase::new(vec![Arc::new(
+        blib_async::sync::Mutex::new(rusqlite::Connection::open_in_memory().unwrap()),
     )]);
     check(&db).await;
 }

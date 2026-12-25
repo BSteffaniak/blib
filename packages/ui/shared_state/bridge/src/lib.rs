@@ -4,8 +4,8 @@
 
 use std::{collections::BTreeMap, time::SystemTime};
 
-use hyperchad_router::RouteRequest;
-use hyperchad_shared_state_models::{
+use blib_ui_router::RouteRequest;
+use blib_ui_shared_state_models::{
     ChannelId, CommandEnvelope, CommandId, IdempotencyKey, ParticipantId, PayloadBlob, Revision,
 };
 

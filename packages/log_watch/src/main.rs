@@ -54,8 +54,8 @@ struct Cli {
     state_file: Option<PathBuf>,
 }
 
-fn default_paths() -> moosicbox_log_runtime::LogRuntimePaths {
-    moosicbox_log_runtime::resolve_paths(&moosicbox_log_runtime::LogRuntimePathsConfig {
+fn default_paths() -> blib_log_runtime::LogRuntimePaths {
+    blib_log_runtime::resolve_paths(&blib_log_runtime::LogRuntimePathsConfig {
         app_name: "moosicbox",
         state_dir_env: "MOOSICBOX_STATE_DIR",
         log_dir_env: "MOOSICBOX_LOG_DIR",
@@ -70,10 +70,10 @@ fn main() -> Result<(), Report> {
         .state_file
         .or_else(|| Some(paths.state_dir.join("log_watch_state.json")));
 
-    moosicbox_log_watch::run_watch(moosicbox_log_watch::WatchRunConfig {
+    blib_log_watch::run_watch(blib_log_watch::WatchRunConfig {
         title: cli.title,
         source: None,
-        input_format: moosicbox_log_watch::WatchInputFormat::PlainText,
+        input_format: blib_log_watch::WatchInputFormat::PlainText,
         log_dir,
         log_file_prefix: cli.log_file_prefix,
         lines: cli.lines,
@@ -125,8 +125,8 @@ impl Report {
     fn write_backtrace(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let Some(backtrace) = self
             .0
-            .downcast_ref::<moosicbox_log_watch::Error>()
-            .map(moosicbox_log_watch::Error::backtrace)
+            .downcast_ref::<blib_log_watch::Error>()
+            .map(blib_log_watch::Error::backtrace)
             .filter(|backtrace| backtrace.status() == BacktraceStatus::Captured)
         else {
             return Ok(());

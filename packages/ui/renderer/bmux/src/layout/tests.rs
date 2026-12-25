@@ -253,7 +253,7 @@ fn spans_retain_hierarchy_and_exact_multiline_hit_regions() {
 #[test]
 fn row_flex_residual_cells_are_conserved() {
     let mut a = Container {
-        flex: Some(hyperchad_transformer::Flex::default()),
+        flex: Some(blib_ui_transformer::Flex::default()),
         ..fixed(0, 1)
     };
     a.width = None;
@@ -573,7 +573,7 @@ fn cumulative_percentage_quantization_conserves_shared_edges() {
 
 #[test]
 fn calculation_reuses_document_unit_expression_semantics() {
-    use hyperchad_transformer::Calculation;
+    use blib_ui_transformer::Calculation;
     let child = Container {
         width: Some(Number::Calc(Calculation::Subtract(
             Box::new(Calculation::Number(Box::new(Number::IntegerPercent(100)))),
@@ -604,7 +604,7 @@ fn column_wrap_and_flex_height_allocate_terminal_rows() {
     assert_eq!(layout.at_path(&[1]).unwrap().bounds.y, 2);
     assert_eq!(layout.at_path(&[2]).unwrap().bounds.x, 2);
     let child = Container {
-        flex: Some(hyperchad_transformer::Flex::default()),
+        flex: Some(blib_ui_transformer::Flex::default()),
         ..Container::default()
     };
     let root = Container {

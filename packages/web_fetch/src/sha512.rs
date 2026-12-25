@@ -1,4 +1,4 @@
-//! SHA-512 and SHA-384 (FIPS 180-4) for Subresource Integrity. `switchy_digest` provides
+//! SHA-512 and SHA-384 (FIPS 180-4) for Subresource Integrity. `blib_digest` provides
 //! SHA-256 only, so the 64-bit family lives here.
 
 const K: [u64; 80] = [
@@ -192,7 +192,7 @@ mod tests {
     use super::{sha384, sha512};
 
     fn hex(bytes: &[u8]) -> String {
-        switchy_digest::hex(bytes)
+        blib_digest::hex(bytes)
     }
 
     #[test]

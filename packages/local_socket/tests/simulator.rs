@@ -7,12 +7,12 @@
 use std::{future::Future, io, path::Path};
 
 use pretty_assertions::assert_eq;
-use switchy_async::{
+use blib_async::{
     io::{AsyncReadExt as _, AsyncWriteExt as _},
     runtime::Builder,
 };
-use switchy_fs::{FileKind, simulator as files};
-use switchy_local_socket::{
+use blib_fs::{FileKind, simulator as files};
+use blib_local_socket::{
     Listener, Name, Stream,
     simulator::{Faults, Personality, set_backlog, set_buffer, set_faults, set_personality},
 };
@@ -44,7 +44,7 @@ fn short_transfers_lose_nothing() {
         let sent: Vec<u8> = (0..=255).cycle().take(5000).collect();
         let expected = sent.clone();
         let mut cut = false;
-        let writing = switchy_async::task::spawn(async move {
+        let writing = blib_async::task::spawn(async move {
             client.write_all(&sent).await.expect("write");
         });
         let mut received = Vec::new();
@@ -114,11 +114,11 @@ fn a_socket_is_an_entry_that_is_no_file() {
 fn its_mode_and_owner_decide_who_connects() {
     run(async {
         let filesystem = files::current_filesystem();
-        files::sync::set_permissions("/run", switchy_fs::Permissions::from_mode(0o777))
+        files::sync::set_permissions("/run", blib_fs::Permissions::from_mode(0o777))
             .expect("open the directory");
         filesystem.set_credentials(1000, 1000);
         let listener = Listener::bind(&name()).expect("bind");
-        files::sync::set_permissions(PATH, switchy_fs::Permissions::from_mode(0o600))
+        files::sync::set_permissions(PATH, blib_fs::Permissions::from_mode(0o600))
             .expect("close the socket");
         filesystem.set_credentials(2000, 2000);
         let error = Stream::connect(&name()).await.expect_err("another user");

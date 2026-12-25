@@ -1,6 +1,6 @@
 #![cfg(all(feature = "turso", feature = "schema"))]
 
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     schema::{Column, DataType},
     turso::TursoDatabase,
@@ -73,7 +73,7 @@ async fn upsert_preserves_exact_names_and_rejects_conflict_fragments() {
     let rows = db
         .upsert_multi(table)
         .values(vec![vec![(key, 7)], vec![(key, 8)]])
-        .unique(vec![Box::new(switchy_database::query::identifier(key))])
+        .unique(vec![Box::new(blib_database::query::identifier(key))])
         .execute(&db)
         .await
         .unwrap();

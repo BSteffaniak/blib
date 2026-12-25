@@ -8,14 +8,14 @@ terminal ownership and host-driven embedding. It is not a browser engine.
 
 Enable `hyperchad` features `app` and `renderer-bmux`; add
 `renderer-bmux-images` for all terminal image protocols. When depending directly
-on `hyperchad_app`, the corresponding features are `bmux` and `bmux-images`.
+on `blib_ui_app`, the corresponding features are `bmux` and `bmux-images`.
 Use full release versions in external manifests; this workspace uses
 `workspace = true` dependencies.
 
 An existing `AppBuilder` with its real `Router` can select:
 
 ```rust,ignore
-// `builder` is the application's configured hyperchad_app::AppBuilder.
+// `builder` is the application's configured blib_ui_app::AppBuilder.
 let app = builder
     .with_initial_route("/")
     .build_default_bmux()?;
@@ -34,7 +34,7 @@ The acceptance lane adds independent tests without changing production policy:
 
 ```sh
 cargo test -p moosicbox_app_native --no-default-features --features bmux --test bmux_actual_app
-cargo test -p hyperchad_renderer_bmux --test native_assets
+cargo test -p blib_ui_bmux --test native_assets
 python3 packages/app/native/tests/test_bmux_pty_acceptance.py
 python3 packages/app/native/tests/bmux_pty_acceptance.py \
   /absolute/path/to/moosicbox-app-native --protocol kitty --artifacts /tmp/bmux-native-kitty
@@ -108,12 +108,12 @@ change the source or explicitly call `retry_resource` to retry.
 ## Standalone and embedded examples
 
 ```sh
-cargo run -p hyperchad_renderer_bmux --example workflows -- dashboard
-cargo run -p hyperchad_renderer_bmux --example workflows -- documents
-cargo run -p hyperchad_renderer_bmux --example workflows -- music
-cargo run -p hyperchad_renderer_bmux --example embedded_host
+cargo run -p blib_ui_bmux --example workflows -- dashboard
+cargo run -p blib_ui_bmux --example workflows -- documents
+cargo run -p blib_ui_bmux --example workflows -- music
+cargo run -p blib_ui_bmux --example embedded_host
 # No terminal graphics dependencies in the presenter:
-cargo run -p hyperchad_renderer_bmux --no-default-features --example workflows -- music
+cargo run -p blib_ui_bmux --no-default-features --example workflows -- music
 ```
 
 The workflow example uses `BmuxRenderer::new(config, request_action, on_resize)`,
@@ -275,9 +275,9 @@ prove arbitrary application expressions are supported.
 ## Validation and limitations
 
 ```sh
-cargo test -p hyperchad_renderer_bmux
-cargo test -p hyperchad_renderer_bmux --no-default-features
-cargo test -p hyperchad_renderer_bmux --test stress -- --nocapture
+cargo test -p blib_ui_bmux
+cargo test -p blib_ui_bmux --no-default-features
+cargo test -p blib_ui_bmux --test stress -- --nocapture
 python3 packages/hyperchad/renderer/bmux/tests/pty_smoke.py /absolute/path/to/workflows --protocol text
 # Repeat with kitty, sixel, iterm2 against a matching explicitly built artifact.
 ```

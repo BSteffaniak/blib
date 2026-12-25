@@ -359,7 +359,7 @@ impl core::str::FromStr for Selector {
     /// # Examples
     ///
     /// ```
-    /// use hyperchad_transformer_models::Selector;
+    /// use blib_ui_transformer_models::Selector;
     ///
     /// assert_eq!(Selector::try_from("self")?, Selector::SelfTarget);
     /// assert_eq!(Selector::try_from("#title")?, Selector::Id("title".to_string()));
@@ -368,7 +368,7 @@ impl core::str::FromStr for Selector {
     ///     Selector::ChildClass("item".to_string())
     /// );
     ///
-    /// # Ok::<(), hyperchad_transformer_models::ParseSelectorError>(())
+    /// # Ok::<(), blib_ui_transformer_models::ParseSelectorError>(())
     /// ```
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         Ok(match value {

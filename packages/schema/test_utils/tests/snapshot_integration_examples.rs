@@ -6,13 +6,13 @@
 #![cfg(all(feature = "snapshots", feature = "raw-sql"))]
 
 use std::sync::Arc;
-use switchy_schema::discovery::embedded::EmbeddedMigration;
-use switchy_schema_test_utils::{
+use blib_schema::discovery::embedded::EmbeddedMigration;
+use blib_schema_test_utils::{
     MigrationSnapshotTest, MigrationTestBuilder, create_empty_in_memory,
 };
 
 /// Simple snapshot test example - demonstrates basic usage
-#[test_log::test(switchy_async::test(real_fs))]
+#[test_log::test(blib_async::test(real_fs))]
 async fn test_simple_snapshot_example() {
     // This example demonstrates the basic usage of MigrationSnapshotTest
     // Note: Uses correct import path and available migration directory
@@ -27,7 +27,7 @@ async fn test_simple_snapshot_example() {
 }
 
 /// Complex integration with MigrationTestBuilder example
-#[test_log::test(switchy_async::test(real_fs))]
+#[test_log::test(blib_async::test(real_fs))]
 async fn test_complex_integration_example() {
     // This example shows how to integrate MigrationTestBuilder with snapshots
     // First create migrations and run complex test, then capture snapshots
@@ -35,7 +35,7 @@ async fn test_complex_integration_example() {
     let db = create_empty_in_memory().await.unwrap();
 
     // Create simple embedded migrations for demonstration
-    let migrations: Vec<Arc<dyn switchy_schema::migration::Migration + '_>> = vec![
+    let migrations: Vec<Arc<dyn blib_schema::migration::Migration + '_>> = vec![
         Arc::new(EmbeddedMigration::new(
             "001_create_users".to_string(),
             Some("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL);".into()),
@@ -73,7 +73,7 @@ async fn test_complex_integration_example() {
 }
 
 /// Comprehensive example with all features
-#[test_log::test(switchy_async::test(real_fs))]
+#[test_log::test(blib_async::test(real_fs))]
 async fn test_comprehensive_snapshot_example() {
     // This example demonstrates all available features of the snapshot system
 

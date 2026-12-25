@@ -34,10 +34,10 @@ The `MoosicBox` Logging package provides:
 ```toml
 [dependencies]
 # With default features (api, free_log, macros)
-moosicbox_logging = { path = "../logging" }
+blib_logging = { path = "../logging" }
 
 # Disable default features and enable specific ones
-moosicbox_logging = {
+blib_logging = {
     path = "../logging",
     default-features = false,
     features = ["free_log"]
@@ -51,7 +51,7 @@ moosicbox_logging = {
 ```rust
 # #[cfg(feature = "free_log")]
 # {
-use moosicbox_logging::{init, InitError};
+use blib_logging::{init, InitError};
 
 fn setup_logging() -> Result<(), InitError> {
     // Initialize with a log file
@@ -63,7 +63,7 @@ fn setup_logging() -> Result<(), InitError> {
     // Or initialize with custom layers
     # #[cfg(feature = "api")]
     # {
-    use moosicbox_logging::free_log_client::DynLayer;
+    use blib_logging::free_log_client::DynLayer;
     let custom_layers: Vec<DynLayer> = vec![/* your layers */];
     let _layer = init(Some("app.log"), Some(custom_layers))?;
     # }
@@ -89,7 +89,7 @@ without any environment variable. Set `TOKIO_CONSOLE` to `0`, `false`, `no` or
 ```rust,ignore
 let mut layers: Vec<DynLayer> = vec![];
 
-if let Some(layer) = moosicbox_logging::console_subscriber_layer() {
+if let Some(layer) = blib_logging::console_subscriber_layer() {
     layers.push(Box::new(layer));
 }
 ```
@@ -127,7 +127,7 @@ the guard until the program exits so the last batch is sent:
 ```rust,ignore
 let mut layers: Vec<DynLayer> = vec![];
 
-let _otel_guard = moosicbox_logging::otel_layers_from_env(env!("CARGO_PKG_NAME"))?
+let _otel_guard = blib_logging::otel_layers_from_env(env!("CARGO_PKG_NAME"))?
     .map(|otel| {
         layers.extend(otel.layers);
         otel.guard
@@ -165,9 +165,9 @@ with `OTEL_LOGS_EXPORTER=none`, since Jaeger doesn't take logs.
 ```rust
 # #[cfg(feature = "macros")]
 # {
-use moosicbox_logging::log;
+use blib_logging::log;
 # #[cfg(feature = "macros")]
-use moosicbox_logging::debug_or_trace;
+use blib_logging::debug_or_trace;
 
 fn example() {
     // Standard log macros (re-exported from `log` crate)
@@ -190,7 +190,7 @@ fn example() {
 
 - All features (`api`, `free_log`, `macros`) are enabled by default
 - Without any features enabled, the package provides no functionality (empty lib)
-- The `free_log` feature requires `moosicbox_config` and `moosicbox_env_utils` dependencies
+- The `free_log` feature requires `moosicbox_config` and `blib_env_utils` dependencies
 - The `api` feature enables API functionality in the underlying `free_log_client`
 - Log files are written to `{config_dir}/logs/{filename}` when a filename is provided
 - Features can be selectively disabled if not needed
@@ -213,8 +213,8 @@ fn example() {
 ```rust,no_run
 # #[cfg(all(feature = "free_log", feature = "api"))]
 # {
-use moosicbox_logging::free_log_client::{DynLayer, FreeLogLayer};
-use moosicbox_logging::InitError;
+use blib_logging::free_log_client::{DynLayer, FreeLogLayer};
+use blib_logging::InitError;
 
 pub fn init(
     filename: Option<&str>,
@@ -252,7 +252,7 @@ Initializes the logging system with optional file output and custom layers.
 ```rust,no_run
 # #[cfg(feature = "macros")]
 # {
-# use moosicbox_logging::debug_or_trace;
+# use blib_logging::debug_or_trace;
 // Conditionally logs at trace level if enabled, otherwise logs at debug level
 debug_or_trace!(
     ("Debug message"),
@@ -278,7 +278,7 @@ Conditionally logs at trace level if enabled, otherwise logs at debug level.
 ### Feature-Specific Dependencies
 
 - `moosicbox_config` (when `free_log` is enabled): Config directory utilities
-- `moosicbox_env_utils` (when `free_log` is enabled): Environment variable helpers
+- `blib_env_utils` (when `free_log` is enabled): Environment variable helpers
 
 ## Package Structure
 

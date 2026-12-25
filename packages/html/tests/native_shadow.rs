@@ -2,12 +2,12 @@
 //! slots laid out in the flat tree, and shadow-scoped styles (`<style>` in the shadow
 //! tree, adopted sheets, `:host`, `:host()`, `:host-context()`, `::slotted()`, `::part()`).
 
-#![cfg(all(feature = "native", any(feature = "bmux_js", feature = "quickjs")))]
+#![cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
 
 use std::collections::BTreeMap;
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{LayoutSnapshot, PagePolicy, Rgba, TextRun, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{LayoutSnapshot, PagePolicy, Rgba, TextRun, Viewport};
 
 const CARD: &str = r#"<!DOCTYPE html>
 <html><head><style>

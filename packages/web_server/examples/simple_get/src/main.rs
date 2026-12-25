@@ -45,23 +45,23 @@
 //! The server responds with a greeting message that includes the request path
 //! and query string, demonstrating basic request information access.
 
-use switchy_web_server::{HttpResponse, Scope};
+use blib_web_server::{HttpResponse, Scope};
 
 fn main() {
-    let rt = switchy::unsync::runtime::Runtime::new();
+    let rt = blib::unsync::runtime::Runtime::new();
 
     let handle = rt.handle();
 
     handle.block_on(async {
         env_logger::init();
 
-        let cors = switchy_web_server::cors::Cors::default()
+        let cors = blib_web_server::cors::Cors::default()
             .allow_any_origin()
             .allow_any_method()
             .allow_any_header()
             .expose_any_header();
 
-        let server = switchy_web_server::WebServerBuilder::new()
+        let server = blib_web_server::WebServerBuilder::new()
             .with_cors(cors)
             .with_scope(Scope::new("").get("/example", |req| {
                 let path = req.path().to_string();

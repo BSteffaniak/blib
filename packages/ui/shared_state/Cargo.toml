@@ -5,7 +5,7 @@ description = "HyperChad shared state runtime and storage"
 edition     = { workspace = true }
 keywords    = ["hyperchad", "realtime", "state", "sync"]
 license     = { workspace = true }
-name        = "hyperchad_shared_state"
+name        = "blib_ui_shared_state"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,27 +17,27 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_shared_state_models    = { workspace = true }
-hyperchad_shared_state_transport = { workspace = true }
+blib_ui_shared_state_models    = { workspace = true }
+blib_ui_shared_state_transport = { workspace = true }
 
 async-trait      = { workspace = true }
 flume            = { workspace = true }
 log              = { workspace = true }
-switchy_database = { workspace = true, features = ["schema"] }
-switchy_schema   = { workspace = true, features = ["code"] }
+blib_database = { workspace = true, features = ["schema"] }
+blib_schema   = { workspace = true, features = ["code"] }
 thiserror        = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
-switchy_async               = { workspace = true, features = ["macros", "tokio"] }
-switchy_database_connection = { workspace = true, features = ["sqlite-sqlx"] }
+blib_async               = { workspace = true, features = ["macros", "tokio"] }
+blib_database_connection = { workspace = true, features = ["sqlite-sqlx"] }
 test-log                    = { workspace = true }
 
 [features]
 default = []
 
 fail-on-warnings = [
-    "hyperchad_shared_state_models/fail-on-warnings",
-    "hyperchad_shared_state_transport/fail-on-warnings",
-    "switchy_database/fail-on-warnings",
-    "switchy_schema/fail-on-warnings",
+    "blib_ui_shared_state_models/fail-on-warnings",
+    "blib_ui_shared_state_transport/fail-on-warnings",
+    "blib_database/fail-on-warnings",
+    "blib_schema/fail-on-warnings",
 ]

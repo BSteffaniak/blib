@@ -21,7 +21,7 @@ use bmux_tui::{
         ImagePlacement,
     },
 };
-use hyperchad_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
+use blib_ui_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
 
 use image::ImageEncoder as _;
 
@@ -260,8 +260,8 @@ impl ImagePreparation {
 /// # Examples
 ///
 /// ```
-/// use hyperchad_renderer_bmux::graphics::{GraphicsLimits, GraphicsStore};
-/// use hyperchad_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
+/// use blib_ui_bmux::graphics::{GraphicsLimits, GraphicsStore};
+/// use blib_ui_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
 ///
 /// let mut graphics = GraphicsStore::new(GraphicsLimits::default());
 /// graphics.create_canvas("plot", 64, 32)?;
@@ -269,7 +269,7 @@ impl ImagePreparation {
 ///     target: "plot".into(),
 ///     canvas_actions: vec![CanvasAction::Line(Pos(0.5, 0.5), Pos(63.5, 31.5))],
 /// })?;
-/// # Ok::<(), hyperchad_renderer_bmux::graphics::GraphicsError>(())
+/// # Ok::<(), blib_ui_bmux::graphics::GraphicsError>(())
 /// ```
 type RoundedBoxKey = (u32, u32, [u8; 4], Option<([u8; 4], u16)>, [u16; 4]);
 
@@ -1715,7 +1715,7 @@ fn blend(dst: &mut [u8], src: [u8; 4]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyperchad_renderer::Color;
+    use blib_ui_renderer::Color;
 
     fn decoded_artwork_store() -> (GraphicsStore, Vec<u8>, Vec<u8>) {
         let rgba = vec![123; 64 * 64 * 4];

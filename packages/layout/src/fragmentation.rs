@@ -35,7 +35,7 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
-use bmux_css::properties::keywords::{BreakBetween, BreakInside};
+use blib_css::properties::keywords::{BreakBetween, BreakInside};
 
 use crate::boxtree::BoxId;
 use crate::fragment::{Child, Fragment, FragmentKind};
@@ -2805,7 +2805,7 @@ impl BreakInfo for crate::boxtree::BoxTree {
             after: reset.break_after,
             inside: reset.break_inside,
             clone: reset.box_decoration_break
-                == bmux_css::properties::keywords::BoxDecorationBreak::Clone,
+                == blib_css::properties::keywords::BoxDecorationBreak::Clone,
             orphans: lines(style.inherited.orphans),
             widows: lines(style.inherited.widows),
             page: reset.page.0.clone(),

@@ -1,15 +1,15 @@
-//! Parallel layout ([`bmux_layout::Parallel`]) lays out exactly what one thread does.
+//! Parallel layout ([`blib_layout::Parallel`]) lays out exactly what one thread does.
 
 use std::fmt::Write as _;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use bmux_layout::fragment::FragmentKind;
-use bmux_layout::geom::{AvailableSpace, Size};
-use bmux_layout::markup;
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_layout::tree::FragmentTree;
-use bmux_layout::{LayoutPool, LayoutTree, Parallel};
+use blib_layout::fragment::FragmentKind;
+use blib_layout::geom::{AvailableSpace, Size};
+use blib_layout::markup;
+use blib_layout::text::MonospaceMeasurer;
+use blib_layout::tree::FragmentTree;
+use blib_layout::{LayoutPool, LayoutTree, Parallel};
 
 /// Runs jobs on scoped threads, counting them.
 struct Pool {
@@ -167,7 +167,7 @@ fn vertical_documents_lay_out_whole_on_one_thread() {
         min_jobs: 1,
     }));
     parallel.set_progressive_stop(Some(50.0));
-    parallel.set_progressive_panes(Some(bmux_layout::tree::ScrollState::default()));
+    parallel.set_progressive_panes(Some(blib_layout::tree::ScrollState::default()));
     let mut whole = LayoutTree::new(&source);
     for width in [400.0, 250.0] {
         let a = parallel.layout(viewport(width), &measurer);
@@ -191,7 +191,7 @@ fn vertical_documents_lay_out_whole_on_one_thread() {
     let (source, nodes) = markup::parse(&mixed);
     let mut stopped = LayoutTree::new(&source);
     stopped.set_progressive_stop(Some(150.0));
-    stopped.set_progressive_panes(Some(bmux_layout::tree::ScrollState::default()));
+    stopped.set_progressive_panes(Some(blib_layout::tree::ScrollState::default()));
     let a = stopped.layout(viewport(400.0), &measurer);
     assert!(stopped.partial(), "the horizontal root stops");
     let b = LayoutTree::new(&source).layout(viewport(400.0), &measurer);

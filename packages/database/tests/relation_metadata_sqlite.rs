@@ -6,7 +6,7 @@
     any(feature = "sqlite-rusqlite", feature = "sqlite-sqlx")
 ))]
 
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     schema::{DataType, GeneratedKind, RelationKind, RelationRef},
 };
@@ -27,7 +27,7 @@ const SETUP: &str = "
 ";
 
 async fn check_routines(db: &dyn Database) {
-    use switchy_database::schema::RoutineKind;
+    use blib_database::schema::RoutineKind;
     let routines = db.list_routines(None).await.unwrap();
     let lower = routines.iter().find(|r| r.name == "lower").unwrap();
     assert!(lower.builtin);
@@ -309,7 +309,7 @@ async fn check_values(db: &dyn Database) {
 /// report its columns), defaults keep their SQL text, and keys are listed
 /// in both directions.
 async fn check_foreign_keys(db: &dyn Database) {
-    use switchy_database::schema::ForeignKeyScope;
+    use blib_database::schema::ForeignKeyScope;
     db.exec_raw("CREATE TABLE albums (id INTEGER PRIMARY KEY, title TEXT DEFAULT 'untitled')")
         .await
         .unwrap();
@@ -418,7 +418,7 @@ async fn check_statistics(db: &dyn Database) {
     )
     .await
     .unwrap();
-    let find = |statistics: &[switchy_database::schema::RelationStatistics], name: &str| {
+    let find = |statistics: &[blib_database::schema::RelationStatistics], name: &str| {
         statistics.iter().find(|t| t.name == name).cloned().unwrap()
     };
     let before = db.list_relation_statistics(None).await.unwrap();
@@ -445,10 +445,10 @@ async fn check_statistics(db: &dyn Database) {
 #[cfg(feature = "sqlite-rusqlite")]
 mod rusqlite_backend {
     use super::*;
-    use switchy_database::rusqlite::RusqliteDatabase;
+    use blib_database::rusqlite::RusqliteDatabase;
 
     fn db() -> RusqliteDatabase {
-        RusqliteDatabase::new(vec![std::sync::Arc::new(switchy_async::sync::Mutex::new(
+        RusqliteDatabase::new(vec![std::sync::Arc::new(blib_async::sync::Mutex::new(
             rusqlite::Connection::open_in_memory().unwrap(),
         ))])
     }
@@ -577,7 +577,7 @@ mod rusqlite_backend {
 mod sqlx_backend {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::sqlx::sqlite::SqliteSqlxDatabase;
+    use blib_database::sqlx::sqlite::SqliteSqlxDatabase;
 
     async fn db() -> SqliteSqlxDatabase {
         use std::sync::atomic::{AtomicU32, Ordering};
@@ -595,7 +595,7 @@ mod sqlx_backend {
             .connect(&format!("sqlite://{}?mode=rwc", path.display()))
             .await
             .unwrap();
-        SqliteSqlxDatabase::new(Arc::new(switchy_async::sync::Mutex::new(pool)))
+        SqliteSqlxDatabase::new(Arc::new(blib_async::sync::Mutex::new(pool)))
     }
 
     #[tokio::test]
@@ -672,7 +672,7 @@ mod sqlx_backend {
 #[cfg(feature = "simulator")]
 mod simulator_backend {
     use super::*;
-    use switchy_database::simulator::SimulationDatabase;
+    use blib_database::simulator::SimulationDatabase;
 
     #[tokio::test]
     async fn relations() {

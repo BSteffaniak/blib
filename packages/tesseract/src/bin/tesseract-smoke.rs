@@ -2,13 +2,13 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use bcode_tesseract_ocr::display_from_current_dir;
-use bcode_tesseract_ocr::{
+use blib_tesseract::display_from_current_dir;
+use blib_tesseract::{
     ImageView, PageSegMode, RuntimeSelection, TesseractEngine, TesseractRuntime,
     available_bundled_versions, embedded_languages,
 };
 
-fn main() -> bcode_tesseract_ocr::Result<()> {
+fn main() -> blib_tesseract::Result<()> {
     let versions = available_bundled_versions();
     println!(
         "available bundled Tesseract versions: {}",
@@ -32,7 +32,7 @@ fn main() -> bcode_tesseract_ocr::Result<()> {
     for version in &versions {
         let runtime = TesseractRuntime::load_version(version)?;
         let engine = runtime.create_engine()?;
-        engine.init(&bcode_tesseract_ocr::InitOptions {
+        engine.init(&blib_tesseract::InitOptions {
             datapath: None,
             language: "eng".to_string(),
             engine_mode: None,
@@ -63,7 +63,7 @@ fn main() -> bcode_tesseract_ocr::Result<()> {
     })?;
     println!("fixture OCR text: {text:?}");
     if !text.to_ascii_uppercase().contains("TEST") {
-        return Err(bcode_tesseract_ocr::Error::UnexpectedText {
+        return Err(blib_tesseract::Error::UnexpectedText {
             expected: "TEST".to_string(),
             actual: text,
         });
@@ -75,9 +75,9 @@ fn main() -> bcode_tesseract_ocr::Result<()> {
 }
 
 /// Exercises structured recognition and Leptonica cleanup (linked builds only).
-fn detailed_smoke(fixture: &FixtureImage) -> bcode_tesseract_ocr::Result<()> {
-    use bcode_tesseract_ocr::leptonica::{self, GrayImage};
-    use bcode_tesseract_ocr::{DetailedOptions, InitOptions};
+fn detailed_smoke(fixture: &FixtureImage) -> blib_tesseract::Result<()> {
+    use blib_tesseract::leptonica::{self, GrayImage};
+    use blib_tesseract::{DetailedOptions, InitOptions};
 
     let gray = GrayImage::new(
         u32::try_from(fixture.width).unwrap_or(0),
@@ -112,7 +112,7 @@ fn detailed_smoke(fixture: &FixtureImage) -> bcode_tesseract_ocr::Result<()> {
     );
     match word {
         Some(word) if word.bbox.width() > 0 && word.confidence > 0.0 => Ok(()),
-        _ => Err(bcode_tesseract_ocr::Error::UnexpectedText {
+        _ => Err(blib_tesseract::Error::UnexpectedText {
             expected: "TEST word with bounds".to_string(),
             actual: page.text,
         }),

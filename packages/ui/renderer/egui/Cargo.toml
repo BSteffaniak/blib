@@ -5,7 +5,7 @@ description = "HyperChad egui renderer package"
 edition     = { workspace = true }
 keywords    = ["desktop", "egui", "gui", "render", "renderer"]
 license     = { workspace = true }
-name        = "hyperchad_renderer_egui"
+name        = "blib_ui_egui"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,18 +17,18 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_actions = { workspace = true, features = ["handler", "logic"] }
-hyperchad_color = { workspace = true, features = ["egui"] }
-hyperchad_renderer = { workspace = true, features = ["canvas"] }
-hyperchad_renderer_native = { workspace = true }
-hyperchad_router = { workspace = true }
-hyperchad_transformer = { workspace = true, features = [
+blib_ui_actions = { workspace = true, features = ["handler", "logic"] }
+blib_ui_color = { workspace = true, features = ["egui"] }
+blib_ui_renderer = { workspace = true, features = ["canvas"] }
+blib_ui_native = { workspace = true }
+blib_ui_router = { workspace = true }
+blib_ui_transformer = { workspace = true, features = [
     "html",
     "layout-offset",
     "logic",
 ] }
-switchy_async = { workspace = true, features = ["time", "tokio"] }
-switchy_http = { workspace = true, features = ["reqwest", "stream"] }
+blib_async = { workspace = true, features = ["time", "tokio"] }
+blib_http = { workspace = true, features = ["reqwest", "stream"] }
 
 async-trait = { workspace = true }
 eframe = { workspace = true, default-features = false, features = [
@@ -58,7 +58,7 @@ rfd = { workspace = true, features = ["wayland", "xdg-portal"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 # Platform plugins' channel (com.hyperchad.platform.HyperChadPlugins).
-hyperchad_platform = { workspace = true, optional = true }
+blib_ui_platform = { workspace = true, optional = true }
 jni                = { workspace = true, optional = true }
 winit = { workspace = true, optional = true, features = ["android-game-activity"] }
 
@@ -69,15 +69,15 @@ default = ["bundled-fonts", "wayland", "wgpu", "x11"]
 bundled-fonts = []
 
 fail-on-warnings = [
-    "hyperchad_platform?/fail-on-warnings",
-    "hyperchad_actions/fail-on-warnings",
-    "hyperchad_color/fail-on-warnings",
-    "hyperchad_renderer/fail-on-warnings",
-    "hyperchad_renderer_native/fail-on-warnings",
-    "hyperchad_router/fail-on-warnings",
-    "hyperchad_transformer/fail-on-warnings",
-    "switchy_async/fail-on-warnings",
-    "switchy_http/fail-on-warnings",
+    "blib_ui_platform?/fail-on-warnings",
+    "blib_ui_actions/fail-on-warnings",
+    "blib_ui_color/fail-on-warnings",
+    "blib_ui_renderer/fail-on-warnings",
+    "blib_ui_native/fail-on-warnings",
+    "blib_ui_router/fail-on-warnings",
+    "blib_ui_transformer/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_http/fail-on-warnings",
 ]
 
 # Without `wgpu`, eframe's always-compiled Glow (OpenGL) renderer is used.
@@ -90,7 +90,7 @@ x11     = ["eframe/x11"]
 # input): the app's `android_main` hands its `AndroidApp` to `android::set_app`
 # before running, and its APK depends on `androidx.games:games-activity:4.4.0`.
 android = [
-    "dep:hyperchad_platform",
+    "dep:blib_ui_platform",
     "dep:jni",
     "dep:winit",
     "eframe/android-game-activity",
@@ -98,22 +98,22 @@ android = [
 
 profiling = [
     "dep:profiling",
-    "hyperchad_renderer_native/profiling",
-    "hyperchad_transformer/profiling",
+    "blib_ui_native/profiling",
+    "blib_ui_transformer/profiling",
 ]
 profiling-puffin = [
-    "hyperchad_renderer/profiling-puffin",
-    "hyperchad_transformer/profiling-puffin",
+    "blib_ui_renderer/profiling-puffin",
+    "blib_ui_transformer/profiling-puffin",
     "profiling",
 ]
 profiling-tracing = [
-    "hyperchad_renderer/profiling-tracing",
-    "hyperchad_transformer/profiling-tracing",
+    "blib_ui_renderer/profiling-tracing",
+    "blib_ui_transformer/profiling-tracing",
     "profiling",
 ]
 profiling-tracy = [
-    "hyperchad_renderer/profiling-tracy",
-    "hyperchad_transformer/profiling-tracy",
+    "blib_ui_renderer/profiling-tracy",
+    "blib_ui_transformer/profiling-tracy",
     "profiling",
 ]
 

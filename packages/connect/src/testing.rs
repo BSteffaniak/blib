@@ -6,7 +6,7 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::task::{Context, Poll, Waker};
 
-use switchy_async::io::{AsyncRead, AsyncWrite, ReadBuf};
+use blib_async::io::{AsyncRead, AsyncWrite, ReadBuf};
 
 /// How many bytes one direction of a [`pipe_pair`] buffers before writes
 /// wait for the reader.

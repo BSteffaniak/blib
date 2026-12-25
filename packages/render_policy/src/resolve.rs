@@ -3,7 +3,7 @@
 use crate::{
     AdapterInfo, AdapterRequest, Backend, GpuClass, NoAdapter, Power, Setting, Settings, choose,
 };
-use bmux_cpu_dispatch::{Limit, Tier, Tiers};
+use blib_cpu_dispatch::{Limit, Tier, Tiers};
 use std::fmt;
 
 /// Something in BMUX that renders.
@@ -93,7 +93,7 @@ impl Consumer {
             },
             Self::Html => Support {
                 gpu: GpuPath::None("html is laid out and painted on the CPU only"),
-                // bmux_html's own default, fixed so that simulated runs do not depend on the
+                // blib_html's own default, fixed so that simulated runs do not depend on the
                 // machine (`native/pool.rs`).
                 threads: CpuPath::Fixed(4),
                 no_simd: Some("html has no SIMD kernels of its own"),
@@ -182,7 +182,7 @@ pub fn resolve(consumer: Consumer, settings: &Settings, machine: &Machine) -> Re
     resolve_supported(consumer, consumer.support(), settings, machine)
 }
 
-/// The adapter to ask `bmux_gpu` for on behalf of `consumer`; `None` when it should not touch
+/// The adapter to ask `blib_gpu` for on behalf of `consumer`; `None` when it should not touch
 /// the GPU at all. A renderer asks through this, so it does what [`resolve`] says.
 #[must_use]
 pub fn gpu_request(consumer: Consumer, settings: &Settings) -> Option<AdapterRequest> {

@@ -25,10 +25,10 @@
 //! ```rust
 //! # #[cfg(all(feature = "sync", any(feature = "simulator", feature = "std")))]
 //! # {
-//! use switchy_fs::sync::{OpenOptions, read_to_string, create_dir_all};
+//! use blib_fs::sync::{OpenOptions, read_to_string, create_dir_all};
 //! # #[cfg(feature = "simulator")]
 //! # {
-//! # use switchy_fs::simulator::reset_fs;
+//! # use blib_fs::simulator::reset_fs;
 //! # reset_fs();
 //! # create_dir_all("/tmp").unwrap();
 //!
@@ -55,7 +55,7 @@
 //! ```rust
 //! # #[cfg(any(feature = "simulator", feature = "std"))]
 //! # {
-//! use switchy_fs::tempdir;
+//! use blib_fs::tempdir;
 //!
 //! // Create a temporary directory that will be cleaned up when dropped
 //! let temp_dir = tempdir().unwrap();
@@ -122,9 +122,9 @@ pub trait GenericSyncFile:
 pub trait GenericAsyncFile:
     Send
     + Sync
-    + switchy_async::io::AsyncRead
-    + switchy_async::io::AsyncWrite
-    + switchy_async::io::AsyncSeek
+    + blib_async::io::AsyncRead
+    + blib_async::io::AsyncWrite
+    + blib_async::io::AsyncSeek
 {
 }
 
@@ -553,7 +553,7 @@ pub fn seed_from_real_fs_same_path<P: AsRef<std::path::Path>>(path: P) -> std::i
 ///
 /// ```ignore
 /// // Seeds tests/fixtures and tests/scripts into the simulator
-/// switchy_fs::seed_relative_to(
+/// blib_fs::seed_relative_to(
 ///     env!("CARGO_MANIFEST_DIR"),
 ///     ["tests/fixtures", "tests/scripts"],
 /// )?;

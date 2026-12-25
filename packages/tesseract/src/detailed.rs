@@ -245,7 +245,7 @@ mod linked {
 mod linked {
     use super::{BoundingBox, DetailedOptions, DetailedPage, RecognizedLine, RecognizedWord};
     use crate::{Error, ImageView, Result};
-    use bcode_tesseract_sys as sys;
+    use blib_tesseract_sys as sys;
     use std::ffi::{CStr, CString, c_int, c_void};
     use std::ptr;
 

@@ -14,8 +14,8 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! # use hyperchad_app::AppBuilder;
-//! # use hyperchad_router::Router;
+//! # use blib_ui_app::AppBuilder;
+//! # use blib_ui_router::Router;
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! let router = Router::new();
 //! let app = AppBuilder::new()
@@ -35,21 +35,21 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use clap::{Parser, Subcommand};
-use hyperchad_renderer::{Color, RenderRunner, Renderer, ResponseNavigation, ToRenderRunner};
-use hyperchad_router::{DEFAULT_CLIENT_INFO, Navigation, RoutePath, Router};
-use switchy::unsync::{futures::channel::oneshot, runtime::Handle};
-use switchy_env::var_parse_or;
+use blib_ui_renderer::{Color, RenderRunner, Renderer, ResponseNavigation, ToRenderRunner};
+use blib_ui_router::{DEFAULT_CLIENT_INFO, Navigation, RoutePath, Router};
+use blib::unsync::{futures::channel::oneshot, runtime::Handle};
+use blib_env::var_parse_or;
 
 #[cfg(all(
     feature = "logic",
     feature = "shared-state-bridge",
     feature = "actions"
 ))]
-use hyperchad_shared_state_bridge::SharedStateRouteResolver;
+use blib_ui_shared_state_bridge::SharedStateRouteResolver;
 #[cfg(all(feature = "logic", feature = "shared-state-bridge"))]
-use hyperchad_shared_state_bridge::{BridgeError, RouteCommandInput, SharedStateRouteContext};
+use blib_ui_shared_state_bridge::{BridgeError, RouteCommandInput, SharedStateRouteContext};
 #[cfg(all(feature = "logic", feature = "shared-state-bridge"))]
-use hyperchad_shared_state_models::CommandEnvelope;
+use blib_ui_shared_state_models::CommandEnvelope;
 
 /// Renderer implementations and type aliases for different backends.
 pub mod renderer;
@@ -74,10 +74,10 @@ pub enum Error {
     OtherSend(#[from] Box<dyn std::error::Error + Send>),
     /// Async runtime error.
     #[error(transparent)]
-    Async(#[from] switchy::unsync::Error),
+    Async(#[from] blib::unsync::Error),
     /// Task join error when waiting for async task completion.
     #[error(transparent)]
-    Join(#[from] switchy::unsync::task::JoinError),
+    Join(#[from] blib::unsync::task::JoinError),
 }
 
 /// Errors that can occur when building an [`App`].
@@ -155,7 +155,7 @@ pub trait Cleaner {
 /// The handler receives an action name and optional value, returning whether the action was handled.
 type ActionHandler = Box<
     dyn Fn(
-            (&str, Option<&hyperchad_actions::logic::Value>),
+            (&str, Option<&blib_ui_actions::logic::Value>),
         ) -> Result<bool, Box<dyn std::error::Error>>
         + Send
         + Sync,
@@ -165,7 +165,7 @@ type ActionHandler = Box<
 /// Type alias for resolving shared state context from actions.
 type SharedStateContextResolver = Box<
     dyn Fn(
-            (&str, Option<&hyperchad_actions::logic::Value>),
+            (&str, Option<&blib_ui_actions::logic::Value>),
         ) -> Result<SharedStateRouteContext, BridgeError>
         + Send
         + Sync,
@@ -174,7 +174,7 @@ type SharedStateContextResolver = Box<
 #[cfg(all(feature = "logic", feature = "shared-state-bridge"))]
 /// Type alias for resolving shared state command input from actions.
 type SharedStateCommandInputResolver = Box<
-    dyn Fn((&str, Option<&hyperchad_actions::logic::Value>)) -> Option<RouteCommandInput>
+    dyn Fn((&str, Option<&blib_ui_actions::logic::Value>)) -> Option<RouteCommandInput>
         + Send
         + Sync,
 >;
@@ -210,7 +210,7 @@ pub struct AppBuilder {
     viewport: Option<String>,
     width: Option<f32>,
     height: Option<f32>,
-    runtime_handle: Option<switchy::unsync::runtime::Handle>,
+    runtime_handle: Option<blib::unsync::runtime::Handle>,
     #[cfg(feature = "logic")]
     action_handlers: Vec<Arc<ActionHandler>>,
     #[cfg(all(
@@ -227,18 +227,18 @@ pub struct AppBuilder {
     actix_on_bound: Option<Arc<dyn Fn(std::net::SocketAddr) + Send + Sync>>,
     resize_listeners: Vec<Arc<ResizeListener>>,
     #[cfg(feature = "assets")]
-    static_asset_routes: Vec<hyperchad_renderer::assets::StaticAssetRoute>,
+    static_asset_routes: Vec<blib_ui_renderer::assets::StaticAssetRoute>,
     #[cfg(feature = "assets")]
-    asset_not_found_behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+    asset_not_found_behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     #[cfg(feature = "html")]
     css_urls: Vec<String>,
     #[cfg(feature = "html")]
     css_paths: Vec<String>,
     #[cfg(feature = "html")]
     inline_css: Vec<String>,
-    element_defaults: hyperchad_renderer::ElementDefaults,
+    element_defaults: blib_ui_renderer::ElementDefaults,
     responsive_triggers:
-        std::collections::BTreeMap<String, hyperchad_renderer::transformer::ResponsiveTrigger>,
+        std::collections::BTreeMap<String, blib_ui_renderer::transformer::ResponsiveTrigger>,
     ui_state: std::collections::BTreeMap<String, String>,
 }
 
@@ -302,7 +302,7 @@ impl AppBuilder {
             width: None,
             height: None,
             runtime_handle: None,
-            element_defaults: hyperchad_renderer::ElementDefaults::new(),
+            element_defaults: blib_ui_renderer::ElementDefaults::new(),
             responsive_triggers: std::collections::BTreeMap::new(),
             ui_state: std::collections::BTreeMap::new(),
             #[cfg(feature = "logic")]
@@ -323,7 +323,7 @@ impl AppBuilder {
             #[cfg(feature = "assets")]
             static_asset_routes: vec![],
             #[cfg(feature = "assets")]
-            asset_not_found_behavior: hyperchad_renderer::assets::AssetNotFoundBehavior::NotFound,
+            asset_not_found_behavior: blib_ui_renderer::assets::AssetNotFoundBehavior::NotFound,
             #[cfg(feature = "html")]
             css_urls: vec![],
             #[cfg(feature = "html")]
@@ -480,9 +480,9 @@ impl AppBuilder {
     ///
     /// Without any, each renderer keeps its target's native look: a browser's
     /// blue underlined links, egui's list bullets. See
-    /// [`hyperchad_renderer::ElementDefaults`].
+    /// [`blib_ui_renderer::ElementDefaults`].
     #[must_use]
-    pub fn with_element_defaults(mut self, defaults: hyperchad_renderer::ElementDefaults) -> Self {
+    pub fn with_element_defaults(mut self, defaults: blib_ui_renderer::ElementDefaults) -> Self {
         self.element_defaults = defaults;
         self
     }
@@ -504,7 +504,7 @@ impl AppBuilder {
     pub fn with_responsive_trigger(
         mut self,
         name: impl Into<String>,
-        trigger: hyperchad_renderer::transformer::ResponsiveTrigger,
+        trigger: blib_ui_renderer::transformer::ResponsiveTrigger,
     ) -> Self {
         self.responsive_triggers.insert(name.into(), trigger);
         self
@@ -531,7 +531,7 @@ impl AppBuilder {
     #[must_use]
     pub fn with_action_handler<E: std::error::Error + 'static>(
         mut self,
-        func: impl Fn(&str, Option<&hyperchad_actions::logic::Value>) -> Result<bool, E>
+        func: impl Fn(&str, Option<&blib_ui_actions::logic::Value>) -> Result<bool, E>
         + Send
         + Sync
         + 'static,
@@ -553,14 +553,14 @@ impl AppBuilder {
         command_tx: flume::Sender<CommandEnvelope>,
         context_resolver: impl Fn(
             &str,
-            Option<&hyperchad_actions::logic::Value>,
+            Option<&blib_ui_actions::logic::Value>,
         ) -> Result<SharedStateRouteContext, BridgeError>
         + Send
         + Sync
         + 'static,
         command_input_resolver: impl Fn(
             &str,
-            Option<&hyperchad_actions::logic::Value>,
+            Option<&blib_ui_actions::logic::Value>,
         ) -> Option<RouteCommandInput>
         + Send
         + Sync
@@ -587,7 +587,7 @@ impl AppBuilder {
                     ))) as Box<dyn std::error::Error>
                 })?;
 
-                let command = hyperchad_shared_state_bridge::command_from_route(
+                let command = blib_ui_shared_state_bridge::command_from_route(
                     context,
                     command_input,
                 )
@@ -625,7 +625,7 @@ impl AppBuilder {
         route_resolver: Arc<dyn SharedStateRouteResolver>,
         command_input_resolver: impl Fn(
             &str,
-            Option<&hyperchad_actions::logic::Value>,
+            Option<&blib_ui_actions::logic::Value>,
         ) -> Option<RouteCommandInput>
         + Send
         + Sync
@@ -675,9 +675,9 @@ impl AppBuilder {
     fn listen_actions(
         &self,
         action_handlers: Vec<Arc<ActionHandler>>,
-    ) -> flume::Sender<(String, Option<hyperchad_actions::logic::Value>)> {
+    ) -> flume::Sender<(String, Option<blib_ui_actions::logic::Value>)> {
         let (action_tx, action_rx) =
-            flume::unbounded::<(String, Option<hyperchad_actions::logic::Value>)>();
+            flume::unbounded::<(String, Option<blib_ui_actions::logic::Value>)>();
 
         self.runtime_handle().spawn(async move {
             while let Ok((action, value)) = action_rx.recv_async().await {
@@ -687,7 +687,7 @@ impl AppBuilder {
                 );
                 for handler in &action_handlers {
                     if let Err(e) = handler((action.as_str(), value.as_ref())) {
-                        moosicbox_assert::die_or_error!(
+                        blib_assert::die_or_error!(
                             "Action handler error action={action}: {e:?}"
                         );
                     }
@@ -716,7 +716,7 @@ impl AppBuilder {
                 );
                 for listener in &resize_listeners {
                     if let Err(e) = listener(width, height) {
-                        moosicbox_assert::die_or_error!(
+                        blib_assert::die_or_error!(
                             "Action listener error width={width} height={height}: {e:?}"
                         );
                     }
@@ -729,10 +729,10 @@ impl AppBuilder {
 
     /// Returns the runtime handle, either from the builder or the current runtime.
     #[must_use]
-    fn runtime_handle(&self) -> switchy::unsync::runtime::Handle {
+    fn runtime_handle(&self) -> blib::unsync::runtime::Handle {
         self.runtime_handle
             .clone()
-            .unwrap_or_else(switchy::unsync::runtime::Handle::current)
+            .unwrap_or_else(blib::unsync::runtime::Handle::current)
     }
 
     /// Adds a static asset route for serving files (builder pattern).
@@ -740,7 +740,7 @@ impl AppBuilder {
     #[must_use]
     pub fn with_static_asset_route(
         mut self,
-        path: impl Into<hyperchad_renderer::assets::StaticAssetRoute>,
+        path: impl Into<blib_ui_renderer::assets::StaticAssetRoute>,
     ) -> Self {
         self.static_asset_routes.push(path.into());
         self
@@ -750,7 +750,7 @@ impl AppBuilder {
     #[cfg(feature = "assets")]
     pub fn static_asset_route(
         &mut self,
-        path: impl Into<hyperchad_renderer::assets::StaticAssetRoute>,
+        path: impl Into<blib_ui_renderer::assets::StaticAssetRoute>,
     ) -> &mut Self {
         self.static_asset_routes.push(path.into());
         self
@@ -764,7 +764,7 @@ impl AppBuilder {
     /// * If the asset path is an invalid path type (not a file or directory)
     #[cfg(feature = "assets")]
     pub fn with_static_asset_route_result<
-        Path: TryInto<hyperchad_renderer::assets::StaticAssetRoute>,
+        Path: TryInto<blib_ui_renderer::assets::StaticAssetRoute>,
     >(
         mut self,
         path: Path,
@@ -781,7 +781,7 @@ impl AppBuilder {
     /// * If the asset path is an invalid path type (not a file or directory)
     #[cfg(feature = "assets")]
     pub fn static_asset_route_result<
-        Path: TryInto<hyperchad_renderer::assets::StaticAssetRoute>,
+        Path: TryInto<blib_ui_renderer::assets::StaticAssetRoute>,
     >(
         &mut self,
         path: Path,
@@ -795,7 +795,7 @@ impl AppBuilder {
     #[must_use]
     pub const fn with_asset_not_found_behavior(
         mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) -> Self {
         self.asset_not_found_behavior = behavior;
         self
@@ -805,7 +805,7 @@ impl AppBuilder {
     #[cfg(feature = "assets")]
     pub const fn asset_not_found_behavior(
         &mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) -> &mut Self {
         self.asset_not_found_behavior = behavior;
         self
@@ -927,9 +927,9 @@ pub struct App<R: Renderer + ToRenderRunner + Generator + Cleaner + Clone + 'sta
     pub renderer: R,
     /// The router managing navigation and routes.
     pub router: Router,
-    runtime: Option<switchy::unsync::runtime::Runtime>,
+    runtime: Option<blib::unsync::runtime::Runtime>,
     /// Optional handle to the async runtime.
-    pub runtime_handle: Option<switchy::unsync::runtime::Handle>,
+    pub runtime_handle: Option<blib::unsync::runtime::Handle>,
     x: Option<i32>,
     y: Option<i32>,
     background: Option<Color>,
@@ -943,7 +943,7 @@ pub struct App<R: Renderer + ToRenderRunner + Generator + Cleaner + Clone + 'sta
 
 async fn apply_native_response_metadata(
     router: &Router,
-    response: &hyperchad_renderer::ResponseMetadata,
+    response: &blib_ui_renderer::ResponseMetadata,
 ) -> Result<bool, Error> {
     if !response.cookies.is_empty() {
         return Err(Error::OtherSend(Box::new(std::io::Error::new(
@@ -956,7 +956,7 @@ async fn apply_native_response_metadata(
             router
                 .navigate_send((
                     location.as_str(),
-                    hyperchad_router::RequestInfo {
+                    blib_ui_router::RequestInfo {
                         client: DEFAULT_CLIENT_INFO.clone(),
                     },
                 ))
@@ -976,7 +976,7 @@ async fn apply_native_response_metadata(
 async fn apply_native_view_response<R: Renderer>(
     renderer: &R,
     router: &Router,
-    view: hyperchad_renderer::View,
+    view: blib_ui_renderer::View,
 ) -> Result<(), Error> {
     if apply_native_response_metadata(router, &view.response).await? {
         Ok(())
@@ -1054,7 +1054,7 @@ impl<R: Renderer + ToRenderRunner + Generator + Cleaner + Clone + 'static> App<R
         } else {
             let threads = var_parse_or("MAX_THREADS", 64usize);
             log::debug!("Running with {threads} max blocking threads");
-            let runtime = switchy::unsync::runtime::Builder::new()
+            let runtime = blib::unsync::runtime::Builder::new()
                 .max_blocking_threads(u16::try_from(threads).unwrap())
                 .build()?;
             let handle = runtime.handle();
@@ -1188,19 +1188,19 @@ impl<R: Renderer + ToRenderRunner + Generator + Cleaner + Clone + 'static> App<R
                     log::debug!("app_native_lib::start: router received content");
                     match content {
                         // One page failing to render mustn't stop navigation
-                        hyperchad_renderer::Content::View(boxed_view) => {
+                        blib_ui_renderer::Content::View(boxed_view) => {
                             if let Err(e) =
                                 apply_native_view_response(&renderer, &router, *boxed_view).await
                             {
                                 log::error!("app_native_lib::start: failed to render view: {e:?}");
                             }
                         }
-                        hyperchad_renderer::Content::Raw { .. } => {
-                            moosicbox_assert::die_or_warn!("Received invalid content type");
+                        blib_ui_renderer::Content::Raw { .. } => {
+                            blib_assert::die_or_warn!("Received invalid content type");
                         }
                         #[cfg(feature = "json")]
-                        hyperchad_renderer::Content::Json(..) => {
-                            moosicbox_assert::die_or_warn!("Received invalid content type");
+                        blib_ui_renderer::Content::Json(..) => {
+                            blib_assert::die_or_warn!("Received invalid content type");
                         }
                     }
                 }
@@ -1233,8 +1233,8 @@ impl<R: Renderer + ToRenderRunner + Generator + Cleaner + Clone + 'static> App<R
 mod tests {
     use super::*;
     use crate::renderer::stub::{StubRenderer, StubRunner};
-    use hyperchad_renderer::transformer::{Number, ResponsiveTrigger};
-    use hyperchad_router::Router;
+    use blib_ui_renderer::transformer::{Number, ResponsiveTrigger};
+    use blib_ui_router::Router;
     use pretty_assertions::assert_eq;
 
     #[cfg(all(
@@ -1245,7 +1245,7 @@ mod tests {
         feature = "actions",
         feature = "shared-state-bridge"
     ))]
-    use hyperchad_shared_state_bridge::{
+    use blib_ui_shared_state_bridge::{
         BridgeError, RouteCommandInput, SharedStateRouteResolver, resolve_route_context,
     };
     #[cfg(all(
@@ -1256,7 +1256,7 @@ mod tests {
         feature = "actions",
         feature = "shared-state-bridge"
     ))]
-    use hyperchad_shared_state_models::ChannelId;
+    use blib_ui_shared_state_models::ChannelId;
     #[cfg(all(
         feature = "html",
         feature = "actix",
@@ -1265,7 +1265,7 @@ mod tests {
         feature = "actions",
         feature = "shared-state-bridge"
     ))]
-    use hyperchad_shared_state_models::{
+    use blib_ui_shared_state_models::{
         CommandId, IdempotencyKey, ParticipantId, PayloadBlob, Revision,
     };
     #[cfg(all(
@@ -1300,14 +1300,14 @@ mod tests {
     impl SharedStateRouteResolver for TestRouteResolver {
         fn resolve_channel_id(
             &self,
-            _request: &hyperchad_router::RouteRequest,
+            _request: &blib_ui_router::RouteRequest,
         ) -> Result<ChannelId, BridgeError> {
             Ok(ChannelId::new("channel-1"))
         }
 
         fn resolve_participant_id(
             &self,
-            _request: &hyperchad_router::RouteRequest,
+            _request: &blib_ui_router::RouteRequest,
         ) -> Result<ParticipantId, BridgeError> {
             Ok(ParticipantId::new("participant-1"))
         }
@@ -1780,7 +1780,7 @@ mod tests {
     #[test_log::test]
     fn test_app_builder_with_runtime_handle() {
         let router = Router::new();
-        let runtime = switchy::unsync::runtime::Builder::new()
+        let runtime = blib::unsync::runtime::Builder::new()
             .max_blocking_threads(1)
             .build()
             .expect("Failed to build runtime");
@@ -1830,7 +1830,7 @@ mod tests {
         let payload =
             PayloadBlob::from_serializable(&11_u32).expect("shared-state payload should serialize");
         let (command_tx, _command_rx) = flume::unbounded();
-        let runtime = switchy::unsync::runtime::Builder::new()
+        let runtime = blib::unsync::runtime::Builder::new()
             .max_blocking_threads(1)
             .build()
             .expect("test runtime should initialize");
@@ -1871,9 +1871,9 @@ mod tests {
         assert_eq!(route_command_input.command_name, "SET_COUNTER");
         assert_eq!(route_command_input.expected_revision, Revision::new(8));
 
-        let route_request = hyperchad_router::RouteRequest::from_path(
+        let route_request = blib_ui_router::RouteRequest::from_path(
             "/channel-1",
-            hyperchad_router::RequestInfo::default(),
+            blib_ui_router::RequestInfo::default(),
         );
         let route_context =
             resolve_route_context(shared_state_bridge.route_resolver.as_ref(), &route_request)
@@ -1885,22 +1885,22 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn native_default_response_has_no_navigation_effect() {
         assert!(
             !apply_native_response_metadata(
                 &Router::new(),
-                &hyperchad_renderer::ResponseMetadata::default(),
+                &blib_ui_renderer::ResponseMetadata::default(),
             )
             .await
             .expect("default metadata requires no host effects")
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn native_cookie_response_is_rejected_before_redirect() {
-        let response = hyperchad_renderer::ResponseMetadata {
-            cookies: vec![hyperchad_renderer::ResponseCookie::secure(
+        let response = blib_ui_renderer::ResponseMetadata {
+            cookies: vec![blib_ui_renderer::ResponseCookie::secure(
                 "session", "value",
             )],
             navigation: Some(ResponseNavigation::Internal("/not-dispatched".to_owned())),
@@ -1911,7 +1911,7 @@ mod tests {
         assert!(error.to_string().contains("cookie store"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_stub_renderer_init() {
         let mut renderer = StubRenderer;
         let result = renderer
@@ -1920,7 +1920,7 @@ mod tests {
         assert!(result.is_ok());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_stub_renderer_init_with_all_options() {
         let mut renderer = StubRenderer;
         // This is a no-op, but we verify it doesn't panic

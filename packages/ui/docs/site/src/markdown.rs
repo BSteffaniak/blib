@@ -1,8 +1,8 @@
 //! Renderer-agnostic markdown presentation for documentation pages.
 
-use hyperchad::color::Color;
-use hyperchad::transformer::{Container, Element, HeaderSize, Number, TextDecoration};
-use hyperchad::transformer_models::{
+use blib_ui::color::Color;
+use blib_ui::transformer::{Container, Element, HeaderSize, Number, TextDecoration};
+use blib_ui::transformer_models::{
     FontWeight, LayoutDirection, LayoutOverflow, TextDecorationLine, TextDecorationStyle,
     WhiteSpace,
 };

@@ -2,7 +2,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-//! Test utilities for `switchy_schema` migration testing
+//! Test utilities for `blib_schema` migration testing
 //!
 //! This crate provides comprehensive testing infrastructure for verifying migration
 //! correctness and behavior. It supports testing migrations with fresh databases,
@@ -19,7 +19,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "sqlite")]
 //! # {
-//! use switchy_schema_test_utils::{MigrationTestBuilder, create_empty_in_memory};
+//! use blib_schema_test_utils::{MigrationTestBuilder, create_empty_in_memory};
 //! use std::sync::Arc;
 //!
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -42,9 +42,9 @@
 //! # {
 //! # #[cfg(feature = "sqlite")]
 //! # {
-//! use switchy_schema_test_utils::MigrationTestBuilder;
+//! use blib_schema_test_utils::MigrationTestBuilder;
 //!
-//! # async fn example(db: &dyn switchy_database::Database, migrations: Vec<std::sync::Arc<dyn switchy_schema::migration::Migration<'static> + 'static>>) -> Result<(), Box<dyn std::error::Error>> {
+//! # async fn example(db: &dyn blib_database::Database, migrations: Vec<std::sync::Arc<dyn blib_schema::migration::Migration<'static> + 'static>>) -> Result<(), Box<dyn std::error::Error>> {
 //! // Test a data migration scenario
 //! MigrationTestBuilder::new(migrations)
 //!     .with_data_before(
@@ -74,9 +74,9 @@
 //! # {
 //! # #[cfg(feature = "sqlite")]
 //! # {
-//! use switchy_schema_test_utils::MigrationTestBuilder;
+//! use blib_schema_test_utils::MigrationTestBuilder;
 //!
-//! # async fn example(db: &dyn switchy_database::Database, migrations: Vec<std::sync::Arc<dyn switchy_schema::migration::Migration<'static> + 'static>>) -> Result<(), Box<dyn std::error::Error>> {
+//! # async fn example(db: &dyn blib_database::Database, migrations: Vec<std::sync::Arc<dyn blib_schema::migration::Migration<'static> + 'static>>) -> Result<(), Box<dyn std::error::Error>> {
 //! MigrationTestBuilder::new(migrations)
 //!     .with_data_after(
 //!         "001_create_users",
@@ -101,16 +101,16 @@
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use async_trait::async_trait;
-use switchy_database::{Database, DatabaseError};
-use switchy_schema::{
+use blib_database::{Database, DatabaseError};
+use blib_schema::{
     MigrationError,
     migration::{Migration, MigrationSource},
     runner::{MigrationRunner, RollbackStrategy},
 };
 
 /// Re-export core types for convenience
-pub use switchy_database;
-pub use switchy_schema;
+pub use blib_database;
+pub use blib_schema;
 
 /// Re-export the migration test builder for convenience
 #[cfg(feature = "sqlite")]
@@ -134,7 +134,7 @@ pub mod integration_tests;
 #[cfg(feature = "snapshots")]
 pub mod snapshots;
 
-/// Test error type that wraps existing errors from `switchy_schema` and `switchy_database`
+/// Test error type that wraps existing errors from `blib_schema` and `blib_database`
 #[derive(Debug, thiserror::Error)]
 pub enum TestError {
     /// Migration error
@@ -146,7 +146,7 @@ pub enum TestError {
     /// Database connection initialization error
     #[cfg(feature = "sqlite")]
     #[error(transparent)]
-    DatabaseInit(#[from] switchy_database_connection::InitSqliteSqlxDatabaseError),
+    DatabaseInit(#[from] blib_database_connection::InitSqliteSqlxDatabaseError),
 }
 
 // Re-export snapshot types when feature is enabled
@@ -162,9 +162,9 @@ pub use snapshots::{
 /// * If the `SQLite` database initialization fails
 #[cfg(feature = "sqlite")]
 pub async fn create_empty_in_memory()
--> Result<Box<dyn Database>, switchy_database_connection::InitSqliteSqlxDatabaseError> {
+-> Result<Box<dyn Database>, blib_database_connection::InitSqliteSqlxDatabaseError> {
     // Create in-memory SQLite database using sqlx
-    switchy_database_connection::init_sqlite_sqlx(None).await
+    blib_database_connection::init_sqlite_sqlx(None).await
 }
 
 /// Internal helper struct that wraps a Vec of migrations into a `MigrationSource`
@@ -181,7 +181,7 @@ impl<'a> VecMigrationSource<'a> {
 
 #[async_trait]
 impl<'a> MigrationSource<'a> for VecMigrationSource<'a> {
-    async fn migrations(&self) -> switchy_schema::Result<Vec<Arc<dyn Migration<'a> + 'a>>> {
+    async fn migrations(&self) -> blib_schema::Result<Vec<Arc<dyn Migration<'a> + 'a>>> {
         Ok(self.migrations.clone()) // Cheap Arc cloning!
     }
 }
@@ -206,9 +206,9 @@ impl<'a> MigrationSource<'a> for VecMigrationSource<'a> {
 ///
 /// ```rust,no_run
 /// use std::sync::Arc;
-/// use switchy_schema_test_utils::{verify_migrations_full_cycle, TestError};
-/// use switchy_schema::migration::Migration;
-/// use switchy_database::Database;
+/// use blib_schema_test_utils::{verify_migrations_full_cycle, TestError};
+/// use blib_schema::migration::Migration;
+/// use blib_database::Database;
 ///
 /// # async fn example(db: &dyn Database, migrations: Vec<Arc<dyn Migration<'static> + 'static>>) -> Result<(), TestError> {
 /// // Test a set of migrations
@@ -259,9 +259,9 @@ pub async fn verify_migrations_full_cycle<'a>(
 /// # #[cfg(feature = "raw-sql")]
 /// # {
 /// use std::sync::Arc;
-/// use switchy_schema_test_utils::{verify_migrations_with_state, TestError};
-/// use switchy_schema::migration::Migration;
-/// use switchy_database::{Database, DatabaseError};
+/// use blib_schema_test_utils::{verify_migrations_with_state, TestError};
+/// use blib_schema::migration::Migration;
+/// use blib_database::{Database, DatabaseError};
 ///
 /// # async fn example(db: &dyn Database, migrations: Vec<Arc<dyn Migration<'static> + 'static>>) -> Result<(), TestError> {
 /// // Test migrations with pre-existing data
@@ -333,9 +333,9 @@ where
 /// # #[cfg(feature = "raw-sql")]
 /// # {
 /// use std::{collections::BTreeMap, sync::Arc};
-/// use switchy_schema_test_utils::{verify_migrations_with_mutations, TestError, mutations::MutationProvider};
-/// use switchy_schema::migration::Migration;
-/// use switchy_database::{Database, Executable};
+/// use blib_schema_test_utils::{verify_migrations_with_mutations, TestError, mutations::MutationProvider};
+/// use blib_schema::migration::Migration;
+/// use blib_database::{Database, Executable};
 ///
 /// # async fn example(db: &dyn Database, migrations: Vec<Arc<dyn Migration<'static> + 'static>>) -> Result<(), TestError> {
 /// // Create mutations to execute between migrations
@@ -395,7 +395,7 @@ where
 mod tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_schema::migration::Migration;
+    use blib_schema::migration::Migration;
 
     // Mock migration for testing
     struct TestMigration {
@@ -420,12 +420,12 @@ mod tests {
             &self.id
         }
 
-        async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+        async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
             db.exec_raw(&self.up_sql).await?;
             Ok(())
         }
 
-        async fn down(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+        async fn down(&self, db: &dyn Database) -> blib_schema::Result<()> {
             if let Some(down_sql) = &self.down_sql {
                 db.exec_raw(down_sql).await?;
             }
@@ -433,7 +433,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_vec_migration_source() {
         let migration1 = Arc::new(TestMigration::new(
             "001_create_users",
@@ -458,7 +458,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_verify_migrations_full_cycle() {
         let db = create_empty_in_memory().await.unwrap();
 
@@ -482,7 +482,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_verify_migrations_with_state() {
         let db = create_empty_in_memory().await.unwrap();
 
@@ -517,7 +517,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_verify_migrations_empty_list() {
         let db = create_empty_in_memory().await.unwrap();
         let migrations: Vec<Arc<dyn Migration<'static> + 'static>> = vec![];
@@ -528,7 +528,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_verify_migrations_single_migration() {
         let db = create_empty_in_memory().await.unwrap();
 
@@ -546,7 +546,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_verify_migrations_with_mutations_btreemap() {
         let db = create_empty_in_memory().await.unwrap();
 
@@ -569,7 +569,7 @@ mod tests {
         mutation_map.insert(
             "001_create_users".to_string(),
             Arc::new("INSERT INTO users (name) VALUES ('test_user')".to_string())
-                as Arc<dyn switchy_database::Executable>,
+                as Arc<dyn blib_database::Executable>,
         );
 
         // Test migrations with mutations
@@ -579,7 +579,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_verify_migrations_with_mutations_vec() {
         let db = create_empty_in_memory().await.unwrap();
 
@@ -595,7 +595,7 @@ mod tests {
         let mutations = vec![(
             "001_create_users".to_string(),
             Arc::new("INSERT INTO users (name) VALUES ('test_user')".to_string())
-                as Arc<dyn switchy_database::Executable>,
+                as Arc<dyn blib_database::Executable>,
         )];
 
         // Test migrations with mutations
@@ -605,7 +605,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_verify_migrations_with_mutations_builder() {
         let db = create_empty_in_memory().await.unwrap();
 
@@ -632,7 +632,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_verify_migrations_with_no_mutations() {
         let db = create_empty_in_memory().await.unwrap();
 
@@ -646,7 +646,7 @@ mod tests {
 
         // Create empty mutations
         let mutations =
-            std::collections::BTreeMap::<String, Arc<dyn switchy_database::Executable>>::new();
+            std::collections::BTreeMap::<String, Arc<dyn blib_database::Executable>>::new();
 
         // Test migrations with no mutations (should work like normal)
         let result =

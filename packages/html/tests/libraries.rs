@@ -4,15 +4,15 @@
 //! Bundles are the exact npm releases in `tests/libraries/`.
 
 #![cfg(all(
-    any(feature = "bmux_js", feature = "quickjs"),
+    any(feature = "blib_js", feature = "quickjs"),
     any(feature = "simulator", feature = "native")
 ))]
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use bmux_html::models::{IslandKind, IslandSource, PagePolicy, PixelSize, Viewport};
-use bmux_html::{AssetRequest, HtmlEngine};
+use blib_html::models::{IslandKind, IslandSource, PagePolicy, PixelSize, Viewport};
+use blib_html::{AssetRequest, HtmlEngine};
 
 pub(crate) const LIBRARIES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/libraries");
 
@@ -36,13 +36,13 @@ pub(crate) fn library_policy() -> PagePolicy {
     policy
 }
 
-pub(crate) fn run_frames(document: &bmux_html::Document, frames: u64) {
+pub(crate) fn run_frames(document: &blib_html::Document, frames: u64) {
     for frame in 1..=frames {
         document.tick(Duration::from_millis(frame * 16)).unwrap();
     }
 }
 
-pub(crate) fn eval(document: &bmux_html::Document, source: &str) -> String {
+pub(crate) fn eval(document: &blib_html::Document, source: &str) -> String {
     document.evaluate(source).expect("evaluate")
 }
 
@@ -96,7 +96,7 @@ macro_rules! library_suite {
 
             const MARGIN: u32 = $margin;
 
-            fn load(source: &str) -> bmux_html::Document {
+            fn load(source: &str) -> blib_html::Document {
                 $engine
                     .with_resolver(Arc::new(libraries))
                     .load(source, Some("https://pages.local/"), library_policy())
@@ -141,7 +141,7 @@ macro_rules! library_suite {
                     .take_console()
                     .unwrap()
                     .into_iter()
-                    .filter(|m| m.level == bmux_html::models::ConsoleLevel::Error)
+                    .filter(|m| m.level == blib_html::models::ConsoleLevel::Error)
                     .collect();
                 assert!(errors.is_empty(), "{errors:?}");
             }

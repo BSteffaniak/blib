@@ -6,14 +6,14 @@
 //!
 //! ```sh
 //! # counts per page and case
-//! cargo test --release -p bmux_html --features native --test bench_layout -- --metrics
+//! cargo test --release -p blib_html --features native --test bench_layout -- --metrics
 //! # fail on a >3% regression of a case's instructions or allocator calls (and by more than
 //! # 200 K instructions or 200 calls) against tests/bench/baseline-layout.txt (stage splits
 //! # are printed, not gated; run every case: a filter changes what runs before a case)
-//! cargo test --release -p bmux_html --features native --test bench_layout -- --check-baseline
-//! cargo test --release -p bmux_html --features native --test bench_layout -- --update-baseline
+//! cargo test --release -p blib_html --features native --test bench_layout -- --check-baseline
+//! cargo test --release -p blib_html --features native --test bench_layout -- --update-baseline
 //! # wall-clock medians of the same steps (not a gate; machine load moves them)
-//! cargo test --release -p bmux_html --features native --test bench_layout -- --wall [--steps 12]
+//! cargo test --release -p blib_html --features native --test bench_layout -- --wall [--steps 12]
 //! ```
 //!
 //! `--filter TEXT` keeps the cases whose name contains it. The cases:
@@ -52,9 +52,9 @@ use std::time::{Duration, Instant};
 
 use bmux_bench::allocations;
 use bmux_bench::instructions::InstructionCounter;
-use bmux_html::models::{CellPixels, CellRect, Viewport};
-use bmux_html::{Document, PrintSetup};
-use bmux_layout::probe::Stage;
+use blib_html::models::{CellPixels, CellRect, Viewport};
+use blib_html::{Document, PrintSetup};
+use blib_layout::probe::Stage;
 
 use pages::{DOCS, content_visible, load, root_scrolled, synthetic_docs};
 
@@ -366,7 +366,7 @@ const QUERIES: [&str; 12] = [
 ];
 
 fn measure(options: &Options) -> Report {
-    bmux_layout::probe::install(hook);
+    blib_layout::probe::install(hook);
     let mut report = Report::default();
     let relayout_pages: [Page; 10] = [
         ("docs", || DOCS.to_string(), false),

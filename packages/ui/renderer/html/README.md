@@ -44,26 +44,26 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_renderer_html = { path = "../hyperchad/renderer/html" }
+blib_ui_html = { path = "../hyperchad/renderer/html" }
 ```
 
 Enable optional integrations by adding features to the same dependency declaration:
 
 ```toml
 # Actix Web support
-hyperchad_renderer_html = {
+blib_ui_html = {
     path = "../hyperchad/renderer/html",
     features = ["actix"]
 }
 
 # Lambda support
-hyperchad_renderer_html = {
+blib_ui_html = {
     path = "../hyperchad/renderer/html",
     features = ["lambda"]
 }
 
 # Static asset serving
-hyperchad_renderer_html = {
+blib_ui_html = {
     path = "../hyperchad/renderer/html",
     features = ["assets"]
 }
@@ -74,9 +74,9 @@ hyperchad_renderer_html = {
 ### Basic HTML Rendering with Router
 
 ```rust
-use hyperchad_renderer_html::{DefaultHtmlTagRenderer, router_to_actix};
-use hyperchad_router::Router;
-use hyperchad_renderer::Renderer;
+use blib_ui_html::{DefaultHtmlTagRenderer, router_to_actix};
+use blib_ui_router::Router;
+use blib_ui_renderer::Renderer;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -111,8 +111,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Direct HTML Generation
 
 ```rust
-use hyperchad_renderer_html::{DefaultHtmlTagRenderer, html::container_element_to_html_response};
-use hyperchad_router::Container;
+use blib_ui_html::{DefaultHtmlTagRenderer, html::container_element_to_html_response};
+use blib_ui_router::Container;
 use std::collections::BTreeMap;
 
 fn generate_html(container: &Container) -> Result<String, std::io::Error> {
@@ -138,9 +138,9 @@ fn generate_html(container: &Container) -> Result<String, std::io::Error> {
 
 ```rust
 use actix_web::{web, App, HttpServer};
-use hyperchad_renderer_html::{DefaultHtmlTagRenderer, router_to_actix};
-use hyperchad_router::Router;
-use hyperchad_renderer::{Handle, ToRenderRunner};
+use blib_ui_html::{DefaultHtmlTagRenderer, router_to_actix};
+use blib_ui_router::Router;
+use blib_ui_renderer::{Handle, ToRenderRunner};
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
@@ -171,8 +171,8 @@ async fn main() -> std::io::Result<()> {
 ### Lambda Integration
 
 ```rust
-use hyperchad_renderer_html::{DefaultHtmlTagRenderer, router_to_lambda};
-use hyperchad_router::Router;
+use blib_ui_html::{DefaultHtmlTagRenderer, router_to_lambda};
+use blib_ui_router::Router;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Create HTML tag renderer
@@ -196,8 +196,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Responsive Design
 
 ```rust
-use hyperchad_renderer_html::DefaultHtmlTagRenderer;
-use hyperchad_transformer::{ResponsiveTrigger, Number};
+use blib_ui_html::DefaultHtmlTagRenderer;
+use blib_ui_transformer::{ResponsiveTrigger, Number};
 
 // Create tag renderer with responsive breakpoints
 let tag_renderer = DefaultHtmlTagRenderer::default()
@@ -211,9 +211,9 @@ let tag_renderer = DefaultHtmlTagRenderer::default()
 ### Static Asset Serving
 
 ```rust
-use hyperchad_renderer_html::{DefaultHtmlTagRenderer, router_to_actix};
-use hyperchad_renderer::assets::{StaticAssetRoute, AssetPathTarget};
-use hyperchad_router::Router;
+use blib_ui_html::{DefaultHtmlTagRenderer, router_to_actix};
+use blib_ui_renderer::assets::{StaticAssetRoute, AssetPathTarget};
+use blib_ui_router::Router;
 use std::path::PathBuf;
 
 let tag_renderer = DefaultHtmlTagRenderer::default();
@@ -249,9 +249,9 @@ The HTML renderer supports partial page updates through the `View` type. When a 
 - Works seamlessly with HTMX and similar frameworks
 
 ```rust
-use hyperchad_renderer::{View, Content, ReplaceContainer};
-use hyperchad_router::Container;
-use hyperchad_transformer::models::Selector;
+use blib_ui_renderer::{View, Content, ReplaceContainer};
+use blib_ui_router::Container;
+use blib_ui_transformer::models::Selector;
 
 // In your route handler, return a View with fragments
 async fn update_handler() -> Content {
@@ -301,17 +301,17 @@ async fn update_handler() -> Content {
 
 ## Core Dependencies
 
-- **hyperchad_renderer**: Core renderer traits and types
-- **hyperchad_router**: Routing and navigation system
-- **hyperchad_transformer**: Element transformation and styling
+- **blib_ui_renderer**: Core renderer traits and types
+- **blib_ui_router**: Routing and navigation system
+- **blib_ui_transformer**: Element transformation and styling
 - **Maud**: Type-safe HTML template generation
 - **html-escape**: Safe HTML escaping
 - **uaparser**: User agent parsing for client detection
 - **flume**: Async channel communication
 - **switchy**: HTTP models and utilities
-- **hyperchad_renderer_html_actix**: Actix Web integration (optional)
-- **hyperchad_renderer_html_lambda**: AWS Lambda integration (optional)
-- **hyperchad_renderer_html_web_server**: Generic web server integration (optional)
+- **blib_ui_html_actix**: Actix Web integration (optional)
+- **blib_ui_html_lambda**: AWS Lambda integration (optional)
+- **blib_ui_html_web_server**: Generic web server integration (optional)
 
 ## Integration
 

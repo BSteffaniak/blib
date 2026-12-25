@@ -1,7 +1,7 @@
 # Switchy Web Server FromRequest Test Examples
 
 Test binaries demonstrating and validating the `FromRequest` trait extraction
-functionality in `switchy_web_server`.
+functionality in `blib_web_server`.
 
 ## Overview
 
@@ -35,8 +35,8 @@ cargo run --bin test_async_extraction
 
 ## Dependencies
 
-- `switchy_async` - Async runtime macros (with `tokio` backend)
-- `switchy_web_server` - Web server with `simulator` feature for creating test
+- `blib_async` - Async runtime macros (with `tokio` backend)
+- `blib_web_server` - Web server with `simulator` feature for creating test
   requests
 
 ## License

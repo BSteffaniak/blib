@@ -16,7 +16,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "persistence-sqlite")]
 //! # {
-//! use hyperchad_state::{StateStore, sqlite::SqlitePersistence};
+//! use blib_ui_state::{StateStore, sqlite::SqlitePersistence};
 //! use serde::{Deserialize, Serialize};
 //!
 //! #[derive(Serialize, Deserialize)]
@@ -25,7 +25,7 @@
 //!     notifications: bool,
 //! }
 //!
-//! # async fn example() -> Result<(), hyperchad_state::Error> {
+//! # async fn example() -> Result<(), blib_ui_state::Error> {
 //! // Create a persistence backend
 //! let persistence = SqlitePersistence::new_in_memory().await?;
 //!
@@ -62,11 +62,11 @@ pub enum Error {
     /// Database operation failed
     #[cfg(feature = "persistence-sqlite")]
     #[error(transparent)]
-    Database(#[from] switchy::database::DatabaseError),
+    Database(#[from] blib::database::DatabaseError),
     /// Database initialization failed
     #[cfg(feature = "persistence-sqlite")]
     #[error(transparent)]
-    InitDb(#[from] switchy::database_connection::InitDbError),
+    InitDb(#[from] blib::database_connection::InitDbError),
     /// Database configuration is invalid or missing required fields
     #[cfg(feature = "persistence-sqlite")]
     #[error("Invalid database configuration")]

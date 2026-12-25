@@ -13,7 +13,7 @@ pub const DEFAULT_WALK_DEPTH: usize = 100;
 /// The bounds and options of a check, and the checkers that run it.
 ///
 /// ```rust
-/// # use simvar_explore::{Checker, Model};
+/// # use blib_sim_explore::{Checker, Model};
 /// # struct M;
 /// # impl Model for M {
 /// #     type State = u8;
@@ -186,8 +186,8 @@ impl Checker {
     /// steps, each from a uniformly chosen initial state taking uniformly chosen actions.
     ///
     /// Each walk has its own seed, drawn from [`Checker::seed`]'s generator when set and
-    /// otherwise from the simulation run's `simvar_explore` stream
-    /// ([`switchy_simulation::stream`], so `SIMULATOR_SEED` reproduces a whole run). A
+    /// otherwise from the simulation run's `blib_sim_explore` stream
+    /// ([`blib_sim_context::stream`], so `SIMULATOR_SEED` reproduces a whole run). A
     /// counterexample reports its walk's seed; [`Checker::replay_walk`] (or
     /// `SIMULATOR_EXPLORE_WALK_SEED`) replays exactly that walk.
     pub fn random_walk<M: Model>(&self, model: &M) -> ModelReport<M> {

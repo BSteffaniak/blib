@@ -1,13 +1,13 @@
-//! Inline layout through the bmux_text measurer: UAX #14 breaks and UAX #9 reordering.
+//! Inline layout through the blib_text measurer: UAX #14 breaks and UAX #9 reordering.
 
 #![cfg(feature = "text")]
 
-use bmux_layout::fragment::FragmentKind;
-use bmux_layout::geom::{AvailableSpace, Size};
-use bmux_layout::text_engine::TextEngineMeasurer;
-use bmux_layout::tree::FragmentTree;
-use bmux_layout::{LayoutTree, markup};
-use bmux_text::font::MonospaceFont;
+use blib_layout::fragment::FragmentKind;
+use blib_layout::geom::{AvailableSpace, Size};
+use blib_layout::text_engine::TextEngineMeasurer;
+use blib_layout::tree::FragmentTree;
+use blib_layout::{LayoutTree, markup};
+use blib_text::font::MonospaceFont;
 
 fn layout(markup_text: &str, width: f32) -> FragmentTree {
     let (source, _) = markup::parse(markup_text);
@@ -149,9 +149,9 @@ fn inline_box_splits_around_reordered_runs() {
 
 #[test]
 fn cached_shaping_matches_uncached_and_is_reused() {
-    use bmux_css::properties::ComputedValues;
-    use bmux_layout::text::{TextMeasurer, TextSegment};
-    use bmux_layout::text_engine::ShapeCache;
+    use blib_css::properties::ComputedValues;
+    use blib_layout::text::{TextMeasurer, TextSegment};
+    use blib_layout::text_engine::ShapeCache;
 
     let font = MonospaceFont {
         advance: 1.0,
@@ -189,9 +189,9 @@ fn cached_shaping_matches_uncached_and_is_reused() {
 
 #[test]
 fn forks_read_the_shared_words_and_their_origin_keeps_what_they_shape() {
-    use bmux_css::properties::ComputedValues;
-    use bmux_layout::text::TextMeasurer;
-    use bmux_layout::text_engine::ShapeCache;
+    use blib_css::properties::ComputedValues;
+    use blib_layout::text::TextMeasurer;
+    use blib_layout::text_engine::ShapeCache;
 
     let font = MonospaceFont {
         advance: 1.0,
@@ -255,7 +255,7 @@ fn layout_with(markup_text: &str, upright: bool) -> FragmentTree {
         descent: 0.2,
         fixed: false,
     };
-    let cache = bmux_layout::text_engine::ShapeCache::new();
+    let cache = blib_layout::text_engine::ShapeCache::new();
     let mut measurer = TextEngineMeasurer::with_cache(&font, &cache);
     if upright {
         measurer = measurer.all_upright();

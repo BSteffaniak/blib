@@ -1,9 +1,9 @@
-# bmux_js
+# blib_js
 
 An owned ECMAScript engine for BMUX, written from the ECMA-262 specification with no
-third-party engine crates. It is being built to replace QuickJS behind `bmux_html`'s
-`ScriptEngine` seam (Track C of the owned-engine plan). `bmux_web_api` implements its
-`JsEngine` on it and `bmux_html`'s `bmux_js` feature runs page scripts on it; QuickJS stays the
+third-party engine crates. It is being built to replace QuickJS behind `blib_html`'s
+`ScriptEngine` seam (Track C of the owned-engine plan). `blib_web_api` implements its
+`JsEngine` on it and `blib_html`'s `blib_js` feature runs page scripts on it; QuickJS stays the
 default until the switch gate below passes.
 
 ## Architecture
@@ -18,14 +18,14 @@ default until the switch gate below passes.
 | Heap | `heap`, `heap::space`, `object`, `shape` | Precise, generational (non-moving) mark-sweep over variable-size cells (minor collections mark only young cells, starting from the roots and the old cells the write barrier in `Heap::obj_mut` / `env_mut` remembered; the sweep is lazy: allocation sweeps a region of its size class before taking a fresh one, and the next collection finishes what is left first): an 8-byte header (kind word, mark / free-list word) and the payload, in segregated size classes over 256 KiB regions of a 32 GiB virtual-memory cage; `Gc` is the cell's 32-bit offset from the cage base in 8-byte units. Explicit roots; collection once as many bytes were allocated as survived (at least 1 MiB), trimming survivors' spare capacity; collection only at interpreter safe points; every cell allocated since the current activation's last safe point is pinned (Rust code may hold new objects, strings and `BigInt`s in locals while it runs more script: a getter, a `then` lookup, a callback), and a top-level activation that ends keeps only its result pinned; native code roots its new objects in the scratch list instead; ephemeron handling for `WeakMap`. Function `prototype` objects are created on first access. Objects use shared shapes (hidden classes; a shape's single transition is stored inline, lookup tables only for shapes looked up often) and switch to dictionary mode after deletes or many properties; dense / sparse element storage. |
 | Strings | `string`, `heap::strings`, `atoms` | String and `BigInt` values are heap cells (`JsStr` / `JsBigInt` are 4-byte handles, read through the heap). A flat string cell holds its code units inline after an 8-byte head (length, cached hash): one byte each when every unit is below 256 (a one-byte, Latin-1 cell), UTF-16 otherwise; readers take the cell's own form (`Heap::str_units`, and one-byte haystacks go to the regexp engine as they are), and `units()` widens a one-byte string into a copy the heap keeps until the next collection; concatenations of 256 units or more build a rope cell, flattened on first read (iteratively, through the space's `&self` allocation, so readers need only `&Heap`). Compile-time strings (`ConstStr`, reference-counted, outside any heap) remember the atom they were interned as per runtime, so a literal costs one field read; an atom's string cell is made on first use and lives as long as the atom, and a runtime string interned as a property name becomes its atom's cell. Array-index keys never reach the atom table. Interned names are found through a hash map (an in-crate FNV hasher). Template literals and `+` chains that start with a string literal compile to one `Concat` instruction over a register block (each operand converted right after it is evaluated, as the specification orders it), so the pieces are copied once into one cell; slices, concatenations and padding copy straight into the new cell; the one-unit ASCII strings are shared cells; integers are spelled into their cell without a Rust `String`; substring search skips eight units at a time to the needle's first unit; named gets on string primitives cache `String.prototype`'s methods in the site's inline cache. `JSON.parse` scans one-byte text as bytes, allocates escape-free strings straight from the source and builds objects through the shape tree: after an object's first key (remembered from the previous object) the shape's single transition predicts the next key, matched by comparing its text rather than interning, and the object takes its slots and final shape at once. `JSON.stringify` takes a plain object's keys from its shape and reads its slots while the shape holds, reads dense array elements directly, and skips the `toJSON` lookup on plain objects whose prototype chain is known (per prototype epoch) to lack it. |
 | Builtins | `builtins` | Iteration methods, reductions, sort comparators, `from` mappers and `Map` / `Set` `forEach` resolve a bytecode callback once and push its frame straight from the element values (`Runtime::callback`). Object, Function, Array, String, Number, Boolean, Symbol, BigInt (owned arbitrary precision), Error types, Math, JSON, Map / Set (with the ES2025 set methods) / WeakMap / WeakSet, Promise (all combinators, `try`), iterators and the ES2025 iterator helpers (`Iterator`, `Iterator.from`, `map` / `filter` / `take` / `drop` / `flatMap` and the eager methods), generators, `Array.fromAsync`, `Error.isError`, `Math.sumPrecise` (exact) and `Math.f16round`, `RegExp.escape`, Reflect, Proxy, Date (injectable clock, and a time zone offset or IANA zone), RegExp, `eval`, URI functions, `ArrayBuffer` (resizable, `transfer`), `SharedArrayBuffer` (growable, single-threaded), the twelve typed arrays (with `Float16Array`) as integer-indexed exotic objects, `Uint8Array` base64 / hex, `DataView` (float16 access), `Atomics` (with `pause`), `WeakRef` and `FinalizationRegistry` (weakly traced; cleanup callbacks run as jobs after a collection). |
-| RegExp | `regexp`, `builtins::regexp` | `switchy_regex`'s ECMAScript front end (owned, in MoosicBox): flags `dgimsuyv`, modifiers (`(?ims-ims:...)`), named groups (duplicates in different alternatives), lookbehind, back references, Unicode property escapes (general categories, scripts, script extensions, binary properties, properties of strings), `v`-mode set operations and `\q{}` strings, Annex B syntax in non-Unicode mode. Patterns without back references or lookaround run in linear time (on its automata: lazy DFA, one-pass DFA, bounded backtracker, Pike VM), so no such pattern can backtrack catastrophically; the rest run on its backtracking matcher, under a step limit. `regexp::data` hands it this crate's Unicode tables. Compiled patterns are shared by source and flags (a literal in a function makes a new object per call but compiles once), a literal compiles when it is first searched with (the parser has checked it, and lexers evaluate tables of rules they mostly never run), and a pattern's first cheap matches run on the backtracking matcher before its automata are built (see `switchy_regex`). `test`, `@@match`, `@@replace` and `@@split` skip the observable protocol steps (`exec` / `flags` lookups, species, `lastIndex` conversions) on a RegExp whose only own property is `lastIndex` and whose prototype and constructor are untouched (the slots of the functions that make them so are remembered by shape and compared at each call), and `exec` builds match arrays in their final shape. |
+| RegExp | `regexp`, `builtins::regexp` | `blib_regex`'s ECMAScript front end (owned, in MoosicBox): flags `dgimsuyv`, modifiers (`(?ims-ims:...)`), named groups (duplicates in different alternatives), lookbehind, back references, Unicode property escapes (general categories, scripts, script extensions, binary properties, properties of strings), `v`-mode set operations and `\q{}` strings, Annex B syntax in non-Unicode mode. Patterns without back references or lookaround run in linear time (on its automata: lazy DFA, one-pass DFA, bounded backtracker, Pike VM), so no such pattern can backtrack catastrophically; the rest run on its backtracking matcher, under a step limit. `regexp::data` hands it this crate's Unicode tables. Compiled patterns are shared by source and flags (a literal in a function makes a new object per call but compiles once), a literal compiles when it is first searched with (the parser has checked it, and lexers evaluate tables of rules they mostly never run), and a pattern's first cheap matches run on the backtracking matcher before its automata are built (see `blib_regex`). `test`, `@@match`, `@@replace` and `@@split` skip the observable protocol steps (`exec` / `flags` lookups, species, `lastIndex` conversions) on a RegExp whose only own property is `lastIndex` and whose prototype and constructor are untouched (the slots of the functions that make them so are remembered by shape and compared at each call), and `exec` builds match arrays in their final shape. |
 | Intl | `intl` | An owned ECMA-402 subset: `Collator`, `DateTimeFormat`, `ListFormat`, `NumberFormat`, `PluralRules`, `RelativeTimeFormat`, `Segmenter`, `getCanonicalLocales`, `supportedValuesOf`, and the `toLocaleString` family (see below). |
 | Modules | `runtime::module` | Host loader callback, linking with cycles, live bindings, namespace objects, `import.meta`, dynamic `import()`, top-level await evaluated as the spec's cyclic module records do (async modules do not block their siblings; `eval_module` runs jobs until its module settles). |
 
 ## Embedding API
 
 ```rust
-use bmux_js::{Runtime, RuntimeOptions, Value};
+use blib_js::{Runtime, RuntimeOptions, Value};
 
 let mut rt = Runtime::new(RuntimeOptions {
     max_steps: Some(50_000_000),          // step budget (about one step per instruction)
@@ -68,7 +68,7 @@ them past the next top-level entry point.
 `Runtime::call_function`, `construct`, `get` / `set` / `define_own_property`, `persist`,
 `set_module_loader` + `eval_module`, `enqueue_callback` (host jobs) and `collect_garbage` are
 the basic host surface. The `host` module adds what an embedding layer such as
-`bmux_web_api`'s `BmuxJsEngine` needs: a `RootTable` whose `Rooted` handles keep values alive
+`blib_web_api`'s `BmuxJsEngine` needs: a `RootTable` whose `Rooted` handles keep values alive
 while Rust holds them (closures, host data structures) and whose handle scope stack holds
 short-lived ones (`RootTable::local` pushes a value and returns its slot, `locals_mark` /
 `release_locals` open and end a scope; a slot read after its scope ended is detected by its
@@ -95,12 +95,12 @@ literals and sloppy `this` come from that realm), so objects pass between realms
 Switching swaps the realm-scoped fields (a cold path); a single-realm runtime pays one
 comparison per frame change. A host scope that calls back in can switch with `enter_realm` (it
 returns the realm to restore), and a host function can ask `caller_realm` which realm called
-it (HTML's incumbent realm; `bmux_web_api` uses it for `postMessage`'s source).
+it (HTML's incumbent realm; `blib_web_api` uses it for `postMessage`'s source).
 
 `Runtime::set_rejection_tracking(true)` turns on HTML's `HostPromiseRejectionTracker`: the
 runtime records promises rejected without a handler and handlers added to such promises later,
 and `Runtime::take_rejections` hands them to the host after its microtask checkpoint
-(`bmux_web_api` turns them into `unhandledrejection` / `rejectionhandled` events and console
+(`blib_web_api` turns them into `unhandledrejection` / `rejectionhandled` events and console
 errors, as on the QuickJS path).
 
 ## Error stacks
@@ -140,7 +140,7 @@ do not appear, and there are no async stack traces (`at async ...`).
 | Case mapping | `toLocaleUpperCase` / `toLocaleLowerCase` with the Turkish, Azeri and Lithuanian special casing. |
 
 **Locale data** comes from CLDR 49.0.0 (cldr-json) through a Rust generator,
-`tools/generate_intl.rs` (`BMUX_JS_CLDR_DIR=... cargo test -p bmux_js --test generate_intl --
+`tools/generate_intl.rs` (`BMUX_JS_CLDR_DIR=... cargo test -p blib_js --test generate_intl --
 --ignored`), into `intl/data`: `en` is always built in (about 110 KB of source), the
 `intl-locales` feature adds ar, de, es, fr, hi, it, ja, ko, nl, pl, pt, ru, sv, tr and zh.
 Each generated file keeps every string once in one text (`TEXT`) and its pair lists in one
@@ -150,18 +150,18 @@ executable dirtied at load).
 
 **Time zones** (`intl/tz.rs`): offset zones, `UTC` and `Etc/GMT±N` are built in; the
 `intl-tzdb` feature adds every IANA zone and link from the tz database (2026f), compiled by
-`tools/generate_tz.rs` (`BMUX_JS_TZDATA_DIR=<extracted tzdata> cargo test -p bmux_js --test
+`tools/generate_tz.rs` (`BMUX_JS_TZDATA_DIR=<extracted tzdata> cargo test -p blib_js --test
 generate_tz -- --ignored`) into per-zone transition tables up to the start of each zone's final
 rules plus those rules (zic's POSIX TZ footer), which give the transitions of any later year.
 `check_against_host` (ignored; `--features intl-tzdb`) compares every zone with the host's
 compiled zoneinfo at each transition from 1900 to 2037: all 339 zones agree when the generator is
 fed the host's tzdata release. `RuntimeOptions::time_zone` names the host's zone (the embedder
 hook, like the clock): `Date`'s local time and `DateTimeFormat`'s default then follow it, with
-the earlier instant in a fold and the offset before a gap. `bmux_web_api` enables `intl-tzdb`.
+the earlier instant in a fold and the offset before a gap. `blib_web_api` enables `intl-tzdb`.
 
 ## Fuzzing
 
-`bmux_web_api`'s `fuzz_differential` test is an in-tree, dependency-free fuzzer: a seeded
+`blib_web_api`'s `fuzz_differential` test is an in-tree, dependency-free fuzzer: a seeded
 generator writes random programs over the deterministic parts of the language (numbers and
 their conversions, strings, BigInt, arrays and their methods, objects, getters, spread and
 destructuring, classes, generators, closures, loops and labels, `switch`, `try`, JSON, RegExp,
@@ -171,17 +171,17 @@ Number `**`), records every statement's value or thrown error constructor in a c
 and compares the text:
 
 ```sh
-# bmux_js against QuickJS; node --jitless (when BMUX_BENCH_NODE is set) breaks ties
-scripts/bench-js-engines.sh cargo test --release -p bmux_web_api --features quickjs,bmux_js \
+# blib_js against QuickJS; node --jitless (when BMUX_BENCH_NODE is set) breaks ties
+scripts/bench-js-engines.sh cargo test --release -p blib_web_api --features quickjs,blib_js \
     --test fuzz_differential -- --seconds 600 [--seed N]
-# bmux_js normally against bmux_js collecting every 4 KiB allocated
-cargo test --release -p bmux_web_api --features quickjs,bmux_js --test fuzz_differential -- \
+# blib_js normally against blib_js collecting every 4 KiB allocated
+cargo test --release -p blib_web_api --features quickjs,blib_js --test fuzz_differential -- \
     --seconds 600 --mode gc-stress
 # a program and both outputs
-cargo test --release -p bmux_web_api --features quickjs,bmux_js --test fuzz_differential -- --print SEED
+cargo test --release -p blib_web_api --features quickjs,blib_js --test fuzz_differential -- --print SEED
 ```
 
-Mismatches are written to `target/fuzz/<seed>.js`. A mismatch where node agrees with `bmux_js`
+Mismatches are written to `target/fuzz/<seed>.js`. A mismatch where node agrees with `blib_js`
 is a QuickJS deviation and is only counted. Without arguments the test runs 300 programs. The
 bugs it found have regression tests (`tests/engine.rs`, `fuzz_regressions`).
 
@@ -191,7 +191,7 @@ or the engine must run them to some end, never crash or panic (`--strict` fails 
 five minutes of it, 771 200 damaged loads of which 182 073 were accepted and run, had none):
 
 ```sh
-cargo test --release -p bmux_web_api --features quickjs,bmux_js --test fuzz_differential -- \
+cargo test --release -p blib_web_api --features quickjs,blib_js --test fuzz_differential -- \
     --mode bytecode-mutation --seconds 600 [--strict] [--trace]
 ```
 
@@ -206,7 +206,7 @@ first path that reaches them) must be the same for a first document's realm, the
 image was captured from and a copied one.
 
 ```sh
-cargo test --release -p bmux_web_api --features quickjs,bmux_js --test fuzz_differential -- \
+cargo test --release -p blib_web_api --features quickjs,blib_js --test fuzz_differential -- \
     --mode two-document --seconds 600
 ```
 
@@ -227,7 +227,7 @@ gzip-compressed length-prefixed archive (30 048 files, 4.0 MB) so the repository
 ```sh
 git clone https://github.com/tc39/test262 /tmp/test262
 git -C /tmp/test262 checkout 3bdf15a6e251c469fea90cc613486b84272785a7
-BMUX_JS_TEST262_DIR=/tmp/test262 cargo test -p bmux_js --release --test bundle_test262 -- --ignored
+BMUX_JS_TEST262_DIR=/tmp/test262 cargo test -p blib_js --release --test bundle_test262 -- --ignored
 ```
 
 The runner handles `includes`, `flags` (`onlyStrict`, `noStrict`, `raw`, `module`, `async`)
@@ -403,7 +403,7 @@ syntax tree; checking it now peaks at 46 MB of resident memory in all.
 
 Cells live in the cell space (`heap::space`, the only code that touches cell memory, with its
 safety invariants documented there). The space reserves one 32 GiB range of address space per
-runtime (a `bmux_vmem` cage; no memory is charged until committed) and commits 256 KiB regions
+runtime (a `blib_vmem` cage; no memory is charged until committed) and commits 256 KiB regions
 of it as the heap grows. A `Gc` is the cell's offset from the cage base in 8-byte units, so a
 dereference is `base + gc * 8`, with no table lookup and no bounds check. Each cell is an 8-byte
 header (a kind word, which later becomes the shape, and a flags word with the mark bit, or the
@@ -449,7 +449,7 @@ it; `Runtime::set_script_code_cache` and `set_module_code_cache` let the runtime
 modules up itself. Lazily compiled functions are written as their compiled code once compiled and
 as placeholders before, and code offered to a cache is offered again when the runtime is dropped
 if functions in it were compiled since, so a warm load starts with what the previous one ran
-compiled. `bmux_web_api`'s `BmuxJsEngine` keeps a process-wide LRU (sources of 16 KiB and more,
+compiled. `blib_web_api`'s `BmuxJsEngine` keeps a process-wide LRU (sources of 16 KiB and more,
 192 MiB at most) shared in shape with its QuickJS bytecode cache.
 
 Bytes loaded from a cache's shared buffer (`deserialize_shared`, which `eval_script` and module
@@ -462,7 +462,7 @@ constants, nested placeholders), compare the name table's length and every const
 with what was checked, and run the same instruction bytes (`Body.code` and `Positions` are
 `Arc<[u8]>`). Bytes that fail a check are never recorded, and the bytecode-mutation fuzzer loads
 every damaged buffer both on its own and as a cache's in two runtimes. The runtime makes the
-buffer it offers (`ModuleCodeCache::store_blob`; `bmux_web_api`'s cache keeps it as given), and
+buffer it offers (`ModuleCodeCache::store_blob`; `blib_web_api`'s cache keeps it as given), and
 bodies it writes again from checked shared bytes (copied as they were, or from code decoded
 from them) are recorded as checked for the new buffer, so a re-offer costs the next runtime
 only the checks of what was compiled since. The verifier's linear pass also finds the
@@ -585,7 +585,7 @@ its first call would have. Template objects (the per-site cache, keyed by code a
 kept by path and cached again for the copy's code. A copy can be captured again. Capture
 declines code that is not in the tree (`eval`, `Function`), host closures, generators and
 pending jobs; the host's rooted values and realm data are its own (cell handles mean the same
-cells in a copy, so it roots them again and sets its data; `bmux_web_api` does both for the
+cells in a copy, so it roots them again and sets its data; `blib_web_api` does both for the
 prelude's definitions). What the host put in cells (host functions' identities, host
 objects' classes and slots) is copied verbatim into copies on any thread, so it must mean the
 same in every runtime of the process. The image records each closure's place in the source
@@ -759,19 +759,19 @@ plus the growth of the peak and private resident set and collection pauses (a pr
 observer, `heap::set_collection_observer`). Wall time is reported, never gated on.
 
 ```sh
-# JavaScript workloads (bmux_web_api): metrics, baseline check, baseline update
-cargo test --release -p bmux_web_api --features quickjs,bmux_js --test bench_engines -- --metrics [--engine quickjs]
-cargo test --release -p bmux_web_api --features quickjs,bmux_js --test bench_engines -- --check-baseline
-cargo test --release -p bmux_web_api --features quickjs,bmux_js --test bench_engines -- --update-baseline
-# page gates (bmux_html): the same three modes
-cargo test --release -p bmux_html --features native,bmux_js --test bench_engines -- --check-baseline
+# JavaScript workloads (blib_web_api): metrics, baseline check, baseline update
+cargo test --release -p blib_web_api --features quickjs,blib_js --test bench_engines -- --metrics [--engine quickjs]
+cargo test --release -p blib_web_api --features quickjs,blib_js --test bench_engines -- --check-baseline
+cargo test --release -p blib_web_api --features quickjs,blib_js --test bench_engines -- --update-baseline
+# page gates (blib_html): the same three modes
+cargo test --release -p blib_html --features native,blib_js --test bench_engines -- --check-baseline
 # the whole comparison set: wall time and peak on every available engine
-scripts/bench-js-engines.sh cargo test --release -p bmux_web_api --features quickjs,bmux_js --test bench_engines -- --compare
+scripts/bench-js-engines.sh cargo test --release -p blib_web_api --features quickjs,blib_js --test bench_engines -- --compare
 # a cold page profile grouped by subsystem (perf; symbols need the `profiling` profile)
-scripts/bench-js-engines.sh cargo test --profile profiling -p bmux_html --features native,bmux_js --test bench_engines -- --profile react-todomvc
+scripts/bench-js-engines.sh cargo test --profile profiling -p blib_html --features native,blib_js --test bench_engines -- --profile react-todomvc
 # who owns each page's peak memory (not a gate; without `peak-sites`, or with `--no-stacks`,
 # the resident set alone)
-cargo test --profile profiling -p bmux_html --features native,bmux_js,peak-sites --test bench_engines -- --peak-sites [--filter mermaid]
+cargo test --profile profiling -p blib_html --features native,blib_js,peak-sites --test bench_engines -- --peak-sites [--filter mermaid]
 ```
 
 `--peak-sites` runs each page cold in a fresh process and prints the resident set at its
@@ -786,10 +786,10 @@ crates. Run it with `--features native,quickjs` for QuickJS's numbers in the sam
 heap shows up as `malloc` slack, since only Rust allocations are tracked).
 
 `--check-baseline` fails when a workload's instructions or allocator calls exceed the committed
-baseline (`bmux_web_api/tests/bench/baseline-bmux_js.txt`, `bmux_html/tests/bench/baseline-bmux_js.txt`)
+baseline (`blib_web_api/tests/bench/baseline-blib_js.txt`, `blib_html/tests/bench/baseline-blib_js.txt`)
 by more than 3%; both counts repeat to within 0.01% between runs. A step that improves them
 rewrites the baseline with `--update-baseline` in the same commit. Allocator calls count Rust
-allocations only, so they are meaningful for `bmux_js` (QuickJS allocates through C `malloc`;
+allocations only, so they are meaningful for `blib_js` (QuickJS allocates through C `malloc`;
 its page numbers below are the DOM and layout share alone). Wall-time and profile runs turn the
 counting off (`bmux_bench::allocations::set_counting`), since it taxes the engine that allocates
 more.
@@ -810,9 +810,9 @@ regexp-driven markdown renderer), and DOM-heavy pages (the TodoMVC apps and `vir
 
 ### Baseline (2026-12-21, before Track J1)
 
-Page gates, one cold run (`bmux_html` `--metrics`):
+Page gates, one cold run (`blib_html` `--metrics`):
 
-| workload | bmux_js instructions (M) | QuickJS instructions (M) | ratio | bmux_js allocator calls | bmux_js peak KiB | QuickJS peak KiB | collections | GC median / max ms |
+| workload | blib_js instructions (M) | QuickJS instructions (M) | ratio | blib_js allocator calls | blib_js peak KiB | QuickJS peak KiB | collections | GC median / max ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | react-todomvc | 834.4 | 358.2 | 2.33x | 642 301 | 14 744 | 12 256 | 2 | 0.8–1.3 / 1.3 |
 | preact-todomvc | 464.1 | 203.9 | 2.28x | 367 702 | 12 632 | 9 820 | 1 | 0.5–0.8 |
@@ -826,7 +826,7 @@ Page gates, one cold run (`bmux_html` `--metrics`):
 (QuickJS's Rust-side allocator calls for comparison: react 66 989, mermaid 121 639. Pause
 ranges are over three runs on the loaded machine.)
 
-JavaScript workloads, engine creation plus one cold evaluation (`bmux_web_api` `--metrics`):
+JavaScript workloads, engine creation plus one cold evaluation (`blib_web_api` `--metrics`):
 
 | workload | instructions (M) | allocator calls | allocated MiB | peak KiB | collections | GC median / max ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -854,7 +854,7 @@ JavaScript workloads, engine creation plus one cold evaluation (`bmux_web_api` `
 The comparison set (`--compare`, best of three, each cell best ms / peak KiB growth; node 22.23,
 QuickJS-ng 0.17, Boa 0.22; one session on the loaded machine):
 
-| workload | bmux_js | QuickJS (rquickjs) | node --jitless | QuickJS-ng | Boa |
+| workload | blib_js | QuickJS (rquickjs) | node --jitless | QuickJS-ng | Boa |
 | --- | --- | --- | --- | --- | --- |
 | richards | 384 / 2 628 | 254 / 1 668 | 112 / 780 | 280 / 280 | 1 560 / 3 736 |
 | deltablue | 280 / 3 584 | 194 / 1 728 | 88 / 2 264 | 225 / 536 | 1 291 / 4 488 |
@@ -877,7 +877,7 @@ QuickJS-ng 0.17, Boa 0.22; one session on the loaded machine):
 | compile-mermaid | 1 192 / 45 936 | 728 / 66 772 | 120 / 53 560 | 763 / 67 296 | 10 993 / 377 900 |
 
 The external engines' peaks subtract an empty script's resident set, so their small-workload
-peaks are near zero and not comparable with the in-process growth of bmux_js and QuickJS. Node's compile numbers reflect V8's lazy preparsing.
+peaks are near zero and not comparable with the in-process growth of blib_js and QuickJS. Node's compile numbers reflect V8's lazy preparsing.
 
 J1's exit criteria against this baseline: allocator calls per cold react run 642 K → under
 20 K; splay at or below QuickJS in time (2.6x today) and peak (2.4x); page peak at or below
@@ -900,7 +900,7 @@ Step 1 replaces the arena of 88-byte enum cells with the cell space described un
 lazy compilation and layout". It is the foundation, not a win by itself: objects and
 environments are still fixed-size Rust structs that own their property, element and slot
 vectors, so allocator calls do not move. Its first form addressed cells through a region table
-(about 1% more instructions); step 1b moved the space onto a `bmux_vmem` cage, where a handle is
+(about 1% more instructions); step 1b moved the space onto a `blib_vmem` cage, where a handle is
 an offset from one cached base, which removed that load and bounds check from every cell access:
 against master at the same revision, instructions dropped 5–10% on the JavaScript workloads
 (richards -7.5%, crypto -9.3%, arrays -7.8%, closures -9.1%, splay -5.3%) and 1–6% on the pages
@@ -1164,19 +1164,19 @@ tens of percent between runs; compare the ratios within one table). Every number
 from one session on the same tree (rebased on `master` of 2026-12-21).
 
 **test262** on the same vendored bundle and harness rules (`cargo test --release -p
-bmux_web_api --features quickjs --test test262_quickjs -- --all` for QuickJS):
+blib_web_api --features quickjs --test test262_quickjs -- --all` for QuickJS):
 
 ```text
 QuickJS (rquickjs 0.15)        28 447 / 29 547   96.3%  (no Intl: most of intl402 fails)
-bmux_js                        29 339 / 29 547   99.3%  (also under BMUX_JS_GC_STRESS=16384)
+blib_js                        29 339 / 29 547   99.3%  (also under BMUX_JS_GC_STRESS=16384)
 ```
 
-**Page gates** (`cargo test --release -p bmux_html --features native,quickjs|native,bmux_js
+**Page gates** (`cargo test --release -p blib_html --features native,quickjs|native,blib_js
 --test bench_engines -- --bench --runs 4`: the TodoMVC, router and library gate drivers; cold is
 the first run in a fresh process, warm the best later run, peak the growth of the peak resident
 set over the whole process):
 
-| workload | QuickJS cold / warm ms | bmux_js cold / warm ms | turn ratio (cold / warm) | QuickJS peak KiB | bmux_js peak KiB | heap ratio |
+| workload | QuickJS cold / warm ms | blib_js cold / warm ms | turn ratio (cold / warm) | QuickJS peak KiB | blib_js peak KiB | heap ratio |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | react-todomvc | 42.5 / 19.1 | 94.9 / 32.9 | 2.23x / 1.72x | 15984 | 22876 | 1.43x |
 | preact-todomvc | 27.6 / 12.7 | 54.6 / 21.2 | 1.98x / 1.67x | 12720 | 18200 | 1.43x |
@@ -1190,17 +1190,17 @@ The previous round measured react at 2.06x / 1.80x and chart.js at 2.12x / 2.24x
 QuickJS ran the same pages in about the same time; the interpreter work below roughly halved
 the JavaScript workloads but moved the pages much less, because page time is spread over many
 runtime support paths (generic property lookups, native calls, allocation, collection) rather
-than the dispatch loop. One cold react run executes about 800 million instructions on bmux_js
+than the dispatch loop. One cold react run executes about 800 million instructions on blib_js
 against 350 million on QuickJS (the DOM and layout share included) and makes 650 000 allocator
-calls against 81 000. Heaptrack puts the peak heap of one cold react run at 6.9 MB on bmux_js
+calls against 81 000. Heaptrack puts the peak heap of one cold react run at 6.9 MB on blib_js
 against 5.5 MB on QuickJS; the rest of the resident gap grows over the warm runs (allocator
 retention), so the four-run peak gap (about 7 MB) is larger than the one-run gap (about 3 MB).
 
-**JavaScript workloads** (`cargo test --release -p bmux_web_api --features quickjs,bmux_js --test
+**JavaScript workloads** (`cargo test --release -p blib_web_api --features quickjs,blib_js --test
 bench_engines -- --bench`; best of three runs, each workload in a fresh process; peak is the
 growth of the peak resident set):
 
-| workload | QuickJS ms | bmux_js ms | ratio | QuickJS peak KiB | bmux_js peak KiB | heap ratio |
+| workload | QuickJS ms | blib_js ms | ratio | QuickJS peak KiB | blib_js peak KiB | heap ratio |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | startup | 0.0 | 0.0 | 0.33x | 1308 | 2056 | 1.57x |
 | richards | 211.7 | 315.4 | 1.49x | 1684 | 2764 | 1.64x |
@@ -1223,14 +1223,14 @@ growth of the peak resident set):
 The previous round's workload geometric means were 2.48x (time) and 1.74x (heap); richards went
 from 2.95x to 1.49x, navier-stokes from 3.78x to 1.42x, crypto from 3.83x to 2.03x.
 
-On the current tree (`switchy_regex` automata and the RegExp fast paths, Track J4) the regexp
+On the current tree (`blib_regex` automata and the RegExp fast paths, Track J4) the regexp
 workload runs in 52 ms against QuickJS's 109 ms in the same session (0.48x; peak 6264 KiB
 against 2168 KiB).
 
 | criterion | status |
 | --- | --- |
 | test262 at or above QuickJS | **pass**: 29 339 against 28 447 (normal and GC stress) |
-| web-platform gate suite green | **pass**: `bmux_html` tests with `native,simulator,svg-raster,canvas,bmux_js` (and with `quickjs`) |
+| web-platform gate suite green | **pass**: `blib_html` tests with `native,simulator,svg-raster,canvas,blib_js` (and with `quickjs`) |
 | turn time within 1.5x of QuickJS | **fail**: 1.54 to 2.50x cold, 1.49 to 1.90x warm; only d3 warm is within |
 | heap at or below QuickJS | **fail**: 1.09 to 1.43x on the page gates, 1.55x geometric mean on the workloads |
 
@@ -1294,7 +1294,7 @@ What remains, in order of expected effect:
   before being dropped; measured worth only the arena transient now, about 5.6 MB on
   mermaid). Function expressions called at once (UMD wrappers and the factories passed to
   them, `!function`, `function () {}()`) compile with their caller instead of lazily: page
-  instructions -1.1% (chart.js) to -10.2% (preact), react -6.9%, mermaid -4.5%; a validation-only parse in `switchy_regex` (validating a literal builds its syntax
+  instructions -1.1% (chart.js) to -10.2% (preact), react -6.9%, mermaid -4.5%; a validation-only parse in `blib_regex` (validating a literal builds its syntax
   tree, about nine allocations each); fewer persistent allocations
   per function (code, constants and lazy data are separate allocations);
   and a faster correctly rounded `pow` (a first approximation with an error bound, falling back
@@ -1302,8 +1302,8 @@ What remains, in order of expected effect:
 
 ## Performance smoke benchmark
 
-`cargo test -p bmux_js --release --test perf_smoke -- --ignored --nocapture` (one run on the
-development machine, release build, wall time including compilation of the script): `BMUX_JS_RUN_FILE=path.js cargo test -p bmux_js --release --test perf_smoke -- --ignored --exact run_file --nocapture` runs one script file (for profiling; `BMUX_JS_RUN_REPEAT` repeats it).
+`cargo test -p blib_js --release --test perf_smoke -- --ignored --nocapture` (one run on the
+development machine, release build, wall time including compilation of the script): `BMUX_JS_RUN_FILE=path.js cargo test -p blib_js --release --test perf_smoke -- --ignored --exact run_file --nocapture` runs one script file (for profiling; `BMUX_JS_RUN_REPEAT` repeats it).
 
 ```text
 fib(27)                      45.4 ms
@@ -1336,4 +1336,4 @@ regexp + json                10.2 ms
   ulps, `tanh` and `atanh` within 3 as fdlibm documents) plus exact special values, and the
   large-argument reduction (Payne–Hanek) uses 2/π and π/2 tables computed by
   `tools/generate_number_tables.rs`, which also writes the Ryū and Eisel–Lemire power-of-five
-  tables (`cargo test -p bmux_js --test generate_number_tables -- --ignored`).
+  tables (`cargo test -p blib_js --test generate_number_tables -- --ignored`).

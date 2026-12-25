@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bmux_arrange::{
+use blib_arrange::{
     Arrangement, Arranger, Direction, Hints, Input, Item, Rect, arrange, arrange_with,
 };
 

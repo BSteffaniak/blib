@@ -37,8 +37,8 @@
 use std::io;
 use std::time::Duration;
 
-use switchy_async::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
-use switchy_p2p::RouteKind;
+use blib_async::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
+use blib_p2p::RouteKind;
 
 use crate::observe::{
     CriterionScore, DecisionOutcome, RouteDecision, ScoredRoute, SwitchReason, ThrottleEvidence,
@@ -651,7 +651,7 @@ fn decode_decision(cursor: &mut Cursor<'_>) -> io::Result<Option<RouteDecision>>
         });
     }
     Ok(Some(RouteDecision {
-        at: switchy_time::now(),
+        at: blib_time::now(),
         candidates,
         current,
         best,
@@ -935,7 +935,7 @@ mod tests {
 
     /// After a decision past the bounds, the stream's next message still
     /// reads: the control reader keeps going.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_message_after_an_over_bound_decision_still_reads() {
         let mut body = vec![DECISION];
         body.extend_from_slice(&[0xff; 12]);

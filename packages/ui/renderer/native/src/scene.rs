@@ -12,11 +12,11 @@
 
 use std::collections::BTreeMap;
 
-use hyperchad_renderer_native_protocol::{
+use blib_ui_native_protocol::{
     self as protocol, BorderSide, Content, Control, Frame, Image, ImageFit, Node, NodeData, NodeId,
     Patch, Rect, Scroll, ScrollAxes, Style, Text, TextAlign, TextFieldKind, TextWrap,
 };
-use hyperchad_transformer::{
+use blib_ui_transformer::{
     Container, Element, Input,
     layout::font::{TextFontWeight, resolve_text_weight},
     models::{self, LayoutOverflow, TextDecorationLine, TextOverflow, Visibility, WhiteSpace},
@@ -78,7 +78,7 @@ impl SceneTree {
 #[derive(Clone, Debug, Default)]
 struct Inherited {
     size: Option<f32>,
-    color: Option<hyperchad_color::Color>,
+    color: Option<blib_ui_color::Color>,
     families: Option<Vec<String>>,
     weight: Option<TextFontWeight>,
     decoration: Vec<TextDecorationLine>,
@@ -143,7 +143,7 @@ impl Inherited {
     }
 }
 
-const fn color(color: hyperchad_color::Color) -> protocol::Color {
+const fn color(color: blib_ui_color::Color) -> protocol::Color {
     protocol::Color {
         r: color.r,
         g: color.g,
@@ -155,7 +155,7 @@ const fn color(color: hyperchad_color::Color) -> protocol::Color {
     }
 }
 
-fn side(border: Option<(hyperchad_color::Color, f32)>) -> BorderSide {
+fn side(border: Option<(blib_ui_color::Color, f32)>) -> BorderSide {
     border.map_or_else(BorderSide::default, |(c, width)| BorderSide {
         width,
         color: color(c),
@@ -351,7 +351,7 @@ fn content(node: &Container, inherited: &Inherited) -> Content {
 /// Whether a tap fires `route`: one fired by clicks (htmx's default), or one
 /// fired when revealed, which a tap retries ("load more"). A route fired on
 /// load, input or an event doesn't make its box tappable.
-pub(crate) fn tap_fires(route: &hyperchad_transformer::models::Route) -> bool {
+pub(crate) fn tap_fires(route: &blib_ui_transformer::models::Route) -> bool {
     matches!(route.trigger_event(), None | Some("click" | "revealed"))
 }
 
@@ -532,7 +532,7 @@ impl SceneBuilder {
         roots: &[Container],
         geometry: &GeometrySnapshot<ElementKey>,
         key: impl Fn(&[usize]) -> Option<ElementKey>,
-        background: Option<hyperchad_color::Color>,
+        background: Option<blib_ui_color::Color>,
         title: Option<String>,
     ) -> SceneTree {
         struct Walk<'a, F> {
@@ -842,12 +842,12 @@ mod tests {
     use super::*;
     use crate::document::{Document, ViewOrigin};
     use crate::geometry::GeometryViewport;
-    use hyperchad_renderer::View;
-    use hyperchad_renderer_native_protocol::scene::Scene;
+    use blib_ui_renderer::View;
+    use blib_ui_native_protocol::scene::Scene;
 
     /// Lays `html` out at 400x300 with a fixed-width text measurer.
     fn laid_out(html: &str) -> (Document, Vec<Container>, GeometrySnapshot<ElementKey>) {
-        use hyperchad_transformer::layout::{
+        use blib_ui_transformer::layout::{
             Calc as _,
             calc::{Calculator, CalculatorDefaults},
             font::{FontMetrics, FontMetricsBounds, FontMetricsRow, TextMeasureError},
@@ -856,7 +856,7 @@ mod tests {
         impl FontMetrics for Fixed {
             fn measure_text(
                 &self,
-                request: &hyperchad_transformer::layout::font::TextMeasureRequest<'_>,
+                request: &blib_ui_transformer::layout::font::TextMeasureRequest<'_>,
             ) -> Result<FontMetricsBounds, TextMeasureError> {
                 #[allow(clippy::cast_precision_loss)]
                 let width = request.text.chars().count() as f32 * 8.0;
@@ -993,7 +993,7 @@ mod tests {
         // The app's own window background wins.
         let (document, roots, geometry) = laid_out(r##"<div sx-background="#ff0000"></div>"##);
         let paths = paths(&document);
-        let blue = hyperchad_color::Color::from_hex("#0000ff");
+        let blue = blib_ui_color::Color::from_hex("#0000ff");
         let mut builder = SceneBuilder::new();
         let next = builder.build(
             &roots,

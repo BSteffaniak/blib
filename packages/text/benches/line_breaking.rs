@@ -1,13 +1,13 @@
 //! Line breaking and paragraph layout throughput on a large paragraph.
 //!
-//! `cargo bench -p bmux_text --bench line_breaking`
+//! `cargo bench -p blib_text --bench line_breaking`
 
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 
-use bmux_text::font::{FontList, MonospaceFont};
-use bmux_text::layout::{InlineItem, Paragraph, ParagraphStyle, TextStyle};
-use bmux_text::linebreak::{LineBreakOptions, line_breaks};
+use blib_text::font::{FontList, MonospaceFont};
+use blib_text::layout::{InlineItem, Paragraph, ParagraphStyle, TextStyle};
+use blib_text::linebreak::{LineBreakOptions, line_breaks};
 
 const WORDS: &str = "The quick brown fox jumps over the lazy dog; pack my box with five dozen \
 liquor jugs. Sphinx of black quartz, judge my vow! Zwölf Boxkämpfer jagen Viktor quer über den \

@@ -5,7 +5,7 @@ description = "HyperChad transformer models package"
 edition     = { workspace = true }
 keywords    = ["gui", "models", "web"]
 license     = { workspace = true }
-name        = "hyperchad_transformer_models"
+name        = "blib_ui_transformer_models"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

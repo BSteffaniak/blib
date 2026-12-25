@@ -5,7 +5,7 @@ description = "MoosicBox HyperChad Test Utils package"
 edition     = { workspace = true }
 keywords    = ["automation", "hyperchad", "testing", "workflow"]
 license     = { workspace = true }
-name        = "hyperchad_test_utils"
+name        = "blib_ui_test_utils"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

@@ -1,4 +1,4 @@
-//! bmux_toml against committed fixtures.
+//! blib_toml against committed fixtures.
 //!
 //! - `fixtures/toml-test`: the toml-test suite's TOML 1.1 cases (valid documents with their
 //!   published decoded values, invalid documents).
@@ -11,7 +11,7 @@ mod shared;
 
 use std::path::{Path, PathBuf};
 
-use bmux_toml::{Datetime, Value};
+use blib_toml::{Datetime, Value};
 use shared::engine_bmux::{edit_output, text_records, typed_records};
 use shared::records::{MUTATIONS, Records, fingerprint, mutate, parse_records};
 
@@ -99,16 +99,16 @@ fn toml_test_suite_verdicts() {
                 continue;
             };
             assert!(
-                bmux_toml::from_str::<Value>(text).is_err(),
+                blib_toml::from_str::<Value>(text).is_err(),
                 "{name} must be rejected"
             );
             assert!(
-                text.parse::<bmux_toml::edit::Document>().is_err(),
+                text.parse::<blib_toml::edit::Document>().is_err(),
                 "{name} must be rejected by the editor"
             );
         } else {
             let text = std::str::from_utf8(&bytes).unwrap();
-            let value: Value = bmux_toml::from_str(text).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let value: Value = blib_toml::from_str(text).unwrap_or_else(|e| panic!("{name}: {e}"));
             let json: serde_json::Value =
                 serde_json::from_slice(&std::fs::read(path.with_extension("json")).unwrap())
                     .unwrap();
@@ -289,7 +289,7 @@ fn corpus_edits_match_previous_crates() {
 #[test]
 fn documents_round_trip() {
     for (name, text) in corpus() {
-        let document: bmux_toml::edit::Document = text.parse().unwrap();
+        let document: blib_toml::edit::Document = text.parse().unwrap();
         assert_eq!(document.to_string(), text, "{name}");
     }
 }

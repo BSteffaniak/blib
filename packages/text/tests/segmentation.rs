@@ -1,7 +1,7 @@
 //! Word segmentation behaviour beyond the UAX #29 conformance file.
 
-use bmux_text::dictionary::{Language, segment};
-use bmux_text::word::word_segments;
+use blib_text::dictionary::{Language, segment};
+use blib_text::word::word_segments;
 
 fn split(text: &str) -> Vec<&str> {
     let mut out = Vec::new();

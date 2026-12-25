@@ -9,7 +9,7 @@ use std::{
     cell::Cell,
 };
 
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     Chain, Pull,
     models::{ChannelLayout, PortKind, SampleFormat, StreamSpec},
     nodes::{ByteCounter, Gain, Hasher, NullSink, Signal, ToneSource},
@@ -90,7 +90,7 @@ fn steady_state_blocks_allocate_nothing() {
 #[cfg(feature = "resample")]
 #[test]
 fn steady_state_conversion_allocates_nothing() {
-    use moosicbox_audio_pipeline::nodes::{ChannelMap, Resample};
+    use blib_audio_pipeline::nodes::{ChannelMap, Resample};
 
     let spec = StreamSpec::new(44_100, ChannelLayout::Mono, SampleFormat::S16);
     let source = ToneSource::new(
@@ -122,7 +122,7 @@ fn steady_state_conversion_allocates_nothing() {
 /// pausing, and resuming, with positions published throughout.
 #[test]
 fn the_device_callback_allocates_nothing() {
-    use moosicbox_audio_pipeline::{
+    use blib_audio_pipeline::{
         Mark, SinkClock,
         models::{Epoch, MediaPos, TrackTag},
         rt_ring,

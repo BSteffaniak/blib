@@ -1,6 +1,6 @@
-# switchy_async native runtime: the contract
+# blib_async native runtime: the contract
 
-The owned native backend (`native` feature) replaces Tokio under the `switchy_async`
+The owned native backend (`native` feature) replaces Tokio under the `blib_async`
 facade for bmux's core (bare `bmux_cli --no-default-features` and the local-splits
 build). This file lists what those consumers actually use; the backend implements
 this, and nothing here may need `tokio`, `tokio-util`, `mio`, `futures*`, `socket2`,
@@ -14,10 +14,10 @@ workspaces plugins), tests included, taken on 2026-11-29.
 
 ## MoosicBox crates bmux links
 
-Only `switchy_async` reaches Tokio/futures in the bare build. `switchy_fs`,
-`switchy_pty`, `switchy_thread`, `switchy_time`, `switchy_env`, `switchy_uuid`,
-`moosicbox_log_runtime` and `moosicbox_log_watch` are Tokio-free there.
-`switchy_async` reached: `tokio` (rt, io-util, macros, sync, time, multi-thread),
+Only `blib_async` reaches Tokio/futures in the bare build. `blib_fs`,
+`blib_pty`, `blib_thread`, `blib_time`, `blib_env`, `blib_uuid`,
+`blib_log_runtime` and `blib_log_watch` are Tokio-free there.
+`blib_async` reached: `tokio` (rt, io-util, macros, sync, time, multi-thread),
 `tokio-util` (CancellationToken), `futures` (simulator select/join, oneshot,
 `Abortable`), `pin-project-lite`, `scoped-tls`.
 
@@ -131,7 +131,7 @@ window_change, interrupt}}` (`Signal::recv`), `signal::windows::ctrl_c`/`ctrl_br
 `futures_util`: `FutureExt::{now_or_never, fuse}`, `future::{lazy, poll_fn,
 join_all}`, `stream::{iter, pending, repeat_with, FuturesUnordered}`, `StreamExt`,
 `Stream` / `futures_core::Stream`, `poll!`. The owned replacements are
-`switchy_async::futures_lite`-style helpers in `switchy_async::util` (`Stream`,
+`blib_async::futures_lite`-style helpers in `blib_async::util` (`Stream`,
 `StreamExt::next`, `poll_fn`, `join_all`, `now_or_never`, `FuturesUnordered`-like
 `JoinAll`), or std (`std::future::poll_fn`).
 

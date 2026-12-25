@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database,
     query::{FilterableQuery, qualified_column},
     rusqlite::RusqliteDatabase,
@@ -11,7 +11,7 @@ use switchy_database::{
 #[tokio::test]
 async fn qualified_columns_are_expressions_not_fragments() {
     let connection = rusqlite::Connection::open_in_memory().unwrap();
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(connection))]);
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(connection))]);
     db.create_table("items")
         .column(Column {
             name: "value".into(),
@@ -69,8 +69,8 @@ async fn qualified_columns_are_expressions_not_fragments() {
             .is_empty()
     );
     for value in [
-        switchy_database::DatabaseValue::Int64(7),
-        switchy_database::DatabaseValue::Null,
+        blib_database::DatabaseValue::Int64(7),
+        blib_database::DatabaseValue::Null,
     ] {
         let equal = db
             .select("items")

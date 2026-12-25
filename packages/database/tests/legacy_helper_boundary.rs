@@ -4,11 +4,11 @@
 #[test]
 fn legacy_bulk_update_helpers_remain_available_with_raw() {
     #[cfg(feature = "sqlite-sqlx")]
-    let _ = switchy_database::sqlx::sqlite::update_multi;
+    let _ = blib_database::sqlx::sqlite::update_multi;
     #[cfg(feature = "mysql-sqlx")]
-    let _ = switchy_database::sqlx::mysql::update_multi;
+    let _ = blib_database::sqlx::mysql::update_multi;
     #[cfg(feature = "postgres-sqlx")]
-    let _ = switchy_database::sqlx::postgres::update_multi;
+    let _ = blib_database::sqlx::postgres::update_multi;
     #[cfg(feature = "postgres-raw")]
-    let _ = switchy_database::postgres::postgres::update_multi;
+    let _ = blib_database::postgres::postgres::update_multi;
 }

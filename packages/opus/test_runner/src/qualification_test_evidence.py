@@ -125,7 +125,7 @@ def produce(root, kind, timeout):
         env = ci.acceptance_environment(dict(os.environ, CARGO_TARGET_DIR=temp))
         for profile in ("release", "debug"):
             if kind == "units":
-                profiles[profile] = capture(root, directory/profile, profile, "moosicbox_opus_native",
+                profiles[profile] = capture(root, directory/profile, profile, "blib_opus",
                                             ci.FEATURES, None, env, timeout)
             else:
                 for package, features, target in PIPELINES:

@@ -67,24 +67,24 @@ If you want real database connections through `init`, disable default features (
 
 ```toml
 [dependencies]
-switchy_database_connection = { path = "../database_connection", default-features = false }
+blib_database_connection = { path = "../database_connection", default-features = false }
 
 # PostgreSQL with native TLS
-switchy_database_connection = {
+blib_database_connection = {
     path = "../database_connection",
     default-features = false,
     features = ["postgres-raw", "postgres-native-tls"]
 }
 
 # SQLite with rusqlite
-switchy_database_connection = {
+blib_database_connection = {
     path = "../database_connection",
     default-features = false,
     features = ["sqlite", "sqlite-rusqlite"]
 }
 
 # Multiple backends
-switchy_database_connection = {
+blib_database_connection = {
     path = "../database_connection",
     default-features = false,
     features = [
@@ -95,14 +95,14 @@ switchy_database_connection = {
 }
 
 # Turso database
-switchy_database_connection = {
+blib_database_connection = {
     path = "../database_connection",
     default-features = false,
     features = ["turso"]
 }
 
 # DuckDB with bundled library
-switchy_database_connection = {
+blib_database_connection = {
     path = "../database_connection",
     default-features = false,
     features = ["duckdb-bundled"]
@@ -116,7 +116,7 @@ The examples below assume `simulator` is not enabled.
 ### Basic Database Initialization
 
 ```rust
-use switchy_database_connection::{init, Credentials};
+use blib_database_connection::{init, Credentials};
 use std::path::Path;
 
 #[tokio::main]
@@ -140,7 +140,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### SQLite Database
 
 ```rust
-use switchy_database_connection::init;
+use blib_database_connection::init;
 use std::path::Path;
 
 #[tokio::main]
@@ -160,7 +160,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Credential Management
 
 ```rust
-use switchy_database_connection::Credentials;
+use blib_database_connection::Credentials;
 
 // Create credentials manually
 let creds = Credentials::new(
@@ -175,7 +175,7 @@ let creds = Credentials::new(
 let creds = Credentials::from_url("postgres://user:pass@localhost:5432/mydb")?;
 
 // Use with database initialization
-let db = switchy_database_connection::init(None, Some(creds)).await?;
+let db = blib_database_connection::init(None, Some(creds)).await?;
 ```
 
 ### Connection URLs and Options
@@ -202,7 +202,7 @@ applies `ConnectOptions` natively:
 
 ```rust
 use std::time::Duration;
-use switchy_database_connection::{ConnectOptions, ConnectionTarget, init_with_options};
+use blib_database_connection::{ConnectOptions, ConnectionTarget, init_with_options};
 
 let target = ConnectionTarget::from_url("postgres://viewer:p%40ss@localhost/app?sslmode=prefer")?;
 let options = ConnectOptions::new()
@@ -275,25 +275,25 @@ To use AWS SSM parameter store for credentials, enable the `creds` feature:
 
 ```toml
 [dependencies]
-switchy_database_connection = {
+blib_database_connection = {
     path = "../database_connection",
     features = ["postgres", "creds"]
 }
 ```
 
 ```rust
-use switchy_database_connection::creds::get_db_creds;
+use blib_database_connection::creds::get_db_creds;
 
 // Automatically fetches from DATABASE_URL, env vars, or AWS SSM
 let creds = get_db_creds().await?;
-let db = switchy_database_connection::init(None, Some(creds)).await?;
+let db = blib_database_connection::init(None, Some(creds)).await?;
 ```
 
 ### PostgreSQL with TLS
 
 ```rust
 // Feature: postgres-raw + postgres-native-tls
-use switchy_database_connection::{init_postgres_raw_native_tls, Credentials};
+use blib_database_connection::{init_postgres_raw_native_tls, Credentials};
 
 let creds = Credentials::new(
     "secure-db.example.com".to_string(),
@@ -310,7 +310,7 @@ let db = init_postgres_raw_native_tls(creds).await?;
 
 ```rust
 // Feature: postgres-raw + postgres-openssl
-use switchy_database_connection::{init_postgres_raw_openssl, Credentials};
+use blib_database_connection::{init_postgres_raw_openssl, Credentials};
 
 let creds = Credentials::new(
     "ssl-db.example.com".to_string(),
@@ -327,7 +327,7 @@ let db = init_postgres_raw_openssl(creds).await?;
 
 ```rust
 // Feature: postgres-raw
-use switchy_database_connection::{init_postgres_raw_no_tls, Credentials};
+use blib_database_connection::{init_postgres_raw_no_tls, Credentials};
 
 let creds = Credentials::new(
     "local-db".to_string(),
@@ -344,7 +344,7 @@ let db = init_postgres_raw_no_tls(creds).await?;
 
 ```rust
 // Feature: postgres-sqlx
-use switchy_database_connection::{init_postgres_sqlx, Credentials};
+use blib_database_connection::{init_postgres_sqlx, Credentials};
 
 let creds = Credentials::new(
     "localhost".to_string(),
@@ -361,7 +361,7 @@ let db = init_postgres_sqlx(creds).await?;
 
 ```rust
 // Feature: mysql-sqlx
-use switchy_database_connection::{init_mysql_sqlx, Credentials};
+use blib_database_connection::{init_mysql_sqlx, Credentials};
 
 let creds = Credentials::new(
     "localhost".to_string(),
@@ -378,7 +378,7 @@ let db = init_mysql_sqlx(creds).await?;
 
 ```rust
 // Feature: sqlite-rusqlite
-use switchy_database_connection::init_sqlite_rusqlite;
+use blib_database_connection::init_sqlite_rusqlite;
 use std::path::Path;
 
 // File-based database
@@ -393,7 +393,7 @@ let db = init_sqlite_rusqlite(None)?;
 
 ```rust
 // Feature: sqlite-sqlx
-use switchy_database_connection::init_sqlite_sqlx;
+use blib_database_connection::init_sqlite_sqlx;
 use std::path::Path;
 
 // File-based database
@@ -408,7 +408,7 @@ let db = init_sqlite_sqlx(None).await?;
 
 ```rust
 // Feature: turso
-use switchy_database_connection::init_turso_local;
+use blib_database_connection::init_turso_local;
 use std::path::Path;
 
 // File-based Turso database
@@ -420,7 +420,7 @@ let db = init_turso_local(None).await?;
 
 // A pool of up to four connections (the default is one, which runs
 // operations one at a time)
-let db = switchy_database_connection::builder()
+let db = blib_database_connection::builder()
     .turso()
     .with_path("./app.db")
     .with_max_connections(std::num::NonZeroUsize::new(4).unwrap())
@@ -432,7 +432,7 @@ let db = switchy_database_connection::builder()
 
 ```rust
 // Feature: duckdb (or duckdb-bundled)
-use switchy_database_connection::init_duckdb;
+use blib_database_connection::init_duckdb;
 use std::path::Path;
 
 // File-based DuckDB database (pool of 5 connections)
@@ -447,7 +447,7 @@ let db = init_duckdb(None)?;
 
 ```rust
 // Feature: duckdb (or duckdb-bundled)
-use switchy_database_connection::init_duckdb_read_only;
+use blib_database_connection::init_duckdb_read_only;
 use std::path::Path;
 
 // Read-only file-backed DuckDB database (pool of 5 connections)
@@ -459,8 +459,8 @@ let db = init_duckdb_read_only(db_path)?;
 
 ```rust
 // Feature: duckdb (or duckdb-bundled)
-use switchy_database::duckdb::{DuckDbConfig, DuckDbConsistency, DuckDbMode};
-use switchy_database_connection::{init_duckdb_read_only_with_options, init_duckdb_with_options};
+use blib_database::duckdb::{DuckDbConfig, DuckDbConsistency, DuckDbMode};
+use blib_database_connection::{init_duckdb_read_only_with_options, init_duckdb_with_options};
 use std::path::Path;
 
 let config = DuckDbConfig {
@@ -488,7 +488,7 @@ SWITCHY_DUCKDB_CONSISTENCY="strict" # or "relaxed"
 ### Non-SQLite Initialization
 
 ```rust
-use switchy_database_connection::{init_default_non_sqlite, Credentials};
+use blib_database_connection::{init_default_non_sqlite, Credentials};
 
 // Initialize any non-SQLite database based on features
 let creds = Some(Credentials::new(
@@ -506,7 +506,7 @@ let db = init_default_non_sqlite(creds).await?;
 
 ```rust
 // Feature: simulator
-use switchy_database_connection::init;
+use blib_database_connection::init;
 
 // Always returns a mock database for testing
 let db = init(None, None).await?;
@@ -522,7 +522,7 @@ async fn test_database_operations() {
 ## Error Handling
 
 ```rust
-use switchy_database_connection::{init, InitDbError, Credentials};
+use blib_database_connection::{init, InitDbError, Credentials};
 
 match init(None, None).await {
     Ok(db) => {
@@ -635,8 +635,8 @@ DB_PASSWORD="password"
 
 ## Dependencies
 
-- **switchy_database**: Generic database trait abstraction
-- **switchy_env**: Environment variable utilities
+- **blib_database**: Generic database trait abstraction
+- **blib_env**: Environment variable utilities
 - **Tokio Postgres**: PostgreSQL async driver (optional)
 - **deadpool-postgres**: Connection pooling for PostgreSQL (optional)
 - **SQLx**: Multi-database async driver (optional)

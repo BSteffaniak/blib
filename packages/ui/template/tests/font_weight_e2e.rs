@@ -1,5 +1,5 @@
-use hyperchad_template::container;
-use hyperchad_transformer_models::FontWeight;
+use blib_ui_template::container;
+use blib_ui_transformer_models::FontWeight;
 
 // Helper function to strip ANSI color codes from HTML output
 fn strip_ansi_codes(input: &str) -> String {
@@ -58,7 +58,7 @@ fn test_font_weight_end_to_end_template_to_html() {
     assert_eq!(containers[4].font_weight, Some(FontWeight::Lighter));
 
     // Test HTML generation
-    let html_output = hyperchad_template::to_html(&containers);
+    let html_output = blib_ui_template::to_html(&containers);
 
     // Strip ANSI color codes for reliable string matching
     let clean_html = strip_ansi_codes(&html_output);
@@ -97,7 +97,7 @@ fn test_font_weight_with_other_attributes() {
     assert!(!container.classes.is_empty());
 
     // Test HTML generation includes all attributes
-    let html_output = hyperchad_template::to_html(&containers);
+    let html_output = blib_ui_template::to_html(&containers);
     let clean_html = strip_ansi_codes(&html_output);
     assert!(clean_html.contains(r#"sx-font-weight="bold""#));
     assert!(clean_html.contains(r#"sx-font-size="16""#));
@@ -118,7 +118,7 @@ fn test_font_weight_expression_syntax() {
     assert_eq!(containers[0].font_weight, Some(FontWeight::ExtraBold));
 
     // Test HTML generation
-    let html_output = hyperchad_template::to_html(&containers);
+    let html_output = blib_ui_template::to_html(&containers);
     let clean_html = strip_ansi_codes(&html_output);
     assert!(clean_html.contains(r#"sx-font-weight="extra-bold""#));
 }
@@ -157,7 +157,7 @@ fn test_font_weight_all_variants_html_output() {
     }
 
     // Test HTML generation
-    let html_output = hyperchad_template::to_html(&containers);
+    let html_output = blib_ui_template::to_html(&containers);
     let clean_html = strip_ansi_codes(&html_output);
 
     // Verify HTML contains all expected font-weight values
@@ -205,7 +205,7 @@ fn test_font_weight_conditional_rendering() {
     assert_eq!(containers.len(), 1);
     assert_eq!(containers[0].font_weight, Some(FontWeight::Bold));
 
-    let html_output = hyperchad_template::to_html(&containers);
+    let html_output = blib_ui_template::to_html(&containers);
     let clean_html = strip_ansi_codes(&html_output);
     assert!(clean_html.contains(r#"sx-font-weight="bold""#));
 }

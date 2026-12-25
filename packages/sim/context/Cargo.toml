@@ -5,7 +5,7 @@ description = "Per-run simulation context, seed and portable PRNG shared by swit
 edition     = { workspace = true }
 keywords    = ["deterministic", "random", "seed", "simulation", "testing"]
 license     = { workspace = true }
-name        = "switchy_simulation"
+name        = "blib_sim_context"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

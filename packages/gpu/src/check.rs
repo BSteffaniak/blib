@@ -75,7 +75,7 @@ pub fn check_device(context: &GpuContext) -> Result<(), String> {
             Ok(())
         }
     });
-    let invalid = switchy_async::owned::block_on(scope.pop());
+    let invalid = blib_async::owned::block_on(scope.pop());
     invalid.map_or(result, |error| Err(error.to_string()))
 }
 

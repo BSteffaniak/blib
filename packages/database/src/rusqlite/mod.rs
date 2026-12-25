@@ -5,10 +5,10 @@
     not(feature = "raw-sql"),
     doc = r"
 ```compile_fail
-use switchy_database::rusqlite::update_multi;
+use blib_database::rusqlite::update_multi;
 ```
 ```compile_fail
-use switchy_database::rusqlite::upsert_multi;
+use blib_database::rusqlite::upsert_multi;
 ```
 "
 )]
@@ -117,7 +117,7 @@ use std::{
 
 use async_trait::async_trait;
 use rusqlite::{Connection, Row, Rows, Statement, types::Value};
-use switchy_async::sync::Mutex;
+use blib_async::sync::Mutex;
 use thiserror::Error;
 
 use crate::{
@@ -2689,7 +2689,7 @@ fn rusqlite_exec_create_table(
         }
     }
 
-    moosicbox_assert::assert!(!first);
+    blib_assert::assert!(!first);
 
     if let Some(primary_key) = &statement.primary_key
         && !statement.columns.iter().any(|column| column.auto_increment)
@@ -4868,7 +4868,7 @@ struct RowReader {
 
 impl RowReader {
     fn spawn(
-        connection: switchy_async::sync::OwnedMutexGuard<Connection>,
+        connection: blib_async::sync::OwnedMutexGuard<Connection>,
         sql: String,
         params: Vec<RusqliteDatabaseValue>,
     ) -> Result<Self, DatabaseError> {
@@ -6364,7 +6364,7 @@ impl RusqliteTransaction {
 #[cfg(test)]
 mod tests {
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn typed_insert_count_and_missing_identifier_are_truthful() {
         use crate::{
             Database as _,
@@ -6402,7 +6402,7 @@ mod tests {
     use rusqlite::Connection;
     use std::sync::Arc;
     use std::time::Duration;
-    use switchy_async::sync::Mutex;
+    use blib_async::sync::Mutex;
 
     #[test]
     fn minimum_expression_preserves_nulls_values_and_identifier_boundaries() {
@@ -6491,14 +6491,14 @@ mod tests {
         }
     }
 
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn query_stream_hands_out_rows_before_the_query_finishes() {
         use futures::StreamExt as _;
 
         let db = create_stream_test_db();
         let query = crate::query::select("numbers");
         // The view never ends, so collecting it first would never return.
-        let rows = switchy_async::time::timeout(
+        let rows = blib_async::time::timeout(
             Duration::from_secs(10),
             db.query_stream(&query).take(1000).collect::<Vec<_>>(),
         )
@@ -6511,7 +6511,7 @@ mod tests {
         assert_eq!(numbers, (1..=1000).collect::<Vec<_>>());
     }
 
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn dropping_a_query_stream_releases_the_connection() {
         use futures::StreamExt as _;
 
@@ -6533,7 +6533,7 @@ mod tests {
         tx.commit().await.unwrap();
     }
 
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn an_unpolled_query_stream_holds_no_connection() {
         let db = create_stream_test_db();
         let query = crate::query::select("numbers");
@@ -6545,7 +6545,7 @@ mod tests {
         drop(stream);
     }
 
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn dropping_a_query_stream_interrupts_a_statement_still_computing() {
         use futures::StreamExt as _;
 
@@ -6554,13 +6554,13 @@ mod tests {
         let query = crate::query::select("numbers").sort("x", SortDirection::Desc);
         let mut stream = db.query_stream(&query);
         assert!(
-            switchy_async::time::timeout(Duration::from_millis(50), stream.next())
+            blib_async::time::timeout(Duration::from_millis(50), stream.next())
                 .await
                 .is_err()
         );
         drop(stream);
 
-        let rows = switchy_async::time::timeout(
+        let rows = blib_async::time::timeout(
             Duration::from_secs(10),
             db.query(&crate::query::select("numbers").limit(2)),
         )
@@ -6570,7 +6570,7 @@ mod tests {
         assert_eq!(rows.iter().map(number).collect::<Vec<_>>(), vec![1, 2]);
     }
 
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn query_stream_ends_with_the_error_that_stopped_the_query() {
         use futures::StreamExt as _;
 
@@ -6599,7 +6599,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn transaction_query_stream_reads_lazily_and_releases_on_drop() {
         use futures::StreamExt as _;
 
@@ -6646,7 +6646,7 @@ mod tests {
         RusqliteDatabase::new(connections)
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_basic_transaction_commit() {
         let db = create_test_db();
 
@@ -6689,7 +6689,7 @@ mod tests {
         assert_eq!(rows[0].get("value"), Some(DatabaseValue::Int64(42)));
     }
 
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn test_transaction_isolation() {
         let db = create_test_db();
 
@@ -6715,7 +6715,7 @@ mod tests {
         )));
 
         // Use timeout but handle both database lock (connection pool) and timeout cases gracefully
-        let rows = match switchy_async::time::timeout(Duration::from_millis(100), select_stmt.execute(&db)).await {
+        let rows = match blib_async::time::timeout(Duration::from_millis(100), select_stmt.execute(&db)).await {
             Ok(Ok(rows)) => rows,  // Query succeeded (sqlx case)
             Ok(Err(_))         // Database lock error (connection pool isolation working)
             | Err(_) => vec![] // Timeout (serialized case)
@@ -6740,7 +6740,7 @@ mod tests {
         assert_eq!(rows[0].get("value"), Some(DatabaseValue::Int64(100)));
     }
 
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn test_concurrent_transactions_with_connection_pool() {
         let db = Arc::new(create_test_db());
 
@@ -6750,7 +6750,7 @@ mod tests {
         let start_time = std::time::Instant::now();
 
         // Start two transactions concurrently
-        let tx1_task = switchy_async::task::spawn(async move {
+        let tx1_task = blib_async::task::spawn(async move {
             let tx = db1
                 .begin_transaction()
                 .await
@@ -6766,15 +6766,15 @@ mod tests {
                 .expect("Failed to insert in transaction 1");
 
             // Simulate some work
-            switchy_async::time::sleep(Duration::from_millis(100)).await;
+            blib_async::time::sleep(Duration::from_millis(100)).await;
 
             tx.commit().await.expect("Failed to commit transaction 1");
             std::time::Instant::now()
         });
 
-        let tx2_task = switchy_async::task::spawn(async move {
+        let tx2_task = blib_async::task::spawn(async move {
             // Small delay to ensure tx1 starts first
-            switchy_async::time::sleep(Duration::from_millis(10)).await;
+            blib_async::time::sleep(Duration::from_millis(10)).await;
 
             let tx = db2
                 .begin_transaction()
@@ -6826,7 +6826,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_transaction_rollback() {
         let db = create_test_db();
 
@@ -6862,7 +6862,7 @@ mod tests {
         assert_eq!(rows.len(), 0);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_nested_transaction_rejection() {
         let db = create_test_db();
         let tx = db
@@ -6881,7 +6881,7 @@ mod tests {
     fn create_introspection_test_db() -> RusqliteDatabase {
         use rusqlite::Connection;
         use std::sync::Arc;
-        use switchy_async::sync::Mutex;
+        use blib_async::sync::Mutex;
 
         let test_id = std::thread::current().id();
         let timestamp = std::time::SystemTime::now()
@@ -6939,7 +6939,7 @@ mod tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_table_exists() {
         let db = create_introspection_test_db();
 
@@ -6972,7 +6972,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_list_tables() {
         let db = create_introspection_test_db();
 
@@ -7037,7 +7037,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_list_tables_empty_database() {
         // Create a fresh database without any tables
         let db = create_test_db(); // This creates a database with test_table
@@ -7054,7 +7054,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_list_tables_after_create_drop() {
         let db = create_test_db();
 
@@ -7097,7 +7097,7 @@ mod tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_column_exists() {
         let db = create_introspection_test_db();
 
@@ -7137,7 +7137,7 @@ mod tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_get_table_columns() {
         let db = create_introspection_test_db();
 
@@ -7212,7 +7212,7 @@ mod tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_get_table_info() {
         let db = create_introspection_test_db();
 
@@ -7285,11 +7285,11 @@ mod tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_unsupported_data_types() {
         use rusqlite::Connection;
         use std::sync::Arc;
-        use switchy_async::sync::Mutex;
+        use blib_async::sync::Mutex;
 
         let test_id = std::thread::current().id();
         let timestamp = std::time::SystemTime::now()
@@ -7341,7 +7341,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_savepoint_basic() {
         let connection = Arc::new(Mutex::new(Connection::open_in_memory().unwrap()));
         let transaction = RusqliteTransaction::new(Arc::clone(&connection));
@@ -7353,7 +7353,7 @@ mod tests {
         savepoint.release().await.unwrap();
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_savepoint_release() {
         let connection = Arc::new(Mutex::new(Connection::open_in_memory().unwrap()));
         let transaction = RusqliteTransaction::new(Arc::clone(&connection));
@@ -7362,7 +7362,7 @@ mod tests {
         savepoint.release().await.unwrap();
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_savepoint_rollback() {
         let connection = Arc::new(Mutex::new(Connection::open_in_memory().unwrap()));
         let transaction = RusqliteTransaction::new(Arc::clone(&connection));
@@ -7371,7 +7371,7 @@ mod tests {
         savepoint.rollback_to().await.unwrap();
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_savepoint_name_validation() {
         let connection = Arc::new(Mutex::new(Connection::open_in_memory().unwrap()));
         let transaction = RusqliteTransaction::new(Arc::clone(&connection));

@@ -3,8 +3,8 @@
 #[test]
 fn eof_and_negative_seek() {
     use std::io::{Read as _, Seek as _, SeekFrom};
-    use switchy_fs::sync::{File, write};
-    let root = switchy_fs::temp_dir::TempDir::new().unwrap();
+    use blib_fs::sync::{File, write};
+    let root = blib_fs::temp_dir::TempDir::new().unwrap();
     let path = root.path().join("data");
     write(&path, b"abc").unwrap();
     let mut file = File::open(&path).unwrap();

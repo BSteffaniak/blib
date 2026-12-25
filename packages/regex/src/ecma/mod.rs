@@ -16,7 +16,7 @@
 //! [`Builtin`] serves this crate's own tables.
 //!
 //! ```
-//! use switchy_regex::ecma::{Builtin, Flags, Regex};
+//! use blib_regex::ecma::{Builtin, Flags, Regex};
 //!
 //! let units: Vec<u16> = r"(\d+)-(\d+)".encode_utf16().collect();
 //! let re = Regex::new(&units, Flags::default(), &Builtin).unwrap();

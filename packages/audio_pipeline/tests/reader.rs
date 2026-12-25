@@ -6,7 +6,7 @@
 use std::io::{Read, Seek, SeekFrom};
 
 use bytes::Bytes;
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     BlockingByteReader, ByteChunk, Data, Emitter, FormatInfo, PipelineBuilder, PipelineOptions,
     Pull, Result, SeekTarget, Source, SourceCaps,
     models::{ByteFormat, Epoch, Format, MediaPos, NodeDescriptor, PipelineState, PortKind},
@@ -47,8 +47,8 @@ impl Source for Echo {
 
     fn seek(&mut self, to: SeekTarget) -> Result<MediaPos> {
         let SeekTarget::Byte(offset) = to else {
-            return Err(moosicbox_audio_pipeline::PipelineError::new(
-                moosicbox_audio_pipeline::ErrorKind::Unsupported,
+            return Err(blib_audio_pipeline::PipelineError::new(
+                blib_audio_pipeline::ErrorKind::Unsupported,
                 "bytes only",
             ));
         };
@@ -216,8 +216,8 @@ impl Source for FailingOnceRead {
 
     fn pull(&mut self, _out: &mut Emitter<'_>) -> Result<Pull> {
         self.reading.recv().ok();
-        Err(moosicbox_audio_pipeline::PipelineError::new(
-            moosicbox_audio_pipeline::ErrorKind::Io,
+        Err(blib_audio_pipeline::PipelineError::new(
+            blib_audio_pipeline::ErrorKind::Io,
             "connection reset",
         ))
     }
@@ -243,8 +243,8 @@ impl Source for Probing {
                 break;
             }
         }
-        Err(moosicbox_audio_pipeline::PipelineError::new(
-            moosicbox_audio_pipeline::ErrorKind::Unsupported,
+        Err(blib_audio_pipeline::PipelineError::new(
+            blib_audio_pipeline::ErrorKind::Unsupported,
             "no suitable format reader found",
         ))
     }
@@ -270,7 +270,7 @@ fn a_failure_is_reported_rather_than_the_failures_it_causes_downstream() {
     handle.blocking().stop();
     assert_eq!(
         error.kind,
-        moosicbox_audio_pipeline::ErrorKind::Io,
+        blib_audio_pipeline::ErrorKind::Io,
         "{error}"
     );
     assert!(error.to_string().contains("connection reset"), "{error}");

@@ -5,7 +5,7 @@ description = "HyperChad App package"
 edition     = { workspace = true }
 keywords    = ["app", "dom", "gui", "hyperchad"]
 license     = { workspace = true }
-name        = "hyperchad_app"
+name        = "blib_ui_app"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,28 +17,28 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_actions = { workspace = true }
-hyperchad_renderer = { workspace = true }
-hyperchad_renderer_bmux = { workspace = true, optional = true }
-hyperchad_renderer_egui = { workspace = true, optional = true }
-hyperchad_renderer_fltk = { workspace = true, optional = true }
-hyperchad_renderer_html = { workspace = true, optional = true }
-hyperchad_renderer_vanilla_js = { workspace = true, optional = true, features = [
+blib_ui_actions = { workspace = true }
+blib_ui_renderer = { workspace = true }
+blib_ui_bmux = { workspace = true, optional = true }
+blib_ui_egui = { workspace = true, optional = true }
+blib_ui_fltk = { workspace = true, optional = true }
+blib_ui_html = { workspace = true, optional = true }
+blib_ui_vanilla_js = { workspace = true, optional = true, features = [
     "hash",
     "script",
 ] }
-hyperchad_router = { workspace = true }
-hyperchad_shared_state_bridge = { workspace = true, optional = true }
-hyperchad_shared_state_models = { workspace = true, optional = true }
-moosicbox_assert = { workspace = true }
-switchy = { workspace = true, features = [
+blib_ui_router = { workspace = true }
+blib_ui_shared_state_bridge = { workspace = true, optional = true }
+blib_ui_shared_state_models = { workspace = true, optional = true }
+blib_assert = { workspace = true }
+blib = { workspace = true, features = [
     "async-net",
     "async-rt-multi-thread",
     "async-time",
     "async-tokio",
     "http-models",
 ] }
-switchy_env = { workspace = true }
+blib_env = { workspace = true }
 
 async-trait = { workspace = true }
 cap-std     = { workspace = true, optional = true }
@@ -52,7 +52,7 @@ thiserror   = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }
-switchy_async     = { workspace = true, features = ["macros", "tokio"] }
+blib_async     = { workspace = true, features = ["macros", "tokio"] }
 test-log          = { workspace = true }
 
 [features]
@@ -71,135 +71,135 @@ default = [
 ]
 
 fail-on-warnings = [
-    "hyperchad_actions/fail-on-warnings",
-    "hyperchad_renderer/fail-on-warnings",
-    "hyperchad_renderer_bmux?/fail-on-warnings",
-    "hyperchad_renderer_egui?/fail-on-warnings",
-    "hyperchad_renderer_fltk?/fail-on-warnings",
-    "hyperchad_renderer_html?/fail-on-warnings",
-    "hyperchad_renderer_vanilla_js?/fail-on-warnings",
-    "hyperchad_router/fail-on-warnings",
-    "hyperchad_shared_state_bridge?/fail-on-warnings",
-    "hyperchad_shared_state_models?/fail-on-warnings",
-    "moosicbox_assert/fail-on-warnings",
-    "switchy/fail-on-warnings",
-    "switchy_env/fail-on-warnings",
+    "blib_ui_actions/fail-on-warnings",
+    "blib_ui_renderer/fail-on-warnings",
+    "blib_ui_bmux?/fail-on-warnings",
+    "blib_ui_egui?/fail-on-warnings",
+    "blib_ui_fltk?/fail-on-warnings",
+    "blib_ui_html?/fail-on-warnings",
+    "blib_ui_vanilla_js?/fail-on-warnings",
+    "blib_ui_router/fail-on-warnings",
+    "blib_ui_shared_state_bridge?/fail-on-warnings",
+    "blib_ui_shared_state_models?/fail-on-warnings",
+    "blib_assert/fail-on-warnings",
+    "blib/fail-on-warnings",
+    "blib_env/fail-on-warnings",
 ]
 
-bmux = ["dep:cap-std", "dep:hyperchad_renderer_bmux", "dep:libc", "logic"]
-bmux-images = ["bmux", "hyperchad_renderer_bmux/all-protocols"]
+bmux = ["dep:cap-std", "dep:blib_ui_bmux", "dep:libc", "logic"]
+bmux-images = ["bmux", "blib_ui_bmux/all-protocols"]
 egui = [
-    "dep:hyperchad_renderer_egui",
-    "hyperchad_renderer_egui/bundled-fonts",
+    "dep:blib_ui_egui",
+    "blib_ui_egui/bundled-fonts",
     "logic",
-    "switchy/async-macros",
+    "blib/async-macros",
 ]
 # eframe's Glow (OpenGL) renderer is always compiled and is used unless
 # `egui-wgpu` is also enabled, in which case Wgpu wins.
 egui-glow = ["egui"]
-egui-wgpu = ["egui", "hyperchad_renderer_egui/wgpu"]
-fltk = ["dep:hyperchad_renderer_fltk", "logic"]
-html = ["dep:hyperchad_renderer_html", "hyperchad_renderer/html"]
+egui-wgpu = ["egui", "blib_ui_egui/wgpu"]
+fltk = ["dep:blib_ui_fltk", "logic"]
+html = ["dep:blib_ui_html", "blib_ui_renderer/html"]
 vanilla-js = [
-    "dep:hyperchad_renderer_vanilla_js",
+    "dep:blib_ui_vanilla_js",
     "html",
-    "hyperchad_renderer_html/extend",
+    "blib_ui_html/extend",
 ]
 
-actions = ["hyperchad_renderer_html?/actions"]
-sse     = ["hyperchad_renderer_html?/sse"]
+actions = ["blib_ui_html?/actions"]
+sse     = ["blib_ui_html?/sse"]
 
 json = [
-    "hyperchad_renderer/json",
-    "hyperchad_renderer_html?/json",
-    "hyperchad_router/json",
+    "blib_ui_renderer/json",
+    "blib_ui_html?/json",
+    "blib_ui_router/json",
 ]
 
-logic = ["hyperchad_actions/logic", "hyperchad_renderer/logic"]
+logic = ["blib_ui_actions/logic", "blib_ui_renderer/logic"]
 shared-state-bridge = [
-    "dep:hyperchad_shared_state_bridge",
-    "dep:hyperchad_shared_state_models",
-    "hyperchad_renderer_html?/shared-state-bridge",
+    "dep:blib_ui_shared_state_bridge",
+    "dep:blib_ui_shared_state_models",
+    "blib_ui_html?/shared-state-bridge",
     "logic",
 ]
-shared-state-transport = ["hyperchad_renderer_html?/shared-state-transport"]
+shared-state-transport = ["blib_ui_html?/shared-state-transport"]
 
-actix      = ["hyperchad_renderer_html?/actix"]
-lambda     = ["hyperchad_renderer_html?/lambda"]
-web-server = ["hyperchad_renderer_html?/web-server", "switchy/web-server"]
+actix      = ["blib_ui_html?/actix"]
+lambda     = ["blib_ui_html?/lambda"]
+web-server = ["blib_ui_html?/web-server", "blib/web-server"]
 
 web-server-actix = [
-    "hyperchad_renderer_html?/web-server-actix",
-    "switchy/web-server-actix",
+    "blib_ui_html?/web-server-actix",
+    "blib/web-server-actix",
 ]
 web-server-simulator = [
-    "hyperchad_renderer_html?/web-server-simulator",
-    "switchy/web-server-simulator",
+    "blib_ui_html?/web-server-simulator",
+    "blib/web-server-simulator",
 ]
 
-wayland = ["hyperchad_renderer_egui?/wayland"]
-x11     = ["hyperchad_renderer_egui?/x11"]
+wayland = ["blib_ui_egui?/wayland"]
+x11     = ["blib_ui_egui?/x11"]
 
 debug = [
-    "hyperchad_renderer_fltk?/debug",
-    "hyperchad_renderer_html?/debug",
-    "hyperchad_renderer_vanilla_js?/debug",
+    "blib_ui_fltk?/debug",
+    "blib_ui_html?/debug",
+    "blib_ui_vanilla_js?/debug",
 ]
-format = ["hyperchad_renderer_fltk?/format", "hyperchad_router/format"]
+format = ["blib_ui_fltk?/format", "blib_ui_router/format"]
 profiling-puffin = [
-    "hyperchad_renderer/profiling-puffin",
-    "hyperchad_renderer_egui?/profiling-puffin",
+    "blib_ui_renderer/profiling-puffin",
+    "blib_ui_egui?/profiling-puffin",
 ]
 profiling-tracing = [
-    "hyperchad_renderer/profiling-tracing",
-    "hyperchad_renderer_egui?/profiling-tracing",
+    "blib_ui_renderer/profiling-tracing",
+    "blib_ui_egui?/profiling-tracing",
 ]
 profiling-tracy = [
-    "hyperchad_renderer/profiling-tracy",
-    "hyperchad_renderer_egui?/profiling-tracy",
+    "blib_ui_renderer/profiling-tracy",
+    "blib_ui_egui?/profiling-tracy",
 ]
-syntax-highlighting = ["hyperchad_router/syntax-highlighting"]
-unsafe = ["hyperchad_renderer_fltk?/unsafe"]
+syntax-highlighting = ["blib_ui_router/syntax-highlighting"]
+unsafe = ["blib_ui_fltk?/unsafe"]
 
-benchmark = ["hyperchad_renderer/benchmark"]
+benchmark = ["blib_ui_renderer/benchmark"]
 
-assets = ["hyperchad_renderer/assets", "hyperchad_renderer_html?/assets"]
+assets = ["blib_ui_renderer/assets", "blib_ui_html?/assets"]
 
-static-routes = ["hyperchad_router/static-routes"]
+static-routes = ["blib_ui_router/static-routes"]
 
-all-plugins = ["hyperchad_renderer_vanilla_js?/all-plugins"]
+all-plugins = ["blib_ui_vanilla_js?/all-plugins"]
 
-plugin-actions = ["hyperchad_renderer_vanilla_js?/plugin-actions"]
-plugin-actions-change = ["hyperchad_renderer_vanilla_js?/plugin-actions-change"]
-plugin-actions-click = ["hyperchad_renderer_vanilla_js?/plugin-actions-click"]
+plugin-actions = ["blib_ui_vanilla_js?/plugin-actions"]
+plugin-actions-change = ["blib_ui_vanilla_js?/plugin-actions-change"]
+plugin-actions-click = ["blib_ui_vanilla_js?/plugin-actions-click"]
 plugin-actions-click-outside = [
-    "hyperchad_renderer_vanilla_js?/plugin-actions-click-outside",
+    "blib_ui_vanilla_js?/plugin-actions-click-outside",
 ]
 plugin-actions-context-menu = [
-    "hyperchad_renderer_vanilla_js?/plugin-actions-context-menu",
+    "blib_ui_vanilla_js?/plugin-actions-context-menu",
 ]
-plugin-actions-drop = ["hyperchad_renderer_vanilla_js?/plugin-actions-drop"]
-plugin-actions-event = ["hyperchad_renderer_vanilla_js?/plugin-actions-event"]
+plugin-actions-drop = ["blib_ui_vanilla_js?/plugin-actions-drop"]
+plugin-actions-event = ["blib_ui_vanilla_js?/plugin-actions-event"]
 plugin-actions-immediate = [
-    "hyperchad_renderer_vanilla_js?/plugin-actions-immediate",
+    "blib_ui_vanilla_js?/plugin-actions-immediate",
 ]
 plugin-actions-mouse-down = [
-    "hyperchad_renderer_vanilla_js?/plugin-actions-mouse-down",
+    "blib_ui_vanilla_js?/plugin-actions-mouse-down",
 ]
 plugin-actions-mouse-over = [
-    "hyperchad_renderer_vanilla_js?/plugin-actions-mouse-over",
+    "blib_ui_vanilla_js?/plugin-actions-mouse-over",
 ]
-plugin-actions-resize = ["hyperchad_renderer_vanilla_js?/plugin-actions-resize"]
+plugin-actions-resize = ["blib_ui_vanilla_js?/plugin-actions-resize"]
 
-plugin-canvas        = ["hyperchad_renderer_vanilla_js?/plugin-canvas"]
-plugin-event         = ["hyperchad_renderer_vanilla_js?/plugin-event"]
-plugin-form          = ["hyperchad_renderer_vanilla_js?/plugin-form"]
-plugin-http-events   = ["hyperchad_renderer_vanilla_js?/plugin-http-events"]
-plugin-idiomorph     = ["hyperchad_renderer_vanilla_js?/plugin-idiomorph"]
-plugin-nav           = ["hyperchad_renderer_vanilla_js?/plugin-nav"]
-plugin-routing       = ["hyperchad_renderer_vanilla_js?/plugin-routing"]
-plugin-shared-state  = ["hyperchad_renderer_vanilla_js?/plugin-shared-state"]
-plugin-sse           = ["hyperchad_renderer_vanilla_js?/plugin-sse"]
-plugin-tauri-event   = ["hyperchad_renderer_vanilla_js?/plugin-tauri-event"]
-plugin-uuid          = ["hyperchad_renderer_vanilla_js?/plugin-uuid"]
-plugin-uuid-insecure = ["hyperchad_renderer_vanilla_js?/plugin-uuid-insecure"]
+plugin-canvas        = ["blib_ui_vanilla_js?/plugin-canvas"]
+plugin-event         = ["blib_ui_vanilla_js?/plugin-event"]
+plugin-form          = ["blib_ui_vanilla_js?/plugin-form"]
+plugin-http-events   = ["blib_ui_vanilla_js?/plugin-http-events"]
+plugin-idiomorph     = ["blib_ui_vanilla_js?/plugin-idiomorph"]
+plugin-nav           = ["blib_ui_vanilla_js?/plugin-nav"]
+plugin-routing       = ["blib_ui_vanilla_js?/plugin-routing"]
+plugin-shared-state  = ["blib_ui_vanilla_js?/plugin-shared-state"]
+plugin-sse           = ["blib_ui_vanilla_js?/plugin-sse"]
+plugin-tauri-event   = ["blib_ui_vanilla_js?/plugin-tauri-event"]
+plugin-uuid          = ["blib_ui_vanilla_js?/plugin-uuid"]
+plugin-uuid-insecure = ["blib_ui_vanilla_js?/plugin-uuid-insecure"]

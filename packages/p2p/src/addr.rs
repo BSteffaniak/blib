@@ -97,7 +97,7 @@ pub fn same_relay(a: &str, b: &str) -> bool {
 /// relay). Relays are compared with [`same_relay`].
 ///
 /// ```rust
-/// use switchy_p2p::{AddrHint, PeerAddr, RelayHints, SecretKey};
+/// use blib_p2p::{AddrHint, PeerAddr, RelayHints, SecretKey};
 ///
 /// let addr = PeerAddr::new(SecretKey::generate().public())
 ///     .with_relay("https://a.example")

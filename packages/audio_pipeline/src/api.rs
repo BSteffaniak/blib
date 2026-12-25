@@ -20,7 +20,7 @@ use actix_web::{
     web::{self, Json},
 };
 use futures_core::Stream as _;
-use moosicbox_audio_pipeline_models::{
+use blib_audio_pipeline_models::{
     LivePipeline, LivePipelineDetail, MonitorMessage, PipelineId,
 };
 use serde::Deserialize;
@@ -104,7 +104,7 @@ pub async fn session_ws_endpoint(
     let (response, mut session, mut incoming) = actix_ws::handle(&req, body)?;
 
     actix_web::rt::spawn(async move {
-        let mut tick = Box::pin(switchy_async::time::sleep(snapshot_every));
+        let mut tick = Box::pin(blib_async::time::sleep(snapshot_every));
         loop {
             let step = std::future::poll_fn(|cx| {
                 if let Poll::Ready(message) = Pin::new(&mut incoming).poll_next(cx) {
@@ -131,7 +131,7 @@ pub async fn session_ws_endpoint(
                 Step::Incoming(Some(Ok(_))) => continue,
                 Step::Outgoing(Some(message)) => message,
                 Step::Tick => {
-                    tick = Box::pin(switchy_async::time::sleep(snapshot_every));
+                    tick = Box::pin(blib_async::time::sleep(snapshot_every));
                     crate::PipelineHandle::upgrade(&weak).map_or(MonitorMessage::Closed, |handle| {
                         MonitorMessage::Snapshot(handle.snapshot())
                     })

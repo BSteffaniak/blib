@@ -19,7 +19,7 @@ use std::{
     time::Duration,
 };
 
-use switchy_async::sync::{OwnedSemaphorePermit, Semaphore};
+use blib_async::sync::{OwnedSemaphorePermit, Semaphore};
 
 use crate::DatabaseError;
 

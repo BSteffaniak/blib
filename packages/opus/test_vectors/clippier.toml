@@ -1,2 +1,2 @@
 [machete]
-ignored = ["moosicbox_opus_native_libopus"]
+ignored = ["blib_opus_libopus"]

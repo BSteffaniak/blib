@@ -18,7 +18,7 @@ use std::{
     time::Duration,
 };
 
-use switchy_async::{
+use blib_async::{
     simulator::{
         FaultCounts, LATE_WAKEUPS_STREAM, SPURIOUS_PENDING_STREAM, fault_counts, runtime::Runtime,
         set_late_wakeups, set_spurious_pending, set_yield_probability,
@@ -31,7 +31,7 @@ type Log = Arc<Mutex<Vec<String>>>;
 
 /// Run `f` in a fresh simulation run seeded with `seed`, without injected yields.
 fn in_run<R>(seed: u64, f: impl FnOnce() -> R) -> R {
-    switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
+    blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
         set_yield_probability(0.0);
         f()
     })
@@ -39,14 +39,14 @@ fn in_run<R>(seed: u64, f: impl FnOnce() -> R) -> R {
 
 /// The run's clock step.
 fn period() -> Duration {
-    Duration::from_millis(switchy_time::simulator::step_multiplier())
+    Duration::from_millis(blib_time::simulator::step_multiplier())
 }
 
 /// Drive `runtime` as the harness does, one clock step per tick, until its tasks finish.
 /// Returns the ticks it took.
 fn drive(runtime: &Runtime) -> usize {
     for ticks in 1..100_000 {
-        let _ = switchy_time::simulator::next_step();
+        let _ = blib_time::simulator::next_step();
         runtime.tick();
         if runtime.try_finish() {
             return ticks;
@@ -58,12 +58,12 @@ fn drive(runtime: &Runtime) -> usize {
 /// Whether `stream` of the current run has drawn nothing yet: its next value is the first
 /// value of the same stream of a fresh run with the same seed.
 fn untouched(stream: &str) -> bool {
-    let seed = switchy_simulation::seed();
-    let next = switchy_simulation::stream(stream)
+    let seed = blib_sim_context::seed();
+    let next = blib_sim_context::stream(stream)
         .lock()
         .unwrap()
         .next_u64();
-    let fresh = switchy_simulation::Context::new(seed)
+    let fresh = blib_sim_context::Context::new(seed)
         .stream(stream)
         .lock()
         .unwrap()
@@ -144,14 +144,14 @@ fn a_late_wakeup_can_lose_to_a_timeout() {
             let (tx, rx) = mpmc::unbounded::<u32>();
             let deadline = period() * 3;
             let waiter = runtime.spawn(async move {
-                switchy_async::select! {
+                blib_async::select! {
                     message = rx.recv_async() => Ok(message.unwrap()),
-                    () = switchy_async::time::sleep(deadline) => Err("timed out"),
+                    () = blib_async::time::sleep(deadline) => Err("timed out"),
                 }
             });
             let mut tx = Some(tx);
             for step in 1..64 {
-                let _ = switchy_time::simulator::next_step();
+                let _ = blib_time::simulator::next_step();
                 if step == 2 {
                     tx.take().unwrap().send(7).unwrap();
                 }
@@ -196,7 +196,7 @@ async fn workload(timed: bool) -> (u64, u64, usize) {
             (flume_tx.clone(), bounded_tx.clone(), mpsc_tx.clone());
         let (barrier, leaders) = (Arc::clone(&barrier), Arc::clone(&leaders));
         producers.push(task::spawn(async move {
-            let mut interval = switchy_async::time::interval(Duration::from_millis(1));
+            let mut interval = blib_async::time::interval(Duration::from_millis(1));
             for i in 0..5 {
                 if timed {
                     interval.tick().await;
@@ -205,7 +205,7 @@ async fn workload(timed: bool) -> (u64, u64, usize) {
                 bounded_tx.send(p * 1000 + i).await.unwrap();
                 mpsc_tx.send(p * 10_000 + i).unwrap();
                 if timed {
-                    switchy_async::time::sleep(Duration::from_millis(p + 1)).await;
+                    blib_async::time::sleep(Duration::from_millis(p + 1)).await;
                 } else {
                     task::yield_now().await;
                 }
@@ -394,7 +394,7 @@ fn a_late_task_counts_until_it_finishes_and_shutdown_drops_it() {
         assert_eq!(polls.load(Ordering::SeqCst), 1, "a late task ran at once");
         assert!(!runtime.try_finish(), "a late task is still a task");
         // Its wait ends within the most steps a late wakeup takes.
-        for _ in 0..=switchy_async::simulator::LATE_WAKEUP_MAX_STEPS {
+        for _ in 0..=blib_async::simulator::LATE_WAKEUP_MAX_STEPS {
             runtime.tick();
         }
         assert!(polls.load(Ordering::SeqCst) >= 2);
@@ -420,23 +420,23 @@ fn a_late_task_counts_until_it_finishes_and_shutdown_drops_it() {
 mod threads {
     use std::time::Duration;
 
-    use switchy_async::{
+    use blib_async::{
         runtime::Builder,
         simulator::{fault_counts, set_late_wakeups, set_spurious_pending},
     };
-    use switchy_thread::simulator;
+    use blib_thread::simulator;
 
     use super::workload;
 
     /// [`workload`] on a runtime with `workers` workers, plus blocking work that sleeps on the
-    /// run's clock (so the executor idles), in a `switchy_thread` run.
+    /// run's clock (so the executor idles), in a `blib_thread` run.
     fn threaded(
         seed: u64,
         workers: usize,
         faults: Option<(f64, f64)>,
     ) -> ((u64, u64, usize), u64, bool) {
         let outcome = simulator::run(seed, || {
-            switchy_async::simulator::set_yield_probability(0.0);
+            blib_async::simulator::set_yield_probability(0.0);
             if let Some((late, spurious)) = faults {
                 set_late_wakeups(late);
                 set_spurious_pending(spurious);
@@ -444,9 +444,9 @@ mod threads {
             let runtime = Builder::new().worker_threads(workers).build().unwrap();
             let handle = runtime.handle();
             let result = runtime.block_on(async move {
-                let (tx, rx) = switchy_async::sync::mpmc::unbounded::<u64>();
+                let (tx, rx) = blib_async::sync::mpmc::unbounded::<u64>();
                 let blocking = handle.spawn_blocking(move || {
-                    switchy_thread::thread::sleep(Duration::from_millis(20));
+                    blib_thread::thread::sleep(Duration::from_millis(20));
                     tx.send(5).unwrap();
                 });
                 let received = rx.recv_async().await.unwrap();

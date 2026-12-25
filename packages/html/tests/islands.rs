@@ -1,13 +1,13 @@
-//! Raster islands drawn by the bmux_svg rasterizer on the native backend.
+//! Raster islands drawn by the blib_svg rasterizer on the native backend.
 
 #![cfg(all(feature = "native", feature = "svg-raster"))]
 
 use std::sync::Arc;
 
-use bmux_html::models::{
+use blib_html::models::{
     CellRect, IslandKind, IslandSource, PagePolicy, PixelSize, ResourceLimits, Viewport,
 };
-use bmux_html::{AssetRequest, HtmlEngine};
+use blib_html::{AssetRequest, HtmlEngine};
 
 /// The bounding box of the opaque pixels of `rgba`, `width` pixels wide: `(x, y, w, h)`.
 fn painted_box(rgba: &[u8], width: u32) -> (u32, u32, u32, u32) {
@@ -35,7 +35,7 @@ macro_rules! islands {
 
 fn png(width: u32, height: u32, rgba: [u8; 4]) -> Vec<u8> {
     let pixels: Vec<u8> = rgba.repeat((width * height) as usize);
-    bmux_raster::encode_png(width, height, 4, &pixels).unwrap()
+    blib_raster::encode_png(width, height, 4, &pixels).unwrap()
 }
 
 const PAGE: &str = r##"<body>

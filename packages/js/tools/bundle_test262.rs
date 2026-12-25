@@ -3,7 +3,7 @@
 //! ```sh
 //! git clone https://github.com/tc39/test262 /tmp/test262
 //! git -C /tmp/test262 checkout 3bdf15a6e251c469fea90cc613486b84272785a7
-//! BMUX_JS_TEST262_DIR=/tmp/test262 cargo test -p bmux_js --test bundle_test262 -- --ignored
+//! BMUX_JS_TEST262_DIR=/tmp/test262 cargo test -p blib_js --test bundle_test262 -- --ignored
 //! ```
 //!
 //! The bundle holds the harness and a curated subset of `test/`: features beyond ES2024 (or
@@ -270,9 +270,9 @@ fn bundle_test262() {
             .replace('\\', "/");
         push_entry(&mut raw, &rel, &std::fs::read(f).expect("read test"));
     }
-    let gz = switchy_deflate::compress(
-        switchy_deflate::Format::Gzip,
-        switchy_deflate::Level::Balanced,
+    let gz = blib_deflate::compress(
+        blib_deflate::Format::Gzip,
+        blib_deflate::Level::Balanced,
         &raw,
     );
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");

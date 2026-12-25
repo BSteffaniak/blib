@@ -22,13 +22,13 @@ separators changed.
 
 ```toml
 [dependencies]
-moosicbox_os_interop = "0.1.0"
+blib_os_interop = "0.1.0"
 ```
 
 ## Usage
 
 ```rust
-use moosicbox_os_interop::path::{to_native_path, wsl_to_windows_path};
+use blib_os_interop::path::{to_native_path, wsl_to_windows_path};
 
 assert_eq!(wsl_to_windows_path("/mnt/c/Music/song.flac"), "C:\\Music\\song.flac");
 

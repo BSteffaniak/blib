@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-sqlx", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     schema::{Column, DataType},
     sqlx::sqlite::SqliteSqlxDatabase,
@@ -29,7 +29,7 @@ async fn check(table: &str, column: &str, data_type: DataType) {
         .connect("sqlite::memory:")
         .await
         .unwrap();
-    let db = SqliteSqlxDatabase::new(Arc::new(switchy_async::sync::Mutex::new(pool)));
+    let db = SqliteSqlxDatabase::new(Arc::new(blib_async::sync::Mutex::new(pool)));
     let default = "é'); DROP TABLE sentinel; --";
     db.create_table(table)
         .column(Column {

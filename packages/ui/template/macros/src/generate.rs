@@ -259,8 +259,8 @@ impl Generator {
                 };
                 if !value.is_empty() {
                     build.push_container(quote! {
-                        hyperchad_transformer::Container {
-                            element: hyperchad_transformer::Element::Text { value: #value.to_string() },
+                        blib_ui_transformer::Container {
+                            element: blib_ui_transformer::Element::Text { value: #value.to_string() },
                             ..Default::default()
                         }
                     });
@@ -269,8 +269,8 @@ impl Generator {
             Markup::NumericLit(numeric_lit) => {
                 let value = &numeric_lit.value;
                 build.push_container(quote! {
-                    hyperchad_transformer::Container {
-                        element: hyperchad_transformer::Element::Text { value: #value.to_string() },
+                    blib_ui_transformer::Container {
+                        element: blib_ui_transformer::Element::Text { value: #value.to_string() },
                         ..Default::default()
                     }
                 });
@@ -279,7 +279,7 @@ impl Generator {
                 let output_ident = &self.output_ident;
                 build.push_tokens(quote! {
                     {
-                        use hyperchad_template::RenderContainer;
+                        use blib_ui_template::RenderContainer;
                         let mut splice_containers = Vec::new();
                         (#expr).render_to(&mut splice_containers).unwrap();
                         for container in splice_containers {
@@ -349,8 +349,8 @@ impl Generator {
             };
 
             build.push_container(quote! {
-                hyperchad_transformer::Container {
-                    element: hyperchad_transformer::Element::Raw { value: #raw_value },
+                blib_ui_transformer::Container {
+                    element: blib_ui_transformer::Element::Raw { value: #raw_value },
                     ..Default::default()
                 }
             });
@@ -497,9 +497,9 @@ impl Generator {
                 // Before the fields, which may move the values the
                 // overrides only borrow
                 #[allow(unused_mut)]
-                let mut __overrides: Vec<hyperchad_transformer::ConfigOverride> = Vec::new();
+                let mut __overrides: Vec<blib_ui_transformer::ConfigOverride> = Vec::new();
                 #(#responsive_overrides)*
-                let mut __container = hyperchad_transformer::Container {
+                let mut __container = blib_ui_transformer::Container {
                     element: #element_type,
                     #(#attr_assignments,)*
                     #children,
@@ -710,27 +710,27 @@ impl Generator {
         // Generate compile-time input type directly
         let input_variant = match input_type.as_str() {
             "text" | "tel" | "email" => quote! {
-                hyperchad_transformer::Input::Text {
+                blib_ui_transformer::Input::Text {
                     value: #value_field,
                     placeholder: #placeholder_field,
                 }
             },
             "checkbox" => quote! {
-                hyperchad_transformer::Input::Checkbox {
+                blib_ui_transformer::Input::Checkbox {
                     checked: Some(#checked_field)
                 }
             },
             "password" => quote! {
-                hyperchad_transformer::Input::Password {
+                blib_ui_transformer::Input::Password {
                     value: #value_field,
                     placeholder: #placeholder_field
                 }
             },
             "file" => quote! {
-                hyperchad_transformer::Input::File
+                blib_ui_transformer::Input::File
             },
             "hidden" => quote! {
-                hyperchad_transformer::Input::Hidden {
+                blib_ui_transformer::Input::Hidden {
                     value: #value_field
                 }
             },
@@ -742,7 +742,7 @@ impl Generator {
         };
 
         Ok(quote! {
-            hyperchad_transformer::Element::Input {
+            blib_ui_transformer::Element::Input {
                 input: #input_variant,
                 name: #name_field,
                 autofocus: #autofocus_field
@@ -820,7 +820,7 @@ impl Generator {
         let cols_field = cols.unwrap_or_else(|| quote! { None });
 
         quote! {
-            hyperchad_transformer::Element::Textarea {
+            blib_ui_transformer::Element::Textarea {
                 value: #value_tokens,
                 placeholder: #placeholder_field,
                 name: #name_field,
@@ -898,7 +898,7 @@ impl Generator {
         let cols_field = cols.unwrap_or_else(|| quote! { None });
 
         quote! {
-            hyperchad_transformer::Element::Textarea {
+            blib_ui_transformer::Element::Textarea {
                 value: String::new(),
                 placeholder: #placeholder_field,
                 name: #name_field,
@@ -952,7 +952,7 @@ impl Generator {
         let columns_field = columns.unwrap_or_else(|| quote! { None });
 
         quote! {
-            hyperchad_transformer::Element::TD {
+            blib_ui_transformer::Element::TD {
                 rows: #rows_field,
                 columns: #columns_field,
             }
@@ -1003,7 +1003,7 @@ impl Generator {
         let columns_field = columns.unwrap_or_else(|| quote! { None });
 
         quote! {
-            hyperchad_transformer::Element::TH {
+            blib_ui_transformer::Element::TH {
                 rows: #rows_field,
                 columns: #columns_field,
             }
@@ -1042,7 +1042,7 @@ impl Generator {
         let open_field = open.unwrap_or_else(|| quote! { None });
 
         quote! {
-            hyperchad_transformer::Element::Details {
+            blib_ui_transformer::Element::Details {
                 open: #open_field
             }
         }
@@ -1136,7 +1136,7 @@ impl Generator {
         let autofocus_field = autofocus.unwrap_or_else(|| quote! { None });
 
         quote! {
-            hyperchad_transformer::Element::Select {
+            blib_ui_transformer::Element::Select {
                 name: #name_field,
                 selected: #selected_field,
                 multiple: #multiple_field,
@@ -1194,7 +1194,7 @@ impl Generator {
         let disabled_field = disabled.unwrap_or_else(|| quote! { None });
 
         quote! {
-            hyperchad_transformer::Element::Option {
+            blib_ui_transformer::Element::Option {
                 value: #value_field,
                 disabled: #disabled_field,
             }
@@ -1218,7 +1218,7 @@ impl Generator {
         let type_field = button_type.map_or_else(|| quote! { None }, |t| quote! { Some(#t) });
 
         quote! {
-            hyperchad_transformer::Element::Button {
+            blib_ui_transformer::Element::Button {
                 r#type: #type_field
             }
         }
@@ -1255,7 +1255,7 @@ impl Generator {
         let method_field = method.map_or_else(|| quote! { None }, |m| quote! { Some(#m) });
 
         quote! {
-            hyperchad_transformer::Element::Form {
+            blib_ui_transformer::Element::Form {
                 action: #action_field,
                 method: #method_field,
                 multipart: #multipart
@@ -1289,7 +1289,7 @@ impl Generator {
         let target_field = target.map_or_else(|| quote! { None }, |t| quote! { Some(#t) });
 
         quote! {
-            hyperchad_transformer::Element::Anchor {
+            blib_ui_transformer::Element::Anchor {
                 href: #href_field,
                 target: #target_field
             }
@@ -1348,7 +1348,7 @@ impl Generator {
             placeholder.map_or_else(|| quote! { None }, |p| quote! { Some(#p) });
 
         quote! {
-            hyperchad_transformer::Element::Image {
+            blib_ui_transformer::Element::Image {
                 source: #src_field,
                 alt: #alt_field,
                 source_set: #srcset_field,
@@ -1366,23 +1366,23 @@ impl Generator {
                 if let syn::Lit::Str(lit_str) = &lit.lit {
                     let value_str = lit_str.value();
                     match value_str.as_str() {
-                        "_self" => quote! { hyperchad_transformer_models::LinkTarget::SelfTarget },
-                        "_blank" => quote! { hyperchad_transformer_models::LinkTarget::Blank },
-                        "_parent" => quote! { hyperchad_transformer_models::LinkTarget::Parent },
-                        "_top" => quote! { hyperchad_transformer_models::LinkTarget::Top },
+                        "_self" => quote! { blib_ui_transformer_models::LinkTarget::SelfTarget },
+                        "_blank" => quote! { blib_ui_transformer_models::LinkTarget::Blank },
+                        "_parent" => quote! { blib_ui_transformer_models::LinkTarget::Parent },
+                        "_top" => quote! { blib_ui_transformer_models::LinkTarget::Top },
                         target => {
-                            quote! { hyperchad_transformer_models::LinkTarget::Custom(#target.to_string()) }
+                            quote! { blib_ui_transformer_models::LinkTarget::Custom(#target.to_string()) }
                         }
                     }
                 } else {
                     let lit = &lit.lit;
-                    quote! { hyperchad_transformer_models::LinkTarget::Custom((#lit).to_string()) }
+                    quote! { blib_ui_transformer_models::LinkTarget::Custom((#lit).to_string()) }
                 }
             }
             Markup::Splice { expr, .. } => {
                 quote! { (#expr).into() }
             }
-            _ => quote! { hyperchad_transformer_models::LinkTarget::default() },
+            _ => quote! { blib_ui_transformer_models::LinkTarget::default() },
         }
     }
 
@@ -1392,9 +1392,9 @@ impl Generator {
                 if let syn::Lit::Str(lit_str) = &lit.lit {
                     let value_str = lit_str.value();
                     match value_str.as_str() {
-                        "eager" => quote! { hyperchad_transformer_models::ImageLoading::Eager },
-                        "lazy" => quote! { hyperchad_transformer_models::ImageLoading::Lazy },
-                        _ => quote! { hyperchad_transformer_models::ImageLoading::default() },
+                        "eager" => quote! { blib_ui_transformer_models::ImageLoading::Eager },
+                        "lazy" => quote! { blib_ui_transformer_models::ImageLoading::Lazy },
+                        _ => quote! { blib_ui_transformer_models::ImageLoading::default() },
                     }
                 } else {
                     let lit = &lit.lit;
@@ -1404,7 +1404,7 @@ impl Generator {
             Markup::Splice { expr, .. } => {
                 quote! { (#expr).into() }
             }
-            _ => quote! { hyperchad_transformer_models::ImageLoading::default() },
+            _ => quote! { blib_ui_transformer_models::ImageLoading::default() },
         }
     }
 
@@ -1448,12 +1448,12 @@ impl Generator {
                 if let syn::Lit::Str(lit_str) = &lit.lit {
                     let value_str = lit_str.value();
                     match value_str.as_str() {
-                        "default" => quote! { hyperchad_transformer_models::ImageFit::Default },
-                        "contain" => quote! { hyperchad_transformer_models::ImageFit::Contain },
-                        "cover" => quote! { hyperchad_transformer_models::ImageFit::Cover },
-                        "fill" => quote! { hyperchad_transformer_models::ImageFit::Fill },
-                        "none" => quote! { hyperchad_transformer_models::ImageFit::None },
-                        _ => quote! { hyperchad_transformer_models::ImageFit::default() },
+                        "default" => quote! { blib_ui_transformer_models::ImageFit::Default },
+                        "contain" => quote! { blib_ui_transformer_models::ImageFit::Contain },
+                        "cover" => quote! { blib_ui_transformer_models::ImageFit::Cover },
+                        "fill" => quote! { blib_ui_transformer_models::ImageFit::Fill },
+                        "none" => quote! { blib_ui_transformer_models::ImageFit::None },
+                        _ => quote! { blib_ui_transformer_models::ImageFit::default() },
                     }
                 } else {
                     let lit = &lit.lit;
@@ -1477,7 +1477,7 @@ impl Generator {
                     }
                 }
             }
-            _ => quote! { hyperchad_transformer_models::ImageFit::default() },
+            _ => quote! { blib_ui_transformer_models::ImageFit::default() },
         }
     }
 
@@ -1537,16 +1537,16 @@ impl Generator {
                 |trigger| quote! { trigger: Some(#trigger) },
             );
             let target_field = target.map_or_else(
-                || quote! { target: hyperchad_transformer_models::Selector::default() },
+                || quote! { target: blib_ui_transformer_models::Selector::default() },
                 |target| quote! { target: #target },
             );
             let strategy_field = strategy.map_or_else(
-                || quote! { strategy: hyperchad_transformer_models::SwapStrategy::default() },
+                || quote! { strategy: blib_ui_transformer_models::SwapStrategy::default() },
                 |strategy| quote! { strategy: #strategy },
             );
 
             Some(quote! {
-                route: Some(hyperchad_transformer_models::Route::#method_ident {
+                route: Some(blib_ui_transformer_models::Route::#method_ident {
                     route: #url,
                     #trigger_field,
                     #target_field,
@@ -1573,7 +1573,7 @@ impl Generator {
                 let action_effect = Self::markup_to_action_effect_tokens(value.clone());
 
                 actions.push(quote! {
-                    hyperchad_actions::Action {
+                    blib_ui_actions::Action {
                         trigger: #trigger_ident,
                         effect: (#action_effect).into(),
                     }
@@ -1639,30 +1639,30 @@ impl Generator {
 
     fn action_trigger_name_to_ident(trigger_name: &str) -> TokenStream {
         match trigger_name {
-            "click" => quote! { hyperchad_actions::ActionTrigger::Click },
-            "click-outside" => quote! { hyperchad_actions::ActionTrigger::ClickOutside },
-            "resize" => quote! { hyperchad_actions::ActionTrigger::Resize },
-            "immediate" => quote! { hyperchad_actions::ActionTrigger::Immediate },
-            "hover" => quote! { hyperchad_actions::ActionTrigger::Hover },
-            "change" => quote! { hyperchad_actions::ActionTrigger::Change },
-            "mouse-down" => quote! { hyperchad_actions::ActionTrigger::MouseDown },
-            "context-menu" => quote! { hyperchad_actions::ActionTrigger::ContextMenu },
-            "drop" => quote! { hyperchad_actions::ActionTrigger::Drop },
-            "key-down" => quote! { hyperchad_actions::ActionTrigger::KeyDown },
-            "http-before-request" => quote! { hyperchad_actions::ActionTrigger::HttpBeforeRequest },
-            "http-after-request" => quote! { hyperchad_actions::ActionTrigger::HttpAfterRequest },
-            "http-success" => quote! { hyperchad_actions::ActionTrigger::HttpRequestSuccess },
-            "http-error" => quote! { hyperchad_actions::ActionTrigger::HttpRequestError },
-            "http-abort" => quote! { hyperchad_actions::ActionTrigger::HttpRequestAbort },
-            "http-timeout" => quote! { hyperchad_actions::ActionTrigger::HttpRequestTimeout },
+            "click" => quote! { blib_ui_actions::ActionTrigger::Click },
+            "click-outside" => quote! { blib_ui_actions::ActionTrigger::ClickOutside },
+            "resize" => quote! { blib_ui_actions::ActionTrigger::Resize },
+            "immediate" => quote! { blib_ui_actions::ActionTrigger::Immediate },
+            "hover" => quote! { blib_ui_actions::ActionTrigger::Hover },
+            "change" => quote! { blib_ui_actions::ActionTrigger::Change },
+            "mouse-down" => quote! { blib_ui_actions::ActionTrigger::MouseDown },
+            "context-menu" => quote! { blib_ui_actions::ActionTrigger::ContextMenu },
+            "drop" => quote! { blib_ui_actions::ActionTrigger::Drop },
+            "key-down" => quote! { blib_ui_actions::ActionTrigger::KeyDown },
+            "http-before-request" => quote! { blib_ui_actions::ActionTrigger::HttpBeforeRequest },
+            "http-after-request" => quote! { blib_ui_actions::ActionTrigger::HttpAfterRequest },
+            "http-success" => quote! { blib_ui_actions::ActionTrigger::HttpRequestSuccess },
+            "http-error" => quote! { blib_ui_actions::ActionTrigger::HttpRequestError },
+            "http-abort" => quote! { blib_ui_actions::ActionTrigger::HttpRequestAbort },
+            "http-timeout" => quote! { blib_ui_actions::ActionTrigger::HttpRequestTimeout },
             // TODO: Return error in this case. Just be strict about unknown events.
             // For all other triggers, use the Event variant
             _ => {
                 if let Some(event_name) = trigger_name.strip_prefix("global-") {
-                    return quote! { hyperchad_actions::ActionTrigger::Event(#event_name.to_string()) };
+                    return quote! { blib_ui_actions::ActionTrigger::Event(#event_name.to_string()) };
                 }
 
-                quote! { hyperchad_actions::ActionTrigger::Event(#trigger_name.to_string()) }
+                quote! { blib_ui_actions::ActionTrigger::Event(#trigger_name.to_string()) }
             }
         }
     }
@@ -1673,7 +1673,7 @@ impl Generator {
             // Check if dsl_tokens is empty - if so, return NoOp directly
             if dsl_tokens.is_empty() {
                 return quote! {
-                    hyperchad_actions::ActionType::NoOp.into_action_effect()
+                    blib_ui_actions::ActionType::NoOp.into_action_effect()
                 };
             }
 
@@ -1688,7 +1688,7 @@ impl Generator {
                 if let syn::Lit::Str(lit_str) = &lit.lit {
                     let value_str = lit_str.value();
                     quote! {
-                        hyperchad_actions::ActionType::Custom {
+                        blib_ui_actions::ActionType::Custom {
                             action: #value_str.to_string()
                         }
                     }
@@ -1696,7 +1696,7 @@ impl Generator {
                     let lit = &lit.lit;
                     // For backwards compatibility: convert non-string literals to custom actions
                     quote! {
-                        hyperchad_actions::ActionType::Custom {
+                        blib_ui_actions::ActionType::Custom {
                             action: (#lit).to_string()
                         }
                     }
@@ -1705,7 +1705,7 @@ impl Generator {
             Markup::Splice { expr, .. } => {
                 // For backwards compatibility: handle all non-fx() expressions directly
                 quote! {
-                    hyperchad_template::IntoActionEffect::into_action_effect(#expr)
+                    blib_ui_template::IntoActionEffect::into_action_effect(#expr)
                 }
             }
             Markup::BraceSplice { items, .. } => {
@@ -1717,12 +1717,12 @@ impl Generator {
 
                     // For backwards compatibility: handle all brace splice expressions directly
                     quote! {
-                        hyperchad_template::IntoActionEffect::into_action_effect(#expr)
+                        blib_ui_template::IntoActionEffect::into_action_effect(#expr)
                     }
                 }
             }
             _ => quote! {
-                hyperchad_actions::ActionType::NoOp
+                blib_ui_actions::ActionType::NoOp
             },
         }
     }
@@ -1824,13 +1824,13 @@ impl Generator {
                     let value_str = lit_str.value();
                     match value_str.as_str() {
                         "this" => {
-                            quote! { hyperchad_transformer_models::Selector::SelfTarget }
+                            quote! { blib_ui_transformer_models::Selector::SelfTarget }
                         }
                         value if value.starts_with('#') => {
                             let id = &value[1..];
-                            quote! { hyperchad_transformer_models::Selector::Id(#id.to_string()) }
+                            quote! { blib_ui_transformer_models::Selector::Id(#id.to_string()) }
                         }
-                        _ => quote! { hyperchad_transformer_models::Selector::default() },
+                        _ => quote! { blib_ui_transformer_models::Selector::default() },
                     }
                 } else {
                     let lit = &lit.lit;
@@ -1854,7 +1854,7 @@ impl Generator {
                     }
                 }
             }
-            _ => quote! { hyperchad_transformer_models::Selector::default() },
+            _ => quote! { blib_ui_transformer_models::Selector::default() },
         }
     }
 
@@ -1866,30 +1866,30 @@ impl Generator {
                     let value_str = lit_str.value();
                     match value_str.to_lowercase().as_str() {
                         "children" => {
-                            quote! { hyperchad_transformer_models::SwapStrategy::Children }
+                            quote! { blib_ui_transformer_models::SwapStrategy::Children }
                         }
                         "this" => {
-                            quote! { hyperchad_transformer_models::SwapStrategy::This }
+                            quote! { blib_ui_transformer_models::SwapStrategy::This }
                         }
                         "beforebegin" => {
-                            quote! { hyperchad_transformer_models::SwapStrategy::BeforeBegin }
+                            quote! { blib_ui_transformer_models::SwapStrategy::BeforeBegin }
                         }
                         "afterbegin" => {
-                            quote! { hyperchad_transformer_models::SwapStrategy::AfterBegin }
+                            quote! { blib_ui_transformer_models::SwapStrategy::AfterBegin }
                         }
                         "beforeend" => {
-                            quote! { hyperchad_transformer_models::SwapStrategy::BeforeEnd }
+                            quote! { blib_ui_transformer_models::SwapStrategy::BeforeEnd }
                         }
                         "afterend" => {
-                            quote! { hyperchad_transformer_models::SwapStrategy::AfterEnd }
+                            quote! { blib_ui_transformer_models::SwapStrategy::AfterEnd }
                         }
                         "delete" => {
-                            quote! { hyperchad_transformer_models::SwapStrategy::Delete }
+                            quote! { blib_ui_transformer_models::SwapStrategy::Delete }
                         }
                         "none" => {
-                            quote! { hyperchad_transformer_models::SwapStrategy::None }
+                            quote! { blib_ui_transformer_models::SwapStrategy::None }
                         }
-                        _ => quote! { hyperchad_transformer_models::SwapStrategy::default() },
+                        _ => quote! { blib_ui_transformer_models::SwapStrategy::default() },
                     }
                 } else {
                     let lit = &lit.lit;
@@ -1905,28 +1905,28 @@ impl Generator {
                     let identifier_name = expr_path.path.segments[0].ident.to_string();
                     match identifier_name.to_lowercase().as_str() {
                         "children" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::Children };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::Children };
                         }
                         "this" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::This };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::This };
                         }
                         "beforebegin" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::BeforeBegin };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::BeforeBegin };
                         }
                         "afterbegin" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::AfterBegin };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::AfterBegin };
                         }
                         "beforeend" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::BeforeEnd };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::BeforeEnd };
                         }
                         "afterend" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::AfterEnd };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::AfterEnd };
                         }
                         "delete" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::Delete };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::Delete };
                         }
                         "none" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::None };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::None };
                         }
                         _ => {}
                     }
@@ -1941,28 +1941,28 @@ impl Generator {
                     let identifier_name = lit_str.value();
                     match identifier_name.to_lowercase().as_str() {
                         "children" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::Children };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::Children };
                         }
                         "this" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::This };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::This };
                         }
                         "beforebegin" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::BeforeBegin };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::BeforeBegin };
                         }
                         "afterbegin" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::AfterBegin };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::AfterBegin };
                         }
                         "beforeend" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::BeforeEnd };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::BeforeEnd };
                         }
                         "afterend" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::AfterEnd };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::AfterEnd };
                         }
                         "delete" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::Delete };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::Delete };
                         }
                         "none" => {
-                            return quote! { hyperchad_transformer_models::SwapStrategy::None };
+                            return quote! { blib_ui_transformer_models::SwapStrategy::None };
                         }
                         _ => {}
                     }
@@ -1984,7 +1984,7 @@ impl Generator {
                     }
                 }
             }
-            _ => quote! { hyperchad_transformer_models::SwapStrategy::default() },
+            _ => quote! { blib_ui_transformer_models::SwapStrategy::default() },
         }
     }
 
@@ -2401,14 +2401,14 @@ impl Generator {
                 {
                     Self::markup_to_number_tokens(value.clone())
                 } else {
-                    quote! { hyperchad_transformer::Number::Integer(0) }
+                    quote! { blib_ui_transformer::Number::Integer(0) }
                 };
 
                 let shrink_tokens =
                     if let Some((_, AttributeType::Normal { value, .. })) = flex_shrink {
                         Self::markup_to_number_tokens(value.clone())
                     } else {
-                        quote! { hyperchad_transformer::Number::Integer(1) }
+                        quote! { blib_ui_transformer::Number::Integer(1) }
                     };
 
                 let basis_tokens =
@@ -2422,7 +2422,7 @@ impl Generator {
                 field_assignments.insert(
                     "flex".to_string(),
                     quote! {
-                        flex: Some(hyperchad_transformer::Flex {
+                        flex: Some(blib_ui_transformer::Flex {
                             grow: #grow_tokens,
                             shrink: #shrink_tokens,
                             basis: #basis_tokens,
@@ -2636,20 +2636,20 @@ impl Generator {
 
         Some(quote! {
             {
-                hyperchad_template::__if_conditional!(#responsive_expr, |__if_expr| {
+                blib_ui_template::__if_conditional!(#responsive_expr, |__if_expr| {
                 if let Some(__responsive_value) = __if_expr.value.clone() {
-                    for __condition in hyperchad_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
-                                __overrides.push(hyperchad_transformer::ConfigOverride {
+                    for __condition in blib_ui_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
+                                __overrides.push(blib_ui_transformer::ConfigOverride {
                                     condition:
                                         __condition,
-                                    overrides: vec![hyperchad_transformer::OverrideItem::#override_item_ident(
-                                        <hyperchad_transformer::Number as ::core::convert::From<_>>::from(
+                                    overrides: vec![blib_ui_transformer::OverrideItem::#override_item_ident(
+                                        <blib_ui_transformer::Number as ::core::convert::From<_>>::from(
                                             __responsive_value.clone(),
                                         ),
                                     )],
                                     default: __if_expr.default.clone().map(|__default_value| {
-                                        hyperchad_transformer::OverrideItem::#override_item_ident(
-                                            <hyperchad_transformer::Number as ::core::convert::From<_>>::from(
+                                        blib_ui_transformer::OverrideItem::#override_item_ident(
+                                            <blib_ui_transformer::Number as ::core::convert::From<_>>::from(
                                                 __default_value,
                                             ),
                                         )
@@ -2671,22 +2671,22 @@ impl Generator {
 
         Some(quote! {
             {
-                hyperchad_template::__if_conditional!(#responsive_expr, |__if_expr| {
+                blib_ui_template::__if_conditional!(#responsive_expr, |__if_expr| {
                 if let Some(__responsive_value) = __if_expr.value.clone() {
-                    for __condition in hyperchad_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
-                                __overrides.push(hyperchad_transformer::ConfigOverride {
+                    for __condition in blib_ui_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
+                                __overrides.push(blib_ui_transformer::ConfigOverride {
                                     condition:
                                         __condition,
-                                    overrides: vec![hyperchad_transformer::OverrideItem::#override_item_ident(
+                                    overrides: vec![blib_ui_transformer::OverrideItem::#override_item_ident(
                                         {
-                                            use hyperchad_template::IntoBorder;
+                                            use blib_ui_template::IntoBorder;
                                             (__responsive_value.clone()).into_border()
                                         },
                                     )],
                                     default: __if_expr.default.clone().map(|__default_value| {
-                                        hyperchad_transformer::OverrideItem::#override_item_ident(
+                                        blib_ui_transformer::OverrideItem::#override_item_ident(
                                             {
-                                                use hyperchad_template::IntoBorder;
+                                                use blib_ui_template::IntoBorder;
                                                 (__default_value).into_border()
                                             },
                                         )
@@ -2711,19 +2711,19 @@ impl Generator {
 
         Some(quote! {
             {
-                hyperchad_template::__if_conditional!(#responsive_expr, |__if_expr| {
+                blib_ui_template::__if_conditional!(#responsive_expr, |__if_expr| {
                 if let Some(__responsive_value) = __if_expr.value.clone() {
-                    for __condition in hyperchad_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
-                        __overrides.push(hyperchad_transformer::ConfigOverride {
+                    for __condition in blib_ui_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
+                        __overrides.push(blib_ui_transformer::ConfigOverride {
                             condition: __condition,
-                            overrides: vec![hyperchad_transformer::OverrideItem::#override_item_ident(
-                                <hyperchad_color::Color as ::core::convert::From<_>>::from(
+                            overrides: vec![blib_ui_transformer::OverrideItem::#override_item_ident(
+                                <blib_ui_color::Color as ::core::convert::From<_>>::from(
                                     __responsive_value.clone(),
                                 ),
                             )],
                             default: __if_expr.default.clone().map(|__default_value| {
-                                hyperchad_transformer::OverrideItem::#override_item_ident(
-                                    <hyperchad_color::Color as ::core::convert::From<_>>::from(
+                                blib_ui_transformer::OverrideItem::#override_item_ident(
+                                    <blib_ui_color::Color as ::core::convert::From<_>>::from(
                                         __default_value,
                                     ),
                                 )
@@ -2741,19 +2741,19 @@ impl Generator {
 
         Some(quote! {
             {
-                hyperchad_template::__if_conditional!(#responsive_expr, |__if_expr| {
+                blib_ui_template::__if_conditional!(#responsive_expr, |__if_expr| {
                     if let Some(__responsive_value) = __if_expr.value.clone() {
-                        for __condition in hyperchad_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
-                            __overrides.push(hyperchad_transformer::ConfigOverride {
+                        for __condition in blib_ui_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
+                            __overrides.push(blib_ui_transformer::ConfigOverride {
                                 condition: __condition,
-                                overrides: vec![hyperchad_transformer::OverrideItem::Flex(
-                                    <hyperchad_transformer::Flex as ::core::convert::From<_>>::from(
+                                overrides: vec![blib_ui_transformer::OverrideItem::Flex(
+                                    <blib_ui_transformer::Flex as ::core::convert::From<_>>::from(
                                         __responsive_value.clone(),
                                     ),
                                 )],
                                 default: __if_expr.default.clone().map(|__default_value| {
-                                    hyperchad_transformer::OverrideItem::Flex(
-                                        <hyperchad_transformer::Flex as ::core::convert::From<_>>::from(
+                                    blib_ui_transformer::OverrideItem::Flex(
+                                        <blib_ui_transformer::Flex as ::core::convert::From<_>>::from(
                                             __default_value,
                                         ),
                                     )
@@ -2775,17 +2775,17 @@ impl Generator {
 
         Some(quote! {
             {
-                hyperchad_template::__if_conditional!(#responsive_expr, |__if_expr| {
+                blib_ui_template::__if_conditional!(#responsive_expr, |__if_expr| {
                 if let Some(__responsive_value) = __if_expr.value.clone() {
-                    for __condition in hyperchad_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
-                                __overrides.push(hyperchad_transformer::ConfigOverride {
+                    for __condition in blib_ui_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
+                                __overrides.push(blib_ui_transformer::ConfigOverride {
                                     condition:
                                         __condition,
-                                    overrides: vec![hyperchad_transformer::OverrideItem::#override_item_ident(
+                                    overrides: vec![blib_ui_transformer::OverrideItem::#override_item_ident(
                                         __responsive_value,
                                     )],
                                     default: __if_expr.default.clone().map(|__default_value| {
-                                        hyperchad_transformer::OverrideItem::#override_item_ident(
+                                        blib_ui_transformer::OverrideItem::#override_item_ident(
                                             __default_value,
                                         )
                                     }),
@@ -2809,17 +2809,17 @@ impl Generator {
 
         Some(quote! {
             {
-                hyperchad_template::__if_conditional!(#responsive_expr, |__if_expr| {
+                blib_ui_template::__if_conditional!(#responsive_expr, |__if_expr| {
                 if let Some(__responsive_value) = __if_expr.value.clone() {
-                    for __condition in hyperchad_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
-                                __overrides.push(hyperchad_transformer::ConfigOverride {
+                    for __condition in blib_ui_transformer::OverrideCondition::from_responsive(__if_expr.condition.clone()) {
+                                __overrides.push(blib_ui_transformer::ConfigOverride {
                                     condition:
                                         __condition,
-                                    overrides: vec![hyperchad_transformer::OverrideItem::#override_item_ident(
+                                    overrides: vec![blib_ui_transformer::OverrideItem::#override_item_ident(
                                         __responsive_value.clone(),
                                     )],
                                     default: __if_expr.default.clone().map(|__default_value| {
-                                        hyperchad_transformer::OverrideItem::#override_item_ident(
+                                        blib_ui_transformer::OverrideItem::#override_item_ident(
                                             __default_value,
                                         )
                                     }),
@@ -2889,7 +2889,7 @@ impl Generator {
     }
 
     /// The expression of an attribute value that might be conditional. The
-    /// generated code tells by its type (see `hyperchad_template::__responsive`),
+    /// generated code tells by its type (see `blib_ui_template::__responsive`),
     /// so `if_responsive`/`if_ui_state` work however they're reached: called
     /// inline, returned by a helper or held in a variable.
     fn responsive_expression_tokens(value: &Markup<NoElement>) -> Option<TokenStream> {
@@ -2913,21 +2913,21 @@ impl Generator {
     fn element_name_to_type(name: &ElementName) -> TokenStream {
         let name_str = name.name.to_string();
         match name_str.as_str() {
-            "div" => quote! { hyperchad_transformer::Element::Div },
-            "section" => quote! { hyperchad_transformer::Element::Section },
-            "aside" => quote! { hyperchad_transformer::Element::Aside },
-            "main" => quote! { hyperchad_transformer::Element::Main },
-            "header" => quote! { hyperchad_transformer::Element::Header },
-            "footer" => quote! { hyperchad_transformer::Element::Footer },
+            "div" => quote! { blib_ui_transformer::Element::Div },
+            "section" => quote! { blib_ui_transformer::Element::Section },
+            "aside" => quote! { blib_ui_transformer::Element::Aside },
+            "main" => quote! { blib_ui_transformer::Element::Main },
+            "header" => quote! { blib_ui_transformer::Element::Header },
+            "footer" => quote! { blib_ui_transformer::Element::Footer },
             "form" => {
-                quote! { hyperchad_transformer::Element::Form { action: None, method: None, multipart: false } }
+                quote! { blib_ui_transformer::Element::Form { action: None, method: None, multipart: false } }
             }
-            "span" => quote! { hyperchad_transformer::Element::Span },
-            "button" => quote! { hyperchad_transformer::Element::Button { r#type: None } },
+            "span" => quote! { blib_ui_transformer::Element::Span },
+            "button" => quote! { blib_ui_transformer::Element::Button { r#type: None } },
             "anchor" => {
-                quote! { hyperchad_transformer::Element::Anchor { target: None, href: None } }
+                quote! { blib_ui_transformer::Element::Anchor { target: None, href: None } }
             }
-            "image" => quote! { hyperchad_transformer::Element::Image {
+            "image" => quote! { blib_ui_transformer::Element::Image {
                 source: None,
                 alt: None,
                 fit: None,
@@ -2936,54 +2936,54 @@ impl Generator {
                 loading: None,
                 placeholder: None
             } },
-            "input" => quote! { hyperchad_transformer::Element::Input {
-                input: hyperchad_transformer::Input::Text { value: None, placeholder: None },
+            "input" => quote! { blib_ui_transformer::Element::Input {
+                input: blib_ui_transformer::Input::Text { value: None, placeholder: None },
                 name: None,
                 autofocus: None
             } },
             "h1" => {
-                quote! { hyperchad_transformer::Element::Heading { size: hyperchad_transformer::HeaderSize::H1 } }
+                quote! { blib_ui_transformer::Element::Heading { size: blib_ui_transformer::HeaderSize::H1 } }
             }
             "h2" => {
-                quote! { hyperchad_transformer::Element::Heading { size: hyperchad_transformer::HeaderSize::H2 } }
+                quote! { blib_ui_transformer::Element::Heading { size: blib_ui_transformer::HeaderSize::H2 } }
             }
             "h3" => {
-                quote! { hyperchad_transformer::Element::Heading { size: hyperchad_transformer::HeaderSize::H3 } }
+                quote! { blib_ui_transformer::Element::Heading { size: blib_ui_transformer::HeaderSize::H3 } }
             }
             "h4" => {
-                quote! { hyperchad_transformer::Element::Heading { size: hyperchad_transformer::HeaderSize::H4 } }
+                quote! { blib_ui_transformer::Element::Heading { size: blib_ui_transformer::HeaderSize::H4 } }
             }
             "h5" => {
-                quote! { hyperchad_transformer::Element::Heading { size: hyperchad_transformer::HeaderSize::H5 } }
+                quote! { blib_ui_transformer::Element::Heading { size: blib_ui_transformer::HeaderSize::H5 } }
             }
             "h6" => {
-                quote! { hyperchad_transformer::Element::Heading { size: hyperchad_transformer::HeaderSize::H6 } }
+                quote! { blib_ui_transformer::Element::Heading { size: blib_ui_transformer::HeaderSize::H6 } }
             }
-            "ul" => quote! { hyperchad_transformer::Element::UnorderedList },
-            "ol" => quote! { hyperchad_transformer::Element::OrderedList },
-            "li" => quote! { hyperchad_transformer::Element::ListItem },
-            "table" => quote! { hyperchad_transformer::Element::Table },
-            "thead" => quote! { hyperchad_transformer::Element::THead },
-            "th" => quote! { hyperchad_transformer::Element::TH {
+            "ul" => quote! { blib_ui_transformer::Element::UnorderedList },
+            "ol" => quote! { blib_ui_transformer::Element::OrderedList },
+            "li" => quote! { blib_ui_transformer::Element::ListItem },
+            "table" => quote! { blib_ui_transformer::Element::Table },
+            "thead" => quote! { blib_ui_transformer::Element::THead },
+            "th" => quote! { blib_ui_transformer::Element::TH {
                 rows: None,
                 columns: None,
             } },
-            "tbody" => quote! { hyperchad_transformer::Element::TBody },
-            "tr" => quote! { hyperchad_transformer::Element::TR },
-            "td" => quote! { hyperchad_transformer::Element::TD {
+            "tbody" => quote! { blib_ui_transformer::Element::TBody },
+            "tr" => quote! { blib_ui_transformer::Element::TR },
+            "td" => quote! { blib_ui_transformer::Element::TD {
                 rows: None,
                 columns: None,
             } },
-            "canvas" => quote! { hyperchad_transformer::Element::Canvas },
-            "textarea" => quote! { hyperchad_transformer::Element::Textarea {
+            "canvas" => quote! { blib_ui_transformer::Element::Canvas },
+            "textarea" => quote! { blib_ui_transformer::Element::Textarea {
                 value: None,
                 placeholder: None,
                 name: None,
                 rows: None,
                 cols: None,
             } },
-            "details" => quote! { hyperchad_transformer::Element::Details { open: None } },
-            "summary" => quote! { hyperchad_transformer::Element::Summary },
+            "details" => quote! { blib_ui_transformer::Element::Details { open: None } },
+            "summary" => quote! { blib_ui_transformer::Element::Summary },
             _ => {
                 let error_msg = format!(
                     "Unknown element type '{name_str}'. Supported elements are: div, section, aside, main, header, footer, form, span, button, anchor, image, input, textarea, details, summary, h1, h2, h3, h4, h5, h6, ul, ol, li, table, thead, th, tbody, tr, td, canvas",
@@ -3148,7 +3148,7 @@ impl Generator {
                         let field_ident = format_ident!("{}", name_str.replace('-', "_"));
                         Some(quote! {
                             #field_ident: if let Some(val) = (#cond) {
-                                Some(<hyperchad_transformer::Number as ::core::convert::From<_>>::from(val))
+                                Some(<blib_ui_transformer::Number as ::core::convert::From<_>>::from(val))
                             } else { None }
                         })
                     }
@@ -3256,60 +3256,60 @@ impl Generator {
                     NumericType::IntegerPercent => {
                         let num_str = &numeric_lit.value[..numeric_lit.value.len() - 1];
                         let num: i64 = num_str.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::IntegerPercent(#num) }
+                        quote! { blib_ui_transformer::Number::IntegerPercent(#num) }
                     }
                     NumericType::RealPercent => {
                         let num_str = &numeric_lit.value[..numeric_lit.value.len() - 1];
                         let num: f32 = num_str.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::RealPercent(#num) }
+                        quote! { blib_ui_transformer::Number::RealPercent(#num) }
                     }
                     NumericType::IntegerVw => {
                         let num_str = &numeric_lit.value[..numeric_lit.value.len() - 2];
                         let num: i64 = num_str.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::IntegerVw(#num) }
+                        quote! { blib_ui_transformer::Number::IntegerVw(#num) }
                     }
                     NumericType::RealVw => {
                         let num_str = &numeric_lit.value[..numeric_lit.value.len() - 2];
                         let num: f32 = num_str.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::RealVw(#num) }
+                        quote! { blib_ui_transformer::Number::RealVw(#num) }
                     }
                     NumericType::IntegerVh => {
                         let num_str = &numeric_lit.value[..numeric_lit.value.len() - 2];
                         let num: i64 = num_str.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::IntegerVh(#num) }
+                        quote! { blib_ui_transformer::Number::IntegerVh(#num) }
                     }
                     NumericType::RealVh => {
                         let num_str = &numeric_lit.value[..numeric_lit.value.len() - 2];
                         let num: f32 = num_str.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::RealVh(#num) }
+                        quote! { blib_ui_transformer::Number::RealVh(#num) }
                     }
                     NumericType::IntegerDvw => {
                         let num_str = &numeric_lit.value[..numeric_lit.value.len() - 3];
                         let num: i64 = num_str.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::IntegerDvw(#num) }
+                        quote! { blib_ui_transformer::Number::IntegerDvw(#num) }
                     }
                     NumericType::RealDvw => {
                         let num_str = &numeric_lit.value[..numeric_lit.value.len() - 3];
                         let num: f32 = num_str.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::RealDvw(#num) }
+                        quote! { blib_ui_transformer::Number::RealDvw(#num) }
                     }
                     NumericType::IntegerDvh => {
                         let num_str = &numeric_lit.value[..numeric_lit.value.len() - 3];
                         let num: i64 = num_str.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::IntegerDvh(#num) }
+                        quote! { blib_ui_transformer::Number::IntegerDvh(#num) }
                     }
                     NumericType::RealDvh => {
                         let num_str = &numeric_lit.value[..numeric_lit.value.len() - 3];
                         let num: f32 = num_str.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::RealDvh(#num) }
+                        quote! { blib_ui_transformer::Number::RealDvh(#num) }
                     }
                     NumericType::Integer => {
                         let num: i64 = numeric_lit.value.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::Integer(#num) }
+                        quote! { blib_ui_transformer::Number::Integer(#num) }
                     }
                     NumericType::Real => {
                         let num: f32 = numeric_lit.value.parse().unwrap();
-                        quote! { hyperchad_transformer::Number::Real(#num) }
+                        quote! { blib_ui_transformer::Number::Real(#num) }
                     }
                 }
             }
@@ -3322,45 +3322,45 @@ impl Generator {
                         if value_str.ends_with('%') {
                             let num_str = &value_str[..value_str.len() - 1];
                             if let Ok(num) = num_str.parse::<f32>() {
-                                quote! { hyperchad_transformer::Number::RealPercent(#num) }
+                                quote! { blib_ui_transformer::Number::RealPercent(#num) }
                             } else if let Ok(num) = num_str.parse::<i64>() {
-                                quote! { hyperchad_transformer::Number::IntegerPercent(#num) }
+                                quote! { blib_ui_transformer::Number::IntegerPercent(#num) }
                             } else {
-                                quote! { hyperchad_transformer::parse::parse_number(#value_str).unwrap_or_default() }
+                                quote! { blib_ui_transformer::parse::parse_number(#value_str).unwrap_or_default() }
                             }
                         } else if value_str.ends_with("vw") {
                             let num_str = &value_str[..value_str.len() - 2];
                             if let Ok(num) = num_str.parse::<f32>() {
-                                quote! { hyperchad_transformer::Number::RealVw(#num) }
+                                quote! { blib_ui_transformer::Number::RealVw(#num) }
                             } else if let Ok(num) = num_str.parse::<i64>() {
-                                quote! { hyperchad_transformer::Number::IntegerVw(#num) }
+                                quote! { blib_ui_transformer::Number::IntegerVw(#num) }
                             } else {
-                                quote! { hyperchad_transformer::parse::parse_number(#value_str).unwrap_or_default() }
+                                quote! { blib_ui_transformer::parse::parse_number(#value_str).unwrap_or_default() }
                             }
                         } else if value_str.ends_with("vh") {
                             let num_str = &value_str[..value_str.len() - 2];
                             if let Ok(num) = num_str.parse::<f32>() {
-                                quote! { hyperchad_transformer::Number::RealVh(#num) }
+                                quote! { blib_ui_transformer::Number::RealVh(#num) }
                             } else if let Ok(num) = num_str.parse::<i64>() {
-                                quote! { hyperchad_transformer::Number::IntegerVh(#num) }
+                                quote! { blib_ui_transformer::Number::IntegerVh(#num) }
                             } else {
-                                quote! { hyperchad_transformer::parse::parse_number(#value_str).unwrap_or_default() }
+                                quote! { blib_ui_transformer::parse::parse_number(#value_str).unwrap_or_default() }
                             }
                         } else if let Ok(num) = value_str.parse::<f32>() {
-                            quote! { hyperchad_transformer::Number::Real(#num) }
+                            quote! { blib_ui_transformer::Number::Real(#num) }
                         } else if let Ok(num) = value_str.parse::<i64>() {
-                            quote! { hyperchad_transformer::Number::Integer(#num) }
+                            quote! { blib_ui_transformer::Number::Integer(#num) }
                         } else {
-                            quote! { hyperchad_transformer::parse::parse_number(#value_str).unwrap_or_default() }
+                            quote! { blib_ui_transformer::parse::parse_number(#value_str).unwrap_or_default() }
                         }
                     }
                     syn::Lit::Int(lit_int) => {
                         // For integer literals, convert directly to Number::Integer
-                        quote! { hyperchad_transformer::Number::Integer(#lit_int) }
+                        quote! { blib_ui_transformer::Number::Integer(#lit_int) }
                     }
                     syn::Lit::Float(lit_float) => {
                         // For float literals, convert directly to Number::Real
-                        quote! { hyperchad_transformer::Number::Real(#lit_float) }
+                        quote! { blib_ui_transformer::Number::Real(#lit_float) }
                     }
                     _ => {
                         // For other literal types, try to convert using .into()
@@ -3392,7 +3392,7 @@ impl Generator {
                         quote! {
                             {
                                 let concatenated = vec![#(#item_tokens),*].join("");
-                                hyperchad_transformer::parse::parse_number(&concatenated).unwrap_or_default()
+                                blib_ui_transformer::parse::parse_number(&concatenated).unwrap_or_default()
                             }
                         }
                     } else {
@@ -3401,13 +3401,13 @@ impl Generator {
                         quote! {
                             {
                                 let result = { #expr };
-                                <hyperchad_transformer::Number as ::core::convert::From<_>>::from(result)
+                                <blib_ui_transformer::Number as ::core::convert::From<_>>::from(result)
                             }
                         }
                     }
                 }
             }
-            _ => quote! { hyperchad_transformer::Number::Integer(0) },
+            _ => quote! { blib_ui_transformer::Number::Integer(0) },
         }
     }
 
@@ -3434,14 +3434,14 @@ impl Generator {
                     for i in (0..call_expr.args.len() - 1).rev() {
                         let left = Self::build_calculation_ast(&call_expr.args[i]);
                         result = quote! {
-                            hyperchad_transformer::Calculation::Min(
+                            blib_ui_transformer::Calculation::Min(
                                 Box::new(#left),
                                 Box::new(#result)
                             )
                         };
                     }
                     return quote! {
-                        hyperchad_transformer::Number::Calc(#result)
+                        blib_ui_transformer::Number::Calc(#result)
                     };
                 }
                 "max" if call_expr.args.len() >= 2 => {
@@ -3452,14 +3452,14 @@ impl Generator {
                     for i in (0..call_expr.args.len() - 1).rev() {
                         let left = Self::build_calculation_ast(&call_expr.args[i]);
                         result = quote! {
-                            hyperchad_transformer::Calculation::Max(
+                            blib_ui_transformer::Calculation::Max(
                                 Box::new(#left),
                                 Box::new(#result)
                             )
                         };
                     }
                     return quote! {
-                        hyperchad_transformer::Number::Calc(#result)
+                        blib_ui_transformer::Number::Calc(#result)
                     };
                 }
                 "clamp" if call_expr.args.len() == 3 => {
@@ -3469,10 +3469,10 @@ impl Generator {
                     let preferred_arg = Self::build_calculation_ast(&call_expr.args[1]);
                     let max_arg = Self::build_calculation_ast(&call_expr.args[2]);
                     return quote! {
-                        hyperchad_transformer::Number::Calc(
-                            hyperchad_transformer::Calculation::Max(
+                        blib_ui_transformer::Number::Calc(
+                            blib_ui_transformer::Calculation::Max(
                                 Box::new(#min_arg),
-                                Box::new(hyperchad_transformer::Calculation::Min(
+                                Box::new(blib_ui_transformer::Calculation::Min(
                                     Box::new(#preferred_arg),
                                     Box::new(#max_arg)
                                 ))
@@ -3484,35 +3484,35 @@ impl Generator {
                     // Helper function: percent(value) -> Number::*Percent
                     let value_expr = &call_expr.args[0];
                     return quote! {
-                        hyperchad_template::calc::to_percent_number(#value_expr)
+                        blib_ui_template::calc::to_percent_number(#value_expr)
                     };
                 }
                 "vh" if call_expr.args.len() == 1 => {
                     // Helper function: vh(value) -> Number::*Vh
                     let value_expr = &call_expr.args[0];
                     return quote! {
-                        hyperchad_template::calc::to_vh_number(#value_expr)
+                        blib_ui_template::calc::to_vh_number(#value_expr)
                     };
                 }
                 "vw" if call_expr.args.len() == 1 => {
                     // Helper function: vw(value) -> Number::*Vw
                     let value_expr = &call_expr.args[0];
                     return quote! {
-                        hyperchad_template::calc::to_vw_number(#value_expr)
+                        blib_ui_template::calc::to_vw_number(#value_expr)
                     };
                 }
                 "dvh" if call_expr.args.len() == 1 => {
                     // Helper function: dvh(value) -> Number::*Dvh
                     let value_expr = &call_expr.args[0];
                     return quote! {
-                        hyperchad_template::calc::to_dvh_number(#value_expr)
+                        blib_ui_template::calc::to_dvh_number(#value_expr)
                     };
                 }
                 "dvw" if call_expr.args.len() == 1 => {
                     // Helper function: dvw(value) -> Number::*Dvw
                     let value_expr = &call_expr.args[0];
                     return quote! {
-                        hyperchad_template::calc::to_dvw_number(#value_expr)
+                        blib_ui_template::calc::to_dvw_number(#value_expr)
                     };
                 }
                 _ => {}
@@ -3523,7 +3523,7 @@ impl Generator {
         quote! {
             {
                 let val = #expr;
-                <hyperchad_transformer::Number as ::core::convert::From<_>>::from(val)
+                <blib_ui_transformer::Number as ::core::convert::From<_>>::from(val)
             }
         }
     }
@@ -3533,7 +3533,7 @@ impl Generator {
     fn handle_calc_expression(expr: &syn::Expr) -> TokenStream {
         let calculation_tokens = Self::build_calculation_ast(expr);
         quote! {
-            hyperchad_transformer::Number::Calc(#calculation_tokens)
+            blib_ui_transformer::Number::Calc(#calculation_tokens)
         }
     }
 
@@ -3548,25 +3548,25 @@ impl Generator {
 
                 match binary_expr.op {
                     syn::BinOp::Add(_) => quote! {
-                        hyperchad_transformer::Calculation::Add(
+                        blib_ui_transformer::Calculation::Add(
                             Box::new(#left),
                             Box::new(#right)
                         )
                     },
                     syn::BinOp::Sub(_) => quote! {
-                        hyperchad_transformer::Calculation::Subtract(
+                        blib_ui_transformer::Calculation::Subtract(
                             Box::new(#left),
                             Box::new(#right)
                         )
                     },
                     syn::BinOp::Mul(_) => quote! {
-                        hyperchad_transformer::Calculation::Multiply(
+                        blib_ui_transformer::Calculation::Multiply(
                             Box::new(#left),
                             Box::new(#right)
                         )
                     },
                     syn::BinOp::Div(_) => quote! {
-                        hyperchad_transformer::Calculation::Divide(
+                        blib_ui_transformer::Calculation::Divide(
                             Box::new(#left),
                             Box::new(#right)
                         )
@@ -3574,13 +3574,13 @@ impl Generator {
                     _ => {
                         // For unsupported operations, just wrap both as numbers
                         quote! {
-                            hyperchad_transformer::Calculation::Number(
+                            blib_ui_transformer::Calculation::Number(
                                 Box::new({
                                     let left_val = {
                                         let left = #left;
                                         match left {
-                                            hyperchad_transformer::Calculation::Number(n) => *n,
-                                            _ => hyperchad_transformer::Number::Integer(0)
+                                            blib_ui_transformer::Calculation::Number(n) => *n,
+                                            _ => blib_ui_transformer::Number::Integer(0)
                                         }
                                     };
                                     left_val
@@ -3602,25 +3602,25 @@ impl Generator {
                         Self::parse_number_literal_string(&value_str)
                     }
                     syn::Lit::Int(lit_int) => {
-                        quote! { hyperchad_transformer::Number::Integer(#lit_int) }
+                        quote! { blib_ui_transformer::Number::Integer(#lit_int) }
                     }
                     syn::Lit::Float(lit_float) => {
-                        quote! { hyperchad_transformer::Number::Real(#lit_float) }
+                        quote! { blib_ui_transformer::Number::Real(#lit_float) }
                     }
-                    _ => quote! { hyperchad_transformer::Number::Integer(0) },
+                    _ => quote! { blib_ui_transformer::Number::Integer(0) },
                 };
 
                 quote! {
-                    hyperchad_transformer::Calculation::Number(Box::new(#number_tokens))
+                    blib_ui_transformer::Calculation::Number(Box::new(#number_tokens))
                 }
             }
 
             // Handle variable references
             syn::Expr::Path(path_expr) => {
                 quote! {
-                    hyperchad_transformer::Calculation::Number(Box::new({
+                    blib_ui_transformer::Calculation::Number(Box::new({
                         let val = #path_expr;
-                        hyperchad_template::calc::to_number(val)
+                        blib_ui_template::calc::to_number(val)
                     }))
                 }
             }
@@ -3644,7 +3644,7 @@ impl Generator {
                                 for i in (0..call_expr.args.len() - 1).rev() {
                                     let left = Self::build_calculation_ast(&call_expr.args[i]);
                                     result = quote! {
-                                        hyperchad_transformer::Calculation::Min(
+                                        blib_ui_transformer::Calculation::Min(
                                             Box::new(#left),
                                             Box::new(#result)
                                         )
@@ -3654,8 +3654,8 @@ impl Generator {
                             }
 
                             return quote! {
-                                hyperchad_transformer::Calculation::Number(
-                                    Box::new(hyperchad_transformer::Number::Integer(0))
+                                blib_ui_transformer::Calculation::Number(
+                                    Box::new(blib_ui_transformer::Number::Integer(0))
                                 )
                             };
                         }
@@ -3669,7 +3669,7 @@ impl Generator {
                                 for i in (0..call_expr.args.len() - 1).rev() {
                                     let left = Self::build_calculation_ast(&call_expr.args[i]);
                                     result = quote! {
-                                        hyperchad_transformer::Calculation::Max(
+                                        blib_ui_transformer::Calculation::Max(
                                             Box::new(#left),
                                             Box::new(#result)
                                         )
@@ -3679,8 +3679,8 @@ impl Generator {
                             }
 
                             return quote! {
-                                hyperchad_transformer::Calculation::Number(
-                                    Box::new(hyperchad_transformer::Number::Integer(0))
+                                blib_ui_transformer::Calculation::Number(
+                                    Box::new(blib_ui_transformer::Number::Integer(0))
                                 )
                             };
                         }
@@ -3692,9 +3692,9 @@ impl Generator {
                                 let max_arg = Self::build_calculation_ast(&call_expr.args[2]);
 
                                 return quote! {
-                                    hyperchad_transformer::Calculation::Max(
+                                    blib_ui_transformer::Calculation::Max(
                                         Box::new(#min_arg),
-                                        Box::new(hyperchad_transformer::Calculation::Min(
+                                        Box::new(blib_ui_transformer::Calculation::Min(
                                             Box::new(#preferred_arg),
                                             Box::new(#max_arg)
                                         ))
@@ -3703,8 +3703,8 @@ impl Generator {
                             }
 
                             return quote! {
-                                hyperchad_transformer::Calculation::Number(
-                                    Box::new(hyperchad_transformer::Number::Integer(0))
+                                blib_ui_transformer::Calculation::Number(
+                                    Box::new(blib_ui_transformer::Number::Integer(0))
                                 )
                             };
                         }
@@ -3713,8 +3713,8 @@ impl Generator {
                             if call_expr.args.len() == 1 {
                                 let value_expr = &call_expr.args[0];
                                 return quote! {
-                                    hyperchad_transformer::Calculation::Number(Box::new(
-                                        hyperchad_template::calc::to_percent_number(#value_expr)
+                                    blib_ui_transformer::Calculation::Number(Box::new(
+                                        blib_ui_template::calc::to_percent_number(#value_expr)
                                     ))
                                 };
                             }
@@ -3724,8 +3724,8 @@ impl Generator {
                             if call_expr.args.len() == 1 {
                                 let value_expr = &call_expr.args[0];
                                 return quote! {
-                                    hyperchad_transformer::Calculation::Number(Box::new(
-                                        hyperchad_template::calc::to_vh_number(#value_expr)
+                                    blib_ui_transformer::Calculation::Number(Box::new(
+                                        blib_ui_template::calc::to_vh_number(#value_expr)
                                     ))
                                 };
                             }
@@ -3735,8 +3735,8 @@ impl Generator {
                             if call_expr.args.len() == 1 {
                                 let value_expr = &call_expr.args[0];
                                 return quote! {
-                                    hyperchad_transformer::Calculation::Number(Box::new(
-                                        hyperchad_template::calc::to_vw_number(#value_expr)
+                                    blib_ui_transformer::Calculation::Number(Box::new(
+                                        blib_ui_template::calc::to_vw_number(#value_expr)
                                     ))
                                 };
                             }
@@ -3746,8 +3746,8 @@ impl Generator {
                             if call_expr.args.len() == 1 {
                                 let value_expr = &call_expr.args[0];
                                 return quote! {
-                                    hyperchad_transformer::Calculation::Number(Box::new(
-                                        hyperchad_template::calc::to_dvh_number(#value_expr)
+                                    blib_ui_transformer::Calculation::Number(Box::new(
+                                        blib_ui_template::calc::to_dvh_number(#value_expr)
                                     ))
                                 };
                             }
@@ -3757,8 +3757,8 @@ impl Generator {
                             if call_expr.args.len() == 1 {
                                 let value_expr = &call_expr.args[0];
                                 return quote! {
-                                    hyperchad_transformer::Calculation::Number(Box::new(
-                                        hyperchad_template::calc::to_dvw_number(#value_expr)
+                                    blib_ui_transformer::Calculation::Number(Box::new(
+                                        blib_ui_template::calc::to_dvw_number(#value_expr)
                                     ))
                                 };
                             }
@@ -3766,9 +3766,9 @@ impl Generator {
                         _ => {
                             // Fallback: treat as regular expression
                             return quote! {
-                                hyperchad_transformer::Calculation::Number(Box::new({
+                                blib_ui_transformer::Calculation::Number(Box::new({
                                     let val = #call_expr;
-                                    hyperchad_template::calc::to_number(val)
+                                    blib_ui_template::calc::to_number(val)
                                 }))
                             };
                         }
@@ -3777,9 +3777,9 @@ impl Generator {
 
                 // Fallback: treat as regular expression
                 quote! {
-                    hyperchad_transformer::Calculation::Number(Box::new({
+                    blib_ui_transformer::Calculation::Number(Box::new({
                         let val = #call_expr;
-                        hyperchad_template::calc::to_number(val)
+                        blib_ui_template::calc::to_number(val)
                     }))
                 }
             }
@@ -3787,9 +3787,9 @@ impl Generator {
             // Handle any other expression types
             _ => {
                 quote! {
-                    hyperchad_transformer::Calculation::Number(Box::new({
+                    blib_ui_transformer::Calculation::Number(Box::new({
                         let val = #expr;
-                        hyperchad_template::calc::to_number(val)
+                        blib_ui_template::calc::to_number(val)
                     }))
                 }
             }
@@ -3800,50 +3800,50 @@ impl Generator {
     fn parse_number_literal_string(value_str: &str) -> TokenStream {
         if let Some(num_str) = value_str.strip_suffix('%') {
             if let Ok(num) = num_str.parse::<f32>() {
-                quote! { hyperchad_transformer::Number::RealPercent(#num) }
+                quote! { blib_ui_transformer::Number::RealPercent(#num) }
             } else if let Ok(num) = num_str.parse::<i64>() {
-                quote! { hyperchad_transformer::Number::IntegerPercent(#num) }
+                quote! { blib_ui_transformer::Number::IntegerPercent(#num) }
             } else {
-                quote! { hyperchad_transformer::parse::parse_number(#value_str).unwrap_or_default() }
+                quote! { blib_ui_transformer::parse::parse_number(#value_str).unwrap_or_default() }
             }
         } else if let Some(num_str) = value_str.strip_suffix("dvw") {
             if let Ok(num) = num_str.parse::<f32>() {
-                quote! { hyperchad_transformer::Number::RealDvw(#num) }
+                quote! { blib_ui_transformer::Number::RealDvw(#num) }
             } else if let Ok(num) = num_str.parse::<i64>() {
-                quote! { hyperchad_transformer::Number::IntegerDvw(#num) }
+                quote! { blib_ui_transformer::Number::IntegerDvw(#num) }
             } else {
-                quote! { hyperchad_transformer::parse::parse_number(#value_str).unwrap_or_default() }
+                quote! { blib_ui_transformer::parse::parse_number(#value_str).unwrap_or_default() }
             }
         } else if let Some(num_str) = value_str.strip_suffix("dvh") {
             if let Ok(num) = num_str.parse::<f32>() {
-                quote! { hyperchad_transformer::Number::RealDvh(#num) }
+                quote! { blib_ui_transformer::Number::RealDvh(#num) }
             } else if let Ok(num) = num_str.parse::<i64>() {
-                quote! { hyperchad_transformer::Number::IntegerDvh(#num) }
+                quote! { blib_ui_transformer::Number::IntegerDvh(#num) }
             } else {
-                quote! { hyperchad_transformer::parse::parse_number(#value_str).unwrap_or_default() }
+                quote! { blib_ui_transformer::parse::parse_number(#value_str).unwrap_or_default() }
             }
         } else if let Some(num_str) = value_str.strip_suffix("vw") {
             if let Ok(num) = num_str.parse::<f32>() {
-                quote! { hyperchad_transformer::Number::RealVw(#num) }
+                quote! { blib_ui_transformer::Number::RealVw(#num) }
             } else if let Ok(num) = num_str.parse::<i64>() {
-                quote! { hyperchad_transformer::Number::IntegerVw(#num) }
+                quote! { blib_ui_transformer::Number::IntegerVw(#num) }
             } else {
-                quote! { hyperchad_transformer::parse::parse_number(#value_str).unwrap_or_default() }
+                quote! { blib_ui_transformer::parse::parse_number(#value_str).unwrap_or_default() }
             }
         } else if let Some(num_str) = value_str.strip_suffix("vh") {
             if let Ok(num) = num_str.parse::<f32>() {
-                quote! { hyperchad_transformer::Number::RealVh(#num) }
+                quote! { blib_ui_transformer::Number::RealVh(#num) }
             } else if let Ok(num) = num_str.parse::<i64>() {
-                quote! { hyperchad_transformer::Number::IntegerVh(#num) }
+                quote! { blib_ui_transformer::Number::IntegerVh(#num) }
             } else {
-                quote! { hyperchad_transformer::parse::parse_number(#value_str).unwrap_or_default() }
+                quote! { blib_ui_transformer::parse::parse_number(#value_str).unwrap_or_default() }
             }
         } else if let Ok(num) = value_str.parse::<f32>() {
-            quote! { hyperchad_transformer::Number::Real(#num) }
+            quote! { blib_ui_transformer::Number::Real(#num) }
         } else if let Ok(num) = value_str.parse::<i64>() {
-            quote! { hyperchad_transformer::Number::Integer(#num) }
+            quote! { blib_ui_transformer::Number::Integer(#num) }
         } else {
-            quote! { hyperchad_transformer::parse::parse_number(#value_str).unwrap_or_default() }
+            quote! { blib_ui_transformer::parse::parse_number(#value_str).unwrap_or_default() }
         }
     }
 
@@ -3858,7 +3858,7 @@ impl Generator {
                     let variant_name = kebab_to_pascal_case(&value_str);
                     let variant_ident = format_ident!("{}", variant_name);
 
-                    quote! { hyperchad_transformer_models::#enum_ident::#variant_ident }
+                    quote! { blib_ui_transformer_models::#enum_ident::#variant_ident }
                 } else {
                     // For non-string literals, use the literal directly as an expression
                     let lit = &lit.lit;
@@ -3888,7 +3888,7 @@ impl Generator {
                         let enum_ident = format_ident!("{}", enum_name);
                         let variant_ident = format_ident!("{}", variant_name);
 
-                        return quote! { hyperchad_transformer_models::#enum_ident::#variant_ident };
+                        return quote! { blib_ui_transformer_models::#enum_ident::#variant_ident };
                     }
                 }
 
@@ -3915,7 +3915,7 @@ impl Generator {
                         let enum_ident = format_ident!("{}", enum_name);
                         let variant_ident = format_ident!("{}", variant_name);
 
-                        return quote! { hyperchad_transformer_models::#enum_ident::#variant_ident };
+                        return quote! { blib_ui_transformer_models::#enum_ident::#variant_ident };
                     }
                 }
 
@@ -3932,14 +3932,14 @@ impl Generator {
                     quote! {
                         {
                             let result = { #expr };
-                            <hyperchad_transformer_models::#enum_ident as ::core::convert::From<_>>::from(result)
+                            <blib_ui_transformer_models::#enum_ident as ::core::convert::From<_>>::from(result)
                         }
                     }
                 }
             }
             _ => {
                 let enum_ident = format_ident!("{}", enum_name);
-                quote! { hyperchad_transformer_models::#enum_ident::default() }
+                quote! { blib_ui_transformer_models::#enum_ident::default() }
             }
         }
     }
@@ -3949,7 +3949,7 @@ impl Generator {
         quote! {
             {
                 let val = #expr;
-                <hyperchad_transformer_models::#enum_ident as ::core::convert::From<_>>::from(val)
+                <blib_ui_transformer_models::#enum_ident as ::core::convert::From<_>>::from(val)
             }
         }
     }
@@ -3961,13 +3961,13 @@ impl Generator {
                     syn::Lit::Str(lit_str) => {
                         let value_str = lit_str.value();
                         let variant_ident = Self::font_weight_str_to_variant(&value_str);
-                        quote! { hyperchad_transformer_models::FontWeight::#variant_ident }
+                        quote! { blib_ui_transformer_models::FontWeight::#variant_ident }
                     }
                     syn::Lit::Int(lit_int) => {
                         // Handle numeric literals like 700, 400, etc.
                         let value_str = lit_int.base10_digits();
                         let variant_ident = Self::font_weight_str_to_variant(value_str);
-                        quote! { hyperchad_transformer_models::FontWeight::#variant_ident }
+                        quote! { blib_ui_transformer_models::FontWeight::#variant_ident }
                     }
                     _ => {
                         // For other literal types, use the literal directly as an expression
@@ -3995,7 +3995,7 @@ impl Generator {
                     } else {
                         // Convert to FontWeight variant
                         let variant_ident = Self::font_weight_str_to_variant(&identifier_name);
-                        return quote! { hyperchad_transformer_models::FontWeight::#variant_ident };
+                        return quote! { blib_ui_transformer_models::FontWeight::#variant_ident };
                     }
                 }
 
@@ -4018,12 +4018,12 @@ impl Generator {
                     } else {
                         // Convert to FontWeight variant
                         let variant_ident = Self::font_weight_str_to_variant(&identifier_name);
-                        return quote! { hyperchad_transformer_models::FontWeight::#variant_ident };
+                        return quote! { blib_ui_transformer_models::FontWeight::#variant_ident };
                     }
                 }
 
                 // For other expressions, try to convert them
-                quote! { hyperchad_transformer_models::FontWeight::from(#expr) }
+                quote! { blib_ui_transformer_models::FontWeight::from(#expr) }
             }
             Markup::BraceSplice { items, .. } => {
                 // For brace-wrapped items, treat the entire content as a single expression
@@ -4034,13 +4034,13 @@ impl Generator {
                     quote! {
                         {
                             let result = { #expr };
-                            <hyperchad_transformer_models::FontWeight as ::core::convert::From<_>>::from(result)
+                            <blib_ui_transformer_models::FontWeight as ::core::convert::From<_>>::from(result)
                         }
                     }
                 }
             }
             _ => {
-                quote! { hyperchad_transformer_models::FontWeight::default() }
+                quote! { blib_ui_transformer_models::FontWeight::default() }
             }
         }
     }
@@ -4054,25 +4054,25 @@ impl Generator {
 
                     // Handle common color names
                     match value_str.to_lowercase().as_str() {
-                        "black" => quote! { hyperchad_color::Color::BLACK },
-                        "white" => quote! { hyperchad_color::Color::WHITE },
-                        "red" => quote! { hyperchad_color::Color::from_hex("#FF0000") },
-                        "green" => quote! { hyperchad_color::Color::from_hex("#00FF00") },
-                        "blue" => quote! { hyperchad_color::Color::from_hex("#0000FF") },
-                        "gray" => quote! { hyperchad_color::Color::from_hex("#808080") },
-                        "yellow" => quote! { hyperchad_color::Color::from_hex("#FFFF00") },
-                        "cyan" => quote! { hyperchad_color::Color::from_hex("#00FFFF") },
-                        "magenta" => quote! { hyperchad_color::Color::from_hex("#FF00FF") },
-                        "orange" => quote! { hyperchad_color::Color::from_hex("#FFA500") },
-                        "purple" => quote! { hyperchad_color::Color::from_hex("#800080") },
-                        "pink" => quote! { hyperchad_color::Color::from_hex("#FFC0CB") },
-                        "brown" => quote! { hyperchad_color::Color::from_hex("#A52A2A") },
+                        "black" => quote! { blib_ui_color::Color::BLACK },
+                        "white" => quote! { blib_ui_color::Color::WHITE },
+                        "red" => quote! { blib_ui_color::Color::from_hex("#FF0000") },
+                        "green" => quote! { blib_ui_color::Color::from_hex("#00FF00") },
+                        "blue" => quote! { blib_ui_color::Color::from_hex("#0000FF") },
+                        "gray" => quote! { blib_ui_color::Color::from_hex("#808080") },
+                        "yellow" => quote! { blib_ui_color::Color::from_hex("#FFFF00") },
+                        "cyan" => quote! { blib_ui_color::Color::from_hex("#00FFFF") },
+                        "magenta" => quote! { blib_ui_color::Color::from_hex("#FF00FF") },
+                        "orange" => quote! { blib_ui_color::Color::from_hex("#FFA500") },
+                        "purple" => quote! { blib_ui_color::Color::from_hex("#800080") },
+                        "pink" => quote! { blib_ui_color::Color::from_hex("#FFC0CB") },
+                        "brown" => quote! { blib_ui_color::Color::from_hex("#A52A2A") },
                         // Only parse as hex if it starts with #
                         _ if value_str.starts_with('#') => {
-                            quote! { hyperchad_color::Color::from_hex(#value_str) }
+                            quote! { blib_ui_color::Color::from_hex(#value_str) }
                         }
                         // Default fallback
-                        _ => quote! { hyperchad_color::Color::BLACK },
+                        _ => quote! { blib_ui_color::Color::BLACK },
                     }
                 } else {
                     // For non-string literals, use the literal directly as an expression
@@ -4088,30 +4088,30 @@ impl Generator {
 
                         // Check if it's a known color name (must be lowercase)
                         match identifier_name.as_str() {
-                            "black" => return quote! { hyperchad_color::Color::BLACK },
-                            "white" => return quote! { hyperchad_color::Color::WHITE },
-                            "red" => return quote! { hyperchad_color::Color::from_hex("#FF0000") },
+                            "black" => return quote! { blib_ui_color::Color::BLACK },
+                            "white" => return quote! { blib_ui_color::Color::WHITE },
+                            "red" => return quote! { blib_ui_color::Color::from_hex("#FF0000") },
                             "green" => {
-                                return quote! { hyperchad_color::Color::from_hex("#00FF00") };
+                                return quote! { blib_ui_color::Color::from_hex("#00FF00") };
                             }
-                            "blue" => return quote! { hyperchad_color::Color::from_hex("#0000FF") },
-                            "gray" => return quote! { hyperchad_color::Color::from_hex("#808080") },
+                            "blue" => return quote! { blib_ui_color::Color::from_hex("#0000FF") },
+                            "gray" => return quote! { blib_ui_color::Color::from_hex("#808080") },
                             "yellow" => {
-                                return quote! { hyperchad_color::Color::from_hex("#FFFF00") };
+                                return quote! { blib_ui_color::Color::from_hex("#FFFF00") };
                             }
-                            "cyan" => return quote! { hyperchad_color::Color::from_hex("#00FFFF") },
+                            "cyan" => return quote! { blib_ui_color::Color::from_hex("#00FFFF") },
                             "magenta" => {
-                                return quote! { hyperchad_color::Color::from_hex("#FF00FF") };
+                                return quote! { blib_ui_color::Color::from_hex("#FF00FF") };
                             }
                             "orange" => {
-                                return quote! { hyperchad_color::Color::from_hex("#FFA500") };
+                                return quote! { blib_ui_color::Color::from_hex("#FFA500") };
                             }
                             "purple" => {
-                                return quote! { hyperchad_color::Color::from_hex("#800080") };
+                                return quote! { blib_ui_color::Color::from_hex("#800080") };
                             }
-                            "pink" => return quote! { hyperchad_color::Color::from_hex("#FFC0CB") },
+                            "pink" => return quote! { blib_ui_color::Color::from_hex("#FFC0CB") },
                             "brown" => {
-                                return quote! { hyperchad_color::Color::from_hex("#A52A2A") };
+                                return quote! { blib_ui_color::Color::from_hex("#A52A2A") };
                             }
                             _ => {
                                 // Check if it looks like a raw hex identifier (starts with #)
@@ -4120,7 +4120,7 @@ impl Generator {
                                     if (hex_part.len() == 3 || hex_part.len() == 6)
                                         && hex_part.chars().all(|c| c.is_ascii_hexdigit())
                                     {
-                                        return quote! { hyperchad_color::Color::from_hex(#identifier_name) };
+                                        return quote! { blib_ui_color::Color::from_hex(#identifier_name) };
                                     }
                                 }
                             }
@@ -4133,35 +4133,35 @@ impl Generator {
 
                         // Check if it's a known color name (must be lowercase)
                         match identifier_name.as_str() {
-                            "black" => return quote! { hyperchad_color::Color::BLACK },
-                            "white" => return quote! { hyperchad_color::Color::WHITE },
-                            "red" => return quote! { hyperchad_color::Color::from_hex("#FF0000") },
+                            "black" => return quote! { blib_ui_color::Color::BLACK },
+                            "white" => return quote! { blib_ui_color::Color::WHITE },
+                            "red" => return quote! { blib_ui_color::Color::from_hex("#FF0000") },
                             "green" => {
-                                return quote! { hyperchad_color::Color::from_hex("#00FF00") };
+                                return quote! { blib_ui_color::Color::from_hex("#00FF00") };
                             }
-                            "blue" => return quote! { hyperchad_color::Color::from_hex("#0000FF") },
-                            "gray" => return quote! { hyperchad_color::Color::from_hex("#808080") },
+                            "blue" => return quote! { blib_ui_color::Color::from_hex("#0000FF") },
+                            "gray" => return quote! { blib_ui_color::Color::from_hex("#808080") },
                             "yellow" => {
-                                return quote! { hyperchad_color::Color::from_hex("#FFFF00") };
+                                return quote! { blib_ui_color::Color::from_hex("#FFFF00") };
                             }
-                            "cyan" => return quote! { hyperchad_color::Color::from_hex("#00FFFF") },
+                            "cyan" => return quote! { blib_ui_color::Color::from_hex("#00FFFF") },
                             "magenta" => {
-                                return quote! { hyperchad_color::Color::from_hex("#FF00FF") };
+                                return quote! { blib_ui_color::Color::from_hex("#FF00FF") };
                             }
                             "orange" => {
-                                return quote! { hyperchad_color::Color::from_hex("#FFA500") };
+                                return quote! { blib_ui_color::Color::from_hex("#FFA500") };
                             }
                             "purple" => {
-                                return quote! { hyperchad_color::Color::from_hex("#800080") };
+                                return quote! { blib_ui_color::Color::from_hex("#800080") };
                             }
-                            "pink" => return quote! { hyperchad_color::Color::from_hex("#FFC0CB") },
+                            "pink" => return quote! { blib_ui_color::Color::from_hex("#FFC0CB") },
                             "brown" => {
-                                return quote! { hyperchad_color::Color::from_hex("#A52A2A") };
+                                return quote! { blib_ui_color::Color::from_hex("#A52A2A") };
                             }
                             _ => {
                                 // Check if it looks like a hex color (starts with #)
                                 if identifier_name.starts_with('#') {
-                                    return quote! { hyperchad_color::Color::from_hex(#identifier_name) };
+                                    return quote! { blib_ui_color::Color::from_hex(#identifier_name) };
                                 }
                             }
                         }
@@ -4180,12 +4180,12 @@ impl Generator {
                     quote! {
                         {
                             let result = { #expr };
-                            <hyperchad_color::Color as ::core::convert::From<_>>::from(result)
+                            <blib_ui_color::Color as ::core::convert::From<_>>::from(result)
                         }
                     }
                 }
             }
-            _ => quote! { hyperchad_color::Color::BLACK },
+            _ => quote! { blib_ui_color::Color::BLACK },
         }
     }
 
@@ -4193,7 +4193,7 @@ impl Generator {
         quote! {
             {
                 let val = #expr;
-                <hyperchad_color::Color as ::core::convert::From<_>>::from(val)
+                <blib_ui_color::Color as ::core::convert::From<_>>::from(val)
             }
         }
     }
@@ -4232,7 +4232,7 @@ impl Generator {
                     let expr = Self::handle_brace_splice_expression(&items);
                     quote! {
                         {
-                            use hyperchad_template::ToBool;
+                            use blib_ui_template::ToBool;
                             let result = { #expr };
                             result.to_bool()
                         }
@@ -4246,7 +4246,7 @@ impl Generator {
     fn handle_potential_if_expression_for_bool(expr: &syn::Expr) -> TokenStream {
         quote! {
             {
-                use hyperchad_template::ToBool;
+                use blib_ui_template::ToBool;
                 let val = #expr;
                 val.to_bool()
             }
@@ -4541,11 +4541,11 @@ impl Generator {
 
                         // Parse width
                         let width_tokens = if let Ok(num) = width_str.parse::<f32>() {
-                            quote! { hyperchad_transformer::Number::Real(#num) }
+                            quote! { blib_ui_transformer::Number::Real(#num) }
                         } else if let Ok(num) = width_str.parse::<i64>() {
-                            quote! { hyperchad_transformer::Number::Integer(#num) }
+                            quote! { blib_ui_transformer::Number::Integer(#num) }
                         } else {
-                            quote! { hyperchad_transformer::parse::parse_number(#width_str).unwrap_or_default() }
+                            quote! { blib_ui_transformer::parse::parse_number(#width_str).unwrap_or_default() }
                         };
 
                         // Parse color using the existing color parsing logic
@@ -4554,14 +4554,14 @@ impl Generator {
                         quote! { (#color_tokens, #width_tokens) }
                     } else {
                         // Invalid format, return default
-                        quote! { (hyperchad_color::Color::BLACK, hyperchad_transformer::Number::Integer(1)) }
+                        quote! { (blib_ui_color::Color::BLACK, blib_ui_transformer::Number::Integer(1)) }
                     }
                 } else {
                     // For non-string literals, assume it's a border tuple expression
                     let lit = &lit.lit;
                     quote! {
                         {
-                            use hyperchad_template::IntoBorder;
+                            use blib_ui_template::IntoBorder;
                             (#lit).into_border()
                         }
                     }
@@ -4571,7 +4571,7 @@ impl Generator {
                 // For expressions, use the IntoBorder trait for flexible conversion
                 quote! {
                     {
-                        use hyperchad_template::IntoBorder;
+                        use blib_ui_template::IntoBorder;
                         (#expr).into_border()
                     }
                 }
@@ -4586,7 +4586,7 @@ impl Generator {
                     let second_tokens = Self::handle_brace_splice_item(&items[1]);
                     quote! {
                         {
-                            use hyperchad_template::IntoBorder;
+                            use blib_ui_template::IntoBorder;
                             (#first_tokens, #second_tokens).into_border()
                         }
                     }
@@ -4599,20 +4599,20 @@ impl Generator {
                         quote! {
                             {
                                 let __if_expr = { #expr };
-                                use hyperchad_template::IntoBorder;
+                                use blib_ui_template::IntoBorder;
                                 if let Some(__default_value) = __if_expr.default {
                                     (__default_value).into_border()
                                 } else if let Some(__value) = __if_expr.value {
                                     (__value).into_border()
                                 } else {
-                                    (hyperchad_color::Color::BLACK, hyperchad_transformer::Number::Integer(1))
+                                    (blib_ui_color::Color::BLACK, blib_ui_transformer::Number::Integer(1))
                                 }
                             }
                         }
                     } else {
                         quote! {
                             {
-                                use hyperchad_template::IntoBorder;
+                                use blib_ui_template::IntoBorder;
                                 let result = { #expr };
                                 result.into_border()
                             }
@@ -4621,7 +4621,7 @@ impl Generator {
                 }
             }
             _ => {
-                quote! { (hyperchad_color::Color::BLACK, hyperchad_transformer::Number::Integer(1)) }
+                quote! { (blib_ui_color::Color::BLACK, blib_ui_transformer::Number::Integer(1)) }
             }
         }
     }
@@ -4636,23 +4636,23 @@ impl Generator {
 
     fn parse_color_string(color_str: &str) -> TokenStream {
         match color_str {
-            "black" => quote! { hyperchad_color::Color::BLACK },
-            "white" => quote! { hyperchad_color::Color::WHITE },
-            "red" => quote! { hyperchad_color::Color::from_hex("#FF0000") },
-            "green" => quote! { hyperchad_color::Color::from_hex("#00FF00") },
-            "blue" => quote! { hyperchad_color::Color::from_hex("#0000FF") },
-            "gray" => quote! { hyperchad_color::Color::from_hex("#808080") },
-            "yellow" => quote! { hyperchad_color::Color::from_hex("#FFFF00") },
-            "cyan" => quote! { hyperchad_color::Color::from_hex("#00FFFF") },
-            "magenta" => quote! { hyperchad_color::Color::from_hex("#FF00FF") },
-            "orange" => quote! { hyperchad_color::Color::from_hex("#FFA500") },
-            "purple" => quote! { hyperchad_color::Color::from_hex("#800080") },
-            "pink" => quote! { hyperchad_color::Color::from_hex("#FFC0CB") },
-            "brown" => quote! { hyperchad_color::Color::from_hex("#A52A2A") },
+            "black" => quote! { blib_ui_color::Color::BLACK },
+            "white" => quote! { blib_ui_color::Color::WHITE },
+            "red" => quote! { blib_ui_color::Color::from_hex("#FF0000") },
+            "green" => quote! { blib_ui_color::Color::from_hex("#00FF00") },
+            "blue" => quote! { blib_ui_color::Color::from_hex("#0000FF") },
+            "gray" => quote! { blib_ui_color::Color::from_hex("#808080") },
+            "yellow" => quote! { blib_ui_color::Color::from_hex("#FFFF00") },
+            "cyan" => quote! { blib_ui_color::Color::from_hex("#00FFFF") },
+            "magenta" => quote! { blib_ui_color::Color::from_hex("#FF00FF") },
+            "orange" => quote! { blib_ui_color::Color::from_hex("#FFA500") },
+            "purple" => quote! { blib_ui_color::Color::from_hex("#800080") },
+            "pink" => quote! { blib_ui_color::Color::from_hex("#FFC0CB") },
+            "brown" => quote! { blib_ui_color::Color::from_hex("#A52A2A") },
             _ if color_str.starts_with('#') => {
-                quote! { hyperchad_color::Color::from_hex(#color_str) }
+                quote! { blib_ui_color::Color::from_hex(#color_str) }
             }
-            _ => quote! { hyperchad_color::Color::BLACK }, // Fallback to black for unknown colors
+            _ => quote! { blib_ui_color::Color::BLACK }, // Fallback to black for unknown colors
         }
     }
 
@@ -4691,14 +4691,14 @@ impl Generator {
                                 // Only grow specified
                                 let grow_str = parts[0];
                                 let grow_tokens = if let Ok(num) = grow_str.parse::<f32>() {
-                                    quote! { hyperchad_transformer::Number::Real(#num) }
+                                    quote! { blib_ui_transformer::Number::Real(#num) }
                                 } else if let Ok(num) = grow_str.parse::<i64>() {
-                                    quote! { hyperchad_transformer::Number::Integer(#num) }
+                                    quote! { blib_ui_transformer::Number::Integer(#num) }
                                 } else {
-                                    quote! { hyperchad_transformer::parse::parse_number(#grow_str).unwrap_or_default() }
+                                    quote! { blib_ui_transformer::parse::parse_number(#grow_str).unwrap_or_default() }
                                 };
 
-                                quote! { hyperchad_transformer::Flex {
+                                quote! { blib_ui_transformer::Flex {
                                     grow: #grow_tokens,
                                     ..Default::default()
                                 } }
@@ -4709,22 +4709,22 @@ impl Generator {
                                 let shrink_str = parts[1];
 
                                 let grow_tokens = if let Ok(num) = grow_str.parse::<f32>() {
-                                    quote! { hyperchad_transformer::Number::Real(#num) }
+                                    quote! { blib_ui_transformer::Number::Real(#num) }
                                 } else if let Ok(num) = grow_str.parse::<i64>() {
-                                    quote! { hyperchad_transformer::Number::Integer(#num) }
+                                    quote! { blib_ui_transformer::Number::Integer(#num) }
                                 } else {
-                                    quote! { hyperchad_transformer::parse::parse_number(#grow_str).unwrap_or_default() }
+                                    quote! { blib_ui_transformer::parse::parse_number(#grow_str).unwrap_or_default() }
                                 };
 
                                 let shrink_tokens = if let Ok(num) = shrink_str.parse::<f32>() {
-                                    quote! { hyperchad_transformer::Number::Real(#num) }
+                                    quote! { blib_ui_transformer::Number::Real(#num) }
                                 } else if let Ok(num) = shrink_str.parse::<i64>() {
-                                    quote! { hyperchad_transformer::Number::Integer(#num) }
+                                    quote! { blib_ui_transformer::Number::Integer(#num) }
                                 } else {
-                                    quote! { hyperchad_transformer::parse::parse_number(#shrink_str).unwrap_or_default() }
+                                    quote! { blib_ui_transformer::parse::parse_number(#shrink_str).unwrap_or_default() }
                                 };
 
-                                quote! { hyperchad_transformer::Flex {
+                                quote! { blib_ui_transformer::Flex {
                                     grow: #grow_tokens,
                                     shrink: #shrink_tokens,
                                     ..Default::default()
@@ -4737,32 +4737,32 @@ impl Generator {
                                 let basis_str = parts[2];
 
                                 let grow_tokens = if let Ok(num) = grow_str.parse::<f32>() {
-                                    quote! { hyperchad_transformer::Number::Real(#num) }
+                                    quote! { blib_ui_transformer::Number::Real(#num) }
                                 } else if let Ok(num) = grow_str.parse::<i64>() {
-                                    quote! { hyperchad_transformer::Number::Integer(#num) }
+                                    quote! { blib_ui_transformer::Number::Integer(#num) }
                                 } else {
-                                    quote! { hyperchad_transformer::parse::parse_number(#grow_str).unwrap_or_default() }
+                                    quote! { blib_ui_transformer::parse::parse_number(#grow_str).unwrap_or_default() }
                                 };
 
                                 let shrink_tokens = if let Ok(num) = shrink_str.parse::<f32>() {
-                                    quote! { hyperchad_transformer::Number::Real(#num) }
+                                    quote! { blib_ui_transformer::Number::Real(#num) }
                                 } else if let Ok(num) = shrink_str.parse::<i64>() {
-                                    quote! { hyperchad_transformer::Number::Integer(#num) }
+                                    quote! { blib_ui_transformer::Number::Integer(#num) }
                                 } else {
-                                    quote! { hyperchad_transformer::parse::parse_number(#shrink_str).unwrap_or_default() }
+                                    quote! { blib_ui_transformer::parse::parse_number(#shrink_str).unwrap_or_default() }
                                 };
 
                                 let basis_tokens = if basis_str == "auto" {
                                     quote! { None }
                                 } else if let Ok(num) = basis_str.parse::<f32>() {
-                                    quote! { Some(hyperchad_transformer::Number::Real(#num)) }
+                                    quote! { Some(blib_ui_transformer::Number::Real(#num)) }
                                 } else if let Ok(num) = basis_str.parse::<i64>() {
-                                    quote! { Some(hyperchad_transformer::Number::Integer(#num)) }
+                                    quote! { Some(blib_ui_transformer::Number::Integer(#num)) }
                                 } else {
-                                    quote! { Some(hyperchad_transformer::parse::parse_number(#basis_str).unwrap_or_default()) }
+                                    quote! { Some(blib_ui_transformer::parse::parse_number(#basis_str).unwrap_or_default()) }
                                 };
 
-                                quote! { hyperchad_transformer::Flex {
+                                quote! { blib_ui_transformer::Flex {
                                     grow: #grow_tokens,
                                     shrink: #shrink_tokens,
                                     basis: #basis_tokens,
@@ -4770,21 +4770,21 @@ impl Generator {
                             }
                             _ => {
                                 // Invalid format, return default flex
-                                quote! { hyperchad_transformer::Flex::default() }
+                                quote! { blib_ui_transformer::Flex::default() }
                             }
                         }
                     }
                     syn::Lit::Int(lit_int) => {
                         // For integer literals, treat as flex grow value
-                        quote! { hyperchad_transformer::Flex {
-                            grow: hyperchad_transformer::Number::Integer(#lit_int),
+                        quote! { blib_ui_transformer::Flex {
+                            grow: blib_ui_transformer::Number::Integer(#lit_int),
                             ..Default::default()
                         } }
                     }
                     syn::Lit::Float(lit_float) => {
                         // For float literals, treat as flex grow value
-                        quote! { hyperchad_transformer::Flex {
-                            grow: hyperchad_transformer::Number::Real(#lit_float),
+                        quote! { blib_ui_transformer::Flex {
+                            grow: blib_ui_transformer::Number::Real(#lit_float),
                             ..Default::default()
                         } }
                     }
@@ -4813,7 +4813,7 @@ impl Generator {
                 }
             }
             _ => {
-                quote! { hyperchad_transformer::Flex::default() }
+                quote! { blib_ui_transformer::Flex::default() }
             }
         }
     }
@@ -4895,21 +4895,21 @@ impl Generator {
                     let value_str = lit_str.value();
                     // Simple text-decoration parsing - just check for common values
                     if value_str.contains("underline") {
-                        quote! { hyperchad_transformer::TextDecoration {
+                        quote! { blib_ui_transformer::TextDecoration {
                             color: None,
-                            line: vec![hyperchad_transformer_models::TextDecorationLine::Underline],
+                            line: vec![blib_ui_transformer_models::TextDecorationLine::Underline],
                             style: None,
                             thickness: None,
                         } }
                     } else if value_str.contains("none") {
-                        quote! { hyperchad_transformer::TextDecoration {
+                        quote! { blib_ui_transformer::TextDecoration {
                             color: None,
-                            line: vec![hyperchad_transformer_models::TextDecorationLine::None],
+                            line: vec![blib_ui_transformer_models::TextDecorationLine::None],
                             style: None,
                             thickness: None,
                         } }
                     } else {
-                        quote! { hyperchad_transformer::TextDecoration::default() }
+                        quote! { blib_ui_transformer::TextDecoration::default() }
                     }
                 } else {
                     let lit = &lit.lit;
@@ -4934,7 +4934,7 @@ impl Generator {
                 }
             }
             _ => {
-                quote! { hyperchad_transformer::TextDecoration::default() }
+                quote! { blib_ui_transformer::TextDecoration::default() }
             }
         }
     }
@@ -5008,7 +5008,7 @@ impl Generator {
 
     fn generate_compile_time_optimized_dsl_action(dsl_tokens: &TokenStream) -> TokenStream {
         quote! {
-            hyperchad_template_actions_dsl::actions_dsl! { #dsl_tokens }
+            blib_ui_template_actions_dsl::actions_dsl! { #dsl_tokens }
         }
     }
 }
@@ -5328,7 +5328,7 @@ mod tests {
 
         #[test_log::test]
         fn handles_complex_assignment_values() {
-            let assignment = quote! { width: Some(hyperchad_transformer::Number::Integer(100)) };
+            let assignment = quote! { width: Some(blib_ui_transformer::Number::Integer(100)) };
             assert_eq!(
                 Generator::extract_field_name_from_assignment(&assignment),
                 "width"

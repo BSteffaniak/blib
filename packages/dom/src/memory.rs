@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use bmux_css::properties::{PropertyDeclaration, PropertyDeclarationBlock};
+use blib_css::properties::{PropertyDeclaration, PropertyDeclarationBlock};
 
 use crate::dom::{Dom, Slot};
 use crate::events::Listener;
@@ -109,7 +109,7 @@ mod tests {
 
     use crate::events::{EventTarget, ListenerCallback, ListenerOptions};
     use crate::{Dom, NodeId};
-    use bmux_html_parser::ParseOpts;
+    use blib_html_parser::ParseOpts;
 
     #[track_caller]
     fn check(dom: &Dom) {

@@ -1,7 +1,7 @@
 //! Web server renderer for `HyperChad`.
 //!
 //! This crate provides a web server backend for rendering `HyperChad` HTML content.
-//! It integrates the `HyperChad` renderer with `switchy_web_server` to enable
+//! It integrates the `HyperChad` renderer with `blib_web_server` to enable
 //! server-side rendering of hyperchad views over HTTP.
 //!
 //! # Features
@@ -14,10 +14,10 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! use hyperchad_renderer_html_web_server::{
+//! use blib_ui_html_web_server::{
 //!     WebServerApp, WebServerResponseProcessor, HttpRequest, HttpResponse, WebServerError
 //! };
-//! use hyperchad_renderer::{RendererEvent, Content};
+//! use blib_ui_renderer::{RendererEvent, Content};
 //! use async_trait::async_trait;
 //! use bytes::Bytes;
 //! use std::sync::Arc;
@@ -70,32 +70,32 @@ use std::{marker::PhantomData, sync::Arc};
 use async_trait::async_trait;
 use bytes::Bytes;
 use flume::Receiver;
-use hyperchad_renderer::{Content, Handle, RenderRunner, RendererEvent, ToRenderRunner};
-use moosicbox_env_utils::default_env_u16;
-use switchy_env::var_or;
+use blib_ui_renderer::{Content, Handle, RenderRunner, RendererEvent, ToRenderRunner};
+use blib_env_utils::default_env_u16;
+use blib_env::var_or;
 
-/// Re-export of the `switchy_web_server` crate.
+/// Re-export of the `blib_web_server` crate.
 ///
 /// Provides direct access to the underlying web server implementation
 /// for advanced configuration and customization.
-pub use switchy_web_server;
+pub use blib_web_server;
 
-use switchy_web_server::Scope;
+use blib_web_server::Scope;
 
 /// Web server error type.
 ///
 /// Represents errors that can occur during web server operations.
-pub use switchy_web_server::Error as WebServerError;
+pub use blib_web_server::Error as WebServerError;
 
 /// HTTP request type.
 ///
 /// Represents an incoming HTTP request to the web server.
-pub use switchy_web_server::HttpRequest;
+pub use blib_web_server::HttpRequest;
 
 /// HTTP response type.
 ///
 /// Represents an HTTP response to be sent to the client.
-pub use switchy_web_server::HttpResponse;
+pub use blib_web_server::HttpResponse;
 
 /// Trait for processing web server requests and responses.
 ///
@@ -159,10 +159,10 @@ pub struct WebServerApp<
     pub renderer_event_rx: Receiver<RendererEvent>,
     /// Static asset routes for serving assets (when "assets" feature is enabled).
     #[cfg(feature = "assets")]
-    pub static_asset_routes: Vec<hyperchad_renderer::assets::StaticAssetRoute>,
+    pub static_asset_routes: Vec<blib_ui_renderer::assets::StaticAssetRoute>,
     /// Default behavior when a requested asset file is not found (when "assets" feature is enabled).
     #[cfg(feature = "assets")]
-    pub asset_not_found_behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+    pub asset_not_found_behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     _phantom: PhantomData<T>,
 }
 
@@ -183,7 +183,7 @@ impl<T: Send + Sync + Clone, R: WebServerResponseProcessor<T> + Send + Sync + Cl
             #[cfg(feature = "assets")]
             static_asset_routes: vec![],
             #[cfg(feature = "assets")]
-            asset_not_found_behavior: hyperchad_renderer::assets::AssetNotFoundBehavior::NotFound,
+            asset_not_found_behavior: blib_ui_renderer::assets::AssetNotFoundBehavior::NotFound,
             _phantom: PhantomData,
         }
     }
@@ -248,13 +248,13 @@ impl<
             let addr = var_or("BIND_ADDR", "0.0.0.0");
             let port = default_env_u16!("PORT", 8343);
 
-            let cors = switchy_web_server::cors::Cors::default()
+            let cors = blib_web_server::cors::Cors::default()
                 .allow_any_origin()
                 .allow_any_method()
                 .allow_any_header()
                 .expose_any_header();
 
-            let server = switchy_web_server::WebServerBuilder::new()
+            let server = blib_web_server::WebServerBuilder::new()
                 .with_addr(addr)
                 .with_port(port)
                 .with_cors(cors)

@@ -1807,7 +1807,7 @@ impl Feedback {
     }
 }
 
-/// Process-wide counters of compiled code, for measurement (`bmux_js::bytecode::stats`).
+/// Process-wide counters of compiled code, for measurement (`blib_js::bytecode::stats`).
 pub mod stats {
     use std::sync::atomic::{AtomicU64, Ordering};
 

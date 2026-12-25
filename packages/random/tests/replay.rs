@@ -6,7 +6,7 @@
 #![allow(clippy::multiple_crate_versions)]
 
 fn replay(seed: u64) -> Vec<u64> {
-    let rng = switchy_random::Rng::from_seed(seed);
+    let rng = blib_random::Rng::from_seed(seed);
     let mut values = Vec::new();
     for _ in 0..128 {
         values.extend([
@@ -33,7 +33,7 @@ fn replay(seed: u64) -> Vec<u64> {
 #[cfg(feature = "simulator")]
 #[test]
 fn historical_simulator_reset() {
-    use switchy_random::simulator;
+    use blib_random::simulator;
     const CHILD: &str = "SWITCHY_RANDOM_REPLAY_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let output = std::process::Command::new(std::env::current_exe().unwrap())
@@ -47,7 +47,7 @@ fn historical_simulator_reset() {
     }
     assert_eq!(simulator::initial_seed(), 42);
     assert_eq!(simulator::seed(), 42);
-    let expected = switchy_random::Rng::from_seed(42);
+    let expected = blib_random::Rng::from_seed(42);
     simulator::reset_rng();
     let actual = simulator::rng();
     for _ in 0..128 {
@@ -56,15 +56,15 @@ fn historical_simulator_reset() {
     simulator::reset_rng();
     assert_eq!(
         simulator::rng().next_u64(),
-        switchy_random::Rng::from_seed(42).next_u64()
+        blib_random::Rng::from_seed(42).next_u64()
     );
     // The global generator advances the sequence used to seed simulation runs.
-    let seed_source = switchy_random::Rng::from_seed(42);
+    let seed_source = blib_random::Rng::from_seed(42);
     for _ in 0..8 {
         simulator::reset_seed();
         let seed = seed_source.next_u64();
         assert_eq!(simulator::seed(), seed);
-        let expected = switchy_random::Rng::from_seed(seed);
+        let expected = blib_random::Rng::from_seed(seed);
         simulator::reset_rng();
         for _ in 0..16 {
             assert_eq!(simulator::rng().next_u64(), expected.next_u64());

@@ -5,7 +5,7 @@ description = "Derive Display, std::error::Error and From for error types from m
 edition     = { workspace = true }
 keywords    = ["derive", "error", "macro"]
 license     = { workspace = true }
-name        = "switchy_error_derive"
+name        = "blib_error_derive"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,9 +17,9 @@ group = "switchy"
 proc-macro = true
 
 [dependencies]
-switchy_macro_toolkit = { workspace = true }
+blib_macro_toolkit = { workspace = true }
 
 [features]
 default = []
 
-fail-on-warnings = ["switchy_macro_toolkit/fail-on-warnings"]
+fail-on-warnings = ["blib_macro_toolkit/fail-on-warnings"]

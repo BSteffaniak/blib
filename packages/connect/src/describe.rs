@@ -9,7 +9,7 @@ use std::fmt;
 
 use crate::link::{LinkEvent, LinkRoute};
 use crate::observe::{DecisionOutcome, ResumableKindReport, ResumableReport, RouteDecision};
-use switchy_p2p::RouteKind;
+use blib_p2p::RouteKind;
 
 /// `direct`, `relay`, or `other` (any other kind): a route kind's label.
 const fn kind_label(kind: &RouteKind) -> &'static str {

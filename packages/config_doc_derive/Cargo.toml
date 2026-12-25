@@ -5,7 +5,7 @@ description = "Proc macros for generating config documentation schema from bmux 
 edition     = { workspace = true }
 keywords    = ["bmux", "config", "derive", "documentation"]
 license     = { workspace = true }
-name        = "bmux_config_doc_derive"
+name        = "blib_config_doc_derive"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -17,4 +17,4 @@ proc-macro = true
 fail-on-warnings = []
 
 [dependencies]
-switchy_macro_toolkit = { workspace = true }
+blib_macro_toolkit = { workspace = true }

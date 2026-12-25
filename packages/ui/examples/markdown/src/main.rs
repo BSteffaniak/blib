@@ -1,6 +1,6 @@
 //! `HyperChad` Markdown Example
 //!
-//! This example demonstrates the `hyperchad_markdown` package, which provides
+//! This example demonstrates the `blib_ui_markdown` package, which provides
 //! backend-agnostic markdown rendering with full type safety. It showcases:
 //!
 //! - Converting Markdown to `HyperChad` `Container` structures
@@ -17,29 +17,29 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use hyperchad::{
+use blib_ui::{
     app::AppBuilder,
     renderer::View,
     router::{RouteRequest, Router},
     template::{Containers, container},
 };
-use hyperchad_markdown::markdown_to_container;
+use blib_ui_markdown::markdown_to_container;
 use log::info;
 
 #[cfg(feature = "assets")]
 use std::sync::LazyLock;
 
 #[cfg(feature = "assets")]
-static ASSETS: LazyLock<Vec<hyperchad::renderer::assets::StaticAssetRoute>> = LazyLock::new(|| {
+static ASSETS: LazyLock<Vec<blib_ui::renderer::assets::StaticAssetRoute>> = LazyLock::new(|| {
     vec![
         #[cfg(feature = "vanilla-js")]
-        hyperchad::renderer::assets::StaticAssetRoute {
+        blib_ui::renderer::assets::StaticAssetRoute {
             route: format!(
                 "js/{}",
-                hyperchad::renderer_vanilla_js::SCRIPT_NAME_HASHED.as_str()
+                blib_ui::renderer_vanilla_js::SCRIPT_NAME_HASHED.as_str()
             ),
-            target: hyperchad::renderer::assets::AssetPathTarget::FileContents(
-                hyperchad::renderer_vanilla_js::SCRIPT.as_bytes().into(),
+            target: blib_ui::renderer::assets::AssetPathTarget::FileContents(
+                blib_ui::renderer_vanilla_js::SCRIPT.as_bytes().into(),
             ),
             not_found_behavior: None,
         },
@@ -49,7 +49,7 @@ static ASSETS: LazyLock<Vec<hyperchad::renderer::assets::StaticAssetRoute>> = La
 const INTRO_MARKDOWN: &str = r"
 # Welcome to HyperChad Markdown! 🚀
 
-This example demonstrates **hyperchad_markdown**, a powerful package that converts
+This example demonstrates **blib_ui_markdown**, a powerful package that converts
 Markdown into HyperChad `Container` structures for backend-agnostic rendering.
 
 ## Key Features
@@ -122,7 +122,7 @@ Use the `markdown_to_container()` function to convert markdown strings.
 ### Code Blocks
 
 ```rust
-use hyperchad_markdown::markdown_to_container;
+use blib_ui_markdown::markdown_to_container;
 
 fn main() {
     let markdown = "# Hello **World**!";
@@ -153,7 +153,7 @@ const TABLES_MARKDOWN: &str = r"
 
 ### Feature Comparison
 
-| Feature | hyperchad_markdown | Traditional HTML | Notes |
+| Feature | blib_ui_markdown | Traditional HTML | Notes |
 |---------|-------------------|------------------|-------|
 | Type Safety | ✅ | ❌ | Compile-time validation |
 | Backend Agnostic | ✅ | ❌ | Works with HTML, egui, etc. |
@@ -259,15 +259,15 @@ All in one sentence!
 const USAGE_EXAMPLE: &str = r##"
 ## Usage Example
 
-Here's how to use `hyperchad_markdown` in your own projects:
+Here's how to use `blib_ui_markdown` in your own projects:
 
 ### Basic Usage
 
 ```rust
-use hyperchad_markdown::markdown_to_container;
-use hyperchad::template::container;
+use blib_ui_markdown::markdown_to_container;
+use blib_ui::template::container;
 
-fn render_page() -> hyperchad::template::Containers {
+fn render_page() -> blib_ui::template::Containers {
     let markdown = r#"
 # My Page Title
 
@@ -293,7 +293,7 @@ converted to HyperChad Containers!
 ### With Custom Options
 
 ```rust
-use hyperchad_markdown::{markdown_to_container_with_options, MarkdownOptions};
+use blib_ui_markdown::{markdown_to_container_with_options, MarkdownOptions};
 
 let options = MarkdownOptions {
     enable_tables: true,
@@ -313,11 +313,11 @@ let container = markdown_to_container_with_options(markdown, options);
 ### Integration with HyperChad
 
 ```rust
-use hyperchad::{
+use blib_ui::{
     router::{RouteRequest, Router},
     renderer::View,
 };
-use hyperchad_markdown::markdown_to_container;
+use blib_ui_markdown::markdown_to_container;
 
 fn create_router() -> Router {
     Router::new()
@@ -342,7 +342,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_markdown = { version = "0.1", features = [
+blib_ui_markdown = { version = "0.1", features = [
     "emoji",
     "syntax-highlighting",
     "xss-protection",
@@ -422,7 +422,7 @@ fn create_main_page() -> Containers {
                         }
                         div color=#1e3a8a {
                             "Everything on this page is rendered from Markdown using "
-                            span font-weight=bold { "hyperchad_markdown" }
+                            span font-weight=bold { "blib_ui_markdown" }
                             ". The markdown content is converted to HyperChad Containers "
                             "and rendered with full type safety."
                         }
@@ -515,7 +515,7 @@ fn create_main_page() -> Containers {
                         border-radius=12
                         gap=16
                     {
-                        h2 color=#15803d { "Why hyperchad_markdown?" }
+                        h2 color=#15803d { "Why blib_ui_markdown?" }
 
                         ul padding-left=20 gap=10 {
                             li {
@@ -566,7 +566,7 @@ fn create_main_page() -> Containers {
                     span { "Built with " }
                     span font-weight=bold color=white { "HyperChad" }
                     span { " & " }
-                    span font-weight=bold color=white { "hyperchad_markdown" }
+                    span font-weight=bold color=white { "blib_ui_markdown" }
                 }
                 div margin-top=8 font-size=14 {
                     anchor
@@ -614,7 +614,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     env_logger::init();
     info!("Starting HyperChad Markdown Example");
 
-    let runtime = switchy::unsync::runtime::Builder::new().build()?;
+    let runtime = blib::unsync::runtime::Builder::new().build()?;
     let router = create_router();
 
     info!("Server running on http://localhost:8080");
@@ -626,7 +626,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .with_runtime_handle(runtime.handle())
         .with_title("HyperChad Markdown Demo".to_string())
         .with_description(
-            "Demonstrating backend-agnostic markdown rendering with hyperchad_markdown".to_string(),
+            "Demonstrating backend-agnostic markdown rendering with blib_ui_markdown".to_string(),
         );
 
     #[cfg(feature = "assets")]

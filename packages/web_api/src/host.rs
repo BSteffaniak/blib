@@ -8,7 +8,7 @@
 
 use std::rc::Rc;
 
-use bmux_html_models::{
+use blib_html_models::{
     ConsoleLevel, DispatchFlags, DispatchInit, DispatchStep, EventTargetId, ListenOptions, NodeId,
     Viewport,
 };
@@ -29,7 +29,7 @@ pub struct FrameDocument {
     pub scripts: bool,
     /// The frame's id in the page's layout ([`FrameId::TOP`] when it is not shown): the
     /// host's events at its nodes carry it ([`NodeId::frame`]).
-    pub frame: bmux_html_models::FrameId,
+    pub frame: blib_html_models::FrameId,
 }
 
 impl std::fmt::Debug for FrameDocument {
@@ -133,7 +133,7 @@ pub trait WebHost {
     // ---- memory ----
 
     /// Has the host call `stop` once when the page exceeds its memory bound
-    /// ([`bmux_html_models::ResourceLimits::page_memory_bytes`]): it interrupts scripts.
+    /// ([`blib_html_models::ResourceLimits::page_memory_bytes`]): it interrupts scripts.
     fn watch_memory(&self, stop: Rc<dyn Fn()>) {
         let _ = stop;
     }

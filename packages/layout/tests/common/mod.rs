@@ -2,11 +2,11 @@
 
 #![allow(dead_code)]
 
-use bmux_layout::geom::{AvailableSpace, Rect, Size};
-use bmux_layout::input::NodeKey;
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_layout::tree::FragmentTree;
-use bmux_layout::{LayoutTree, markup};
+use blib_layout::geom::{AvailableSpace, Rect, Size};
+use blib_layout::input::NodeKey;
+use blib_layout::text::MonospaceMeasurer;
+use blib_layout::tree::FragmentTree;
+use blib_layout::{LayoutTree, markup};
 
 /// A laid-out markup document.
 pub struct Doc {

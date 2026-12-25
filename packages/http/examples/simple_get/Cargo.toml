@@ -12,8 +12,8 @@ version     = { workspace = true }
 tests = false
 
 [dependencies]
-switchy_async = { workspace = true, features = ["macros", "tokio"] }
-switchy_http  = { workspace = true, features = ["reqwest"] }
+blib_async = { workspace = true, features = ["macros", "tokio"] }
+blib_http  = { workspace = true, features = ["reqwest"] }
 
 log               = { workspace = true }
 pretty_env_logger = { workspace = true }
@@ -23,6 +23,6 @@ thiserror         = { workspace = true, features = ["std"] }
 default = []
 
 fail-on-warnings = [
-    "switchy_async/fail-on-warnings",
-    "switchy_http/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_http/fail-on-warnings",
 ]

@@ -3,7 +3,7 @@
 //! corruptions of them, which must never panic and must decode to the same bytes
 //! whenever both decoders accept them.
 
-use switchy_zstd::{Decoder, Dictionary, decompress};
+use blib_zstd::{Decoder, Dictionary, decompress};
 
 struct Rng(u64);
 
@@ -170,9 +170,9 @@ fn corrupt_frames_never_panic_and_agree_with_the_reference() {
             assert_eq!(ours.is_ok(), streamed_result.is_ok());
             match (&ours, reference(&bad)) {
                 (Ok(a), Some(b)) => assert_eq!(*a, b),
-                (Ok(_), None) => panic!("only switchy_zstd accepted a corrupt frame"),
+                (Ok(_), None) => panic!("only blib_zstd accepted a corrupt frame"),
                 // libzstd 1.5.7 accepts some malformed tables its development branch
-                // (and switchy_zstd) reject.
+                // (and blib_zstd) reject.
                 (Err(_), Some(_)) => stricter += 1,
                 (Err(_), None) => {}
             }

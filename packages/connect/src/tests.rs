@@ -8,8 +8,8 @@ use std::task::{Context, Poll};
 use std::time::Duration;
 
 use pretty_assertions::{assert_eq, assert_ne};
-use switchy_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _, ReadBuf};
-use switchy_p2p::{
+use blib_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _, ReadBuf};
+use blib_p2p::{
     CloseReason, ConnectError, ConnectStage, PeerId, RouteInfo, RouteKind, SecretKey, StreamError,
 };
 
@@ -43,7 +43,7 @@ fn route() -> RouteInfo {
         rtt: None,
         selected: true,
         stats: None,
-        details: switchy_p2p::Details::new(),
+        details: blib_p2p::Details::new(),
     }
 }
 
@@ -83,7 +83,7 @@ async fn upgrade_pair(
         &protocols,
         config,
     );
-    switchy_async::join!(dial, accept)
+    blib_async::join!(dial, accept)
 }
 
 async fn sessions(
@@ -127,12 +127,12 @@ async fn wait_until(mut condition: impl FnMut() -> bool) {
         if condition() {
             return;
         }
-        switchy_async::time::sleep(Duration::from_millis(10)).await;
+        blib_async::time::sleep(Duration::from_millis(10)).await;
     }
     panic!("condition never held");
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn a_stream_round_trips_and_both_sides_know_each_other() {
     for security in [NOISE, ENCRYPTED] {
         let (dialer, acceptor) = sessions(security, &UpgradeConfig::default()).await;
@@ -141,7 +141,7 @@ async fn a_stream_round_trips_and_both_sides_know_each_other() {
         assert_eq!(dialer.protocol(), PROTOCOL);
         assert_eq!(acceptor.protocol(), PROTOCOL);
 
-        let echo = switchy_async::task::spawn(echo_once(acceptor.clone()));
+        let echo = blib_async::task::spawn(echo_once(acceptor.clone()));
         let (mut send, mut recv) = dialer.open_bi().await.unwrap();
         send.write_all(b"hello").await.unwrap();
         send.finish().unwrap();
@@ -154,7 +154,7 @@ async fn a_stream_round_trips_and_both_sides_know_each_other() {
     }
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn many_streams_flow_while_one_reader_stalls() {
     let config = UpgradeConfig {
         stream_window: 32 * 1024,
@@ -167,7 +167,7 @@ async fn many_streams_flow_while_one_reader_stalls() {
     let (mut stalled_send, _stalled_recv) = dialer.open_bi().await.unwrap();
     let stalled_data = pattern(200 * 1024, 9);
     let expected = stalled_data.clone();
-    let stalled_writer = switchy_async::task::spawn(async move {
+    let stalled_writer = blib_async::task::spawn(async move {
         stalled_send.write_all(&stalled_data).await.unwrap();
         stalled_send.finish().unwrap();
         stalled_send
@@ -176,12 +176,12 @@ async fn many_streams_flow_while_one_reader_stalls() {
 
     let mut echoes = Vec::new();
     for _ in 0..16 {
-        echoes.push(switchy_async::task::spawn(echo_once(acceptor.clone())));
+        echoes.push(blib_async::task::spawn(echo_once(acceptor.clone())));
     }
     let mut clients = Vec::new();
     for index in 0..16_u8 {
         let dialer = dialer.clone();
-        clients.push(switchy_async::task::spawn(async move {
+        clients.push(blib_async::task::spawn(async move {
             let data = pattern(48 * 1024, index);
             let (mut send, mut recv) = dialer.open_bi().await.unwrap();
             let write = async {
@@ -190,7 +190,7 @@ async fn many_streams_flow_while_one_reader_stalls() {
             };
             let mut reply = Vec::new();
             let read = recv.read_to_end(&mut reply);
-            let ((), read) = switchy_async::join!(write, read);
+            let ((), read) = blib_async::join!(write, read);
             read.unwrap();
             assert_eq!(reply, data);
         }));
@@ -214,7 +214,7 @@ async fn many_streams_flow_while_one_reader_stalls() {
     assert_eq!(stalled_send.stopped().await, Ok(None));
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn a_large_transfer_arrives_intact_both_ways() {
     let (dialer, acceptor) = sessions(NOISE, &UpgradeConfig::default()).await;
     let outbound = pattern(6 * 1024 * 1024 + 17, 1);
@@ -222,14 +222,14 @@ async fn a_large_transfer_arrives_intact_both_ways() {
 
     let acceptor_side = {
         let inbound = inbound.clone();
-        switchy_async::task::spawn(async move {
+        blib_async::task::spawn(async move {
             let (mut send, mut recv) = acceptor.accept_bi().await.unwrap();
             let write = async {
                 send.write_all(&inbound).await.unwrap();
                 send.finish().unwrap();
             };
             let mut received = Vec::new();
-            let ((), read) = switchy_async::join!(write, recv.read_to_end(&mut received));
+            let ((), read) = blib_async::join!(write, recv.read_to_end(&mut received));
             read.unwrap();
             (received, acceptor)
         })
@@ -240,7 +240,7 @@ async fn a_large_transfer_arrives_intact_both_ways() {
         send.finish().unwrap();
     };
     let mut received = Vec::new();
-    let ((), read) = switchy_async::join!(write, recv.read_to_end(&mut received));
+    let ((), read) = blib_async::join!(write, recv.read_to_end(&mut received));
     read.unwrap();
     assert!(received == inbound, "inbound data differs");
     let (at_acceptor, _acceptor) = acceptor_side.await.unwrap();
@@ -251,7 +251,7 @@ async fn a_large_transfer_arrives_intact_both_ways() {
     assert!(stats.bytes_received > inbound.len() as u64);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn a_peer_with_another_identity_is_rejected() {
     for security in [NOISE, ENCRYPTED] {
         let (a, b) = pipe_pair();
@@ -272,7 +272,7 @@ async fn a_peer_with_another_identity_is_rejected() {
     }
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn an_unknown_protocol_is_refused() {
     for security in [NOISE, ENCRYPTED] {
         let (a, b) = pipe_pair();
@@ -335,7 +335,7 @@ impl AsyncWrite for Tamper {
     }
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn tampered_ciphertext_is_detected_not_delivered() {
     let (a, b) = pipe_pair();
     let tampered = Tamper {
@@ -464,7 +464,7 @@ fn contains(haystack: &[u8], needle: &[u8]) -> bool {
         .any(|window| window == needle)
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn an_encrypted_pipe_skips_noise_but_still_proves_identity() {
     let marker = b"plaintext-marker-0123456789";
     // On an encrypted, bound pipe, the connector adds no encryption of its
@@ -500,25 +500,25 @@ async fn an_encrypted_pipe_skips_noise_but_still_proves_identity() {
 /// the pipes' encryption ends at it, as at a relay terminating TLS) relays
 /// the identity handshake unchanged: the two pipes' channel bindings differ,
 /// so the proofs from one do not verify on the other and both sides refuse.
-#[switchy_async::test]
+#[blib_async::test]
 async fn relayed_proofs_fail_across_pipes_with_different_bindings() {
     let (dialer_end, relay_left) = pipe_pair();
     let (relay_right, acceptor_end) = pipe_pair();
     // The relay forwards bytes both ways, unchanged.
-    let relay = switchy_async::task::spawn(async move {
-        let (mut left_read, mut left_write) = switchy_async::io::split(relay_left);
-        let (mut right_read, mut right_write) = switchy_async::io::split(relay_right);
+    let relay = blib_async::task::spawn(async move {
+        let (mut left_read, mut left_write) = blib_async::io::split(relay_left);
+        let (mut right_read, mut right_write) = blib_async::io::split(relay_right);
         // Each direction ends the other pipe when its own ends, so a side
         // that gives up ends the other's handshake at once.
         let forward = async {
-            let _ = switchy_async::io::copy(&mut left_read, &mut right_write).await;
+            let _ = blib_async::io::copy(&mut left_read, &mut right_write).await;
             let _ = right_write.shutdown().await;
         };
         let back = async {
-            let _ = switchy_async::io::copy(&mut right_read, &mut left_write).await;
+            let _ = blib_async::io::copy(&mut right_read, &mut left_write).await;
             let _ = left_write.shutdown().await;
         };
-        switchy_async::join!(forward, back);
+        blib_async::join!(forward, back);
     });
     let dialer_secret = dialer_key();
     let acceptor_secret = acceptor_key();
@@ -544,7 +544,7 @@ async fn relayed_proofs_fail_across_pipes_with_different_bindings() {
         &accepted,
         &config,
     );
-    let (dialed, accepted) = switchy_async::join!(dial, accept);
+    let (dialed, accepted) = blib_async::join!(dial, accept);
     assert!(dialed.is_err(), "the dialer accepted relayed proofs");
     assert!(accepted.is_err(), "the acceptor accepted relayed proofs");
     relay.abort();
@@ -553,12 +553,12 @@ async fn relayed_proofs_fail_across_pipes_with_different_bindings() {
 /// `stopped` is detached from its stream: taken before writing, it resolves
 /// once the peer read everything, after the stream was moved away, finished
 /// and dropped.
-#[switchy_async::test]
+#[blib_async::test]
 async fn stopped_outlives_its_stream() {
     let (dialer, acceptor) = sessions(NOISE, &UpgradeConfig::default()).await;
     let (mut send, _recv) = dialer.open_bi().await.unwrap();
     let stopped = send.stopped();
-    let writer = switchy_async::task::spawn(async move {
+    let writer = blib_async::task::spawn(async move {
         send.write_all(&pattern(100_000, 5)).await.unwrap();
         send.finish().unwrap();
     });
@@ -573,14 +573,14 @@ async fn stopped_outlives_its_stream() {
 
 /// A stream limit meant as "unlimited" must not overflow the check of how
 /// far a peer's stream ids may skip ahead.
-#[switchy_async::test]
+#[blib_async::test]
 async fn an_unbounded_stream_limit_does_not_overflow() {
     let config = UpgradeConfig {
         max_incoming_streams: u32::MAX,
         ..UpgradeConfig::default()
     };
     let (dialer, acceptor) = sessions(NOISE, &config).await;
-    let echo = switchy_async::task::spawn(echo_once(acceptor.clone()));
+    let echo = blib_async::task::spawn(echo_once(acceptor.clone()));
     let (mut send, mut recv) = dialer.open_bi().await.unwrap();
     send.write_all(b"unbounded").await.unwrap();
     send.finish().unwrap();
@@ -597,17 +597,17 @@ async fn an_unbounded_stream_limit_does_not_overflow() {
 /// `stream_receive_window`, never above the connection's.
 #[test]
 fn transport_limits_set_the_session_windows() {
-    let limits = switchy_p2p::TransportLimits {
+    let limits = blib_p2p::TransportLimits {
         receive_window: Some(1 << 20),
         stream_receive_window: Some(1 << 22),
-        ..switchy_p2p::TransportLimits::default()
+        ..blib_p2p::TransportLimits::default()
     };
     let config = UpgradeConfig::default().with_limits(&limits);
     assert_eq!(config.connection_window, 1 << 20);
     assert_eq!(config.stream_window, 1 << 20);
-    let limits = switchy_p2p::TransportLimits {
+    let limits = blib_p2p::TransportLimits {
         stream_receive_window: Some(64 * 1024),
-        ..switchy_p2p::TransportLimits::default()
+        ..blib_p2p::TransportLimits::default()
     };
     let config = UpgradeConfig::default().with_limits(&limits);
     assert_eq!(config.stream_window, 64 * 1024);
@@ -617,7 +617,7 @@ fn transport_limits_set_the_session_windows() {
     );
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn finish_reset_stop_and_stopped_behave_as_documented() {
     let (dialer, acceptor) = sessions(NOISE, &UpgradeConfig::default()).await;
 
@@ -689,7 +689,7 @@ async fn finish_reset_stop_and_stopped_behave_as_documented() {
     assert_eq!(data, b"from the acceptor");
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn a_close_reaches_the_peer_with_its_code_and_reason() {
     let (dialer, acceptor) = sessions(ENCRYPTED, &UpgradeConfig::default()).await;
     let (mut send, _recv) = dialer.open_bi().await.unwrap();
@@ -731,7 +731,7 @@ async fn a_close_reaches_the_peer_with_its_code_and_reason() {
 }
 
 /// The kind of a stream this side already finished, reset or stopped, as
-/// on a p2p stream (see `switchy_p2p::StreamError::io_kind`).
+/// on a p2p stream (see `blib_p2p::StreamError::io_kind`).
 #[track_caller]
 fn assert_closed_stream(error: &io::Error, what: &str) {
     assert_eq!(
@@ -745,13 +745,13 @@ fn assert_closed_stream(error: &io::Error, what: &str) {
 }
 
 // It waits on the clock.
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn dropping_every_handle_closes_the_session() {
     let (dialer, acceptor) = sessions(NOISE, &UpgradeConfig::default()).await;
     let (send, recv) = dialer.open_bi().await.unwrap();
     drop(dialer);
     // A stream keeps the session open...
-    switchy_async::time::sleep(Duration::from_millis(50)).await;
+    blib_async::time::sleep(Duration::from_millis(50)).await;
     assert_eq!(acceptor.close_reason(), None);
     // ...until it goes too.
     drop((send, recv));
@@ -804,7 +804,7 @@ impl AsyncWrite for Severable {
     }
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn a_pipe_ending_without_a_close_resets_the_session() {
     let (a, b) = pipe_pair();
     let cut = Arc::new(AtomicBool::new(false));
@@ -841,7 +841,7 @@ async fn a_pipe_ending_without_a_close_resets_the_session() {
 }
 
 // It waits on the clock.
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn a_silent_peer_times_out() {
     let config = UpgradeConfig {
         idle_timeout: Some(Duration::from_millis(300)),
@@ -867,13 +867,13 @@ async fn a_silent_peer_times_out() {
         ..UpgradeConfig::default()
     };
     let (dialer, acceptor) = sessions(NOISE, &config).await;
-    switchy_async::time::sleep(Duration::from_millis(900)).await;
+    blib_async::time::sleep(Duration::from_millis(900)).await;
     assert_eq!(dialer.close_reason(), None);
     assert_eq!(acceptor.close_reason(), None);
 }
 
 // It waits on the clock.
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn the_handshake_times_out_against_a_silent_peer() {
     let config = UpgradeConfig {
         handshake_timeout: Duration::from_millis(200),
@@ -911,7 +911,7 @@ async fn the_handshake_times_out_against_a_silent_peer() {
     assert_eq!(error.closed, Some(CloseReason::TimedOut));
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn an_oversized_handshake_record_is_refused_at_once() {
     for security in [(NOISE, 0_u8), (ENCRYPTED, 1)] {
         let (a, mut hostile) = pipe_pair();
@@ -933,7 +933,7 @@ async fn an_oversized_handshake_record_is_refused_at_once() {
     }
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn another_handshake_version_is_a_version_mismatch() {
     let (a, mut other) = pipe_pair();
     other.write_all(b"SWCN\x09\x00").await.unwrap();
@@ -952,7 +952,7 @@ async fn another_handshake_version_is_a_version_mismatch() {
     );
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn datagrams_carry_messages_up_to_the_limit() {
     let (dialer, acceptor) = sessions(NOISE, &UpgradeConfig::default()).await;
     let limit = dialer.max_datagram_size().unwrap();
@@ -963,18 +963,18 @@ async fn datagrams_carry_messages_up_to_the_limit() {
     assert_eq!(acceptor.read_datagram().await.unwrap(), pattern(limit, 3));
     assert!(matches!(
         dialer.send_datagram(vec![0; limit + 1]),
-        Err(switchy_p2p::DatagramError::TooLarge { .. })
+        Err(blib_p2p::DatagramError::TooLarge { .. })
     ));
     dialer.close(1, b"");
     assert!(matches!(
         dialer.send_datagram(b"late".to_vec()),
-        Err(switchy_p2p::DatagramError::Closed(_))
+        Err(blib_p2p::DatagramError::Closed(_))
     ));
     assert!(acceptor.read_datagram().await.is_err());
 }
 
 // It waits on the clock.
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn routes_report_the_route_given_with_measured_rtt_and_counters() {
     let (dialer, _acceptor) = sessions(NOISE, &UpgradeConfig::default()).await;
     wait_until(|| dialer.routes()[0].rtt.is_some()).await;
@@ -987,7 +987,7 @@ async fn routes_report_the_route_given_with_measured_rtt_and_counters() {
 }
 
 // It waits on the clock.
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn streams_over_the_peer_limit_are_refused_not_fatal() {
     let config = UpgradeConfig {
         max_incoming_streams: 2,
@@ -1011,7 +1011,7 @@ async fn streams_over_the_peer_limit_are_refused_not_fatal() {
     drop((second, second_recv, second_peer));
     let count = Arc::new(AtomicUsize::new(0));
     let counter = count.clone();
-    let accept = switchy_async::task::spawn({
+    let accept = blib_async::task::spawn({
         let acceptor = acceptor.clone();
         async move {
             let (_send, mut recv) = acceptor.accept_bi().await.unwrap();
@@ -1020,7 +1020,7 @@ async fn streams_over_the_peer_limit_are_refused_not_fatal() {
             counter.fetch_add(data.len(), Ordering::SeqCst);
         }
     });
-    switchy_async::time::sleep(Duration::from_millis(50)).await;
+    blib_async::time::sleep(Duration::from_millis(50)).await;
     let (mut send, _recv) = dialer.open_bi().await.unwrap();
     send.write_all(b"room").await.unwrap();
     send.finish().unwrap();
@@ -1033,8 +1033,8 @@ mod tcp {
     use std::net::{Ipv4Addr, SocketAddr};
 
     use pretty_assertions::assert_eq;
-    use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
-    use switchy_p2p::{AddrHint, PeerAddr, RouteKind};
+    use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    use blib_p2p::{AddrHint, PeerAddr, RouteKind};
 
     use super::{PROTOCOL, acceptor_key, dialer_key, pattern, protocols};
     use crate::backend::{Backend, Channel};
@@ -1045,7 +1045,7 @@ mod tcp {
         SocketAddr::from((Ipv4Addr::LOCALHOST, 0))
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn a_session_over_tcp_carries_streams() {
         let listening = TcpBackend::bind(localhost()).await.unwrap();
         let dialing = TcpBackend::bind(localhost()).await.unwrap();
@@ -1081,7 +1081,7 @@ mod tcp {
                 .dial(
                     &addr,
                     PROTOCOL,
-                    &switchy_p2p::TransportLimits::default(),
+                    &blib_p2p::TransportLimits::default(),
                     &crate::DialContext::new(),
                 )
                 .await
@@ -1103,7 +1103,7 @@ mod tcp {
             .await
             .unwrap()
         };
-        let (acceptor, dialer) = switchy_async::join!(accept, dial);
+        let (acceptor, dialer) = blib_async::join!(accept, dial);
         assert_eq!(acceptor.peer(), dialer_key().public());
 
         let data = pattern(2 * 1024 * 1024, 5);
@@ -1122,7 +1122,7 @@ mod tcp {
             recv.read_to_end(&mut reply).await.unwrap();
             reply
         };
-        let ((), reply) = switchy_async::join!(echo, write);
+        let ((), reply) = blib_async::join!(echo, write);
         assert!(reply == data, "the echo differs");
         assert_eq!(dialer.routes()[0].kind, RouteKind::Direct);
 
@@ -1132,12 +1132,12 @@ mod tcp {
             .dial(
                 &nowhere,
                 PROTOCOL,
-                &switchy_p2p::TransportLimits::default(),
+                &blib_p2p::TransportLimits::default(),
                 &crate::DialContext::new(),
             )
             .await
             .unwrap_err();
-        assert_eq!(error.stage, switchy_p2p::ConnectStage::Dial);
+        assert_eq!(error.stage, blib_p2p::ConnectStage::Dial);
 
         dialer.close(0, b"");
         listening.close().await;
@@ -1169,7 +1169,7 @@ fn raw_record(frame: &[u8]) -> Vec<u8> {
     record
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn data_past_the_window_aborts_the_session() {
     let config = UpgradeConfig {
         stream_window: 1024,
@@ -1193,7 +1193,7 @@ async fn data_past_the_window_aborts_the_session() {
     assert!(contains(&seen, b"data past stream 1's window"));
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn an_oversized_record_aborts_the_session() {
     let (session, mut raw) = raw_mux(&UpgradeConfig::default());
     raw.write_all(&[0xff, 0xff]).await.unwrap();
@@ -1208,7 +1208,7 @@ async fn an_oversized_record_aborts_the_session() {
     );
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn a_malformed_frame_is_a_protocol_violation() {
     let (session, mut raw) = raw_mux(&UpgradeConfig::default());
     raw.write_all(&raw_record(&[200, 1, 2])).await.unwrap();

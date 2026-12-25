@@ -12,12 +12,12 @@ use std::task::{Context, Poll};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_async::io::{
+use blib_async::io::{
     AsyncRead, AsyncWrite, DuplexStream, ReadBuf, ReadHalf, WriteHalf, duplex, split,
 };
-use switchy_async::sync::watch;
-use switchy_async::time::{Sleep, sleep};
-use switchy_p2p::{
+use blib_async::sync::watch;
+use blib_async::time::{Sleep, sleep};
+use blib_p2p::{
     AddrHint, CloseReason, ConnectError, DatagramError, PeerAddr, PeerId, RecvStream, RouteInfo,
     RouteKind, RouteStats, SendStream, Stopped, TransportLimits,
 };
@@ -193,7 +193,7 @@ impl Session for FakeSession {
                 bytes_received: self.route.received[self.side].load(Ordering::Acquire),
                 ..RouteStats::default()
             }),
-            details: switchy_p2p::Details::new(),
+            details: blib_p2p::Details::new(),
         }]
     }
 
@@ -396,7 +396,7 @@ pub struct FakeBackend {
     delay: Mutex<Duration>,
     fail_dials: AtomicBool,
     routes: Mutex<Vec<Arc<FakeRoute>>>,
-    recorder: switchy_p2p::Recorder<switchy_p2p::EndpointEvent>,
+    recorder: blib_p2p::Recorder<blib_p2p::EndpointEvent>,
 }
 
 impl FakeBackend {
@@ -422,7 +422,7 @@ impl FakeBackend {
             delay: Mutex::new(Duration::ZERO),
             fail_dials: AtomicBool::new(false),
             routes: Mutex::new(Vec::new()),
-            recorder: switchy_p2p::Recorder::default(),
+            recorder: blib_p2p::Recorder::default(),
         })
     }
 
@@ -441,7 +441,7 @@ impl FakeBackend {
     }
 
     /// Record `event` as its endpoint's own.
-    pub fn record(&self, event: switchy_p2p::EndpointEvent) {
+    pub fn record(&self, event: blib_p2p::EndpointEvent) {
         self.recorder.record(event);
     }
 
@@ -518,7 +518,7 @@ impl Backend for FakeBackend {
             return Err(ConnectError::handshake(
                 "no application protocol",
                 Some(CloseReason::ConnectionClosed {
-                    code: switchy_p2p::NO_APPLICATION_PROTOCOL,
+                    code: blib_p2p::NO_APPLICATION_PROTOCOL,
                     reason: Vec::new(),
                 }),
             ));
@@ -554,7 +554,7 @@ impl Backend for FakeBackend {
         self.listener.queue.pop().await
     }
 
-    fn observer(&self) -> Option<switchy_p2p::Observer<switchy_p2p::EndpointEvent>> {
+    fn observer(&self) -> Option<blib_p2p::Observer<blib_p2p::EndpointEvent>> {
         Some(self.recorder.observer())
     }
 
@@ -572,15 +572,15 @@ impl Backend for FakeBackend {
 /// Moves the simulator's clock while it lives: one millisecond per turn of
 /// the executor (the simulator's clock otherwise moves only inside a
 /// simulation run).
-pub struct Clock(switchy_async::task::JoinHandle<()>);
+pub struct Clock(blib_async::task::JoinHandle<()>);
 
 impl Clock {
     pub fn drive() -> Self {
-        switchy_time::simulator::set_step_multiplier(1);
-        Self(switchy_async::task::spawn(async {
+        blib_time::simulator::set_step_multiplier(1);
+        Self(blib_async::task::spawn(async {
             loop {
-                switchy_async::task::yield_now().await;
-                let _ = switchy_time::simulator::next_step();
+                blib_async::task::yield_now().await;
+                let _ = blib_time::simulator::next_step();
             }
         }))
     }

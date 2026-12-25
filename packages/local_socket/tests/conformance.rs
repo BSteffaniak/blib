@@ -9,13 +9,13 @@
 use std::{future::Future, io, path::PathBuf, time::Duration};
 
 use pretty_assertions::assert_eq;
-use switchy_async::{
+use blib_async::{
     io::{AsyncReadExt as _, AsyncWriteExt as _},
     runtime::Builder,
     task,
     time::timeout,
 };
-use switchy_local_socket::{Listener, Name, Stream};
+use blib_local_socket::{Listener, Name, Stream};
 
 /// How long anything may take natively (simulated time is much shorter).
 const LIMIT: Duration = Duration::from_secs(20);
@@ -87,8 +87,8 @@ impl Drop for Scene {
 
 #[cfg(feature = "simulator")]
 mod files {
-    pub use switchy_fs::simulator::sync::{create_dir_all, remove_dir_all, remove_file};
-    pub use switchy_fs::simulator::sync::{rename, write};
+    pub use blib_fs::simulator::sync::{create_dir_all, remove_dir_all, remove_file};
+    pub use blib_fs::simulator::sync::{rename, write};
 }
 #[cfg(not(feature = "simulator"))]
 mod files {
@@ -426,16 +426,16 @@ fn a_half_closed_path_still_receives() {
 fn a_peer_that_closed_with_data_unread() {
     #[cfg(feature = "simulator")]
     let systems = [
-        switchy_local_socket::simulator::Personality::Linux,
-        switchy_local_socket::simulator::Personality::MacOs,
+        blib_local_socket::simulator::Personality::Linux,
+        blib_local_socket::simulator::Personality::MacOs,
     ];
     #[cfg(not(feature = "simulator"))]
     let systems = [()];
     for system in systems {
         #[cfg(feature = "simulator")]
         let resets = {
-            switchy_local_socket::simulator::set_personality(system);
-            system == switchy_local_socket::simulator::Personality::Linux
+            blib_local_socket::simulator::set_personality(system);
+            system == blib_local_socket::simulator::Personality::Linux
         };
         #[cfg(not(feature = "simulator"))]
         let resets = {

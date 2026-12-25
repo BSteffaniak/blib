@@ -3,7 +3,7 @@
 //! 1. `simulator`: over everything (simulations stay deterministic whatever else is linked).
 //! 2. `tokio`: a build where something still needs Tokio's runtime runs on it.
 //! 3. `injected`: an image with no runtime of its own (a plugin loaded as a dynamic library)
-//!    runs on the executor its host installs (`switchy_async::injected::install`), even when
+//!    runs on the executor its host installs (`blib_async::injected::install`), even when
 //!    `native` is enabled too (crates enable `native` as their floor).
 //! 4. `native`: switchy's own runtime.
 //!
@@ -16,7 +16,7 @@
 //! unification with a package built in the same cargo invocation, which shares one build of
 //! this crate), it runs on the injected backend too, where nothing installs an executor.
 //! Building its runtime then fails (`Builder::build` returns an error saying so), and spawning,
-//! sleeping or reading the clock panics, naming `switchy_async::injected::install`. Build such a
+//! sleeping or reading the clock panics, naming `blib_async::injected::install`. Build such a
 //! host in a cargo invocation of its own, without packages that enable `injected`.
 
 fn feature(name: &str) -> bool {

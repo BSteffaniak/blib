@@ -4,7 +4,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
-use switchy_time::calendar::{Date, UtcDateTime};
+use blib_time::calendar::{Date, UtcDateTime};
 
 /// The UTC calendar day `at` falls on.
 fn utc_day(at: SystemTime) -> Date {

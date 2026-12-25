@@ -3,12 +3,12 @@
 mod support;
 
 use bmux_tui::geometry::Size;
-use hyperchad_renderer::View;
-use hyperchad_renderer_bmux::{
+use blib_ui_renderer::View;
+use blib_ui_bmux::{
     layout::{DefaultLeafMeasure, LayoutOptions, layout},
     state::ViewState,
 };
-use hyperchad_transformer::{Container, Element, Number};
+use blib_ui_transformer::{Container, Element, Number};
 use std::time::Instant;
 
 fn table(rows: usize) -> Container {

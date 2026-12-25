@@ -26,5 +26,5 @@ Tests are in `tests/cache.rs`.
 
 ```toml
 [dependencies]
-switchy_http_cache = "0.6.0"
+blib_http_cache = "0.6.0"
 ```

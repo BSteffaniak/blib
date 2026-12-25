@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use bmux_canvas::{Canvas2d, FillRule, Image, Rgba, Style};
-use bmux_cpu_dispatch::testing::{report_header, report_throughput};
+use blib_canvas::{Canvas2d, FillRule, Image, Rgba, Style};
+use blib_cpu_dispatch::testing::{report_header, report_throughput};
 
 #[test]
 #[ignore = "benchmark"]

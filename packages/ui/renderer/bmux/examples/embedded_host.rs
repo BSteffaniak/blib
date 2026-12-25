@@ -8,8 +8,8 @@ use bmux_tui::{
     paint::{LocalRect, PaintCx},
 };
 use bmux_tui_runtime::PresentReport;
-use hyperchad_renderer::{Renderer, View};
-use hyperchad_renderer_bmux::{BmuxRenderer, renderer::BmuxConfig};
+use blib_ui_renderer::{Renderer, View};
+use blib_ui_bmux::{BmuxRenderer, renderer::BmuxConfig};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {

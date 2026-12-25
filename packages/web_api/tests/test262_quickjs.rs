@@ -1,11 +1,11 @@
-//! `QuickJS` (through rquickjs) on the same test262 bundle `bmux_js` is gated
+//! `QuickJS` (through rquickjs) on the same test262 bundle `blib_js` is gated
 //! on (`packages/js/tests/test262.bundle.gz`), so the Track C switch gate can
 //! compare pass rates on identical tests with the same harness rules
 //! (`includes`, `flags`, `negative`, strict and sloppy runs).
 //!
 //! ```sh
-//! cargo test --release -p bmux_web_api --features quickjs --test test262_quickjs -- --all
-//! cargo test --release -p bmux_web_api --features quickjs --test test262_quickjs -- --filter built-ins/JSON --verbose
+//! cargo test --release -p blib_web_api --features quickjs --test test262_quickjs -- --all
+//! cargo test --release -p blib_web_api --features quickjs --test test262_quickjs -- --filter built-ins/JSON --verbose
 //! ```
 //!
 //! Without `--all` or `--filter` it does nothing, so plain `cargo test`
@@ -48,7 +48,7 @@ fn parse_list(value: &str) -> Vec<String> {
 }
 
 /// The YAML front matter fields the runner needs (the same subset the
-/// `bmux_js` runner reads).
+/// `blib_js` runner reads).
 fn parse_meta(src: &str) -> Meta {
     let mut meta = Meta::default();
     let Some(start) = src.find("/*---") else {
@@ -116,7 +116,7 @@ fn parse_meta(src: &str) -> Meta {
 fn load_bundle() -> Vec<(String, String)> {
     let gz = std::fs::read(BUNDLE).unwrap_or_else(|e| panic!("{BUNDLE}: {e}"));
     let raw =
-        switchy_deflate::decompress(switchy_deflate::Format::Gzip, &gz, 1 << 30).expect("bundle");
+        blib_deflate::decompress(blib_deflate::Format::Gzip, &gz, 1 << 30).expect("bundle");
     let mut out = Vec::new();
     let mut i = 0;
     let take = |i: &mut usize| -> Vec<u8> {

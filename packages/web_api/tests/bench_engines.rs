@@ -1,17 +1,17 @@
-//! The same JavaScript workloads on `QuickJS`, `bmux_js` and external engines: wall time, peak
+//! The same JavaScript workloads on `QuickJS`, `blib_js` and external engines: wall time, peak
 //! memory, instructions retired and allocator calls (Track J0 of the engine performance plan).
 //!
 //! ```sh
-//! # wall time and peak memory, QuickJS against bmux_js
-//! cargo test --release -p bmux_web_api --features quickjs,bmux_js --test bench_engines -- --bench
-//! cargo test --release -p bmux_web_api --features quickjs,bmux_js --test bench_engines -- --bench --filter richards
+//! # wall time and peak memory, QuickJS against blib_js
+//! cargo test --release -p blib_web_api --features quickjs,blib_js --test bench_engines -- --bench
+//! cargo test --release -p blib_web_api --features quickjs,blib_js --test bench_engines -- --bench --filter richards
 //! # the whole comparison set (external engines found through BMUX_BENCH_<ENGINE> or PATH)
-//! cargo test --release -p bmux_web_api --features quickjs,bmux_js --test bench_engines -- --compare
+//! cargo test --release -p blib_web_api --features quickjs,blib_js --test bench_engines -- --compare
 //! # stable metrics: instructions, allocator calls, peak / private memory, collection pauses
-//! cargo test --release -p bmux_web_api --features quickjs,bmux_js --test bench_engines -- --metrics [--engine quickjs]
+//! cargo test --release -p blib_web_api --features quickjs,blib_js --test bench_engines -- --metrics [--engine quickjs]
 //! # fail on a >3% instruction or allocation regression against the committed baseline
-//! cargo test --release -p bmux_web_api --features quickjs,bmux_js --test bench_engines -- --check-baseline
-//! cargo test --release -p bmux_web_api --features quickjs,bmux_js --test bench_engines -- --update-baseline
+//! cargo test --release -p blib_web_api --features quickjs,blib_js --test bench_engines -- --check-baseline
+//! cargo test --release -p blib_web_api --features quickjs,blib_js --test bench_engines -- --update-baseline
 //! ```
 //!
 //! `--check` runs every workload once on both engines and compares results; a plain `cargo
@@ -23,7 +23,7 @@
 //! allocation either engine makes, including `QuickJS`'s `malloc` heap. Instructions and
 //! allocator calls cover creating the engine and one cold evaluation (compile and run) on the
 //! measuring thread;
-//! allocator calls count Rust allocations only, so they are meaningful for `bmux_js` (QuickJS
+//! allocator calls count Rust allocations only, so they are meaningful for `blib_js` (QuickJS
 //! allocates through C `malloc`).
 //!
 //! External engines (`--compare`) run each workload from a generated script that times the
@@ -38,7 +38,7 @@ use std::fmt::Write as _;
 use std::process::Command;
 use std::time::{Duration, Instant};
 
-use bmux_web_api::{EngineLimits, JsEngine, JsRuntime};
+use blib_web_api::{EngineLimits, JsEngine, JsRuntime};
 
 #[global_allocator]
 static ALLOCATOR: bmux_bench::allocations::CountingAllocator =
@@ -79,7 +79,7 @@ const LIBRARIES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../html/tests/libr
 
 const BASELINE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/tests/bench/baseline-bmux_js.txt"
+    "/tests/bench/baseline-blib_js.txt"
 );
 
 const LIMITS: EngineLimits = EngineLimits {
@@ -166,8 +166,8 @@ fn run_once<E: JsEngine>(name: &str, source: &str, library: Option<&str>) -> Run
 
 fn run_engine(engine: &str, name: &str, source: &str, library: Option<&str>) -> Run {
     match engine {
-        "quickjs" => run_once::<bmux_web_api::quickjs::QuickJsEngine>(name, source, library),
-        _ => run_once::<bmux_web_api::bmux_js::BmuxJsEngine>(name, source, library),
+        "quickjs" => run_once::<blib_web_api::quickjs::QuickJsEngine>(name, source, library),
+        _ => run_once::<blib_web_api::blib_js::BmuxJsEngine>(name, source, library),
     }
 }
 
@@ -258,7 +258,7 @@ fn spawn(engine: &str, name: &str, runs: usize) -> Measured {
 
 fn bench(filter: Option<&str>, runs: usize) {
     println!(
-        "| workload | QuickJS ms | bmux_js ms | ratio | QuickJS peak KiB | bmux_js peak KiB | heap ratio |"
+        "| workload | QuickJS ms | blib_js ms | ratio | QuickJS peak KiB | blib_js peak KiB | heap ratio |"
     );
     println!("| --- | ---: | ---: | ---: | ---: | ---: | ---: |");
     let mut log_time = 0.0;
@@ -269,7 +269,7 @@ fn bench(filter: Option<&str>, runs: usize) {
             continue;
         }
         let quickjs = spawn("quickjs", name, runs);
-        let bmux = spawn("bmux_js", name, runs);
+        let bmux = spawn("blib_js", name, runs);
         assert_eq!(quickjs.result, bmux.result, "{name}: results differ");
         let ratio = bmux.millis / quickjs.millis;
         #[allow(clippy::cast_precision_loss)] // Kibibyte counts are far below 2^52.
@@ -430,7 +430,7 @@ fn compare(filter: Option<&str>, runs: usize) {
         .map(|(e, p)| run_external(p, e.args, &empty, 1).map_or(0, |m| m.peak_kib))
         .collect();
     println!("(each cell: best ms / peak KiB growth)");
-    let mut header = String::from("| workload | bmux_js | QuickJS (rquickjs)");
+    let mut header = String::from("| workload | blib_js | QuickJS (rquickjs)");
     for (e, _) in &externals {
         header.push_str(" | ");
         header.push_str(e.name);
@@ -441,7 +441,7 @@ fn compare(filter: Option<&str>, runs: usize) {
         if filter.is_some_and(|f| !name.contains(f)) {
             continue;
         }
-        let bmux = spawn("bmux_js", name, runs);
+        let bmux = spawn("blib_js", name, runs);
         let quickjs = spawn("quickjs", name, runs);
         let mut row = format!(
             "| {name} | {:.1} / {} | {:.1} / {}",
@@ -498,7 +498,7 @@ fn check() {
         }
         let (source, library) = workload(name);
         let quickjs = run_engine("quickjs", name, &source, library.as_deref()).result;
-        let bmux = run_engine("bmux_js", name, &source, library.as_deref()).result;
+        let bmux = run_engine("blib_js", name, &source, library.as_deref()).result;
         assert_eq!(quickjs, bmux, "{name}: results differ");
         println!("ok {name}: {bmux}");
     }
@@ -533,17 +533,17 @@ fn main() {
     } else if args.iter().any(|a| a == "--compare") {
         compare(filter, runs);
     } else if args.iter().any(|a| a == "--metrics") {
-        measure_all(flag("--engine").unwrap_or("bmux_js"), filter);
+        measure_all(flag("--engine").unwrap_or("blib_js"), filter);
     } else if args.iter().any(|a| a == "--update-baseline") {
-        let measured = measure_all("bmux_js", None);
+        let measured = measure_all("blib_js", None);
         metrics::write_baseline(
             BASELINE,
-            "bmux_js workloads: one cold evaluation each (bench_engines --update-baseline).\n\
+            "blib_js workloads: one cold evaluation each (bench_engines --update-baseline).\n\
              --check-baseline fails on a >3% regression of either count.",
             &measured,
         );
     } else if args.iter().any(|a| a == "--check-baseline") {
-        let measured = measure_all("bmux_js", filter);
+        let measured = measure_all("blib_js", filter);
         let regressions = metrics::check_baseline(BASELINE, &measured);
         assert!(
             regressions.is_empty(),

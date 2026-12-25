@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use hyperchad_shared_state_models::{CommandEnvelope, PayloadBlob, SnapshotEnvelope};
+use blib_ui_shared_state_models::{CommandEnvelope, PayloadBlob, SnapshotEnvelope};
 
 use crate::{
     SharedStateError,
@@ -15,19 +15,19 @@ use super::{ReplayBundle, SnapshotPolicy};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ApplyPreparedCommandResult {
     Applied {
-        resulting_revision: hyperchad_shared_state_models::Revision,
+        resulting_revision: blib_ui_shared_state_models::Revision,
         emitted_event_count: usize,
     },
     DuplicateApplied {
-        command_id: hyperchad_shared_state_models::CommandId,
-        resulting_revision: hyperchad_shared_state_models::Revision,
+        command_id: blib_ui_shared_state_models::CommandId,
+        resulting_revision: blib_ui_shared_state_models::Revision,
     },
     DuplicateRejected {
-        command_id: hyperchad_shared_state_models::CommandId,
+        command_id: blib_ui_shared_state_models::CommandId,
         reason: String,
     },
     Conflict {
-        actual_revision: hyperchad_shared_state_models::Revision,
+        actual_revision: blib_ui_shared_state_models::Revision,
     },
 }
 
@@ -161,8 +161,8 @@ where
     /// * [`SharedStateError::Database`] - If persistence operations fail
     pub async fn replay_since(
         &self,
-        channel_id: &hyperchad_shared_state_models::ChannelId,
-        last_seen_revision: Option<hyperchad_shared_state_models::Revision>,
+        channel_id: &blib_ui_shared_state_models::ChannelId,
+        last_seen_revision: Option<blib_ui_shared_state_models::Revision>,
         limit: u32,
     ) -> Result<ReplayBundle, SharedStateError> {
         if let Some(last_seen_revision) = last_seen_revision {

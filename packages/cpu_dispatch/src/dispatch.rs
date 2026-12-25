@@ -38,7 +38,7 @@
 /// One body for every tier, over the slices of a row:
 ///
 /// ```
-/// bmux_cpu_dispatch::dispatch! {
+/// blib_cpu_dispatch::dispatch! {
 ///     tiers: [Avx2Fma, Sse41];
 ///     /// Write `value` where `keep` says so and it is nearer. Returns the pixels written.
 ///     fn fill_row<T: Copy, F: Fn(usize) -> bool>(
@@ -86,7 +86,7 @@
 ///     }
 /// }
 ///
-/// bmux_cpu_dispatch::dispatch! {
+/// blib_cpu_dispatch::dispatch! {
 ///     tiers: [Ssse3 = x86::ascii_prefix];
 ///     fn ascii_prefix(bytes: &[u8]) -> usize {
 ///         bytes.iter().take_while(|byte| byte.is_ascii()).count()
@@ -105,7 +105,7 @@
 ///     *value += 1;
 /// }
 ///
-/// bmux_cpu_dispatch::dispatch! {
+/// blib_cpu_dispatch::dispatch! {
 ///     tiers: [Sse41 = fast];
 ///     fn add_one(value: &mut u8) {
 ///         *value += 1;

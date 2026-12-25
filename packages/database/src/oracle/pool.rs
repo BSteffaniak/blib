@@ -84,7 +84,7 @@ impl Connector {
     pub(super) fn connect_blocking(&self) -> Result<Session, OracleDatabaseError> {
         let mut connector =
             oracle::Connector::new(&self.user, &self.password, &self.connect_string);
-        connector.driver_name("switchy_database");
+        connector.driver_name("blib_database");
         let conn = connector.connect().map_err(OracleDatabaseError::connect)?;
         let (version, _) = conn.server_version()?;
         let major = version.major();

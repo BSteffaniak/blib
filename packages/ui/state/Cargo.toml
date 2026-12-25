@@ -5,7 +5,7 @@ description = "HyperChad state management package"
 edition     = { workspace = true }
 keywords    = ["hyperchad", "persistence", "state"]
 license     = { workspace = true }
-name        = "hyperchad_state"
+name        = "blib_ui_state"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -22,21 +22,21 @@ serde       = { workspace = true, features = ["derive", "std"] }
 serde_json  = { workspace = true, features = ["std"] }
 thiserror   = { workspace = true, features = ["std"] }
 
-switchy = { workspace = true, optional = true, features = [
+blib = { workspace = true, optional = true, features = [
     "database-connection-sqlite-sqlx",
     "database-schema",
     "database-sqlite-sqlx",
 ] }
 
 [dev-dependencies]
-switchy_async = { workspace = true, features = ["macros", "time", "tokio"] }
+blib_async = { workspace = true, features = ["macros", "time", "tokio"] }
 test-log      = { workspace = true }
 tokio         = { workspace = true, features = ["macros"] }
 
 [features]
 default = ["persistence-ios", "persistence-sqlite"]
 
-fail-on-warnings = ["switchy?/fail-on-warnings"]
+fail-on-warnings = ["blib?/fail-on-warnings"]
 
 persistence-ios    = []
-persistence-sqlite = ["dep:switchy"]
+persistence-sqlite = ["dep:blib"]

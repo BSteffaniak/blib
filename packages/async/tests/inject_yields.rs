@@ -13,7 +13,7 @@ use std::{
     task::{Context, Poll, Waker},
 };
 
-use switchy_async::{
+use blib_async::{
     inject_yields, inject_yields_mod,
     simulator::{runtime::Runtime, set_yield_probability, yield_probability},
     task,
@@ -58,7 +58,7 @@ where
     A: Future<Output = ()> + Send + 'static,
     B: Future<Output = ()> + Send + 'static,
 {
-    switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
+    blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
         let runtime = Runtime::new();
         set_yield_probability(probability);
         let log = Log::default();
@@ -155,7 +155,7 @@ fn reaches_module_files() {
 async fn selecting(log: Log, name: &'static str) {
     for i in 0..3 {
         log.lock().unwrap().push(format!("{name}{i}"));
-        switchy_async::select! {
+        blib_async::select! {
             () = std::future::ready(()) => {}
         }
     }
@@ -173,7 +173,7 @@ fn select_yields_after_a_ready_branch() {
 #[inject_yields]
 async fn select_that_always_leaves() -> u32 {
     loop {
-        switchy_async::select! {
+        blib_async::select! {
             value = std::future::ready(1) => return value,
             () = std::future::pending::<()>() => continue,
         }
@@ -203,7 +203,7 @@ fn poll_once<F: Future>(future: F) -> (Poll<F::Output>, usize) {
 
 #[test]
 fn probability_zero_is_ready_at_once() {
-    switchy_simulation::with_context(switchy_simulation::Context::new(1), || {
+    blib_sim_context::with_context(blib_sim_context::Context::new(1), || {
         set_yield_probability(0.0);
         for _ in 0..100 {
             assert_eq!(poll_once(task::maybe_yield()), (Poll::Ready(()), 0));
@@ -223,7 +223,7 @@ fn probability_zero_is_ready_at_once() {
 
 /// Which of 64 points yield with probability ½, in a run seeded with `seed`.
 fn half_draws(seed: u64) -> Vec<bool> {
-    switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
+    blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
         set_yield_probability(0.5);
         (0..64)
             .map(|_| poll_once(task::maybe_yield()).0.is_pending())
@@ -243,9 +243,9 @@ fn draws_are_deterministic_per_seed() {
 #[test]
 fn each_run_draws_its_probability_from_its_seed() {
     let probability = |seed| {
-        switchy_simulation::with_context(switchy_simulation::Context::new(seed), yield_probability)
+        blib_sim_context::with_context(blib_sim_context::Context::new(seed), yield_probability)
     };
-    if std::env::var_os(switchy_async::simulator::YIELD_PROBABILITY_ENV).is_some() {
+    if std::env::var_os(blib_async::simulator::YIELD_PROBABILITY_ENV).is_some() {
         return;
     }
     let drawn: Vec<f64> = (0..64).map(probability).collect();

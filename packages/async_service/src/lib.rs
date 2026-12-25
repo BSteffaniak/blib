@@ -7,7 +7,7 @@
 //! # Examples
 //!
 //! ```
-//! use moosicbox_async_service::*;
+//! use blib_async_service::*;
 //!
 //! #[derive(Debug)]
 //! pub enum MyCommand {
@@ -50,9 +50,9 @@ pub use flume::{Receiver, RecvError, SendError, Sender, unbounded};
 pub use futures::Future;
 pub use log;
 
-pub use switchy_async::task::{JoinError, JoinHandle};
-pub use switchy_async::util::CancellationToken;
-pub use switchy_async::{runtime, select, sync};
+pub use blib_async::task::{JoinError, JoinHandle};
+pub use blib_async::util::CancellationToken;
+pub use blib_async::{runtime, select, sync};
 pub use thiserror::Error;
 
 /// Generates the core async service implementation with customizable command processing mode.
@@ -89,7 +89,7 @@ pub use thiserror::Error;
 /// # Examples
 ///
 /// ```
-/// use moosicbox_async_service::*;
+/// use blib_async_service::*;
 ///
 /// #[derive(Debug)]
 /// pub enum MyCommand {
@@ -447,7 +447,7 @@ macro_rules! async_service_body {
 /// # Examples
 ///
 /// ```
-/// use moosicbox_async_service::*;
+/// use blib_async_service::*;
 ///
 /// #[derive(Debug)]
 /// pub enum MyCommand {
@@ -578,7 +578,7 @@ macro_rules! async_service_sequential {
 /// # Examples
 ///
 /// ```
-/// use moosicbox_async_service::*;
+/// use blib_async_service::*;
 ///
 /// #[derive(Debug)]
 /// pub enum MyCommand {
@@ -681,7 +681,7 @@ mod test {
 
     use async_trait::async_trait;
     use pretty_assertions::assert_eq;
-    use switchy_async::sync::RwLock;
+    use blib_async::sync::RwLock;
 
     pub enum ExampleCommand {
         TestCommand { value: String },
@@ -716,7 +716,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn can_create_an_example_service() {
         {
             use example::Commander;
@@ -769,7 +769,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn sequential_service_processes_commands_in_order() {
         {
             use sequential_example::Commander;
@@ -799,7 +799,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn service_handles_multiple_commands() {
         {
             use example::Commander;
@@ -847,7 +847,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn service_shutdown_stops_processing() {
         {
             use example::Commander;
@@ -928,7 +928,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn service_calls_lifecycle_hooks() {
         {
             use lifecycle_example::Commander;
@@ -969,7 +969,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn send_command_synchronous_works() {
         {
             use example::Commander;
@@ -1001,7 +1001,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn cloned_handle_works() {
         {
             use example::Commander;
@@ -1074,7 +1074,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn sequential_service_with_custom_error_processes_commands() {
         {
             use sequential_with_custom_error::Commander;
@@ -1104,7 +1104,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn sequential_service_handles_process_error_gracefully() {
         {
             use sequential_with_custom_error::Commander;
@@ -1176,7 +1176,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn concurrent_service_with_custom_error_processes_commands() {
         {
             use concurrent_with_custom_error::Commander;
@@ -1201,7 +1201,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn concurrent_service_handles_process_error_gracefully() {
         {
             use concurrent_with_custom_error::Commander;
@@ -1234,7 +1234,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn send_command_and_wait_async_on_works() {
         {
             use example::Commander;
@@ -1247,7 +1247,7 @@ mod test {
             let join = service.start();
 
             // Use send_command_and_wait_async_on with explicit runtime handle
-            let runtime_handle = switchy_async::runtime::Handle::current();
+            let runtime_handle = blib_async::runtime::Handle::current();
             handle
                 .send_command_and_wait_async_on(
                     ExampleCommand::TestCommand {
@@ -1268,7 +1268,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn start_on_with_explicit_handle_works() {
         {
             use sequential_example::Commander;
@@ -1280,7 +1280,7 @@ mod test {
             let handle = service.handle();
 
             // Use start_on with explicit runtime handle
-            let runtime_handle = switchy_async::runtime::Handle::current();
+            let runtime_handle = blib_async::runtime::Handle::current();
             let join = service.with_name("start_on_test").start_on(&runtime_handle);
 
             handle
@@ -1343,7 +1343,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn service_propagates_on_start_error() {
         {
             use std::sync::atomic::AtomicBool;
@@ -1409,7 +1409,7 @@ mod test {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn service_propagates_on_shutdown_error() {
         {
             use on_shutdown_error_example::Commander;

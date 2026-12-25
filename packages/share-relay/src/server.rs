@@ -8,11 +8,11 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use switchy_async::sync::watch;
-use switchy_connect::forward::tunnel::Listener;
-use switchy_connect::node::{Spawner, Task};
-use switchy_p2p::Endpoint;
-use switchy_rustls::rustls;
+use blib_async::sync::watch;
+use blib_connect::forward::tunnel::Listener;
+use blib_connect::node::{Spawner, Task};
+use blib_p2p::Endpoint;
+use blib_rustls::rustls;
 
 use crate::front::{ClientAddr, Front, FrontLimits, Site};
 use crate::relay::{ShareRelay, accept_hosts, default_spawner};
@@ -88,7 +88,7 @@ impl Server {
     }
 
     /// Run every task (accepting hosts, serving each host and each visitor,
-    /// reading the blocklist) with `spawner` instead of `switchy_async`'s
+    /// reading the blocklist) with `spawner` instead of `blib_async`'s
     /// spawn: on a runtime, or in a scope, of the application's choosing.
     #[must_use]
     pub fn with_spawner(mut self, spawner: impl Fn(Task) + Send + Sync + 'static) -> Self {
@@ -97,7 +97,7 @@ impl Server {
     }
 
     /// Start: accept hosts on `endpoint` (bound for the relay's
-    /// [`PublishConfig::protocol`](switchy_connect::publish::PublishConfig::protocol))
+    /// [`PublishConfig::protocol`](blib_connect::publish::PublishConfig::protocol))
     /// and visitors on `listener` (the public HTTP(S) port), until
     /// [`Running::stop`].
     ///
@@ -122,7 +122,7 @@ impl Server {
         let (accepting, host_spawner) = (Arc::clone(&relay), Arc::clone(&spawner));
         let mut until = stopped.clone();
         spawner(Box::pin(async move {
-            switchy_async::select! {
+            blib_async::select! {
                 () = accept_hosts(&hosts, &accepting, Some(&host_spawner)) => {}
                 _ = until.wait_for(|stopped| *stopped) => {}
             }
@@ -131,7 +131,7 @@ impl Server {
         let visit_spawner = Arc::clone(&spawner);
         let mut until = stopped.clone();
         spawner(Box::pin(async move {
-            switchy_async::select! {
+            blib_async::select! {
                 () = visitors(listener, front, visit_spawner) => {}
                 _ = until.wait_for(|stopped| *stopped) => {}
             }
@@ -141,7 +141,7 @@ impl Server {
             let blocking = Arc::clone(&relay);
             let mut until = stopped;
             spawner(Box::pin(async move {
-                switchy_async::select! {
+                blib_async::select! {
                     () = keep_blocklist(&blocking, &path, interval) => {}
                     _ = until.wait_for(|stopped| *stopped) => {}
                 }
@@ -160,7 +160,7 @@ impl Server {
 async fn visitors<L: Listener>(listener: L, front: Front, spawner: Spawner) {
     loop {
         let Ok((stream, peer)) = listener.accept_from().await else {
-            switchy_async::time::sleep(ACCEPT_RETRY).await;
+            blib_async::time::sleep(ACCEPT_RETRY).await;
             continue;
         };
         let front = front.clone();
@@ -178,7 +178,7 @@ async fn keep_blocklist(relay: &ShareRelay, path: &std::path::Path, interval: Du
         if let Ok(blocked) = crate::files::read_blocklist(path) {
             relay.set_blocked(blocked);
         }
-        switchy_async::time::sleep(interval).await;
+        blib_async::time::sleep(interval).await;
     }
 }
 

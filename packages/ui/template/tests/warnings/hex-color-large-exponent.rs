@@ -9,7 +9,7 @@
 //! This test documents that large exponents are valid float literals but
 //! produce invalid hex color lengths.
 
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 fn main() {
     // This should fail with: "Invalid hex color '#1e999'.

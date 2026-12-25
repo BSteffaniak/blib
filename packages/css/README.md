@@ -1,4 +1,4 @@
-# bmux_css
+# blib_css
 
 An owned, backend-neutral CSS engine for BMUX: CSS Syntax Level 3, Selectors
 Level 4, the cascade, and typed computed values. It knows nothing about
@@ -41,7 +41,7 @@ terminals or any document model; hosts expose their tree through the
 
 The `tests/css-parsing-tests/` directory vendors
 [css-parsing-tests](https://github.com/SimonSapin/css-parsing-tests)
-(commit `203ce36`, CC0), also used by WPT. `cargo test -p bmux_css --test
+(commit `203ce36`, CC0), also used by WPT. `cargo test -p blib_css --test
 css_parsing_tests` runs every suite:
 
 | Suite | Result |

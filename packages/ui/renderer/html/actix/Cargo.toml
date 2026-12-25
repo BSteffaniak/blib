@@ -5,7 +5,7 @@ description = "HyperChad HTML Actix renderer package"
 edition     = { workspace = true }
 keywords    = ["gui", "html", "render", "renderer", "web"]
 license     = { workspace = true }
-name        = "hyperchad_renderer_html_actix"
+name        = "blib_ui_html_actix"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -18,14 +18,14 @@ group = "hyperchad"
 
 [dependencies]
 actix-ws                         = { workspace = true, optional = true }
-hyperchad_renderer               = { workspace = true, features = ["canvas"] }
-hyperchad_router                 = { workspace = true, optional = true }
-hyperchad_shared_state           = { workspace = true, optional = true }
-hyperchad_shared_state_bridge    = { workspace = true, optional = true }
-hyperchad_shared_state_models    = { workspace = true, optional = true }
-hyperchad_shared_state_transport = { workspace = true, optional = true }
-moosicbox_env_utils              = { workspace = true }
-moosicbox_logging                = { workspace = true, features = ["macros"] }
+blib_ui_renderer               = { workspace = true, features = ["canvas"] }
+blib_ui_router                 = { workspace = true, optional = true }
+blib_ui_shared_state           = { workspace = true, optional = true }
+blib_ui_shared_state_bridge    = { workspace = true, optional = true }
+blib_ui_shared_state_models    = { workspace = true, optional = true }
+blib_ui_shared_state_transport = { workspace = true, optional = true }
+blib_env_utils              = { workspace = true }
+blib_logging                = { workspace = true, features = ["macros"] }
 moosicbox_middleware             = { workspace = true }
 
 actix-cors          = { workspace = true }
@@ -40,7 +40,7 @@ log                 = { workspace = true }
 qstring             = { workspace = true, optional = true }
 serde               = { workspace = true, features = ["std"], optional = true }
 serde_json          = { workspace = true, optional = true, features = ["std"] }
-switchy_http_models = { workspace = true, optional = true }
+blib_http_models = { workspace = true, optional = true }
 thiserror           = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
@@ -51,37 +51,37 @@ test-log = { workspace = true }
 default = ["actions", "assets", "debug", "sse"]
 
 fail-on-warnings = [
-    "hyperchad_renderer/fail-on-warnings",
-    "hyperchad_router?/fail-on-warnings",
-    "hyperchad_shared_state?/fail-on-warnings",
-    "hyperchad_shared_state_bridge?/fail-on-warnings",
-    "hyperchad_shared_state_models?/fail-on-warnings",
-    "hyperchad_shared_state_transport?/fail-on-warnings",
-    "moosicbox_env_utils/fail-on-warnings",
-    "moosicbox_logging/fail-on-warnings",
+    "blib_ui_renderer/fail-on-warnings",
+    "blib_ui_router?/fail-on-warnings",
+    "blib_ui_shared_state?/fail-on-warnings",
+    "blib_ui_shared_state_bridge?/fail-on-warnings",
+    "blib_ui_shared_state_models?/fail-on-warnings",
+    "blib_ui_shared_state_transport?/fail-on-warnings",
+    "blib_env_utils/fail-on-warnings",
+    "blib_logging/fail-on-warnings",
     "moosicbox_middleware/fail-on-warnings",
-    "switchy_http_models?/fail-on-warnings",
+    "blib_http_models?/fail-on-warnings",
 ]
 
 debug = []
 
-assets = ["dep:actix-files", "hyperchad_renderer/assets"]
+assets = ["dep:actix-files", "blib_ui_renderer/assets"]
 
-actions = ["dep:serde", "dep:serde_json", "hyperchad_renderer/logic"]
+actions = ["dep:serde", "dep:serde_json", "blib_ui_renderer/logic"]
 shared-state-bridge = [
     "actions",
-    "dep:hyperchad_router",
-    "dep:hyperchad_shared_state_bridge",
-    "dep:hyperchad_shared_state_models",
+    "dep:blib_ui_router",
+    "dep:blib_ui_shared_state_bridge",
+    "dep:blib_ui_shared_state_models",
     "dep:qstring",
-    "dep:switchy_http_models",
+    "dep:blib_http_models",
 ]
 shared-state-transport = [
     "dep:actix-ws",
-    "dep:hyperchad_shared_state",
-    "dep:hyperchad_shared_state_models",
-    "dep:hyperchad_shared_state_transport",
+    "dep:blib_ui_shared_state",
+    "dep:blib_ui_shared_state_models",
+    "dep:blib_ui_shared_state_transport",
     "dep:qstring",
     "dep:serde_json",
 ]
-sse = ["dep:serde_json", "hyperchad_renderer/serde"]
+sse = ["dep:serde_json", "blib_ui_renderer/serde"]

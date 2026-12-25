@@ -121,7 +121,7 @@ pub fn copy_image(image: &NativeImage) -> Result<(), ClipboardError> {
             "invalid or oversized RGBA image".to_string(),
         ));
     }
-    let bytes = bmux_raster::encode_png(width, height, 4, &image.bytes)
+    let bytes = blib_raster::encode_png(width, height, 4, &image.bytes)
         .map_err(|e| failure("native-unix", e))?;
     write(bytes, true)
 }
@@ -132,7 +132,7 @@ pub fn read_image() -> Result<Option<NativeImage>, ClipboardError> {
     if !crate::is_png(&bytes) {
         return Err(failure("native-unix", "invalid PNG signature".into()));
     }
-    let image = bmux_raster::decode(&bytes, u32::MAX, u32::MAX, LIMIT as u64)
+    let image = blib_raster::decode(&bytes, u32::MAX, u32::MAX, LIMIT as u64)
         .map_err(|e| failure("native-unix", e))?;
     checked_rgba_size(image.width, image.height)?;
     Ok(Some(NativeImage {

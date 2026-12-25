@@ -1,4 +1,4 @@
-use moosicbox_log_runtime::{LogRuntimePathsConfig, resolve_paths};
+use blib_log_runtime::{LogRuntimePathsConfig, resolve_paths};
 use std::path::PathBuf;
 
 const STATE: &str = "SWITCHY_LOG_TEST_STATE";
@@ -12,7 +12,7 @@ fn path_resolution_preserves_precedence() {
         #[cfg(feature = "simulator")]
         {
             use std::sync::Arc;
-            use switchy_fs::{
+            use blib_fs::{
                 directories::DirectoryLocations,
                 simulator::{Filesystem, with_filesystem},
             };
@@ -29,11 +29,11 @@ fn path_resolution_preserves_precedence() {
                 &Arc::new(Filesystem::with_directory_locations(locations)),
                 || {
                     assert_eq!(
-                        switchy_fs::directories::home_dir(),
+                        blib_fs::directories::home_dir(),
                         (case != "missing").then(|| PathBuf::from("virtual-home"))
                     );
                     assert_eq!(
-                        switchy_fs::directories::data_local_dir(),
+                        blib_fs::directories::data_local_dir(),
                         (case != "missing").then(|| PathBuf::from("virtual-local"))
                     );
                     run();
@@ -106,7 +106,7 @@ fn check_case(case: &str) {
 fn platform_defaults() -> (PathBuf, PathBuf) {
     #[cfg(target_os = "macos")]
     {
-        let home = switchy_fs::directories::home_dir();
+        let home = blib_fs::directories::home_dir();
         (
             home.as_ref().map_or_else(
                 || "./test-app/state".into(),
@@ -120,7 +120,7 @@ fn platform_defaults() -> (PathBuf, PathBuf) {
     }
     #[cfg(target_os = "windows")]
     {
-        let local = switchy_fs::directories::data_local_dir();
+        let local = blib_fs::directories::data_local_dir();
         (
             local
                 .as_ref()
@@ -130,7 +130,7 @@ fn platform_defaults() -> (PathBuf, PathBuf) {
     }
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
-        let state = switchy_fs::directories::home_dir().map_or_else(
+        let state = blib_fs::directories::home_dir().map_or_else(
             || PathBuf::from("./test-app/state"),
             |h| h.join(".local/state/test-app"),
         );

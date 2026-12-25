@@ -6,7 +6,7 @@ mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use switchy_unicode_normalization::{
+use blib_unicode_normalization::{
     Form, IsNormalized, NormalizeExt, UNICODE_VERSION, case_fold, case_fold_char, case_fold_utf16,
     changes_when_nfkc_casefolded, is_nfkc_casefolded, quick_check_char, simple_case_fold,
     simple_case_fold_str, simple_case_fold_utf16, to_nfkc_casefold, to_nfkc_casefold_utf16,

@@ -7,12 +7,12 @@ use std::{
     time::Duration,
 };
 
-use switchy_time::Instant;
+use blib_time::Instant;
 
 use crate::{Datagram, Error, LinkPolicy, Stats};
 
 /// The name of the run's RNG stream every network decision draws from.
-const STREAM: &str = "switchy_network";
+const STREAM: &str = "blib_network_sim";
 
 /// The current run's network.
 #[derive(Default)]
@@ -20,7 +20,7 @@ pub struct Shared(Mutex<State>);
 
 /// Run `f` on the current run's network.
 pub fn with_state<R>(f: impl FnOnce(&mut State) -> R) -> R {
-    let shared = switchy_simulation::state::<Shared>();
+    let shared = blib_sim_context::state::<Shared>();
     let mut state = shared.0.lock().unwrap_or_else(PoisonError::into_inner);
     f(&mut state)
 }
@@ -173,7 +173,7 @@ impl State {
             return Ok(vec![]);
         }
         let policy = self.policy(from, to);
-        let stream = switchy_simulation::stream(STREAM);
+        let stream = blib_sim_context::stream(STREAM);
         let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
         if policy.loss > 0.0 && rng.chance(policy.loss) {
             log::trace!("dropping message {from} -> {to}: lost");
@@ -283,12 +283,12 @@ pub fn register(wakers: &mut Vec<Waker>, waker: &Waker) {
 
 /// Draw a latency from `policy` with the run's network RNG stream.
 pub fn sample_latency(policy: &LinkPolicy) -> Duration {
-    let stream = switchy_simulation::stream(STREAM);
+    let stream = blib_sim_context::stream(STREAM);
     let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
     draw_latency(policy, &mut rng)
 }
 
-fn draw_latency(policy: &LinkPolicy, rng: &mut switchy_simulation::Rng) -> Duration {
+fn draw_latency(policy: &LinkPolicy, rng: &mut blib_sim_context::Rng) -> Duration {
     let min = policy.min_latency;
     let max = policy.max_latency.max(min);
     if max == min {

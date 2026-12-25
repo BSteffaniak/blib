@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use bmux_canvas::{
+use blib_canvas::{
     Canvas2d, CanvasError, CanvasGradient, CanvasPattern, Direction, FillRule, FontKerning, Image,
     ImageData, LineCap, LineJoin, Matrix, Path2D, Radius, SmoothingQuality, Style, TextAlign,
     TextBaseline, TextMetrics,
@@ -132,15 +132,15 @@ impl Entry {
 }
 
 /// The bundled face plus WPT's `CanvasTest` font (loaded by the tests' `@font-face`).
-fn fonts() -> Arc<dyn bmux_canvas::FontProvider> {
+fn fonts() -> Arc<dyn blib_canvas::FontProvider> {
     thread_local! {
-        static FONTS: Arc<dyn bmux_canvas::FontProvider> = {
-            let mut set = bmux_canvas::FontSet::new(Arc::new(bmux_canvas::BundledFonts));
+        static FONTS: Arc<dyn blib_canvas::FontProvider> = {
+            let mut set = blib_canvas::FontSet::new(Arc::new(blib_canvas::BundledFonts));
             let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/wpt/fonts/CanvasTest.ttf");
             if let Ok(data) = std::fs::read(path) {
                 set.register(
                     "CanvasTest",
-                    bmux_canvas::FontData { data: data.into(), index: 0 },
+                    blib_canvas::FontData { data: data.into(), index: 0 },
                     400.0,
                     false,
                 );
@@ -720,7 +720,7 @@ fn set_style(entry: &mut Entry, fill: bool, v: Value) {
                 let x = map.get(k).map_or(d, Value::to_number);
                 (x.clamp(0.0, 1.0) * 255.0).round() as u8
             };
-            let color = bmux_canvas::Rgba::new(
+            let color = blib_canvas::Rgba::new(
                 channel("r", 0.0),
                 channel("g", 0.0),
                 channel("b", 0.0),
@@ -735,7 +735,7 @@ fn set_style(entry: &mut Entry, fill: bool, v: Value) {
         }
         _ => {
             let text = v.to_js_string();
-            if bmux_canvas::Rgba::parse(&text).is_some() {
+            if blib_canvas::Rgba::parse(&text).is_some() {
                 *target = None;
                 if fill {
                     entry.canvas.set_fill_color(&text);

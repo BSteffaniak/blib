@@ -44,26 +44,26 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_renderer_html_lambda = { path = "../hyperchad/renderer/html/lambda" }
-hyperchad_template = { path = "../hyperchad/template" }  # For template DSL support
+blib_ui_html_lambda = { path = "../hyperchad/renderer/html/lambda" }
+blib_ui_template = { path = "../hyperchad/template" }  # For template DSL support
 
 # Or explicitly enable JSON support (enabled by default):
-# hyperchad_renderer_html_lambda = { path = "../hyperchad/renderer/html/lambda", features = ["json"] }
+# blib_ui_html_lambda = { path = "../hyperchad/renderer/html/lambda", features = ["json"] }
 
 # Or explicitly enable asset serving (enabled by default):
-# hyperchad_renderer_html_lambda = { path = "../hyperchad/renderer/html/lambda", features = ["assets"] }
+# blib_ui_html_lambda = { path = "../hyperchad/renderer/html/lambda", features = ["assets"] }
 ```
 
 ## Usage
 
-> **Note**: The examples below use the HyperChad template DSL (`container!` macro from `hyperchad_template`). The Lambda renderer supports `Content::Html`, `Content::Raw`, and `Content::Json` (with the `json` feature), and most users will use HyperChad templates to generate HTML content. You can also use raw HTML strings or any other templating approach that returns a `String`.
+> **Note**: The examples below use the HyperChad template DSL (`container!` macro from `blib_ui_template`). The Lambda renderer supports `Content::Html`, `Content::Raw`, and `Content::Json` (with the `json` feature), and most users will use HyperChad templates to generate HTML content. You can also use raw HTML strings or any other templating approach that returns a `String`.
 
 ### Basic Lambda Function
 
 ```rust
-use hyperchad_renderer_html_lambda::{LambdaApp, LambdaResponseProcessor, Content};
-use hyperchad_renderer::ToRenderRunner;
-use hyperchad_template::container;
+use blib_ui_html_lambda::{LambdaApp, LambdaResponseProcessor, Content};
+use blib_ui_renderer::ToRenderRunner;
+use blib_ui_template::container;
 use lambda_http::Request;
 use lambda_runtime::Error;
 use bytes::Bytes;
@@ -82,7 +82,7 @@ impl LambdaResponseProcessor<String> for MyLambdaProcessor {
         Ok(req.uri().path().to_string())
     }
 
-    fn headers(&self, _content: &hyperchad_renderer::Content) -> Option<Vec<(String, String)>> {
+    fn headers(&self, _content: &blib_ui_renderer::Content) -> Option<Vec<(String, String)>> {
         Some(vec![
             ("Content-Type".to_string(), "text/html; charset=utf-8".to_string()),
             ("Cache-Control".to_string(), "public, max-age=3600".to_string()),
@@ -108,7 +108,7 @@ impl LambdaResponseProcessor<String> for MyLambdaProcessor {
 
     async fn to_body(
         &self,
-        _content: hyperchad_renderer::Content,
+        _content: blib_ui_renderer::Content,
         _data: String,
     ) -> Result<Content, lambda_runtime::Error> {
         unimplemented!("to_body is not used by the Lambda runtime")
@@ -174,7 +174,7 @@ async fn main() -> Result<(), Error> {
     let processor = MyLambdaProcessor;
     let app = LambdaApp::new(processor);
 
-    let mut runner = app.to_runner(hyperchad_renderer::Handle::current())?;
+    let mut runner = app.to_runner(blib_ui_renderer::Handle::current())?;
     runner.run().map_err(|e| Error::from(e.to_string()))?;
 
     Ok(())
@@ -188,8 +188,8 @@ This example requires the `json` feature to be enabled.
 ```rust
 #[cfg(feature = "json")]
 mod api_example {
-    use hyperchad_renderer_html_lambda::{LambdaApp, LambdaResponseProcessor, Content};
-    use hyperchad_template::container;
+    use blib_ui_html_lambda::{LambdaApp, LambdaResponseProcessor, Content};
+    use blib_ui_template::container;
     use lambda_http::Request;
     use lambda_runtime::Error;
     use bytes::Bytes;
@@ -226,7 +226,7 @@ mod api_example {
             Ok((method, path, body_str))
         }
 
-        fn headers(&self, _content: &hyperchad_renderer::Content) -> Option<Vec<(String, String)>> {
+        fn headers(&self, _content: &blib_ui_renderer::Content) -> Option<Vec<(String, String)>> {
             None // Content-Type is set automatically based on Content variant
         }
 
@@ -271,7 +271,7 @@ mod api_example {
 
         async fn to_body(
             &self,
-            _content: hyperchad_renderer::Content,
+            _content: blib_ui_renderer::Content,
             _data: (String, String, Option<String>),
         ) -> Result<Content, lambda_runtime::Error> {
             unimplemented!("to_body is not used by the Lambda runtime")
@@ -317,9 +317,9 @@ This example requires the `assets` feature to be enabled.
 ```rust
 #[cfg(feature = "assets")]
 mod asset_example {
-    use hyperchad_renderer_html_lambda::{LambdaApp, LambdaResponseProcessor, Content};
-    use hyperchad_renderer::assets::{StaticAssetRoute, AssetPathTarget};
-    use hyperchad_template::container;
+    use blib_ui_html_lambda::{LambdaApp, LambdaResponseProcessor, Content};
+    use blib_ui_renderer::assets::{StaticAssetRoute, AssetPathTarget};
+    use blib_ui_template::container;
     use lambda_http::Request;
     use lambda_runtime::Error;
     use bytes::Bytes;
@@ -338,7 +338,7 @@ mod asset_example {
             Ok(req.uri().path().to_string())
         }
 
-        fn headers(&self, _content: &hyperchad_renderer::Content) -> Option<Vec<(String, String)>> {
+        fn headers(&self, _content: &blib_ui_renderer::Content) -> Option<Vec<(String, String)>> {
             None
         }
 
@@ -364,7 +364,7 @@ mod asset_example {
 
         async fn to_body(
             &self,
-            _content: hyperchad_renderer::Content,
+            _content: blib_ui_renderer::Content,
             _data: String,
         ) -> Result<Content, lambda_runtime::Error> {
             unimplemented!("to_body is not used by the Lambda runtime")
@@ -419,7 +419,7 @@ mod asset_example {
 ### Environment-based Configuration
 
 ```rust
-use hyperchad_renderer_html_lambda::{LambdaApp, LambdaResponseProcessor, Content};
+use blib_ui_html_lambda::{LambdaApp, LambdaResponseProcessor, Content};
 use lambda_http::Request;
 use lambda_runtime::Error;
 use bytes::Bytes;
@@ -463,7 +463,7 @@ impl LambdaResponseProcessor<String> for ConfigurableProcessor {
         Ok(req.uri().path().to_string())
     }
 
-    fn headers(&self, _content: &hyperchad_renderer::Content) -> Option<Vec<(String, String)>> {
+    fn headers(&self, _content: &blib_ui_renderer::Content) -> Option<Vec<(String, String)>> {
         let mut headers = vec![
             ("X-Environment".to_string(), self.environment.clone()),
         ];
@@ -487,7 +487,7 @@ impl LambdaResponseProcessor<String> for ConfigurableProcessor {
 
     async fn to_body(
         &self,
-        _content: hyperchad_renderer::Content,
+        _content: blib_ui_renderer::Content,
         _data: String,
     ) -> Result<Content, lambda_runtime::Error> {
         unimplemented!("to_body is not used by the Lambda runtime")
@@ -567,7 +567,7 @@ sam deploy --guided
 
 - **lambda_http**: AWS Lambda HTTP event handling
 - **lambda_runtime**: AWS Lambda runtime integration
-- **hyperchad_renderer**: Core HTML rendering functionality
+- **blib_ui_renderer**: Core HTML rendering functionality
 - **flate2**: Gzip compression support
 - **bytes**: Efficient byte buffer handling
 - **async-trait**: Async trait support

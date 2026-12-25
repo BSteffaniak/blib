@@ -1,4 +1,4 @@
-# hyperchad_platform
+# blib_ui_platform
 
 The channel between a HyperChad app's Rust and its platform plugins, the
 Kotlin and Swift that do what only the platform can: a media session and the
@@ -6,10 +6,10 @@ lock screen's controls, say.
 
 ```rust
 // Rust → platform: a message to the plugin `media_session`.
-hyperchad_platform::send("media_session", "update", &state);
+blib_ui_platform::send("media_session", "update", &state);
 
 // Platform → Rust: the plugin's events.
-hyperchad_platform::on_event("media_session", |event, payload| { /* … */ });
+blib_ui_platform::on_event("media_session", |event, payload| { /* … */ });
 ```
 
 On Android the plugins are Kotlin classes implementing

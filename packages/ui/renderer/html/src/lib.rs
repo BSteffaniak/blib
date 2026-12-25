@@ -15,8 +15,8 @@
 //! # Example
 //!
 //! ```rust
-//! use hyperchad_renderer_html::{DefaultHtmlTagRenderer, HtmlRenderer};
-//! use hyperchad_renderer_html::stub::StubApp;
+//! use blib_ui_html::{DefaultHtmlTagRenderer, HtmlRenderer};
+//! use blib_ui_html::stub::StubApp;
 //!
 //! let tag_renderer = DefaultHtmlTagRenderer::default();
 //! let app = StubApp::new(tag_renderer);
@@ -44,12 +44,12 @@ use html::{
     color_to_css_string, element_classes_to_html, element_style_to_html, number_to_html_string,
     write_css_attr_important,
 };
-use hyperchad_renderer::{
+use blib_ui_renderer::{
     Color, Handle, HtmlTagRenderer, RenderRunner, Renderer, ToRenderRunner, View,
     canvas::CanvasUpdate,
 };
-use hyperchad_router::Container;
-use hyperchad_transformer::{
+use blib_ui_router::Container;
+use blib_ui_transformer::{
     OverrideCondition, OverrideItem, ResponsiveTrigger,
     models::{
         AlignItems, LayoutDirection, OverflowWrap, TextAlign, TextOverflow, UserSelect, Visibility,
@@ -148,7 +148,7 @@ pub struct DefaultHtmlTagRenderer {
     /// Map of responsive trigger names to their trigger conditions.
     pub responsive_triggers: BTreeMap<String, ResponsiveTrigger>,
     /// The app's element defaults, written into each page's base styles.
-    pub element_defaults: hyperchad_renderer::ElementDefaults,
+    pub element_defaults: blib_ui_renderer::ElementDefaults,
     /// The values the UI states start with, set on each page's root.
     pub ui_state: BTreeMap<String, String>,
 }
@@ -204,7 +204,7 @@ impl HtmlTagRenderer for DefaultHtmlTagRenderer {
         self.responsive_triggers.clone()
     }
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         self.element_defaults = defaults;
     }
 
@@ -461,13 +461,13 @@ impl HtmlTagRenderer for DefaultHtmlTagRenderer {
                             f,
                             override_item_to_css_name(o),
                             match x {
-                                hyperchad_transformer::models::JustifyContent::Start => b"start",
-                                hyperchad_transformer::models::JustifyContent::Center => b"center",
-                                hyperchad_transformer::models::JustifyContent::End => b"end",
-                                hyperchad_transformer::models::JustifyContent::SpaceBetween => {
+                                blib_ui_transformer::models::JustifyContent::Start => b"start",
+                                blib_ui_transformer::models::JustifyContent::Center => b"center",
+                                blib_ui_transformer::models::JustifyContent::End => b"end",
+                                blib_ui_transformer::models::JustifyContent::SpaceBetween => {
                                     b"space-between"
                                 }
-                                hyperchad_transformer::models::JustifyContent::SpaceEvenly => {
+                                blib_ui_transformer::models::JustifyContent::SpaceEvenly => {
                                     b"space-evenly"
                                 }
                             },
@@ -475,18 +475,18 @@ impl HtmlTagRenderer for DefaultHtmlTagRenderer {
                     }
                     OverrideItem::OverflowX(x) | OverrideItem::OverflowY(x) => {
                         let value = match x {
-                            hyperchad_transformer::models::LayoutOverflow::Auto => {
+                            blib_ui_transformer::models::LayoutOverflow::Auto => {
                                 Some(b"auto".as_slice())
                             }
-                            hyperchad_transformer::models::LayoutOverflow::Scroll => {
+                            blib_ui_transformer::models::LayoutOverflow::Scroll => {
                                 Some(b"scroll".as_slice())
                             }
-                            hyperchad_transformer::models::LayoutOverflow::Hidden => {
+                            blib_ui_transformer::models::LayoutOverflow::Hidden => {
                                 Some(b"hidden".as_slice())
                             }
-                            hyperchad_transformer::models::LayoutOverflow::Expand
-                            | hyperchad_transformer::models::LayoutOverflow::Squash
-                            | hyperchad_transformer::models::LayoutOverflow::Wrap { .. } => None,
+                            blib_ui_transformer::models::LayoutOverflow::Expand
+                            | blib_ui_transformer::models::LayoutOverflow::Squash
+                            | blib_ui_transformer::models::LayoutOverflow::Wrap { .. } => None,
                         };
 
                         if let Some(value) = value {
@@ -506,19 +506,19 @@ impl HtmlTagRenderer for DefaultHtmlTagRenderer {
                                 .line
                                 .iter()
                                 .map(|line| match line {
-                                    hyperchad_transformer::models::TextDecorationLine::Inherit => {
+                                    blib_ui_transformer::models::TextDecorationLine::Inherit => {
                                         "inherit"
                                     }
-                                    hyperchad_transformer::models::TextDecorationLine::None => {
+                                    blib_ui_transformer::models::TextDecorationLine::None => {
                                         "none"
                                     }
-                                    hyperchad_transformer::models::TextDecorationLine::Underline => {
+                                    blib_ui_transformer::models::TextDecorationLine::Underline => {
                                         "underline"
                                     }
-                                    hyperchad_transformer::models::TextDecorationLine::Overline => {
+                                    blib_ui_transformer::models::TextDecorationLine::Overline => {
                                         "overline"
                                     }
-                                    hyperchad_transformer::models::TextDecorationLine::LineThrough => {
+                                    blib_ui_transformer::models::TextDecorationLine::LineThrough => {
                                         "line-through"
                                     }
                                 })
@@ -531,22 +531,22 @@ impl HtmlTagRenderer for DefaultHtmlTagRenderer {
                                 f,
                                 b"text-decoration-style",
                                 match style {
-                                    hyperchad_transformer::models::TextDecorationStyle::Inherit => {
+                                    blib_ui_transformer::models::TextDecorationStyle::Inherit => {
                                         b"inherit"
                                     }
-                                    hyperchad_transformer::models::TextDecorationStyle::Solid => {
+                                    blib_ui_transformer::models::TextDecorationStyle::Solid => {
                                         b"solid"
                                     }
-                                    hyperchad_transformer::models::TextDecorationStyle::Double => {
+                                    blib_ui_transformer::models::TextDecorationStyle::Double => {
                                         b"double"
                                     }
-                                    hyperchad_transformer::models::TextDecorationStyle::Dotted => {
+                                    blib_ui_transformer::models::TextDecorationStyle::Dotted => {
                                         b"dotted"
                                     }
-                                    hyperchad_transformer::models::TextDecorationStyle::Dashed => {
+                                    blib_ui_transformer::models::TextDecorationStyle::Dashed => {
                                         b"dashed"
                                     }
-                                    hyperchad_transformer::models::TextDecorationStyle::Wavy => {
+                                    blib_ui_transformer::models::TextDecorationStyle::Wavy => {
                                         b"wavy"
                                     }
                                 },
@@ -839,7 +839,7 @@ pub trait HtmlApp {
     fn add_responsive_trigger(&mut self, _name: String, _trigger: ResponsiveTrigger);
 
     /// Gives elements the app's default styles.
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults);
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults);
 
     /// Sets the value a UI state starts with.
     fn set_initial_ui_state(&mut self, key: String, value: String);
@@ -849,28 +849,28 @@ pub trait HtmlApp {
     #[must_use]
     fn with_static_asset_routes(
         self,
-        paths: impl Into<Vec<hyperchad_renderer::assets::StaticAssetRoute>>,
+        paths: impl Into<Vec<blib_ui_renderer::assets::StaticAssetRoute>>,
     ) -> Self;
 
     /// Returns an iterator over the static asset routes.
     #[cfg(feature = "assets")]
     fn static_asset_routes(
         &self,
-    ) -> impl Iterator<Item = &hyperchad_renderer::assets::StaticAssetRoute>;
+    ) -> impl Iterator<Item = &blib_ui_renderer::assets::StaticAssetRoute>;
 
     /// Sets the default behavior when a requested asset file is not found.
     #[cfg(feature = "assets")]
     #[must_use]
     fn with_asset_not_found_behavior(
         self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) -> Self;
 
     /// Sets the default behavior when a requested asset file is not found (in place).
     #[cfg(feature = "assets")]
     fn set_asset_not_found_behavior(
         &mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     );
 
     /// Sets the viewport meta tag and returns the modified app.
@@ -900,10 +900,10 @@ pub trait HtmlApp {
     /// Sets the renderer event receiver and returns the modified app.
     #[cfg(feature = "extend")]
     #[must_use]
-    fn with_html_renderer_event_rx(self, rx: Receiver<hyperchad_renderer::RendererEvent>) -> Self;
+    fn with_html_renderer_event_rx(self, rx: Receiver<blib_ui_renderer::RendererEvent>) -> Self;
     /// Sets the renderer event receiver.
     #[cfg(feature = "extend")]
-    fn set_html_renderer_event_rx(&mut self, rx: Receiver<hyperchad_renderer::RendererEvent>);
+    fn set_html_renderer_event_rx(&mut self, rx: Receiver<blib_ui_renderer::RendererEvent>);
 
     /// Adds a CSS URL and returns the modified app.
     #[must_use]
@@ -1089,7 +1089,7 @@ impl<T: HtmlApp + ToRenderRunner + Send + Sync> HtmlRenderer<T> {
     #[must_use]
     pub fn with_static_asset_routes(
         mut self,
-        paths: impl Into<Vec<hyperchad_renderer::assets::StaticAssetRoute>>,
+        paths: impl Into<Vec<blib_ui_renderer::assets::StaticAssetRoute>>,
     ) -> Self {
         self.app = self.app.with_static_asset_routes(paths);
         self
@@ -1099,7 +1099,7 @@ impl<T: HtmlApp + ToRenderRunner + Send + Sync> HtmlRenderer<T> {
     #[cfg(feature = "assets")]
     pub fn static_asset_routes(
         &self,
-    ) -> impl Iterator<Item = &hyperchad_renderer::assets::StaticAssetRoute> {
+    ) -> impl Iterator<Item = &blib_ui_renderer::assets::StaticAssetRoute> {
         self.app.static_asset_routes()
     }
 
@@ -1108,7 +1108,7 @@ impl<T: HtmlApp + ToRenderRunner + Send + Sync> HtmlRenderer<T> {
     #[must_use]
     pub fn with_asset_not_found_behavior(
         mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) -> Self {
         self.app = self.app.with_asset_not_found_behavior(behavior);
         self
@@ -1118,7 +1118,7 @@ impl<T: HtmlApp + ToRenderRunner + Send + Sync> HtmlRenderer<T> {
     #[cfg(feature = "assets")]
     pub fn set_asset_not_found_behavior(
         &mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) {
         self.app.set_asset_not_found_behavior(behavior);
     }
@@ -1163,7 +1163,7 @@ impl<T: HtmlApp + ToRenderRunner + Send + Sync> Renderer for HtmlRenderer<T> {
         self.app.add_responsive_trigger(name, trigger);
     }
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         self.app.set_element_defaults(defaults);
     }
 
@@ -1240,7 +1240,7 @@ impl<T: HtmlApp + ToRenderRunner + Send + Sync> Renderer for HtmlRenderer<T> {
         &self,
         elements: View,
     ) -> Result<(), Box<dyn std::error::Error + Send + 'static>> {
-        moosicbox_logging::debug_or_trace!(
+        blib_logging::debug_or_trace!(
             ("render: start"),
             ("render: start {:?}", elements.primary)
         );
@@ -1306,7 +1306,7 @@ impl<T: HtmlApp + ToRenderRunner + Send + Sync> Renderer for HtmlRenderer<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyperchad_transformer::{
+    use blib_ui_transformer::{
         ConfigOverride, Flex, Number, OverrideCondition, OverrideItem, TextDecoration,
         models::{
             Cursor, FontWeight, JustifyContent, LayoutDirection, LayoutOverflow, OverflowWrap,
@@ -1375,7 +1375,7 @@ mod tests {
 
         let container = Container {
             str_id: Some("test-element".to_string()),
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             overrides: vec![ConfigOverride {
                 condition: OverrideCondition::ResponsiveTarget {
                     name: "mobile".to_string(),
@@ -1414,7 +1414,7 @@ mod tests {
 
         let container = Container {
             str_id: Some("compact-view".to_string()),
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             overrides: vec![ConfigOverride {
                 condition: OverrideCondition::ResponsiveTarget {
                     name: "short".to_string(),
@@ -1450,7 +1450,7 @@ mod tests {
 
         let container = Container {
             str_id: Some("responsive-box".to_string()),
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             overrides: vec![ConfigOverride {
                 condition: OverrideCondition::ResponsiveTarget {
                     name: "tablet".to_string(),
@@ -1523,7 +1523,7 @@ mod tests {
     fn an_override_showing_a_flex_element_keeps_its_flex_layout() {
         let container = Container {
             str_id: Some("bar".to_owned()),
-            direction: hyperchad_transformer::models::LayoutDirection::Row,
+            direction: blib_ui_transformer::models::LayoutDirection::Row,
             hidden: Some(true),
             overrides: vec![ConfigOverride {
                 condition: OverrideCondition::UiState {
@@ -1570,12 +1570,12 @@ mod tests {
         };
         let flex = Container {
             hidden: Some(true),
-            direction: hyperchad_transformer::models::LayoutDirection::Row,
+            direction: blib_ui_transformer::models::LayoutDirection::Row,
             ..Default::default()
         };
         assert!(attrs(&flex).contains("data-hc-display=\"flex\""));
         let shown = Container {
-            direction: hyperchad_transformer::models::LayoutDirection::Row,
+            direction: blib_ui_transformer::models::LayoutDirection::Row,
             ..Default::default()
         };
         assert!(!attrs(&shown).contains("data-hc-display"));
@@ -1597,7 +1597,7 @@ mod tests {
         // A container without an id gets its rules too, by its key
         let container = Container {
             str_id: None,
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             overrides: vec![ConfigOverride {
                 condition: OverrideCondition::ResponsiveTarget {
                     name: "mobile".to_string(),
@@ -1638,7 +1638,7 @@ mod tests {
 
         let container = Container {
             str_id: Some("test-element".to_string()),
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             overrides: vec![ConfigOverride {
                 condition: OverrideCondition::ResponsiveTarget {
                     name: "unknown_trigger".to_string(),
@@ -1689,7 +1689,7 @@ mod tests {
 
         let container = Container {
             str_id: Some("vw-test".to_string()),
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             overrides: vec![ConfigOverride {
                 condition: OverrideCondition::ResponsiveTarget {
                     name: "small".to_string(),
@@ -1779,7 +1779,7 @@ mod tests {
 
         let container = Container {
             str_id: Some("my-element".to_string()),
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             ..Default::default()
         };
 
@@ -1801,7 +1801,7 @@ mod tests {
         data.insert("another".to_string(), "test".to_string());
 
         let container = Container {
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             data,
             ..Default::default()
         };
@@ -1828,7 +1828,7 @@ mod tests {
         );
 
         let container = Container {
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             data,
             ..Default::default()
         };
@@ -1946,7 +1946,7 @@ mod tests {
         ] {
             let container = Container {
                 str_id: Some("test-element".to_string()),
-                element: hyperchad_transformer::Element::Div,
+                element: blib_ui_transformer::Element::Div,
                 overrides: vec![ConfigOverride {
                     condition: OverrideCondition::ResponsiveTarget {
                         name: "mobile".to_string(),
@@ -1993,7 +1993,7 @@ mod tests {
         ] {
             let container = Container {
                 str_id: Some("text-container".to_string()),
-                element: hyperchad_transformer::Element::Div,
+                element: blib_ui_transformer::Element::Div,
                 overrides: vec![ConfigOverride {
                     condition: OverrideCondition::ResponsiveTarget {
                         name: "mobile".to_string(),
@@ -2036,7 +2036,7 @@ mod tests {
         ] {
             let container = Container {
                 str_id: Some("truncate-text".to_string()),
-                element: hyperchad_transformer::Element::Div,
+                element: blib_ui_transformer::Element::Div,
                 overrides: vec![ConfigOverride {
                     condition: OverrideCondition::ResponsiveTarget {
                         name: "narrow".to_string(),
@@ -2080,7 +2080,7 @@ mod tests {
         ] {
             let container = Container {
                 str_id: Some("flex-container".to_string()),
-                element: hyperchad_transformer::Element::Div,
+                element: blib_ui_transformer::Element::Div,
                 overrides: vec![ConfigOverride {
                     condition: OverrideCondition::ResponsiveTarget {
                         name: "tablet".to_string(),
@@ -2125,7 +2125,7 @@ mod tests {
         ] {
             let container = Container {
                 str_id: Some("text-content".to_string()),
-                element: hyperchad_transformer::Element::Div,
+                element: blib_ui_transformer::Element::Div,
                 overrides: vec![ConfigOverride {
                     condition: OverrideCondition::ResponsiveTarget {
                         name: "mobile".to_string(),
@@ -2169,7 +2169,7 @@ mod tests {
         ] {
             let container = Container {
                 str_id: Some("preformatted".to_string()),
-                element: hyperchad_transformer::Element::Div,
+                element: blib_ui_transformer::Element::Div,
                 overrides: vec![ConfigOverride {
                     condition: OverrideCondition::ResponsiveTarget {
                         name: "narrow".to_string(),
@@ -2208,7 +2208,7 @@ mod tests {
 
         let container = Container {
             str_id: Some("variant-test".to_string()),
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             overrides: vec![ConfigOverride {
                 condition: OverrideCondition::ResponsiveTarget {
                     name: "desktop".to_string(),
@@ -2308,10 +2308,10 @@ mod tests {
         // Test that overrides in nested children are also rendered
         let container = Container {
             str_id: Some("parent".to_string()),
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             children: vec![Container {
                 str_id: Some("child".to_string()),
-                element: hyperchad_transformer::Element::Div,
+                element: blib_ui_transformer::Element::Div,
                 overrides: vec![ConfigOverride {
                     condition: OverrideCondition::ResponsiveTarget {
                         name: "mobile".to_string(),

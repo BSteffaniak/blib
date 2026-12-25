@@ -15,7 +15,7 @@ displacement and `feImage` primitives; and the `text` tests for `text`, `tspan`,
 `fonts/` holds Noto Sans Regular and Bold (OFL, `Noto-LICENSE-OFL.txt`); `resources/`
 holds the images and style sheets some tests reference.
 
-`passing.txt` lists the tests `bmux_svg` currently passes (see `tests/resvg_suite.rs`
+`passing.txt` lists the tests `blib_svg` currently passes (see `tests/resvg_suite.rs`
 for the comparison rules).
 
 ## Refreshing
@@ -24,7 +24,7 @@ for the comparison rules).
 2. Copy `crates/resvg/tests/tests/<category>/<feature>/*.{svg,png}` for the directories
    listed above into `tests/`, plus `crates/resvg/tests/resources/*` and the two fonts.
 3. Update the commit above, then run
-   `BMUX_SVG_UPDATE_PASSING=1 cargo test -p bmux_svg --release --test resvg_suite` and
+   `BMUX_SVG_UPDATE_PASSING=1 cargo test -p blib_svg --release --test resvg_suite` and
    review the change to `passing.txt`.
 
 To run the whole upstream suite instead, point `BMUX_SVG_RESVG_DIR` at

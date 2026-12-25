@@ -1,4 +1,4 @@
-//! `bmux_codec` — Custom binary serialization codec for the bmux IPC protocol.
+//! `blib_codec` — Custom binary serialization codec for the bmux IPC protocol.
 //!
 //! This crate provides bmux wire-format primitives and optional serde adapters.
 //! With default features enabled, stable, positional, and typed-stable serde
@@ -1084,25 +1084,25 @@ mod tests {
 
     #[test]
     fn roundtrip_uuid() {
-        let id = switchy_uuid::Uuid::new_v4();
+        let id = blib_uuid::Uuid::new_v4();
         let bytes = to_vec(&id).unwrap();
-        let decoded: switchy_uuid::Uuid = from_bytes(&bytes).unwrap();
+        let decoded: blib_uuid::Uuid = from_bytes(&bytes).unwrap();
         assert_eq!(decoded, id);
     }
 
     #[test]
     fn roundtrip_uuid_nil() {
-        let id = switchy_uuid::Uuid::nil();
+        let id = blib_uuid::Uuid::nil();
         let bytes = to_vec(&id).unwrap();
-        let decoded: switchy_uuid::Uuid = from_bytes(&bytes).unwrap();
+        let decoded: blib_uuid::Uuid = from_bytes(&bytes).unwrap();
         assert_eq!(decoded, id);
     }
 
     #[test]
     fn roundtrip_uuid_typed_stable() {
-        let id = switchy_uuid::Uuid::new_v4();
+        let id = blib_uuid::Uuid::new_v4();
         let bytes = to_typed_vec(&id).unwrap();
-        let decoded: switchy_uuid::Uuid = from_typed_bytes(&bytes).unwrap();
+        let decoded: blib_uuid::Uuid = from_typed_bytes(&bytes).unwrap();
         assert_eq!(decoded, id);
     }
 

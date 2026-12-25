@@ -2,7 +2,7 @@
 //!
 //! Provides font measurement capabilities for layout calculations in the FLTK renderer.
 
-use hyperchad_transformer::layout::font::{
+use blib_ui_transformer::layout::font::{
     FontMetrics, FontMetricsBounds, TextMeasureError, TextMeasureRequest,
 };
 

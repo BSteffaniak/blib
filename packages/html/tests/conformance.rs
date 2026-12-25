@@ -10,11 +10,11 @@
 
 use std::sync::{Arc, Mutex};
 
-use bmux_html::models::{
+use blib_html::models::{
     Activation, CellPoint, Dirty, ErrorKind, InputEvent, IslandSource, LayoutSnapshot,
     NetworkPolicy, PagePolicy, TextRunKind, Viewport,
 };
-use bmux_html::{AssetRequest, HtmlEngine, NodeKind};
+use blib_html::{AssetRequest, HtmlEngine, NodeKind};
 
 /// The visible text of a snapshot, one string per row (text only).
 fn text_rows(snapshot: &LayoutSnapshot) -> Vec<String> {
@@ -62,7 +62,7 @@ macro_rules! conformance {
                 $engine
             }
 
-            fn load(source: &str) -> bmux_html::Document {
+            fn load(source: &str) -> blib_html::Document {
                 engine()
                     .load(source, Some("https://pages.local/guide/"), PagePolicy::default())
                     .expect("load")
@@ -78,7 +78,7 @@ macro_rules! conformance {
                     assert!(text.contains("Overview"), "{cols}: {text}");
                     for run in &snapshot.runs {
                         for cluster in &run.clusters {
-                            let expected = bmux_cell_geometry::display_width(run.cluster_text(cluster));
+                            let expected = blib_cell_geometry::display_width(run.cluster_text(cluster));
                             assert_eq!(usize::from(cluster.width), expected, "{:?}", run.cluster_text(cluster));
                         }
                         if run.kind == TextRunKind::Content {
@@ -150,7 +150,7 @@ macro_rules! conformance {
                 let links: Vec<_> = snapshot
                     .focusables
                     .iter()
-                    .filter(|focusable| focusable.role == bmux_html::models::FocusRole::Link)
+                    .filter(|focusable| focusable.role == blib_html::models::FocusRole::Link)
                     .collect();
                 assert_eq!(links.len(), 2);
                 assert!(links[0].rect.row <= links[1].rect.row);
@@ -188,7 +188,7 @@ macro_rules! conformance {
                 let summary = snapshot
                     .focusables
                     .iter()
-                    .find(|focusable| focusable.role == bmux_html::models::FocusRole::Summary)
+                    .find(|focusable| focusable.role == blib_html::models::FocusRole::Summary)
                     .expect("summary is focusable");
                 let outcome = document
                     .dispatch(InputEvent::Activate { node: summary.node })
@@ -278,7 +278,7 @@ macro_rules! conformance {
                     .unwrap()
                     .expect("style");
                 assert!(bold.text.bold);
-                assert_eq!(bold.background, Some(bmux_html::models::Rgba::rgb(255, 0, 0)));
+                assert_eq!(bold.background, Some(blib_html::models::Rgba::rgb(255, 0, 0)));
             }
 
             #[test]

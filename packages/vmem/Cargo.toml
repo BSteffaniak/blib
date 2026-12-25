@@ -5,7 +5,7 @@ description = "Reserve, commit and decommit virtual memory: cages, heaps, arenas
 edition     = { workspace = true }
 keywords    = ["bmux", "mmap", "virtual-memory", "heap", "allocator"]
 license     = { workspace = true }
-name        = "bmux_vmem"
+name        = "blib_vmem"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -27,7 +27,7 @@ windows-sys = { workspace = true, features = [
 default          = []
 fail-on-warnings = []
 
-# What simulations run of this crate (see switchy_cargo; `cargo sim NAME --check`).
+# What simulations run of this crate (see blib_cargo; `cargo sim NAME --check`).
 [package.metadata.switchy.simulation]
 # An operating-system layer: its `Os` backend calls mmap/mprotect/madvise (libc) and
 # VirtualAlloc/VirtualFree (windows-sys), which the shared rules forbid inside a run. Its

@@ -1,7 +1,7 @@
 //! Push notifications for a `HyperChad` app's server: send a [`Message`] to a
 //! user's phones through whichever push service each one registered with.
 //!
-//! A phone registers with a provider through `hyperchad_notifications` and
+//! A phone registers with a provider through `blib_ui_notifications` and
 //! hands the app's server a [`Registration`]: the provider's name and an
 //! opaque token. The server keeps them per user and sends with [`Push`],
 //! which hands each registration to the [`Backend`] for its provider:
@@ -12,10 +12,10 @@
 //!
 //! ```rust,no_run
 //! # #[cfg(all(feature = "fcm", any(feature = "reqwest", feature = "simulator")))]
-//! # async fn example(service_account: &str) -> Result<(), hyperchad_push::Error> {
-//! use hyperchad_push::{Message, Push, Registration};
+//! # async fn example(service_account: &str) -> Result<(), blib_ui_push::Error> {
+//! use blib_ui_push::{Message, Push, Registration};
 //!
-//! let push = Push::new().with_backend(hyperchad_push::fcm::Fcm::from_service_account(service_account)?);
+//! let push = Push::new().with_backend(blib_ui_push::fcm::Fcm::from_service_account(service_account)?);
 //! let registration = Registration { provider: "fcm".into(), token: "…".into() };
 //! let message = Message {
 //!     title: Some("Your turn".into()),
@@ -23,7 +23,7 @@
 //!     channel: Some("turns".into()),
 //!     ..Message::default()
 //! };
-//! if push.send(&registration, &message).await? == hyperchad_push::Outcome::Gone {
+//! if push.send(&registration, &message).await? == blib_ui_push::Outcome::Gone {
 //!     // forget the registration
 //! }
 //! # Ok(())
@@ -34,7 +34,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-// Sending needs one of `switchy_http`'s clients.
+// Sending needs one of `blib_http`'s clients.
 #[cfg(all(feature = "fcm", any(feature = "reqwest", feature = "simulator")))]
 pub mod fcm;
 
@@ -44,7 +44,7 @@ use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
 /// A phone's registration with a push provider, as
-/// `hyperchad_notifications` hands it to the app.
+/// `blib_ui_notifications` hands it to the app.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Registration {
     /// The provider: the [`Backend::provider`] that sends to it.
@@ -56,7 +56,7 @@ pub struct Registration {
 /// A notification to push.
 ///
 /// Each field travels in the message's data under its name, where the phone's
-/// `hyperchad_notifications` reads it: with a `title`, the phone shows a
+/// `blib_ui_notifications` reads it: with a `title`, the phone shows a
 /// notification even when the app isn't running; without one, only the
 /// running app gets the message.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -274,7 +274,7 @@ mod tests {
         assert!(!data.contains_key("body"));
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn sends_go_to_the_backend_for_the_registrations_provider() {
         let push = Push::new().with_backend(Recorder {
             sent: Mutex::new(Vec::new()),

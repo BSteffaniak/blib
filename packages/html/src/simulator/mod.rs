@@ -329,7 +329,7 @@ impl SimulatorPage {
             {
                 let result = self
                     .assets
-                    .fetch_for(src, bmux_web_fetch::Destination::Image)
+                    .fetch_for(src, blib_web_fetch::Destination::Image)
                     .map_err(|error| error.message);
                 self.images.insert(id, result);
             }
@@ -1390,7 +1390,7 @@ impl Flow<'_> {
                     .unwrap_or(rest.len());
                 let word = &rest[..end];
                 let word_width =
-                    u32::try_from(bmux_cell_geometry::display_width(word)).unwrap_or(0);
+                    u32::try_from(blib_cell_geometry::display_width(word)).unwrap_or(0);
                 let space = u32::from(pending_space.is_some() && col > 0);
                 if col > 0 && col + space + word_width > width {
                     row += 1;
@@ -1414,7 +1414,7 @@ impl Flow<'_> {
                 let mut piece_width = 0u32;
                 for (offset, grapheme) in grapheme_offsets(word) {
                     let grapheme_width =
-                        u32::try_from(bmux_cell_geometry::grapheme_width(grapheme)).unwrap_or(0);
+                        u32::try_from(blib_cell_geometry::grapheme_width(grapheme)).unwrap_or(0);
                     if col + piece_width + grapheme_width > width && col + piece_width > 0 {
                         let piece = &word[piece_start..offset];
                         if !piece.is_empty() {
@@ -1467,7 +1467,7 @@ impl Flow<'_> {
         let mut clusters = Vec::new();
         let mut offset = 0u32;
         for (start, grapheme) in grapheme_offsets(text) {
-            let width = u8::try_from(bmux_cell_geometry::grapheme_width(grapheme)).unwrap_or(2);
+            let width = u8::try_from(blib_cell_geometry::grapheme_width(grapheme)).unwrap_or(2);
             let start = u32::try_from(start).unwrap_or(0);
             clusters.push(TextCluster {
                 offset,
@@ -1581,7 +1581,7 @@ impl Flow<'_> {
                 if node.tag == "li" || node.tag == "summary" {
                     let marker = self.marker(id, &node);
                     let marker_width =
-                        u32::try_from(bmux_cell_geometry::display_width(&marker)).unwrap_or(0);
+                        u32::try_from(blib_cell_geometry::display_width(&marker)).unwrap_or(0);
                     let marker_col = if node.tag == "summary" {
                         x
                     } else {
@@ -1691,7 +1691,7 @@ impl Flow<'_> {
         let mut clusters = Vec::new();
         let mut offset = 0;
         for (start, grapheme) in grapheme_offsets(marker) {
-            let width = u8::try_from(bmux_cell_geometry::grapheme_width(grapheme)).unwrap_or(1);
+            let width = u8::try_from(blib_cell_geometry::grapheme_width(grapheme)).unwrap_or(1);
             let start = u32::try_from(start).unwrap_or(0);
             clusters.push(TextCluster {
                 offset,
@@ -1950,7 +1950,7 @@ fn tab_index(node: &SimNode) -> i32 {
 
 fn grapheme_offsets(text: &str) -> impl Iterator<Item = (usize, &str)> {
     let base = text.as_ptr() as usize;
-    bmux_cell_geometry::graphemes(text)
+    blib_cell_geometry::graphemes(text)
         .map(move |grapheme| (grapheme.as_ptr() as usize - base, grapheme))
 }
 

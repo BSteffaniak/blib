@@ -71,7 +71,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_template = { path = "../hyperchad/template" }
+blib_ui_template = { path = "../hyperchad/template" }
 ```
 
 ## Usage
@@ -79,7 +79,7 @@ hyperchad_template = { path = "../hyperchad/template" }
 ### Basic Template Creation
 
 ```rust
-use hyperchad_template::{container, to_html};
+use blib_ui_template::{container, to_html};
 
 // Create a simple template
 let template = container! {
@@ -97,7 +97,7 @@ let html = to_html(&template);
 ### Template with Attributes
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 let template = container! {
     div
@@ -131,8 +131,8 @@ it fails to load. A `SourceSet` builds a `srcset` from a function that gives
 the image's URL at a pixel size, so each screen loads the resolution it needs:
 
 ```rust
-use hyperchad_template::container;
-use hyperchad_transformer::models::SourceSet;
+use blib_ui_template::container;
+use blib_ui_transformer::models::SourceSet;
 
 let cover = |width: u32| format!("/covers/42/{width}x{width}");
 
@@ -149,7 +149,7 @@ let template = container! {
 ### Dynamic Content
 
 ```rust
-use hyperchad_template::{container, Container, RenderContainer};
+use blib_ui_template::{container, Container, RenderContainer};
 
 // Custom type that can be rendered
 struct UserCard {
@@ -188,7 +188,7 @@ let template = container! {
 ### Control Flow
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 let show_header = true;
 let items = vec!["Apple", "Banana", "Cherry"];
@@ -220,7 +220,7 @@ let template = container! {
 ### Calculation Functions
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 let template = container! {
     div
@@ -236,7 +236,7 @@ let template = container! {
 ### Unit Functions
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 let template = container! {
     div
@@ -252,7 +252,7 @@ let template = container! {
 ### Color Functions
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 let template = container! {
     div
@@ -268,7 +268,7 @@ let template = container! {
 ### Container Collection Methods
 
 ```rust
-use hyperchad_template::{container, ContainerVecMethods};
+use blib_ui_template::{container, ContainerVecMethods};
 
 let template = container! {
     div { "Content" }
@@ -287,8 +287,8 @@ let html = template.into_string();
 ### Border Utilities
 
 ```rust
-use hyperchad_template::{container, IntoBorder};
-use hyperchad_template::color::Color;
+use blib_ui_template::{container, IntoBorder};
+use blib_ui_template::color::Color;
 
 let template = container! {
     div
@@ -304,7 +304,7 @@ let template = container! {
 ### Action Integration
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 let template = container! {
     button
@@ -318,7 +318,7 @@ let template = container! {
 ## Container List Wrapper
 
 ```rust
-use hyperchad_template::{Container, ContainerList, container};
+use blib_ui_template::{Container, ContainerList, container};
 
 // Wrap containers in a list
 let containers = container! {
@@ -342,7 +342,7 @@ let vec: Vec<Container> = list.into();
 ### Boolean Conversion
 
 ```rust
-use hyperchad_template::ToBool;
+use blib_ui_template::ToBool;
 
 let visible = some_condition.to_bool();
 ```
@@ -350,7 +350,7 @@ let visible = some_condition.to_bool();
 ### Border Conversion
 
 ```rust
-use hyperchad_template::IntoBorder;
+use blib_ui_template::IntoBorder;
 
 let border = ("#ff0000", 2).into_border(); // (Color, Number)
 ```
@@ -358,8 +358,8 @@ let border = ("#ff0000", 2).into_border(); // (Color, Number)
 ### Action Effect Conversion
 
 ```rust
-use hyperchad_template::IntoActionEffect;
-use hyperchad_template::actions::ActionType;
+use blib_ui_template::IntoActionEffect;
+use blib_ui_template::actions::ActionType;
 
 let effect = ActionType::show_by_id("element").into_action_effect();
 ```
@@ -372,7 +372,7 @@ The package is `no_std` compatible:
 #![no_std]
 extern crate alloc;
 
-use hyperchad_template::{container, ContainerVecMethods};
+use blib_ui_template::{container, ContainerVecMethods};
 use alloc::string::String;
 ```
 
@@ -387,12 +387,12 @@ The package supports the following feature flags:
 
 ## Dependencies
 
-- **hyperchad_template_macros**: `container!` macro implementation
-- **hyperchad_transformer**: Core container and element types
-- **hyperchad_actions**: Interactive action system
-- **hyperchad_color**: Color handling and conversion
-- **hyperchad_template_actions_dsl**: Actions DSL for `fx` syntax
-- **hyperchad_transformer_models**: Model types re-exported from transformer
+- **blib_ui_template_macros**: `container!` macro implementation
+- **blib_ui_transformer**: Core container and element types
+- **blib_ui_actions**: Interactive action system
+- **blib_ui_color**: Color handling and conversion
+- **blib_ui_template_actions_dsl**: Actions DSL for `fx` syntax
+- **blib_ui_transformer_models**: Model types re-exported from transformer
 - **itoa**: Fast integer to string conversion
 - **ryu**: Fast float to string conversion
 

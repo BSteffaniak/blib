@@ -1,7 +1,7 @@
 //! RFC 6455 conformance: handshake and framing.
 #![allow(clippy::unwrap_used)]
 
-use switchy_http_wire::{
+use blib_http_wire::{
     Headers, Limits, Parsed, Url, parse_request, parse_response,
     ws::{
         CloseFrame, Decoder, HandshakeError, Message, Role, Upgrade, WsError, accept_key,

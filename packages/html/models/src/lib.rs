@@ -1,6 +1,6 @@
 //! Engine-neutral data for HTML pages laid out on a terminal cell grid.
 //!
-//! These types cross every seam of `bmux_html`: backends produce them and
+//! These types cross every seam of `blib_html`: backends produce them and
 //! consumers (such as `bmux_html_view`) read them. No engine, terminal, or
 //! renderer type appears here.
 //!
@@ -1581,7 +1581,7 @@ pub struct LayoutSnapshot {
     /// Like the painted items, the links, focus targets and anchors are those of what the
     /// scroll containers' scrollports show (with a margin): content a scroll container has
     /// scrolled away adds none (the document's root content always does). Whole-document
-    /// needs go through the engine's queries (`bmux_html::Document::focus_step`, `anchor`,
+    /// needs go through the engine's queries (`blib_html::Document::focus_step`, `anchor`,
     /// `focus_target`, `links_in`, `snapshot` with a [`SnapshotRequest`]).
     pub links: Vec<LinkRegion>,
     /// Focus targets in tab order (see [`Self::links`] for which).
@@ -1678,7 +1678,7 @@ pub enum SnapshotText {
     Nothing,
 }
 
-/// What a whole-document snapshot covers (`bmux_html`'s `LayoutEngine::snapshot` and
+/// What a whole-document snapshot covers (`blib_html`'s `LayoutEngine::snapshot` and
 /// `Document::snapshot`), where the layout snapshot holds only what the root window and
 /// the clips show.
 ///

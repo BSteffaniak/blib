@@ -12,7 +12,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
-use bmux_html_models::{
+use blib_html_models::{
     DispatchFlags, DomEvent, EventDetail, EventTargetId, Modifiers, NodeId, PointerButton,
 };
 
@@ -1222,7 +1222,7 @@ pub fn install<'js, R: JsRuntime<'js>>(
         };
         let flag = |key: &str| -> JsResult<bool> { Ok(rt.to_bool(&rt.get(ev, key)?)) };
         let kind = rt.to_string(&rt.get(ev, "type")?)?;
-        let init = bmux_html_models::DispatchInit {
+        let init = blib_html_models::DispatchInit {
             event_type: kind.clone(),
             bubbles: flag("bubbles")?,
             cancelable: flag("cancelable")?,
@@ -1372,7 +1372,7 @@ pub fn install<'js, R: JsRuntime<'js>>(
             EventTargetId::Node(node),
             &kind,
             id,
-            bmux_html_models::ListenOptions { capture, once, passive },
+            blib_html_models::ListenOptions { capture, once, passive },
         );
         s.bindings.listeners.borrow_mut().insert(
             id,

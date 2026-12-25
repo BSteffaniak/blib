@@ -5,12 +5,12 @@ Standard](https://url.spec.whatwg.org/) for browser use: the URL parser, seriali
 origins, hosts (with UTS #46 IDNA), percent-encoding, `application/x-www-form-urlencoded` and
 `URLSearchParams`.
 
-For server-side RFC 3986 URLs, `switchy_http_wire::Url` remains the right type.
+For server-side RFC 3986 URLs, `blib_http_wire::Url` remains the right type.
 
 ## Usage
 
 ```rust
-use switchy_url::{Url, UrlSearchParams};
+use blib_url::{Url, UrlSearchParams};
 
 let base = Url::parse("https://example.org/a/b").unwrap();
 let mut url = base.join("../c?x=1#top").unwrap();
@@ -43,7 +43,7 @@ assert_eq!(url.search(), "?x=1&q=a+b");
   (decimal, octal, hex, fewer than four parts), IPv6 with embedded IPv4 and compression,
   opaque hosts, forbidden host and domain code points.
 - **IDNA** (`idna::to_ascii`, `idna::to_unicode`): mapping, NFC normalization (through
-  `switchy_unicode_normalization`), Punycode, validity criteria, Bidi rule (RFC 5893) and
+  `blib_unicode_normalization`), Punycode, validity criteria, Bidi rule (RFC 5893) and
   ContextJ (RFC 5892), all owned.
 - **Percent-encoding** (`percent`): the C0 control, fragment, query, special-query, path,
   userinfo, component and `application/x-www-form-urlencoded` sets.
@@ -72,7 +72,7 @@ The vendored web-platform-tests and Unicode data under `tests/` all pass:
 | WPT `IdnaTestV2-removed.json` | 20 / 20 |
 | Unicode `IdnaTestV2.txt` (`ToASCII` and `ToUnicode`, 6396 lines) | 12792 / 12792 |
 
-Run them with `cargo test -p switchy_url -- --nocapture` to see the counts.
+Run them with `cargo test -p blib_url -- --nocapture` to see the counts.
 
 ## Unicode tables
 
@@ -88,16 +88,16 @@ then run
 
 ```sh
 SWITCHY_URL_UNICODE_DIR=/path/to/dir \
-    cargo test -p switchy_url --test generate_tables -- --ignored
+    cargo test -p blib_url --test generate_tables -- --ignored
 ```
 
 and update `idna::UNICODE_VERSION` and `tests/data/IdnaTestV2.txt` to the same version.
-NFC and combining classes come from `switchy_unicode_normalization`, which must be at the
+NFC and combining classes come from `blib_unicode_normalization`, which must be at the
 same Unicode version.
 
 ## Installation
 
 ```toml
 [dependencies]
-switchy_url = "0.6.0"
+blib_url = "0.6.0"
 ```

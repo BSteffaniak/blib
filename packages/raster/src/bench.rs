@@ -3,7 +3,7 @@
 
 use std::hint::black_box;
 
-use bmux_cpu_dispatch::testing::report_header;
+use blib_cpu_dispatch::testing::report_header;
 
 use crate::png::Compression;
 use crate::{Raster, decode, png};
@@ -33,7 +33,7 @@ fn report_throughput(label: &str, bytes: usize, mut work: impl FnMut()) {
             work();
         }
     } else {
-        bmux_cpu_dispatch::testing::report_throughput(label, bytes, work);
+        blib_cpu_dispatch::testing::report_throughput(label, bytes, work);
     }
 }
 
@@ -114,10 +114,10 @@ fn bench_kernels() {
 
     let bytes: Vec<u8> = source.rgba.iter().copied().cycle().take(16 << 20).collect();
     report_throughput("CRC-32, 16 MiB", bytes.len(), || {
-        black_box(switchy_deflate::crc32(black_box(&bytes)));
+        black_box(blib_deflate::crc32(black_box(&bytes)));
     });
     report_throughput("Adler-32, 16 MiB", bytes.len(), || {
-        black_box(switchy_deflate::adler32(black_box(&bytes)));
+        black_box(blib_deflate::adler32(black_box(&bytes)));
     });
 }
 

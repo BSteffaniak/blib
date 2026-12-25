@@ -11,7 +11,7 @@
 use std::{collections::BTreeMap, sync::Arc};
 
 use async_trait::async_trait;
-use switchy_database::Executable;
+use blib_database::Executable;
 
 /// Trait for providing mutations to be executed between specific migrations
 ///
@@ -24,8 +24,8 @@ use switchy_database::Executable;
 /// # #[cfg(feature = "raw-sql")]
 /// # {
 /// use std::{collections::BTreeMap, sync::Arc};
-/// use switchy_schema_test_utils::mutations::MutationProvider;
-/// use switchy_database::Executable;
+/// use blib_schema_test_utils::mutations::MutationProvider;
+/// use blib_database::Executable;
 ///
 /// # async fn example() {
 /// let mut mutations = BTreeMap::new();
@@ -69,8 +69,8 @@ pub trait MutationProvider: Send + Sync {
 /// # #[cfg(feature = "raw-sql")]
 /// # {
 /// use std::{collections::BTreeMap, sync::Arc};
-/// use switchy_schema_test_utils::mutations::MutationProvider;
-/// use switchy_database::Executable;
+/// use blib_schema_test_utils::mutations::MutationProvider;
+/// use blib_database::Executable;
 ///
 /// # async fn example() {
 /// let mut mutations = BTreeMap::new();
@@ -106,8 +106,8 @@ impl MutationProvider for BTreeMap<String, Arc<dyn Executable>> {
 /// # #[cfg(feature = "raw-sql")]
 /// # {
 /// use std::sync::Arc;
-/// use switchy_schema_test_utils::mutations::MutationProvider;
-/// use switchy_database::Executable;
+/// use blib_schema_test_utils::mutations::MutationProvider;
+/// use blib_database::Executable;
 ///
 /// # async fn example() {
 /// let mutations = vec![
@@ -139,8 +139,8 @@ impl MutationProvider for Vec<(String, Arc<dyn Executable>)> {
 /// ```rust
 /// # #[cfg(feature = "raw-sql")]
 /// # {
-/// use switchy_schema_test_utils::mutations::{MutationBuilder, MutationProvider};
-/// use switchy_database::Executable;
+/// use blib_schema_test_utils::mutations::{MutationBuilder, MutationProvider};
+/// use blib_database::Executable;
 ///
 /// # async fn example() {
 /// let mutations = MutationBuilder::new()
@@ -200,11 +200,11 @@ mod tests {
     use super::*;
     use std::{collections::BTreeMap, sync::Arc};
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_mutation_builder() {
         let mutations = MutationBuilder::new()
-            .add_mutation("001_test", switchy_database::schema::create_table("test_1"))
-            .add_mutation("002_test", switchy_database::schema::create_table("test_2"))
+            .add_mutation("001_test", blib_database::schema::create_table("test_1"))
+            .add_mutation("002_test", blib_database::schema::create_table("test_2"))
             .build();
 
         assert_eq!(mutations.len(), 2);
@@ -212,22 +212,22 @@ mod tests {
         assert_eq!(mutations[1].0, "002_test");
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_mutation_builder_default() {
         let mutations = MutationBuilder::default().build();
         assert_eq!(mutations.len(), 0);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_btreemap_mutation_provider() {
         let mut mutations = BTreeMap::new();
         mutations.insert(
             "001_test".to_string(),
-            Arc::new(switchy_database::schema::create_table("test_1")) as Arc<dyn Executable>,
+            Arc::new(blib_database::schema::create_table("test_1")) as Arc<dyn Executable>,
         );
         mutations.insert(
             "002_test".to_string(),
-            Arc::new(switchy_database::schema::create_table("test_2")) as Arc<dyn Executable>,
+            Arc::new(blib_database::schema::create_table("test_2")) as Arc<dyn Executable>,
         );
 
         // Test existing mutation
@@ -239,16 +239,16 @@ mod tests {
         assert!(no_mutation.is_none());
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_vec_mutation_provider() {
         let mutations = vec![
             (
                 "001_test".to_string(),
-                Arc::new(switchy_database::schema::create_table("test_1")) as Arc<dyn Executable>,
+                Arc::new(blib_database::schema::create_table("test_1")) as Arc<dyn Executable>,
             ),
             (
                 "002_test".to_string(),
-                Arc::new(switchy_database::schema::create_table("test_2")) as Arc<dyn Executable>,
+                Arc::new(blib_database::schema::create_table("test_2")) as Arc<dyn Executable>,
             ),
         ];
 
@@ -265,11 +265,11 @@ mod tests {
         assert!(second_mutation.is_some());
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_mutation_builder_as_provider() {
         let mutations = MutationBuilder::new()
-            .add_mutation("001_test", switchy_database::schema::create_table("test_1"))
-            .add_mutation("002_test", switchy_database::schema::create_table("test_2"))
+            .add_mutation("001_test", blib_database::schema::create_table("test_1"))
+            .add_mutation("002_test", blib_database::schema::create_table("test_2"))
             .build();
 
         // Test that builder result works as MutationProvider
@@ -280,21 +280,21 @@ mod tests {
         assert!(no_mutation.is_none());
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_mutation_provider_ordering() {
         // Test that BTreeMap maintains deterministic ordering
         let mut mutations = BTreeMap::new();
         mutations.insert(
             "003_third".to_string(),
-            Arc::new(switchy_database::schema::create_table("test_3")) as Arc<dyn Executable>,
+            Arc::new(blib_database::schema::create_table("test_3")) as Arc<dyn Executable>,
         );
         mutations.insert(
             "001_first".to_string(),
-            Arc::new(switchy_database::schema::create_table("test_1")) as Arc<dyn Executable>,
+            Arc::new(blib_database::schema::create_table("test_1")) as Arc<dyn Executable>,
         );
         mutations.insert(
             "002_second".to_string(),
-            Arc::new(switchy_database::schema::create_table("test_2")) as Arc<dyn Executable>,
+            Arc::new(blib_database::schema::create_table("test_2")) as Arc<dyn Executable>,
         );
 
         // BTreeMap should maintain sorted order
@@ -302,12 +302,12 @@ mod tests {
         assert_eq!(keys, vec!["001_first", "002_second", "003_third"]);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_mutation_provider_multiple_calls() {
         let mut mutations = BTreeMap::new();
         mutations.insert(
             "001_test".to_string(),
-            Arc::new(switchy_database::schema::create_table("test_1")) as Arc<dyn Executable>,
+            Arc::new(blib_database::schema::create_table("test_1")) as Arc<dyn Executable>,
         );
 
         // Test that we can call get_mutation multiple times (Arc cloning)

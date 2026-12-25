@@ -1,14 +1,14 @@
 //! An owned SVG renderer for BMUX: SVG 1.1 and the static subset of SVG 2.
 //!
-//! The pipeline is: XML ([`xml`], an owned bounded parser) or a `bmux_dom` subtree (the
+//! The pipeline is: XML ([`xml`], an owned bounded parser) or a `blib_dom` subtree (the
 //! `dom` feature) → one internal document model with the CSS cascade applied through
-//! `bmux_css` → a resolved render [`Tree`] (groups, paths, images; text converted to
-//! glyph outlines with `bmux_fonts`) → [`render`] onto a premultiplied
-//! [`bmux_raster::path::Pixmap`].
+//! `blib_css` → a resolved render [`Tree`] (groups, paths, images; text converted to
+//! glyph outlines with `blib_fonts`) → [`render`] onto a premultiplied
+//! [`blib_raster::path::Pixmap`].
 //!
 //! ```
-//! use bmux_svg::{Options, Tree, render};
-//! use bmux_raster::path::{Pixmap, Transform};
+//! use blib_svg::{Options, Tree, render};
+//! use blib_raster::path::{Pixmap, Transform};
 //!
 //! let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4">
 //!   <rect width="4" height="4" fill="red"/></svg>"#;
@@ -43,7 +43,7 @@ pub mod xml;
 use std::fmt;
 use std::sync::Arc;
 
-pub use bmux_raster::path::{Pixmap, Transform};
+pub use blib_raster::path::{Pixmap, Transform};
 pub use fonts::{FontData, FontDb, FontResolver};
 pub use render::render;
 pub use tree::{Group, Node, Rect, Size};
@@ -229,8 +229,8 @@ impl Tree {
         nesting: u32,
     ) -> Result<Self, Error> {
         if data.starts_with(&[0x1f, 0x8b]) {
-            let inflated = switchy_deflate::decompress(
-                switchy_deflate::Format::Gzip,
+            let inflated = blib_deflate::decompress(
+                blib_deflate::Format::Gzip,
                 data,
                 options.limits.max_image_bytes,
             )
@@ -241,7 +241,7 @@ impl Tree {
         Self::from_str_nested(&text, options, nesting)
     }
 
-    /// Build a tree from an inline `<svg>` element of a `bmux_dom` document (SVG
+    /// Build a tree from an inline `<svg>` element of a `blib_dom` document (SVG
     /// namespace elements only; `<style>` children apply, page style sheets do not unless
     /// passed as [`Options::style_sheet`]).
     ///
@@ -251,8 +251,8 @@ impl Tree {
     /// limit errors.
     #[cfg(feature = "dom")]
     pub fn from_dom(
-        dom: &bmux_dom::Dom,
-        svg: bmux_dom::node::NodeId,
+        dom: &blib_dom::Dom,
+        svg: blib_dom::node::NodeId,
         options: &Options,
     ) -> Result<Self, Error> {
         let mut doc = dom::from_dom(dom, svg, &options.limits)?;

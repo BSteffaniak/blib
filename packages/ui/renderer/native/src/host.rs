@@ -11,11 +11,11 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use emath::{Pos2, Rect, Vec2, vec2};
-use hyperchad_renderer::View;
-use hyperchad_renderer_native_protocol::{
+use blib_ui_renderer::View;
+use blib_ui_native_protocol::{
     Frame, Input, NodeId, Patch, PointerButton as WireButton, PointerPhase,
 };
-use hyperchad_transformer::{
+use blib_ui_transformer::{
     Container, Element, OverrideEnv, ResponsiveTrigger,
     element_defaults::ElementDefaults,
     layout::Calc,
@@ -52,7 +52,7 @@ pub enum HostEffect {
     /// Open a web link in the platform's browser.
     OpenExternal(String),
     /// A custom action the app's host handles, with its value.
-    Custom(String, Option<hyperchad_actions::logic::Value>),
+    Custom(String, Option<blib_ui_actions::logic::Value>),
 }
 
 /// The runtime behind one window, driven by a platform toolkit.
@@ -68,7 +68,7 @@ pub struct NativeHost<C> {
     pending_completion: Option<DocumentCommand>,
     triggers: BTreeMap<String, ResponsiveTrigger>,
     element_defaults: ElementDefaults,
-    background: Option<hyperchad_color::Color>,
+    background: Option<blib_ui_color::Color>,
     title: Option<String>,
     size: Option<Vec2>,
     scroll: BTreeMap<ElementKey, Vec2>,
@@ -180,7 +180,7 @@ impl<C: Calc> NativeHost<C> {
     }
 
     /// Stamps the app's navigations on `clock`, so the newest page wins.
-    pub fn set_navigation_clock(&mut self, clock: hyperchad_renderer::NavigationClock) {
+    pub fn set_navigation_clock(&mut self, clock: blib_ui_renderer::NavigationClock) {
         self.routing.navigation_clock = clock;
     }
 
@@ -202,7 +202,7 @@ impl<C: Calc> NativeHost<C> {
     }
 
     /// Sets the window background.
-    pub const fn set_background(&mut self, background: Option<hyperchad_color::Color>) {
+    pub const fn set_background(&mut self, background: Option<blib_ui_color::Color>) {
         self.background = background;
     }
 
@@ -384,7 +384,7 @@ impl<C: Calc> NativeHost<C> {
         position: Pos2,
         button: WireButton,
         touch: bool,
-        modifiers: hyperchad_renderer_native_protocol::Modifiers,
+        modifiers: blib_ui_native_protocol::Modifiers,
     ) {
         let event = match phase {
             PointerPhase::Move => InputEvent::PointerMoved(position),
@@ -535,7 +535,7 @@ impl<C: Calc> NativeHost<C> {
             self.document.get(key).is_some_and(|node| {
                 node.actions
                     .iter()
-                    .any(|action| action.trigger == hyperchad_actions::ActionTrigger::Click)
+                    .any(|action| action.trigger == blib_ui_actions::ActionTrigger::Click)
             })
         };
         let mut current = key;
@@ -552,7 +552,7 @@ impl<C: Calc> NativeHost<C> {
         &mut self,
         source: ElementStamp,
         url: &str,
-        target: Option<&hyperchad_transformer::models::LinkTarget>,
+        target: Option<&blib_ui_transformer::models::LinkTarget>,
     ) {
         match self.routing.follow(url, target) {
             Ok(Link::Local(url)) => {
@@ -716,13 +716,13 @@ impl<C: Calc> NativeHost<C> {
         };
         let entry = match &node.element {
             Element::Input { input, name, .. } => match input {
-                hyperchad_transformer::Input::Text { value, .. }
-                | hyperchad_transformer::Input::Password { value, .. }
-                | hyperchad_transformer::Input::Hidden { value } => text(
+                blib_ui_transformer::Input::Text { value, .. }
+                | blib_ui_transformer::Input::Password { value, .. }
+                | blib_ui_transformer::Input::Hidden { value } => text(
                     name,
                     self.values.get(&key).cloned().or_else(|| value.clone()),
                 ),
-                hyperchad_transformer::Input::Checkbox { checked } => self
+                blib_ui_transformer::Input::Checkbox { checked } => self
                     .checked
                     .get(&key)
                     .copied()
@@ -730,7 +730,7 @@ impl<C: Calc> NativeHost<C> {
                     .unwrap_or(false)
                     .then(|| text(name, Some("on".to_owned())))
                     .flatten(),
-                hyperchad_transformer::Input::File => None,
+                blib_ui_transformer::Input::File => None,
             },
             Element::Textarea { value, name, .. } => text(
                 name,
@@ -852,8 +852,8 @@ impl<C: Calc> NativeHost<C> {
         // The page itself scrolls when it is taller than the window, as a
         // browser's viewport does, unless the app chose its overflow.
         for root in &mut roots {
-            if root.overflow_y == hyperchad_transformer::models::LayoutOverflow::Expand {
-                root.overflow_y = hyperchad_transformer::models::LayoutOverflow::Auto;
+            if root.overflow_y == blib_ui_transformer::models::LayoutOverflow::Expand {
+                root.overflow_y = blib_ui_transformer::models::LayoutOverflow::Auto;
             }
         }
         let paths = key_paths(&self.document);
@@ -935,7 +935,7 @@ impl<C: Calc> NativeHost<C> {
                 self.layout_dirty = true;
             }
             Ok(NativeOutcome::Redirected(mut metadata)) => match metadata.navigation.take() {
-                Some(hyperchad_renderer::ResponseNavigation::Internal(path)) => {
+                Some(blib_ui_renderer::ResponseNavigation::Internal(path)) => {
                     if let Some(source) = self
                         .document
                         .root_keys()
@@ -945,7 +945,7 @@ impl<C: Calc> NativeHost<C> {
                         self.follow(source, &path, None);
                     }
                 }
-                Some(hyperchad_renderer::ResponseNavigation::External(url)) => {
+                Some(blib_ui_renderer::ResponseNavigation::External(url)) => {
                     self.effects.push(HostEffect::OpenExternal(url));
                 }
                 None => {}
@@ -1040,8 +1040,8 @@ impl<C: Calc> NativeHost<C> {
         let scrolls = |overflow| {
             matches!(
                 overflow,
-                hyperchad_transformer::models::LayoutOverflow::Auto
-                    | hyperchad_transformer::models::LayoutOverflow::Scroll
+                blib_ui_transformer::models::LayoutOverflow::Auto
+                    | blib_ui_transformer::models::LayoutOverflow::Scroll
             )
         };
         self.scroll
@@ -1293,7 +1293,7 @@ impl<C: Calc> NativeHost<C> {
     }
 }
 
-const fn native_modifiers(modifiers: hyperchad_renderer_native_protocol::Modifiers) -> Modifiers {
+const fn native_modifiers(modifiers: blib_ui_native_protocol::Modifiers) -> Modifiers {
     Modifiers {
         alt: modifiers.alt,
         ctrl: modifiers.ctrl,
@@ -1364,9 +1364,9 @@ mod tests {
     use std::sync::Mutex;
     use std::task::{Context, Waker};
 
-    use hyperchad_renderer_native_protocol::{Content, Control, scene::Scene};
-    use hyperchad_router::{RouteRequest, Router};
-    use hyperchad_transformer::layout::{
+    use blib_ui_native_protocol::{Content, Control, scene::Scene};
+    use blib_ui_router::{RouteRequest, Router};
+    use blib_ui_transformer::layout::{
         calc::{Calculator, CalculatorDefaults},
         font::{
             FontMetrics, FontMetricsBounds, FontMetricsRow, TextMeasureError, TextMeasureRequest,
@@ -1475,7 +1475,7 @@ mod tests {
                 if let Some(frame) = self.host.frame(self.now) {
                     self.scene.apply(&frame).unwrap();
                     self.frames
-                        .push(hyperchad_renderer_native_protocol::codec::encode_frame(
+                        .push(blib_ui_native_protocol::codec::encode_frame(
                             &frame,
                         ));
                 }
@@ -1625,10 +1625,10 @@ mod tests {
         // An album card: a link around a cover whose controls show on hover.
         // A tap (touch down and up, then the toolkit's activation of the
         // hovered box) follows the link.
-        let show = hyperchad_actions::ActionType::show_last_child()
+        let show = blib_ui_actions::ActionType::show_last_child()
             .to_string()
             .replace('"', "&quot;");
-        let play = hyperchad_actions::ActionType::set_background_self("#ffffff")
+        let play = blib_ui_actions::ActionType::set_background_self("#ffffff")
             .to_string()
             .replace('"', "&quot;");
         let html = format!(
@@ -1655,9 +1655,9 @@ mod tests {
                 phase,
                 x: 60.0,
                 y: 60.0,
-                button: hyperchad_renderer_native_protocol::PointerButton::Primary,
+                button: blib_ui_native_protocol::PointerButton::Primary,
                 touch: true,
-                modifiers: hyperchad_renderer_native_protocol::Modifiers::default(),
+                modifiers: blib_ui_native_protocol::Modifiers::default(),
             });
         }
         harness.host.input(Input::Activated { id: cover });
@@ -1669,10 +1669,10 @@ mod tests {
     fn a_tapped_submit_button_with_click_actions_still_submits_its_form() {
         // A game's rack tile: a form's submit button that flashes when tapped
         // (as a browser runs a click's handlers, then submits).
-        let flash = hyperchad_actions::ActionType::set_background_self("#ffffff")
+        let flash = blib_ui_actions::ActionType::set_background_self("#ffffff")
             .to_string()
             .replace('"', "&quot;");
-        let hover = hyperchad_actions::ActionType::set_background_self("#eeeeee")
+        let hover = blib_ui_actions::ActionType::set_background_self("#eeeeee")
             .to_string()
             .replace('"', "&quot;");
         let picked = Arc::new(Mutex::new(false));
@@ -1693,9 +1693,9 @@ mod tests {
                 phase,
                 x: 20.0,
                 y: 20.0,
-                button: hyperchad_renderer_native_protocol::PointerButton::Primary,
+                button: blib_ui_native_protocol::PointerButton::Primary,
                 touch: true,
-                modifiers: hyperchad_renderer_native_protocol::Modifiers::default(),
+                modifiers: blib_ui_native_protocol::Modifiers::default(),
             });
         }
         harness.host.input(Input::Activated { id: button });
@@ -1741,7 +1741,7 @@ mod tests {
         harness.frames[since..]
             .iter()
             .flat_map(|bytes| {
-                hyperchad_renderer_native_protocol::codec::decode_frame(bytes)
+                blib_ui_native_protocol::codec::decode_frame(bytes)
                     .unwrap()
                     .patches
             })
@@ -1851,8 +1851,8 @@ mod tests {
 
     #[test]
     fn what_the_app_draws_on_a_canvas_reaches_the_toolkit() {
-        use hyperchad_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
-        use hyperchad_renderer_native_protocol::CanvasOp;
+        use blib_ui_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
+        use blib_ui_native_protocol::CanvasOp;
 
         let mut harness = Harness::new(
             Router::new(),
@@ -1960,7 +1960,7 @@ mod tests {
     /// `name`: the harness's frames, each a little-endian `u32` length and its
     /// bytes, and the dump of the scene they build. Every toolkit's scene model
     /// replays the frames to the same dump.
-    fn corpus(name: &str, harness: &Harness) -> Vec<hyperchad_renderer_native_protocol::Frame> {
+    fn corpus(name: &str, harness: &Harness) -> Vec<blib_ui_native_protocol::Frame> {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/protocol/fixtures/corpus");
         let mut frames = Vec::new();
         for frame in &harness.frames {
@@ -1992,7 +1992,7 @@ mod tests {
         let decoded: Vec<_> = harness
             .frames
             .iter()
-            .map(|bytes| hyperchad_renderer_native_protocol::codec::decode_frame(bytes).unwrap())
+            .map(|bytes| blib_ui_native_protocol::codec::decode_frame(bytes).unwrap())
             .collect();
         for frame in &decoded {
             replay.apply(frame).unwrap();
@@ -2007,7 +2007,7 @@ mod tests {
         )
     }
 
-    fn corpus_navigation() -> Vec<hyperchad_renderer_native_protocol::Frame> {
+    fn corpus_navigation() -> Vec<blib_ui_native_protocol::Frame> {
         let home = r##"<div sx-background="#f3f4f6" sx-padding="8" sx-gap="8"><div sx-background="#ffffff" sx-border-radius="8" sx-padding="8"><span sx-color="#111827">Native views</span><span>Laid out in Rust.</span></div><a href="/list">A long list</a></div>"##;
         let rows = (1..=20).fold(String::new(), |mut rows, row| {
             use std::fmt::Write as _;
@@ -2048,7 +2048,7 @@ mod tests {
         corpus("navigation", &harness)
     }
 
-    fn corpus_forms() -> Vec<hyperchad_renderer_native_protocol::Frame> {
+    fn corpus_forms() -> Vec<blib_ui_native_protocol::Frame> {
         let form = r#"<form action="/result" method="get" sx-gap="4"><input type="text" name="word" value="" placeholder="Type a word" /><input type="checkbox" name="double" /><button type="submit">Submit</button></form>"#;
         let router = Router::new().with_route("/result", |request: RouteRequest| async move {
             let word = request.query.get("word").cloned().unwrap_or_default();
@@ -2060,20 +2060,20 @@ mod tests {
             )
         });
         // HTML strings have no `select`: build it and put it before the button.
-        let option = |value: &str, label: &str| hyperchad_transformer::Container {
+        let option = |value: &str, label: &str| blib_ui_transformer::Container {
             element: Element::Option {
                 value: Some(value.into()),
                 disabled: None,
             },
-            children: vec![hyperchad_transformer::Container {
+            children: vec![blib_ui_transformer::Container {
                 element: Element::Raw {
                     value: label.into(),
                 },
-                ..hyperchad_transformer::Container::default()
+                ..blib_ui_transformer::Container::default()
             }],
-            ..hyperchad_transformer::Container::default()
+            ..blib_ui_transformer::Container::default()
         };
-        let select = hyperchad_transformer::Container {
+        let select = blib_ui_transformer::Container {
             element: Element::Select {
                 name: Some("kind".into()),
                 selected: Some("word".into()),
@@ -2082,7 +2082,7 @@ mod tests {
                 autofocus: None,
             },
             children: vec![option("word", "Word"), option("phrase", "Phrase")],
-            ..hyperchad_transformer::Container::default()
+            ..blib_ui_transformer::Container::default()
         };
         let mut view = page(form);
         let primary = view.primary.as_mut().unwrap();
@@ -2120,19 +2120,19 @@ mod tests {
         corpus("forms", &harness)
     }
 
-    fn corpus_updates() -> Vec<hyperchad_renderer_native_protocol::Frame> {
-        fn action(action: &hyperchad_actions::ActionType) -> String {
+    fn corpus_updates() -> Vec<blib_ui_native_protocol::Frame> {
+        fn action(action: &blib_ui_actions::ActionType) -> String {
             action.to_string().replace('"', "&quot;")
         }
         let item = |id: &str, text: &str| {
             format!(r#"<div id="{id}" sx-height="24"><span>{text}</span></div>"#)
         };
-        let toggle = action(&hyperchad_actions::ActionType::Multi(vec![
-            hyperchad_actions::ActionType::toggle_display_by_id("extra"),
-            hyperchad_actions::ActionType::set_background_self("#22c55e"),
+        let toggle = action(&blib_ui_actions::ActionType::Multi(vec![
+            blib_ui_actions::ActionType::toggle_display_by_id("extra"),
+            blib_ui_actions::ActionType::set_background_self("#22c55e"),
         ]));
-        let focus = action(&hyperchad_actions::ActionType::focus_by_id("name"));
-        let scroll = action(&hyperchad_actions::ActionType::scroll_into_view_by_id(
+        let focus = action(&blib_ui_actions::ActionType::focus_by_id("name"));
+        let scroll = action(&blib_ui_actions::ActionType::scroll_into_view_by_id(
             "last",
         ));
         let rows = (1..=10).fold(String::new(), |mut rows, row| {
@@ -2191,17 +2191,17 @@ mod tests {
             for frame in frames {
                 for patch in frame.patches {
                     kinds.insert(match patch {
-                        hyperchad_renderer_native_protocol::Patch::Insert { .. } => "insert",
-                        hyperchad_renderer_native_protocol::Patch::Remove { .. } => "remove",
-                        hyperchad_renderer_native_protocol::Patch::Move { .. } => "move",
-                        hyperchad_renderer_native_protocol::Patch::Update { .. } => "update",
-                        hyperchad_renderer_native_protocol::Patch::SetRect { .. } => "set-rect",
-                        hyperchad_renderer_native_protocol::Patch::SetScroll { .. } => "set-scroll",
-                        hyperchad_renderer_native_protocol::Patch::SetBackground { .. } => {
+                        blib_ui_native_protocol::Patch::Insert { .. } => "insert",
+                        blib_ui_native_protocol::Patch::Remove { .. } => "remove",
+                        blib_ui_native_protocol::Patch::Move { .. } => "move",
+                        blib_ui_native_protocol::Patch::Update { .. } => "update",
+                        blib_ui_native_protocol::Patch::SetRect { .. } => "set-rect",
+                        blib_ui_native_protocol::Patch::SetScroll { .. } => "set-scroll",
+                        blib_ui_native_protocol::Patch::SetBackground { .. } => {
                             "set-background"
                         }
-                        hyperchad_renderer_native_protocol::Patch::SetTitle { .. } => "set-title",
-                        hyperchad_renderer_native_protocol::Patch::Focus { .. } => "focus",
+                        blib_ui_native_protocol::Patch::SetTitle { .. } => "set-title",
+                        blib_ui_native_protocol::Patch::Focus { .. } => "focus",
                     });
                 }
             }
@@ -2266,11 +2266,11 @@ mod tests {
             );
             let root = view.primary.as_mut().unwrap();
             let indicator = root.find_element_by_str_id_mut("online").unwrap();
-            indicator.actions.push(hyperchad_actions::Action {
-                trigger: hyperchad_actions::ActionTrigger::Event(
+            indicator.actions.push(blib_ui_actions::Action {
+                trigger: blib_ui_actions::ActionTrigger::Event(
                     "shared-state-connected".to_owned(),
                 ),
-                effect: hyperchad_actions::ActionType::display_by_id("online").into(),
+                effect: blib_ui_actions::ActionType::display_by_id("online").into(),
             });
             view
         };
@@ -2310,19 +2310,19 @@ mod tests {
         root.find_element_by_str_id_mut("refresh")
             .unwrap()
             .actions
-            .push(hyperchad_actions::Action {
-                trigger: hyperchad_actions::ActionTrigger::Event("shared-state-event".to_owned()),
-                effect: hyperchad_actions::ActionType::Navigate {
+            .push(blib_ui_actions::Action {
+                trigger: blib_ui_actions::ActionTrigger::Event("shared-state-event".to_owned()),
+                effect: blib_ui_actions::ActionType::Navigate {
                     url: "/game".to_owned(),
                 }
                 .into(),
             });
         let indicator = root.find_element_by_str_id_mut("online").unwrap();
-        indicator.actions.push(hyperchad_actions::Action {
-            trigger: hyperchad_actions::ActionTrigger::Event("shared-state-connected".to_owned()),
-            effect: hyperchad_actions::ActionType::Multi(vec![
-                hyperchad_actions::ActionType::no_display_by_id("missing"),
-                hyperchad_actions::ActionType::display_by_id("online"),
+        indicator.actions.push(blib_ui_actions::Action {
+            trigger: blib_ui_actions::ActionTrigger::Event("shared-state-connected".to_owned()),
+            effect: blib_ui_actions::ActionType::Multi(vec![
+                blib_ui_actions::ActionType::no_display_by_id("missing"),
+                blib_ui_actions::ActionType::display_by_id("online"),
             ])
             .into(),
         });
@@ -2395,7 +2395,7 @@ mod tests {
 
     #[test]
     fn hover_ends_when_a_finger_lifts_but_not_when_a_mouse_releases() {
-        let hover = hyperchad_actions::ActionType::set_background_self("#ffffff")
+        let hover = blib_ui_actions::ActionType::set_background_self("#ffffff")
             .to_string()
             .replace('"', "&quot;");
         let html = format!(
@@ -2411,9 +2411,9 @@ mod tests {
                     phase: gesture_phase,
                     x,
                     y: 10.0,
-                    button: hyperchad_renderer_native_protocol::PointerButton::Primary,
+                    button: blib_ui_native_protocol::PointerButton::Primary,
                     touch,
-                    modifiers: hyperchad_renderer_native_protocol::Modifiers::default(),
+                    modifiers: blib_ui_native_protocol::Modifiers::default(),
                 });
             }
             harness.settle();

@@ -17,7 +17,7 @@
 //! Scanning for `UPnP` devices on the network:
 //!
 //! ```rust,no_run
-//! # use switchy_upnp::{scan_devices, devices};
+//! # use blib_upnp::{scan_devices, devices};
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! // Scan the network for UPnP devices
 //! scan_devices().await?;
@@ -34,7 +34,7 @@
 //! Controlling playback on a `UPnP` device:
 //!
 //! ```rust,no_run
-//! # use switchy_upnp::{get_device_and_service, play, pause, set_volume};
+//! # use blib_upnp::{get_device_and_service, play, pause, set_volume};
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! # let device_udn = "uuid:device-id";
 //! # let service_id = "urn:upnp-org:serviceId:AVTransport";
@@ -78,7 +78,7 @@ use std::{
     sync::{Arc, LazyLock},
     time::Duration,
 };
-use switchy_async::sync::Mutex;
+use blib_async::sync::Mutex;
 use thiserror::Error;
 
 mod cache {
@@ -512,7 +512,7 @@ pub fn didl_metadata(
 /// # Examples
 ///
 /// ```rust,no_run
-/// # use switchy_upnp::{DidlItem, get_device_and_service, set_av_transport_uri};
+/// # use blib_upnp::{DidlItem, get_device_and_service, set_av_transport_uri};
 /// # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 /// # let device_udn = "uuid:device-id";
 /// let (device, service) =
@@ -1729,7 +1729,7 @@ mod tests {
     mod upnp_device_scanner_tests {
         use super::*;
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_scanner_returns_early_when_already_scanning() {
             let mut scanner = UpnpDeviceScanner {
                 scanning: true,
@@ -1745,7 +1745,7 @@ mod tests {
             assert!(scanner.scanning);
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_scanner_returns_early_when_devices_already_found() {
             let existing_device = UpnpDevice {
                 name: "Test Device".to_string(),
@@ -1776,7 +1776,7 @@ mod tests {
             assert!(scanner.devices.is_empty());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_scanner_scan_completes_with_empty_device_list() {
             // Tests the scan path when no devices are found (simulator returns empty stream)
             let mut scanner = UpnpDeviceScanner::new();

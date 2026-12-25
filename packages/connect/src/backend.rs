@@ -1,12 +1,12 @@
 //! The contract a way of reaching hosts implements.
 //!
-//! A [`Backend`] is one mechanism: peer-to-peer (any `switchy_p2p` endpoint,
+//! A [`Backend`] is one mechanism: peer-to-peer (any `blib_p2p` endpoint,
 //! through [`crate::p2p::P2pBackend`]), plain TCP, a WebSocket relay, a
 //! simulated network, something not invented yet. It hands the connector a
 //! [`Channel`] per dial or accept, in whichever of two shapes it has:
 //!
 //! * [`Channel::Session`]: the backend multiplexes streams itself and has
-//!   authenticated the peer (QUIC-like backends; iroh through `switchy_p2p`).
+//!   authenticated the peer (QUIC-like backends; iroh through `blib_p2p`).
 //! * [`Channel::Pipe`]: one ordered, reliable byte pipe. The connector runs its
 //!   own handshake over it (identity proof, protocol choice and, unless the
 //!   pipe is encrypted end to end and bound to its peer, see
@@ -20,8 +20,8 @@ use std::io;
 use std::pin::Pin;
 
 use async_trait::async_trait;
-use switchy_async::io::{AsyncRead, AsyncWrite};
-use switchy_p2p::{
+use blib_async::io::{AsyncRead, AsyncWrite};
+use blib_p2p::{
     AddrHint, CloseReason, ConnectError, ConnectionEvent, DatagramError, Details, EndpointEvent,
     Observer, PeerAddr, PeerId, RecvStream, RouteInfo, SendStream, TransportLimits,
 };
@@ -157,14 +157,14 @@ pub trait Session: Send + Sync + 'static {
     ///
     /// # Errors
     ///
-    /// * See [`switchy_p2p::Connection::send_datagram`]
+    /// * See [`blib_p2p::Connection::send_datagram`]
     fn send_datagram(&self, data: Vec<u8>) -> Result<(), DatagramError>;
 
     /// The next datagram.
     ///
     /// # Errors
     ///
-    /// * See [`switchy_p2p::Connection::read_datagram`]
+    /// * See [`blib_p2p::Connection::read_datagram`]
     async fn read_datagram(&self) -> Result<Vec<u8>, DatagramError>;
 
     /// Close it.
@@ -225,7 +225,7 @@ pub struct DialContext {
     /// A backend that records its dials puts it on them (as
     /// [`EndpointEvent::DialStarted::tag`] and the `tag` of how each ended:
     /// [`crate::P2pBackend`] gives it to its endpoint as
-    /// [`switchy_p2p::DialOptions::tag`]), so the connector's events of a
+    /// [`blib_p2p::DialOptions::tag`]), so the connector's events of a
     /// dial join the backend's exactly: the backend's dial events whose
     /// `tag` is `n` are those of the connector's dial with `attempt` `n`
     /// on that backend.

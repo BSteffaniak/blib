@@ -3,7 +3,7 @@ authors     = { workspace = true }
 description = "Switchy Web Server Simple GET example"
 edition     = { workspace = true }
 license     = { workspace = true }
-name        = "switchy_web_server_example_simple_get"
+name        = "blib_web_server_example_simple_get"
 publish     = false
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -15,10 +15,10 @@ tests = false
 group = "switchy"
 
 [dependencies]
-switchy_web_server = { workspace = true, features = ["actix", "cors"] }
+blib_web_server = { workspace = true, features = ["actix", "cors"] }
 
 env_logger = { workspace = true }
-switchy = { workspace = true, features = [
+blib = { workspace = true, features = [
     "async-net",
     "async-rt-multi-thread",
     "async-time",
@@ -29,6 +29,6 @@ switchy = { workspace = true, features = [
 default = []
 
 fail-on-warnings = [
-    "switchy/fail-on-warnings",
-    "switchy_web_server/fail-on-warnings",
+    "blib/fail-on-warnings",
+    "blib_web_server/fail-on-warnings",
 ]

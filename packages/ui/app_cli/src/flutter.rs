@@ -20,7 +20,7 @@ use crate::{
 pub fn generate(project: &Project, toolkit: Toolkit, options: &BuildOptions) -> Result<PathBuf> {
     let flutter = Project::require(
         project.flutter_toolkit.as_ref(),
-        "hyperchad_renderer_native (the Flutter toolkit)",
+        "blib_ui_native (the Flutter toolkit)",
     )?;
     let example = flutter.join("example");
     let dir = project.build_dir(toolkit.name());
@@ -134,7 +134,7 @@ fn android_shell(
 ) -> Result<()> {
     let toolkit_dir = Project::require(
         project.android_toolkit.as_ref(),
-        "hyperchad_renderer_android",
+        "blib_ui_android",
     )?;
     let from = example.join("android");
     for file in [
@@ -298,7 +298,7 @@ fn ios_shell(
     dir: &std::path::Path,
     options: &BuildOptions,
 ) -> Result<()> {
-    let ios_toolkit = Project::require(project.ios_toolkit.as_ref(), "hyperchad_renderer_ios")?;
+    let ios_toolkit = Project::require(project.ios_toolkit.as_ref(), "blib_ui_ios")?;
     files::copy_dir(&example.join("ios"), dir)?;
     let _ = std::fs::remove_file(dir.join("build-rust.sh"));
     // The app's Rust static library, built now, linked by path.

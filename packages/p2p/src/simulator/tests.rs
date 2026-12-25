@@ -3,8 +3,8 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use pretty_assertions::assert_eq;
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
-use switchy_network::{Instant, LinkPolicy};
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use blib_network_sim::{Instant, LinkPolicy};
 
 use super::*;
 use crate::conformance::{self, Harness, PROTOCOL};
@@ -78,7 +78,7 @@ impl Harness for RelayedPair {
     type Endpoint = SimEndpoint;
 
     async fn pair(&self) -> (SimEndpoint, SimEndpoint) {
-        switchy_network::set_default_policy(
+        blib_network_sim::set_default_policy(
             LinkPolicy::reliable()
                 .with_latency(Duration::from_millis(2), Duration::from_millis(10))
                 .with_loss(0.01),
@@ -87,7 +87,7 @@ impl Harness for RelayedPair {
             .lock()
             .unwrap()
             .push(SimRelay::spawn("relay", None).unwrap());
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         let a = SimEndpoint::bind(config("a").with_relay("relay")).unwrap();
         let b = SimEndpoint::bind(config("b").with_relay("relay")).unwrap();
         a.online().await;
@@ -105,7 +105,7 @@ impl Harness for LossyPair {
     type Endpoint = SimEndpoint;
 
     async fn pair(&self) -> (SimEndpoint, SimEndpoint) {
-        switchy_network::set_default_policy(lossy());
+        blib_network_sim::set_default_policy(lossy());
         DirectPair.pair().await
     }
 }
@@ -243,7 +243,7 @@ fn byte(i: usize) -> u8 {
 async fn transfer(from: &SimConnection, to: &SimConnection, size: usize) -> Duration {
     let start = Instant::now();
     let (mut send, _recv) = from.open_bi().await.unwrap();
-    let writer = switchy_async::task::spawn(async move {
+    let writer = blib_async::task::spawn(async move {
         let data: Vec<u8> = (0..size).map(byte).collect();
         send.write_all(&data).await.unwrap();
         send.finish().unwrap();
@@ -264,7 +264,7 @@ async fn transfer(from: &SimConnection, to: &SimConnection, size: usize) -> Dura
 #[test_log::test]
 fn a_lossy_link_still_delivers_everything() {
     simulate(5, || async {
-        switchy_network::set_default_policy(
+        blib_network_sim::set_default_policy(
             LinkPolicy::reliable()
                 .with_latency(Duration::from_millis(5), Duration::from_millis(20))
                 .with_loss(0.1)
@@ -274,7 +274,7 @@ fn a_lossy_link_still_delivers_everything() {
         let (_a, _b, dialed, accepted) = conformance::connected(&DirectPair).await;
         transfer(&dialed, &accepted, 1024 * 1024).await;
         transfer(&accepted, &dialed, 1024 * 1024).await;
-        let stats = switchy_network::stats();
+        let stats = blib_network_sim::stats();
         assert!(stats.dropped_loss > 0, "{stats:?}");
         let lost: u64 = dialed
             .routes()
@@ -296,17 +296,17 @@ fn a_partition_stalls_a_transfer_until_it_heals() {
         let mut buf = [0; 6];
         recv.read_exact(&mut buf).await.unwrap();
 
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         send.write_all(b"during").await.unwrap();
-        let read = switchy_async::task::spawn(async move {
+        let read = blib_async::task::spawn(async move {
             let mut buf = [0; 6];
             recv.read_exact(&mut buf).await.map(|_| buf)
         });
-        switchy_async::time::sleep(Duration::from_secs(3)).await;
+        blib_async::time::sleep(Duration::from_secs(3)).await;
         assert!(!read.is_finished(), "data crossed a partition");
         assert_eq!(dialed.close_reason(), None);
 
-        switchy_network::heal();
+        blib_network_sim::heal();
         let start = Instant::now();
         assert_eq!(&read.await.unwrap().unwrap(), b"during");
         assert!(start.elapsed() <= Duration::from_secs(3), "slow recovery");
@@ -321,7 +321,7 @@ fn a_silent_peer_times_out() {
         let a = SimEndpoint::bind(config("a")).unwrap();
         let b = SimEndpoint::bind(config("b")).unwrap();
         let acceptor = b.clone();
-        let accept = switchy_async::task::spawn(async move {
+        let accept = blib_async::task::spawn(async move {
             acceptor.accept().await.unwrap().accept().await.unwrap()
         });
         let limits = TransportLimits {
@@ -330,7 +330,7 @@ fn a_silent_peer_times_out() {
         };
         let dialed = a.connect(&b.addr(), PROTOCOL, &limits).await.unwrap();
         let accepted = accept.await.unwrap();
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         let start = Instant::now();
         assert_eq!(dialed.closed().await, CloseReason::TimedOut);
         assert_eq!(accepted.closed().await, CloseReason::TimedOut);
@@ -354,7 +354,7 @@ async fn relayed_endpoints(rate_limit: Option<u64>) -> (SimRelay, SimEndpoint, S
 
 async fn connect(a: &SimEndpoint, b: &SimEndpoint) -> (SimConnection, SimConnection) {
     let acceptor = b.clone();
-    let accept = switchy_async::task::spawn(async move {
+    let accept = blib_async::task::spawn(async move {
         acceptor.accept().await.unwrap().accept().await.unwrap()
     });
     let dialed = a
@@ -368,7 +368,7 @@ async fn connect(a: &SimEndpoint, b: &SimEndpoint) -> (SimConnection, SimConnect
 fn a_partitioned_direct_route_falls_back_to_the_relay() {
     simulate(8, || async {
         let (relay, a, b) = relayed_endpoints(None).await;
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         let (dialed, accepted) = connect(&a, &b).await;
         let relayed = RouteKind::Relayed { relay: relay.url() };
         assert_eq!(selected(&dialed), relayed);
@@ -382,12 +382,12 @@ fn a_partitioned_direct_route_falls_back_to_the_relay() {
 fn a_relayed_connection_upgrades_to_direct_after_the_partition_heals() {
     simulate(9, || async {
         let (relay, a, b) = relayed_endpoints(None).await;
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         let (dialed, accepted) = connect(&a, &b).await;
         assert!(selected(&dialed).is_relayed());
 
-        switchy_network::heal();
-        switchy_async::time::sleep(PROBE_INTERVAL * 3).await;
+        blib_network_sim::heal();
+        blib_async::time::sleep(PROBE_INTERVAL * 3).await;
         assert_eq!(selected(&dialed), RouteKind::Direct);
         assert_eq!(selected(&accepted), RouteKind::Direct);
         let forwarded = relay.stats().forwarded_bytes;
@@ -407,15 +407,15 @@ fn a_direct_connection_moves_to_the_relay_when_partitioned_mid_transfer() {
     simulate(10, || async {
         let (_relay, a, b) = relayed_endpoints(None).await;
         let (dialed, accepted) = connect(&a, &b).await;
-        switchy_async::time::sleep(PROBE_INTERVAL * 3).await;
+        blib_async::time::sleep(PROBE_INTERVAL * 3).await;
         assert_eq!(selected(&dialed), RouteKind::Direct);
 
         let from = dialed.clone();
         let to = accepted.clone();
         let transfer =
-            switchy_async::task::spawn(async move { transfer(&from, &to, 2 * 1024 * 1024).await });
-        switchy_async::time::sleep(Duration::from_millis(5)).await;
-        switchy_network::partition(["a"], ["b"]);
+            blib_async::task::spawn(async move { transfer(&from, &to, 2 * 1024 * 1024).await });
+        blib_async::time::sleep(Duration::from_millis(5)).await;
+        blib_network_sim::partition(["a"], ["b"]);
         transfer.await.unwrap();
         assert!(selected(&dialed).is_relayed());
         assert!(selected(&accepted).is_relayed());
@@ -432,13 +432,13 @@ const SIZE: usize = 500_000;
 fn a_throttled_relay_caps_throughput() {
     let unthrottled = simulate(12, || async {
         let (_relay, a, b) = relayed_endpoints(None).await;
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         let (dialed, accepted) = connect(&a, &b).await;
         transfer(&dialed, &accepted, SIZE).await
     });
     let throttled = simulate(12, || async {
         let (relay, a, b) = relayed_endpoints(Some(RATE)).await;
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         let (dialed, accepted) = connect(&a, &b).await;
         let elapsed = transfer(&dialed, &accepted, SIZE).await;
         log::info!("throttled relay: {:?}", relay.stats());
@@ -467,7 +467,7 @@ fn a_throttled_relay_queues_each_senders_excess_on_its_own() {
     for seed in 0..8 {
         simulate(seed, || async move {
             let (relay, a, b) = relayed_endpoints(Some(RATE)).await;
-            switchy_network::partition(["a"], ["b"]);
+            blib_network_sim::partition(["a"], ["b"]);
             let (dialed, accepted) = connect(&a, &b).await;
             let rtt = |connection: &SimConnection| {
                 connection
@@ -481,10 +481,10 @@ fn a_throttled_relay_queues_each_senders_excess_on_its_own() {
             let unloaded = rtt(&dialed);
 
             let (from, to) = (dialed.clone(), accepted.clone());
-            let bulk = switchy_async::task::spawn(async move {
+            let bulk = blib_async::task::spawn(async move {
                 transfer(&from, &to, 4 * SIZE).await;
             });
-            switchy_async::time::sleep(Duration::from_secs(3)).await;
+            blib_async::time::sleep(Duration::from_secs(3)).await;
             let loaded = rtt(&dialed);
             assert!(
                 loaded >= unloaded * 4 && loaded >= Duration::from_millis(100),
@@ -508,18 +508,18 @@ fn a_throttled_relay_queues_each_senders_excess_on_its_own() {
 fn a_node_crash_closes_its_connections() {
     simulate(13, || async {
         let (a, b, dialed, accepted) = conformance::connected(&DirectPair).await;
-        switchy_network::node_down("b");
+        blib_network_sim::node_down("b");
         assert_eq!(dialed.closed().await, CloseReason::Reset);
         assert!(matches!(
             accepted.closed().await,
             CloseReason::TransportError { .. }
         ));
-        switchy_async::time::sleep(Duration::from_millis(10)).await;
+        blib_async::time::sleep(Duration::from_millis(10)).await;
         assert!(b.is_closed());
         assert!(!a.is_closed());
 
         // Restarted, the node binds a new endpoint and is reachable again.
-        switchy_network::node_up("b");
+        blib_network_sim::node_up("b");
         let b = SimEndpoint::bind(config("b")).unwrap();
         let (dialed, accepted) = connect(&a, &b).await;
         transfer(&dialed, &accepted, 1024).await;
@@ -532,7 +532,7 @@ fn refusing_an_incoming_connection_fails_the_dial() {
         let a = SimEndpoint::bind(config("a")).unwrap();
         let b = SimEndpoint::bind(config("b")).unwrap();
         let acceptor = b.clone();
-        let refuse = switchy_async::task::spawn(async move {
+        let refuse = blib_async::task::spawn(async move {
             let incoming = acceptor.accept().await.unwrap();
             assert!(matches!(incoming.remote(), IncomingAddr::Other { .. }));
             incoming.refuse();
@@ -566,9 +566,9 @@ fn a_stream_limit_holds_extra_opens_until_streams_finish() {
         let (_second, _r2) = dialed.open_bi().await.unwrap();
         let third = {
             let dialed = dialed.clone();
-            switchy_async::task::spawn(async move { dialed.open_bi().await.map(|_| ()) })
+            blib_async::task::spawn(async move { dialed.open_bi().await.map(|_| ()) })
         };
-        switchy_async::time::sleep(Duration::from_millis(100)).await;
+        blib_async::time::sleep(Duration::from_millis(100)).await;
         assert!(!third.is_finished(), "opened past the peer's stream limit");
 
         first.write_all(b"x").await.unwrap();
@@ -585,11 +585,11 @@ fn a_stream_limit_holds_extra_opens_until_streams_finish() {
 /// What a scenario observed, for comparing runs.
 fn scenario_trace(seed: u64) -> Vec<String> {
     simulate(seed, || async {
-        switchy_network::set_default_policy(lossy());
+        blib_network_sim::set_default_policy(lossy());
         let (relay, a, b) = relayed_endpoints(Some(400_000)).await;
         let mut trace = vec![];
         let start = Instant::now();
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         let (dialed, accepted) = connect(&a, &b).await;
         trace.push(format!(
             "{:?} connected over {:?}",
@@ -598,15 +598,15 @@ fn scenario_trace(seed: u64) -> Vec<String> {
         ));
         let elapsed = transfer(&dialed, &accepted, 200_000).await;
         trace.push(format!("relayed transfer took {elapsed:?}"));
-        switchy_network::heal();
-        switchy_async::time::sleep(PROBE_INTERVAL * 3).await;
+        blib_network_sim::heal();
+        blib_async::time::sleep(PROBE_INTERVAL * 3).await;
         trace.push(format!("after heal: {:?}", selected(&dialed)));
         let elapsed = transfer(&accepted, &dialed, 200_000).await;
         trace.push(format!("direct transfer took {elapsed:?}"));
         trace.push(format!("{:?}", dialed.routes()));
         trace.push(format!("{:?}", accepted.routes()));
         trace.push(format!("{:?}", relay.stats()));
-        trace.push(format!("{:?}", switchy_network::stats()));
+        trace.push(format!("{:?}", blib_network_sim::stats()));
         trace
     })
 }
@@ -648,8 +648,8 @@ fn an_endpoint_records_its_relay_coming_and_going() {
         assert_eq!(details["node"], Detail::from("a"));
         assert_eq!(details["home_relay"], Detail::from(url.as_str()));
 
-        switchy_network::node_down("relay");
-        switchy_async::time::sleep(REGISTER_EXPIRY + Duration::from_secs(1)).await;
+        blib_network_sim::node_down("relay");
+        blib_async::time::sleep(REGISTER_EXPIRY + Duration::from_secs(1)).await;
         let history = events(&a.observer());
         assert!(
             history.ends_with(&[
@@ -686,7 +686,7 @@ fn a_refusing_relay_is_observable() {
         let open = SimRelay::spawn("open", None).unwrap();
         let a = SimEndpoint::bind(config("a").with_relay("picky").with_relay("open")).unwrap();
         a.online().await;
-        switchy_async::time::sleep(REGISTER_REFRESH * 2).await;
+        blib_async::time::sleep(REGISTER_REFRESH * 2).await;
 
         let history = events(&a.observer());
         let refusals: Vec<_> = history
@@ -725,7 +725,7 @@ fn a_refusing_relay_is_observable() {
 
         // Admitted again, the relay becomes home once more.
         picky.set_access(RelayAccess::Open);
-        switchy_async::time::sleep(REGISTER_REFRESH * 2).await;
+        blib_async::time::sleep(REGISTER_REFRESH * 2).await;
         let history = events(&a.observer());
         assert!(
             history.contains(&EndpointEvent::HomeRelayChanged {
@@ -743,16 +743,16 @@ fn a_refusing_relay_is_observable() {
 fn a_hole_punch_is_recorded_as_a_switch_from_relayed_to_direct() {
     simulate(32, || async {
         let (relay, a, b) = relayed_endpoints(None).await;
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         let (dialed, accepted) = connect(&a, &b).await;
         let connected = Instant::now();
-        switchy_async::time::sleep(Duration::from_secs(1)).await;
+        blib_async::time::sleep(Duration::from_secs(1)).await;
         let relayed = RouteKind::Relayed { relay: relay.url() };
         assert_eq!(opened(&dialed), vec![relayed.clone()]);
 
-        switchy_network::heal();
+        blib_network_sim::heal();
         let healed = connected.elapsed();
-        switchy_async::time::sleep(PROBE_INTERVAL * 3).await;
+        blib_async::time::sleep(PROBE_INTERVAL * 3).await;
         for (side, connection) in [("dialer", &dialed), ("acceptor", &accepted)] {
             let selections = selections(connection);
             let [first, punched] = selections.as_slice() else {
@@ -776,10 +776,10 @@ fn a_hole_punch_is_recorded_as_a_switch_from_relayed_to_direct() {
 fn a_relay_only_connection_opens_only_relayed_paths() {
     simulate(33, || async {
         let (relay, a, b) = relayed_endpoints(None).await;
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         let (dialed, accepted) = connect(&a, &b).await;
         transfer(&dialed, &accepted, 64 * 1024).await;
-        switchy_async::time::sleep(PROBE_INTERVAL * 4).await;
+        blib_async::time::sleep(PROBE_INTERVAL * 4).await;
         let relayed = RouteKind::Relayed { relay: relay.url() };
         for connection in [&dialed, &accepted] {
             assert_eq!(opened(connection), vec![relayed.clone()]);
@@ -801,10 +801,10 @@ fn a_silent_path_is_recorded_closed_and_left() {
     simulate(34, || async {
         let (_relay, a, b) = relayed_endpoints(None).await;
         let (dialed, _accepted) = connect(&a, &b).await;
-        switchy_async::time::sleep(PROBE_INTERVAL * 3).await;
+        blib_async::time::sleep(PROBE_INTERVAL * 3).await;
         assert_eq!(selected(&dialed), RouteKind::Direct);
-        switchy_network::partition(["a"], ["b"]);
-        switchy_async::time::sleep(PATH_ALIVE * 2).await;
+        blib_network_sim::partition(["a"], ["b"]);
+        blib_async::time::sleep(PATH_ALIVE * 2).await;
         let history = events(&dialed.observer());
         assert!(
             history.iter().any(|event| matches!(
@@ -832,7 +832,7 @@ fn a_silent_path_is_recorded_closed_and_left() {
 fn a_crash_is_recorded_as_a_reset_on_the_peer() {
     simulate(35, || async {
         let (a, b, dialed, accepted) = conformance::connected(&DirectPair).await;
-        switchy_network::node_down("b");
+        blib_network_sim::node_down("b");
         assert_eq!(dialed.closed().await, CloseReason::Reset);
         assert_eq!(
             events(&dialed.observer()).last(),
@@ -848,7 +848,7 @@ fn a_crash_is_recorded_as_a_reset_on_the_peer() {
                 reason: CloseReason::TransportError { .. }
             })
         ));
-        switchy_async::time::sleep(Duration::from_millis(10)).await;
+        blib_async::time::sleep(Duration::from_millis(10)).await;
         assert_eq!(events(&b.observer()).last(), Some(&EndpointEvent::Closed));
         assert!(!a.observer().is_closed());
     });
@@ -860,7 +860,7 @@ fn refusing_and_ignoring_are_recorded() {
         let a = SimEndpoint::bind(config("a")).unwrap();
         let b = SimEndpoint::bind(config("b")).unwrap();
         let acceptor = b.clone();
-        let refuse = switchy_async::task::spawn(async move {
+        let refuse = blib_async::task::spawn(async move {
             acceptor.accept().await.unwrap().refuse();
             acceptor.accept().await.unwrap().ignore();
         });
@@ -973,13 +973,13 @@ fn observed_trace(seed: u64) -> Vec<String> {
             .collect()
     }
     simulate(seed, || async {
-        switchy_network::set_default_policy(lossy());
+        blib_network_sim::set_default_policy(lossy());
         let (_relay, a, b) = relayed_endpoints(None).await;
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         let (dialed, accepted) = connect(&a, &b).await;
         transfer(&dialed, &accepted, 100_000).await;
-        switchy_network::heal();
-        switchy_async::time::sleep(PROBE_INTERVAL * 3).await;
+        blib_network_sim::heal();
+        blib_async::time::sleep(PROBE_INTERVAL * 3).await;
         transfer(&accepted, &dialed, 100_000).await;
         dialed.close(3, b"done");
         accepted.closed().await;

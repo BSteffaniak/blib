@@ -1,6 +1,6 @@
 //! The deterministic thread scheduler.
 //!
-//! Every simulation run (a [`switchy_simulation::Context`]) has one [`Scheduler`]. Simulated
+//! Every simulation run (a [`blib_sim_context::Context`]) has one [`Scheduler`]. Simulated
 //! threads are real OS threads, but only the thread holding the *baton* runs; all others are
 //! parked. At each switch point the running thread records why it stopped, the scheduler picks
 //! the next thread with the run's seeded strategy, hands it the baton and parks until the baton
@@ -42,7 +42,7 @@ pub use coverage::{Coverage, Site};
 pub use explore::{
     Bound, Exploration, ExploreFailure, ExploreOptions, ExploredRun, explore, explore_runs,
 };
-pub use switchy_simulation::Context;
+pub use blib_sim_context::Context;
 
 /// Index of a simulated thread within its run. The main thread is 0.
 pub type ThreadIndex = usize;
@@ -62,10 +62,10 @@ pub enum WaitKey {
     Join(ThreadIndex),
     /// Time to pass.
     Sleep,
-    /// A simulated device or kernel object (from another simulator, such as `switchy_pty`) to
+    /// A simulated device or kernel object (from another simulator, such as `blib_pty`) to
     /// change; the key is from [`new_key`].
     Io(u64),
-    /// An async executor (such as `switchy_async`'s simulator) with nothing to run, to be woken
+    /// An async executor (such as `blib_async`'s simulator) with nothing to run, to be woken
     /// by a task's waker; the key is from [`new_key`].
     Executor(u64),
 }
@@ -629,11 +629,11 @@ pub struct Scheduler {
     context_id: u64,
     /// Scheduling choices. Replaying a schedule draws nothing from it, so everything else
     /// draws from streams of its own and replays the same.
-    rng: Arc<Mutex<switchy_simulation::Rng>>,
+    rng: Arc<Mutex<blib_sim_context::Rng>>,
     /// Which waiter a `wake_one` wakes.
-    wake_rng: Arc<Mutex<switchy_simulation::Rng>>,
+    wake_rng: Arc<Mutex<blib_sim_context::Rng>>,
     /// Which store a weak-memory load reads.
-    memory_rng: Arc<Mutex<switchy_simulation::Rng>>,
+    memory_rng: Arc<Mutex<blib_sim_context::Rng>>,
     inner: Mutex<Inner>,
     hook: Mutex<Option<DecisionHook>>,
     /// Whether the run records a [`Trace`] (fixed for the run).
@@ -707,14 +707,14 @@ impl Scheduler {
     ///   threads
     #[must_use]
     pub fn current() -> Arc<Self> {
-        let context = switchy_simulation::current();
+        let context = blib_sim_context::current();
         let scheduler = context.state_with(|| Self::new(&context));
         if IDENTITY.get().is_none_or(|(id, _)| id != context.id()) {
             let mut inner = lock(&scheduler.inner);
             assert!(
                 inner.threads[0].os.is_none(),
                 "this OS thread is not a simulated thread of the current run; spawn it with \
-                 switchy_thread::thread::spawn"
+                 blib_thread::thread::spawn"
             );
             inner.threads[0].os = Some(std::thread::current());
             drop(inner);
@@ -729,7 +729,7 @@ impl Scheduler {
             .0
             .clone()
             .unwrap_or_else(|| Config::from_env(context.seed()));
-        let rng = context.stream("switchy_thread");
+        let rng = context.stream("blib_thread");
         let mut change_points = BTreeSet::new();
         let mut main_priority = 0;
         let mut lowest_priority = 0;
@@ -748,8 +748,8 @@ impl Scheduler {
         Self {
             context_id: context.id(),
             rng,
-            wake_rng: context.stream("switchy_thread::wake"),
-            memory_rng: context.stream("switchy_thread::memory"),
+            wake_rng: context.stream("blib_thread::wake"),
+            memory_rng: context.stream("blib_thread::memory"),
             hook: Mutex::new(None),
             inner: Mutex::new(Inner {
                 threads: vec![ThreadRecord {
@@ -1258,7 +1258,7 @@ impl Scheduler {
     /// destructor (a guard releasing its lock, say) unwinds from that destructor, and Rust
     /// then leaks the value the enclosing function was returning (rust-lang/rust#47949), with
     /// whatever it owns. A simulation that needs what a dead process held to be gone closes it
-    /// where the operating system would (`switchy_pty::simulator::close_masters`, say), rather
+    /// where the operating system would (`blib_pty::simulator::close_masters`, say), rather
     /// than relying on its threads' unwinding.
     ///
     /// Group 0 (threads without a group) is never killed.
@@ -1431,7 +1431,7 @@ impl Scheduler {
                 })
                 .min();
             if let Some(deadline) = earliest {
-                let _ = switchy_time::simulator::advance_to(deadline);
+                let _ = blib_time::simulator::advance_to(deadline);
                 continue;
             }
             inner.failure = Some(Self::deadlock_report(inner));
@@ -1445,7 +1445,7 @@ impl Scheduler {
                 footprint: std::mem::take(&mut inner.threads[from].footprint),
             });
         }
-        let step = switchy_time::simulator::current_step();
+        let step = blib_time::simulator::current_step();
         let number = inner.decisions;
         inner.decisions += 1;
         let mut hash = inner.trace_hash;
@@ -1480,7 +1480,7 @@ impl Scheduler {
     }
 
     fn expire_timers(inner: &mut Inner) {
-        let now = switchy_time::simulator::instant_now();
+        let now = blib_time::simulator::instant_now();
         for thread in &mut inner.threads {
             if let ThreadState::Blocked {
                 deadline: Some(deadline),
@@ -1761,7 +1761,7 @@ pub fn open_window() {
 #[must_use]
 pub fn try_scheduler() -> Option<Arc<Scheduler>> {
     let (context_id, _) = IDENTITY.get()?;
-    let context = switchy_simulation::current();
+    let context = blib_sim_context::current();
     (context.id() == context_id).then(Scheduler::current)
 }
 
@@ -1813,7 +1813,7 @@ pub fn run_with<R>(config: Config, seed: u64, f: impl FnOnce() -> R) -> Outcome<
 ///
 /// * If the current run already has a scheduler or a configuration
 pub fn configure(config: Config) {
-    let context = switchy_simulation::current();
+    let context = blib_sim_context::current();
     let mut config = Some(config);
     let set = context.state_with(|| ConfigOverride(config.take()));
     assert!(
@@ -1832,10 +1832,10 @@ struct SpawnFailures(Mutex<Option<f64>>);
 /// A failing [`thread::Builder::spawn`] returns an [`std::io::ErrorKind::WouldBlock`] error
 /// ("Resource temporarily unavailable", as `EAGAIN` from a system out of threads), and
 /// [`thread::spawn`] panics, as `std`'s do. Whether each spawn fails is drawn from the run's
-/// `switchy_thread::spawn` stream, and only while the probability is above 0, so other draws
+/// `blib_thread::spawn` stream, and only while the probability is above 0, so other draws
 /// are the same either way.
 pub fn set_spawn_failures(probability: f64) {
-    let failures = switchy_simulation::state::<SpawnFailures>();
+    let failures = blib_sim_context::state::<SpawnFailures>();
     *lock(&failures.0) = Some(probability.clamp(0.0, 1.0));
 }
 
@@ -1847,7 +1847,7 @@ pub fn set_spawn_failures(probability: f64) {
 /// * If `SIMULATOR_THREAD_SPAWN_FAILURES` is not a number
 #[must_use]
 pub fn spawn_failures() -> f64 {
-    let failures = switchy_simulation::state::<SpawnFailures>();
+    let failures = blib_sim_context::state::<SpawnFailures>();
     let mut probability = lock(&failures.0);
     *probability.get_or_insert_with(|| {
         env_number::<f64>("SIMULATOR_THREAD_SPAWN_FAILURES")
@@ -1860,7 +1860,7 @@ pub fn spawn_failures() -> f64 {
 fn spawn_fails() -> bool {
     let probability = spawn_failures();
     probability > 0.0
-        && lock(&switchy_simulation::stream("switchy_thread::spawn")).chance(probability)
+        && lock(&blib_sim_context::stream("blib_thread::spawn")).chance(probability)
 }
 
 /// The attempts [`shrink`] makes at most.
@@ -1955,7 +1955,7 @@ pub fn run<R>(seed: u64, f: impl FnOnce() -> R) -> Outcome<R> {
 
 fn run_in<R>(context: Arc<Context>, f: impl FnOnce() -> R) -> Outcome<R> {
     context.begin_run();
-    switchy_simulation::with_context(context, || {
+    blib_sim_context::with_context(context, || {
         let scheduler = scheduler();
         let result = std::panic::catch_unwind(AssertUnwindSafe(f));
         let report = scheduler.shutdown();
@@ -1975,13 +1975,13 @@ pub(crate) fn touch(object: Object, write: bool) {
 pub fn new_key() -> u64 {
     // Per run inside a simulation run, so keys never depend on what ran before.
     struct Keys;
-    switchy_simulation::next_id::<Keys>()
+    blib_sim_context::next_id::<Keys>()
 }
 
 /// The deadline `timeout` from now on the run's clock, or `None` if it overflows.
 #[must_use]
 pub fn deadline_after(timeout: Duration) -> Option<Instant> {
-    switchy_time::simulator::instant_now().checked_add(timeout)
+    blib_time::simulator::instant_now().checked_add(timeout)
 }
 
 #[cfg(test)]

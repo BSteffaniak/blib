@@ -4,7 +4,7 @@
 
 use std::f64::consts::TAU;
 
-use moosicbox_fft::{Complex, Fft, RealFft, Window, spectrum};
+use blib_fft::{Complex, Fft, RealFft, Window, spectrum};
 
 /// Powers of two, primes, and composite lengths of every shape.
 const SIZES: &[usize] = &[

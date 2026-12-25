@@ -25,7 +25,7 @@ use sqlx::{
     mysql::{MySqlArguments, MySqlRow, MySqlValueRef},
     query::Query,
 };
-use switchy_async::sync::Mutex;
+use blib_async::sync::Mutex;
 use thiserror::Error;
 
 #[cfg(feature = "raw-sql")]
@@ -373,7 +373,7 @@ impl MysqlSqlxTransaction {
     doc = r"
 Legacy SQL-fragment bulk helpers are unavailable without `raw-sql`.
 ```compile_fail
-use switchy_database::sqlx::mysql::update_multi;
+use blib_database::sqlx::mysql::update_multi;
 ```
 "
 )]
@@ -2045,7 +2045,7 @@ async fn mysql_sqlx_exec_create_table(
         }
     }
 
-    moosicbox_assert::assert!(!first);
+    blib_assert::assert!(!first);
 
     if let Some(primary_key) = &statement.primary_key {
         query.push_str(", PRIMARY KEY (");
@@ -4523,7 +4523,7 @@ mod tests {
         use crate::schema::DataType;
         use sqlx::MySqlPool;
         use std::sync::Arc;
-        use switchy_async::sync::Mutex;
+        use blib_async::sync::Mutex;
 
         fn get_mysql_test_url() -> Option<String> {
             std::env::var("MYSQL_TEST_URL").ok()
@@ -4535,7 +4535,7 @@ mod tests {
         }
 
         #[cfg(feature = "raw-sql")]
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_table_exists() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4564,7 +4564,7 @@ mod tests {
         }
 
         #[cfg(feature = "raw-sql")]
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_list_tables() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4623,7 +4623,7 @@ mod tests {
         }
 
         #[cfg(feature = "raw-sql")]
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_get_table_columns() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4681,7 +4681,7 @@ mod tests {
         }
 
         #[cfg(feature = "raw-sql")]
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_column_exists() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4722,7 +4722,7 @@ mod tests {
         }
 
         #[cfg(feature = "raw-sql")]
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_get_table_info() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4760,7 +4760,7 @@ mod tests {
                 .unwrap();
         }
 
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_get_table_info_empty() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4775,7 +4775,7 @@ mod tests {
         }
 
         #[cfg(feature = "raw-sql")]
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_get_table_info_with_indexes_and_foreign_keys() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4830,7 +4830,7 @@ mod tests {
         }
 
         #[cfg(feature = "raw-sql")]
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_varchar_length_preservation() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4888,7 +4888,7 @@ mod tests {
                 .unwrap();
         }
 
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_sqlx_savepoint_basic() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4911,7 +4911,7 @@ mod tests {
             tx.commit().await.unwrap();
         }
 
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_sqlx_savepoint_release() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4933,7 +4933,7 @@ mod tests {
             tx.commit().await.unwrap();
         }
 
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_sqlx_savepoint_rollback() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4955,7 +4955,7 @@ mod tests {
             tx.commit().await.unwrap();
         }
 
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_sqlx_savepoint_after_transaction_commit() {
             let Some(url) = get_mysql_test_url() else {
                 return;
@@ -4978,7 +4978,7 @@ mod tests {
             assert!(matches!(result, Err(DatabaseError::TransactionCommitted)));
         }
 
-        #[switchy_async::test(no_simulator)]
+        #[blib_async::test(no_simulator)]
         async fn test_mysql_sqlx_savepoint_after_transaction_rollback() {
             let Some(url) = get_mysql_test_url() else {
                 return;

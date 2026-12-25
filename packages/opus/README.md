@@ -1,4 +1,4 @@
-# moosicbox_opus_native
+# blib_opus
 
 Pure Rust integer-core Opus audio encoding and decoding (RFC 6716), with explicit supported configuration limits.
 
@@ -6,7 +6,7 @@ Pure Rust integer-core Opus audio encoding and decoding (RFC 6716), with explici
 
 ```toml
 [dependencies]
-moosicbox_opus_native = "0.5.0"
+blib_opus = "0.5.0"
 ```
 
 The decoder converts SILK output to the output rate itself, with libopus's
@@ -15,7 +15,7 @@ fixed-point resampler.
 ## Usage
 
 ```rust
-use moosicbox_opus_native::{Decoder, SampleRate, Channels};
+use blib_opus::{Decoder, SampleRate, Channels};
 
 // Create decoder
 let mut decoder = Decoder::new(SampleRate::Hz48000, Channels::Stereo)?;
@@ -71,7 +71,7 @@ Passing unit tests do not establish end-to-end waveform correctness.
   changes and resets) and check that no call panics, writes past the samples it
   reports, or publishes partial output on error. Packets whose frames exceed
   RFC 6716's 1275-byte limit are rejected. For a longer run:
-  `PROPTEST_CASES=100000 cargo test --release -p moosicbox_opus_native --test decoder_fuzz`.
+  `PROPTEST_CASES=100000 cargo test --release -p blib_opus --test decoder_fuzz`.
 * `reset_state` reconstructs decoder state while preserving configured Q8 gain.
   `decode_float` converts integer decoder output. The Symphonia adapter preserves
   its existing normalized-float gain contract separately from integer codec gain.
@@ -134,14 +134,14 @@ Passing unit tests do not establish end-to-end waveform correctness.
   interoperability passes; expanded exact waveform checks remain separate acceptance gates.
 * `moosicbox_opus` offers explicit native selection, with libopus retained as its
   compatibility default. Native selection never silently falls back to C.
-  Container logic belongs to `moosicbox_ogg_opus`, not the codec.
+  Container logic belongs to `blib_ogg_opus`, not the codec.
 * Public product tests cover chained logical streams, 3/6/8-channel routing,
   arbitrary PCM chunks, terminal output errors, seeking, and exact 2457-sample
   trimming. Hardware playback and cross-platform execution are not established by these tests.
 
 ## Qualification through ordinary Cargo tests
 
-`cargo test -p moosicbox_opus_native` runs the native qualification tests without
+`cargo test -p blib_opus` runs the native qualification tests without
 Python, subprocess orchestration, a C compiler, downloads, audio devices, or a
 separate qualification workflow. The existing build-and-test pipeline selects
 Ubuntu, macOS and Windows through this package's `clippier.toml`; that selection
@@ -170,7 +170,7 @@ only reflect which codec implementations are enabled.
   canaries, loss duration, reset and reconstruction reproducibility.
 
 For focused execution use
-`cargo test -p moosicbox_opus_native --test qualification_frozen --test qualification_regression --test qualification_completion`.
+`cargo test -p blib_opus --test qualification_frozen --test qualification_regression --test qualification_completion`.
 The optional `qualification_probe` example remains a local timing/file diagnostic;
 normal tests do not launch it or require a custom workflow or script. Live pinned
 C comparisons remain explicit opt-in tests and are distinct from checked-in

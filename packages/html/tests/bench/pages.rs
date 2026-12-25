@@ -1,7 +1,7 @@
 //! Pages and helpers the layout benchmarks share (`bench_pages`, `bench_layout`).
 
-use bmux_html::models::{PagePolicy, ScriptPolicy};
-use bmux_html::{Document, HtmlEngine};
+use blib_html::models::{PagePolicy, ScriptPolicy};
+use blib_html::{Document, HtmlEngine};
 
 /// A saved copy of <https://bmux.dev/docs>.
 pub const DOCS: &str = include_str!("../fixtures/bmuxdev/docs.html");

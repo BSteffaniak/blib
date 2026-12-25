@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::io;
 use std::path::Path;
 
-use switchy_p2p::{PeerId, SecretKey};
+use blib_p2p::{PeerId, SecretKey};
 
 /// The relay's key from `path` (64 hex digits, surrounding whitespace
 /// ignored), created there (readable by this user alone, on Unix) when
@@ -82,7 +82,7 @@ mod tests {
     fn a_key_file_is_its_key_in_hex() {
         let root = std::env::temp_dir().join(format!(
             "switchy-share-relay-key-{}",
-            switchy_p2p::SecretKey::generate().public()
+            blib_p2p::SecretKey::generate().public()
         ));
         let path = root.join("relay.key");
         std::fs::create_dir_all(&root).unwrap();

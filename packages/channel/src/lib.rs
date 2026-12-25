@@ -8,8 +8,8 @@
 //! ```rust
 //! # #[cfg(feature = "futures-channel")]
 //! # {
-//! use moosicbox_channel_utils::futures_channel::unbounded;
-//! use moosicbox_channel_utils::MoosicBoxSender;
+//! use blib_channel::futures_channel::unbounded;
+//! use blib_channel::MoosicBoxSender;
 //!
 //! # async fn example() {
 //! // Create a prioritized channel

@@ -3,7 +3,7 @@
 //! This is the contract consumers rely on when replacing a large flat enum with domain enums: the
 //! wire form must not change, in any encoding mode, for any variant shape.
 
-use bmux_codec_derive::{FlattenedEnum, FlattenedVariants};
+use blib_codec_derive::{FlattenedEnum, FlattenedVariants};
 use serde::{Deserialize, Serialize};
 
 /// Payload used to exercise newtype variants.
@@ -119,8 +119,8 @@ fn cases() -> Vec<(FlatRequest, ComposedRequest)> {
 #[test]
 fn typed_stable_encoding_is_byte_identical() {
     for (flat, composed) in cases() {
-        let flat_bytes = bmux_codec::to_typed_vec(&flat).expect("encode flat");
-        let composed_bytes = bmux_codec::to_typed_vec(&composed).expect("encode composed");
+        let flat_bytes = blib_codec::to_typed_vec(&flat).expect("encode flat");
+        let composed_bytes = blib_codec::to_typed_vec(&composed).expect("encode composed");
         assert_eq!(
             flat_bytes, composed_bytes,
             "typed-stable bytes must match for {flat:?}"
@@ -131,8 +131,8 @@ fn typed_stable_encoding_is_byte_identical() {
 #[test]
 fn stable_encoding_is_byte_identical() {
     for (flat, composed) in cases() {
-        let flat_bytes = bmux_codec::to_vec(&flat).expect("encode flat");
-        let composed_bytes = bmux_codec::to_vec(&composed).expect("encode composed");
+        let flat_bytes = blib_codec::to_vec(&flat).expect("encode flat");
+        let composed_bytes = blib_codec::to_vec(&composed).expect("encode composed");
         assert_eq!(
             flat_bytes, composed_bytes,
             "stable bytes must match for {flat:?}"
@@ -149,8 +149,8 @@ fn positional_encoding_differs_and_is_unsupported() {
     // This is a documented limitation rather than a bug. Consumers replacing a flat enum with a
     // flattened one must use a name-based mode (`stable` or `typed-stable`). This test pins the
     // behaviour so the limitation cannot regress silently into a false compatibility claim.
-    let flat_bytes = bmux_codec::to_positional_vec(&FlatRequest::ListPermissions).expect("flat");
-    let composed_bytes = bmux_codec::to_positional_vec(&ComposedRequest::Permission(
+    let flat_bytes = blib_codec::to_positional_vec(&FlatRequest::ListPermissions).expect("flat");
+    let composed_bytes = blib_codec::to_positional_vec(&ComposedRequest::Permission(
         PermissionRequest::ListPermissions,
     ))
     .expect("composed");
@@ -174,9 +174,9 @@ fn positional_encoding_differs_and_is_unsupported() {
 #[test]
 fn composed_decodes_existing_flat_bytes() {
     for (flat, composed) in cases() {
-        let flat_bytes = bmux_codec::to_typed_vec(&flat).expect("encode flat");
+        let flat_bytes = blib_codec::to_typed_vec(&flat).expect("encode flat");
         let decoded: ComposedRequest =
-            bmux_codec::from_typed_bytes(&flat_bytes).expect("decode flat bytes as composed");
+            blib_codec::from_typed_bytes(&flat_bytes).expect("decode flat bytes as composed");
         assert_eq!(
             decoded, composed,
             "flat bytes must route to the owning domain"
@@ -187,9 +187,9 @@ fn composed_decodes_existing_flat_bytes() {
 #[test]
 fn flat_decodes_composed_bytes() {
     for (flat, composed) in cases() {
-        let composed_bytes = bmux_codec::to_typed_vec(&composed).expect("encode composed");
+        let composed_bytes = blib_codec::to_typed_vec(&composed).expect("encode composed");
         let decoded: FlatRequest =
-            bmux_codec::from_typed_bytes(&composed_bytes).expect("decode composed as flat");
+            blib_codec::from_typed_bytes(&composed_bytes).expect("decode composed as flat");
         assert_eq!(decoded, flat, "existing readers must accept composed bytes");
     }
 }
@@ -219,15 +219,15 @@ fn boxed_domain_preserves_the_flat_wire_form() {
         remember: false,
     }));
 
-    let flat_bytes = bmux_codec::to_typed_vec(&flat).expect("encode flat");
-    let boxed_bytes = bmux_codec::to_typed_vec(&boxed).expect("encode boxed composed");
+    let flat_bytes = blib_codec::to_typed_vec(&flat).expect("encode flat");
+    let boxed_bytes = blib_codec::to_typed_vec(&boxed).expect("encode boxed composed");
     assert_eq!(
         flat_bytes, boxed_bytes,
         "boxing must not change the wire form"
     );
 
     let decoded: BoxedComposed =
-        bmux_codec::from_typed_bytes(&flat_bytes).expect("decode flat bytes as boxed composed");
+        blib_codec::from_typed_bytes(&flat_bytes).expect("decode flat bytes as boxed composed");
     assert_eq!(decoded, boxed);
 }
 

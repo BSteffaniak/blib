@@ -13,7 +13,7 @@ use std::{
     thread,
     time::Duration,
 };
-use switchy_async::owned::{self, Executor, JoinError};
+use blib_async::owned::{self, Executor, JoinError};
 
 fn bounded(probe: impl FnOnce() + Send + 'static) {
     let (tx, rx) = mpsc::channel();
@@ -135,13 +135,13 @@ fn native_lifecycle() {
 }
 
 #[cfg(feature = "simulator")]
-struct Sim(switchy_async::simulator::runtime::Runtime);
+struct Sim(blib_async::simulator::runtime::Runtime);
 #[cfg(feature = "simulator")]
 impl Sim {
     fn spawn<F: Future + 'static>(
         &self,
         f: F,
-    ) -> switchy_async::simulator::runtime::JoinHandle<F::Output> {
+    ) -> blib_async::simulator::runtime::JoinHandle<F::Output> {
         self.0.spawn_local(f)
     }
     fn run_until<F: Future>(&self, f: F) -> F::Output {
@@ -159,7 +159,7 @@ impl Drop for Sim {
 #[test]
 fn simulator_lifecycle() {
     bounded(|| {
-        let rt = Sim(switchy_async::simulator::runtime::Runtime::new());
+        let rt = Sim(blib_async::simulator::runtime::Runtime::new());
         lifecycle!(rt);
     });
 }

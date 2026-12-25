@@ -1,14 +1,14 @@
-//! The client's HTTP cache (RFC 9111, feature `cache`), on `switchy_http_cache`: fresh
+//! The client's HTTP cache (RFC 9111, feature `cache`), on `blib_http_cache`: fresh
 //! responses are served from storage, stale ones revalidated with conditional requests,
 //! complete responses stored as their bodies are read, and unsafe requests invalidate.
-//! Times come from `switchy_time`, so the cache follows the simulator's clock.
+//! Times come from `blib_time`, so the cache follows the simulator's clock.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::SystemTime;
 
 use crate::net::rt::time::Instant;
-use switchy_http_cache::{HttpCache, Lookup, Storage};
-use switchy_http_wire::{Headers, Url};
+use blib_http_cache::{HttpCache, Lookup, Storage};
+use blib_http_wire::{Headers, Url};
 
 use super::{Body, Client, Error, Head, Response, within};
 
@@ -33,11 +33,11 @@ impl std::fmt::Debug for BoxedStorage {
 }
 
 impl Storage for BoxedStorage {
-    fn get(&mut self, url: &str) -> Vec<switchy_http_cache::Entry> {
+    fn get(&mut self, url: &str) -> Vec<blib_http_cache::Entry> {
         self.0.get(url)
     }
 
-    fn put(&mut self, entry: switchy_http_cache::Entry) {
+    fn put(&mut self, entry: blib_http_cache::Entry) {
         self.0.put(entry);
     }
 
@@ -56,8 +56,8 @@ const MAX_ENTRY: usize = 16 << 20;
 /// A response whose body is being collected for the cache.
 #[derive(Debug)]
 pub struct Fill {
-    request: switchy_http_cache::Request,
-    pub response: switchy_http_cache::Response,
+    request: blib_http_cache::Request,
+    pub response: blib_http_cache::Response,
     body: Vec<u8>,
     request_time: SystemTime,
     response_time: SystemTime,
@@ -91,12 +91,12 @@ impl Client {
         let Some(cache) = &self.inner.cache else {
             return network(headers.clone()).await;
         };
-        let request = switchy_http_cache::Request {
+        let request = blib_http_cache::Request {
             method: method.to_owned(),
             url: url.to_string(),
             headers: headers.clone(),
         };
-        let now = switchy_time::now();
+        let now = blib_time::now();
         let lookup = lock(cache).lookup(&request, now);
         match lookup {
             Lookup::Fresh(entry) | Lookup::StaleWhileRevalidate(entry, _) => {
@@ -116,13 +116,13 @@ impl Client {
                     conditional.remove(name);
                     conditional.append(name, value).map_err(Error::Protocol)?;
                 }
-                let request_time = switchy_time::now();
+                let request_time = blib_time::now();
                 let response = network(conditional).await?;
-                let response_time = switchy_time::now();
+                let response_time = blib_time::now();
                 if response.head.status != 304 {
                     return Ok(self.filling(response, request, request_time, response_time));
                 }
-                let not_modified = switchy_http_cache::Response {
+                let not_modified = blib_http_cache::Response {
                     status: 304,
                     headers: response.head.headers.clone(),
                 };
@@ -141,11 +141,11 @@ impl Client {
             }
             Lookup::Miss { .. } => {}
         }
-        let request_time = switchy_time::now();
+        let request_time = blib_time::now();
         let response = network(headers.clone()).await?;
-        let response_time = switchy_time::now();
+        let response_time = blib_time::now();
         if !safe(method) && response.head.status < 400 {
-            let as_response = switchy_http_cache::Response {
+            let as_response = blib_http_cache::Response {
                 status: response.head.status,
                 headers: response.head.headers.clone(),
             };
@@ -170,19 +170,19 @@ impl Client {
     fn filling(
         &self,
         mut response: Response,
-        request: switchy_http_cache::Request,
+        request: blib_http_cache::Request,
         request_time: SystemTime,
         response_time: SystemTime,
     ) -> Response {
         let Some(cache) = &self.inner.cache else {
             return response;
         };
-        let candidate = switchy_http_cache::Response {
+        let candidate = blib_http_cache::Response {
             status: response.head.status,
             headers: response.head.headers.clone(),
         };
         let storable = request.method == "GET"
-            && switchy_http_cache::policy::is_storable(lock(cache).policy(), &request, &candidate);
+            && blib_http_cache::policy::is_storable(lock(cache).policy(), &request, &candidate);
         if storable {
             response.cache_fill = Some(Box::new(Fill {
                 request,
@@ -198,7 +198,7 @@ impl Client {
     /// A response for a stored entry, with its `Age`.
     fn cached(
         &self,
-        entry: &switchy_http_cache::Entry,
+        entry: &blib_http_cache::Entry,
         now: SystemTime,
         deadline: Option<Instant>,
     ) -> Response {

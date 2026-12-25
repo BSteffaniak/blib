@@ -1,6 +1,6 @@
 #![cfg(all(feature = "silk", feature = "celt"))]
 
-use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+use blib_opus::{Channels, Decoder, SampleRate};
 use std::process::Command;
 
 const ORACLE: &str = r"
@@ -426,7 +426,7 @@ fn gain_preserves_reset_and_does_not_change_prediction() {
 #[test]
 #[ignore = "requires explicitly selected MOOSICBOX_OPUS_REFERENCE_ORACLE"]
 fn silk_nonzero_to_silence_finish_matches_reference() {
-    use moosicbox_opus_native::{Encoder, EncoderConfig};
+    use blib_opus::{Encoder, EncoderConfig};
     use std::io::Write;
     use std::process::Stdio;
     let script = r"

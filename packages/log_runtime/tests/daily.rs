@@ -1,10 +1,10 @@
 #![cfg(feature = "init")]
 
-use moosicbox_log_runtime::LogRuntimePaths;
-use moosicbox_log_runtime::init::{FileMode, FileSinkConfig, InitConfig, init};
+use blib_log_runtime::LogRuntimePaths;
+use blib_log_runtime::init::{FileMode, FileSinkConfig, InitConfig, init};
 use std::fs;
 use std::time::SystemTime;
-use switchy_time::calendar::UtcDateTime;
+use blib_time::calendar::UtcDateTime;
 
 #[test]
 fn nested_daily_prefix_opens_immediately_and_appends() {

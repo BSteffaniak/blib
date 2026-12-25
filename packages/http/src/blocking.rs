@@ -1,6 +1,6 @@
 //! Blocking HTTP/1.1 client over std sockets and rustls.
 //!
-//! The protocol itself is [`switchy_http_wire`]; this module supplies the transport:
+//! The protocol itself is [`blib_http_wire`]; this module supplies the transport:
 //! DNS through the system resolver, TCP through `std::net`, TLS through `rustls` with the
 //! operating system's trust store (`rustls-platform-verifier`), and proxies from the
 //! standard environment variables.
@@ -12,8 +12,8 @@
 //! ```rust,no_run
 //! use std::io::Read as _;
 //!
-//! # fn main() -> Result<(), switchy_http::blocking::Error> {
-//! let client = switchy_http::blocking::Client::builder()
+//! # fn main() -> Result<(), blib_http::blocking::Error> {
+//! let client = blib_http::blocking::Client::builder()
 //!     .timeout(std::time::Duration::from_secs(30))
 //!     .https_only(true)
 //!     .build()?;
@@ -23,7 +23,7 @@
 //!     .by_ref()
 //!     .take(1024 * 1024)
 //!     .read_to_end(&mut body)
-//!     .map_err(switchy_http::blocking::Error::Io)?;
+//!     .map_err(blib_http::blocking::Error::Io)?;
 //! # Ok(())
 //! # }
 //! ```
@@ -35,7 +35,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use switchy_http_wire::{
+use blib_http_wire::{
     BodyDecoder, BodyKind, Headers, Limits, Parsed, Request, Response as Head, Scheme, Url,
     redirect,
 };
@@ -133,7 +133,7 @@ impl ClientBuilder {
     pub fn proxy(mut self, proxy: &str) -> Result<Self, Error> {
         let url = Url::parse(proxy).map_err(Error::Url)?;
         if url.scheme() != Scheme::Http {
-            return Err(Error::Url(switchy_http_wire::Error::UnsupportedScheme));
+            return Err(Error::Url(blib_http_wire::Error::UnsupportedScheme));
         }
         self.proxies = Some(Proxies {
             http: Some(url.clone()),
@@ -288,8 +288,8 @@ impl RequestBuilder {
         if let Some(error) = self.error {
             return Err(error);
         }
-        if !switchy_http_wire::is_token(self.method.as_bytes()) {
-            return Err(Error::Protocol(switchy_http_wire::Error::InvalidMethod));
+        if !blib_http_wire::is_token(self.method.as_bytes()) {
+            return Err(Error::Protocol(blib_http_wire::Error::InvalidMethod));
         }
         let inner = &self.client.inner;
         let deadline = self.timeout.map(|timeout| Instant::now() + timeout);
@@ -298,7 +298,7 @@ impl RequestBuilder {
             return Err(Error::Refused("https_only"));
         }
         if !matches!(url.scheme(), Scheme::Http | Scheme::Https) {
-            return Err(Error::Url(switchy_http_wire::Error::UnsupportedScheme));
+            return Err(Error::Url(blib_http_wire::Error::UnsupportedScheme));
         }
         let mut method = self.method;
         let mut headers = self.headers;
@@ -409,7 +409,7 @@ impl Client {
         // repeat.
         if let Some(transport) = self.take_idle(&key) {
             match self.round_trip(transport, &bytes, method, &key, deadline) {
-                Err(Error::Io(_) | Error::Protocol(switchy_http_wire::Error::IncompleteBody))
+                Err(Error::Io(_) | Error::Protocol(blib_http_wire::Error::IncompleteBody))
                     if matches!(method, "GET" | "HEAD" | "OPTIONS" | "PUT" | "DELETE") => {}
                 result => return result,
             }
@@ -447,7 +447,7 @@ impl Client {
         let limits = self.inner.limits;
         let mut buffer = Vec::new();
         loop {
-            let head = match switchy_http_wire::parse_response(&buffer, &limits)
+            let head = match blib_http_wire::parse_response(&buffer, &limits)
                 .map_err(Error::Protocol)?
             {
                 Parsed::Complete(head, used) => {
@@ -461,8 +461,8 @@ impl Client {
                 Some(head) if (100..200).contains(&head.status) && head.status != 101 => {}
                 Some(head) => {
                     let kind =
-                        switchy_http_wire::response_body(method, &head).map_err(Error::Protocol)?;
-                    let reusable = switchy_http_wire::keep_alive(head.version, &head.headers)
+                        blib_http_wire::response_body(method, &head).map_err(Error::Protocol)?;
+                    let reusable = blib_http_wire::keep_alive(head.version, &head.headers)
                         && kind != BodyKind::CloseDelimited
                         && head.status != 101;
                     let decoder = BodyDecoder::new(kind, limits, None).map_err(Error::Protocol)?;
@@ -485,7 +485,7 @@ impl Client {
                     let mut chunk = [0; READ_CHUNK];
                     let read = transport.read(&mut chunk).map_err(Error::io)?;
                     if read == 0 {
-                        return Err(Error::Protocol(switchy_http_wire::Error::IncompleteBody));
+                        return Err(Error::Protocol(blib_http_wire::Error::IncompleteBody));
                     }
                     buffer.extend_from_slice(&chunk[..read]);
                 }
@@ -567,7 +567,7 @@ fn connect(
             unreachable!("TLS is only layered on a plain connection")
         };
         let name = rustls::pki_types::ServerName::try_from(url.host_str())
-            .map_err(|_| Error::Url(switchy_http_wire::Error::InvalidHost))?;
+            .map_err(|_| Error::Url(blib_http_wire::Error::InvalidHost))?;
         let connection =
             rustls::ClientConnection::new(Arc::clone(&inner.tls), name).map_err(Error::Tls)?;
         let mut tls = Transport::Tls(Box::new(rustls::StreamOwned::new(connection, tcp)));
@@ -606,7 +606,7 @@ fn tunnel(transport: &mut Transport, url: &Url, proxy: &Url, limits: Limits) -> 
         }
         buffer.push(byte[0]);
         if let Parsed::Complete(response, _) =
-            switchy_http_wire::parse_response(&buffer, &limits).map_err(Error::Protocol)?
+            blib_http_wire::parse_response(&buffer, &limits).map_err(Error::Protocol)?
         {
             if !(200..300).contains(&response.status) {
                 return Err(Error::Connect(io::Error::other(format!(
@@ -722,7 +722,7 @@ impl Response {
     /// The declared body length, if the body is length-delimited.
     #[must_use]
     pub fn content_length(&self) -> Option<u64> {
-        match switchy_http_wire::response_body("GET", &self.head) {
+        match blib_http_wire::response_body("GET", &self.head) {
             Ok(BodyKind::Length(length)) => Some(length),
             Ok(BodyKind::Empty) => Some(0),
             _ => None,
@@ -755,7 +755,7 @@ impl Response {
             .read_to_end(&mut out)
             .map_err(Error::io)?;
         if read as u64 > limit {
-            return Err(Error::Protocol(switchy_http_wire::Error::BodyTooLarge));
+            return Err(Error::Protocol(blib_http_wire::Error::BodyTooLarge));
         }
         Ok(out)
     }
@@ -795,7 +795,7 @@ impl Response {
                 }
             }
             let Some(transport) = self.transport.as_mut() else {
-                return Err(switchy_http_wire::Error::IncompleteBody.into());
+                return Err(blib_http_wire::Error::IncompleteBody.into());
             };
             transport.deadline(self.deadline)?;
             let mut chunk = [0; READ_CHUNK];

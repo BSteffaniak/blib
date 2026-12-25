@@ -2,7 +2,7 @@
 
 use core::ops::Range;
 
-use bmux_unicode_segmentation::grapheme_indices;
+use blib_unicode_segmentation::grapheme_indices;
 
 use crate::font::{FontId, FontProvider, FontStyle};
 use crate::props::{BracketType, Script, bidi_paired_bracket, script};

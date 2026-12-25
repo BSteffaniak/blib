@@ -41,10 +41,10 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_telemetry = { path = "../telemetry" }
+blib_telemetry = { path = "../telemetry" }
 
 # With specific features
-switchy_telemetry = {
+blib_telemetry = {
     path = "../telemetry",
     features = ["actix", "simulator"]
 }
@@ -55,8 +55,8 @@ switchy_telemetry = {
 ### Initialize Tracing
 
 ```rust
-use switchy_telemetry::init_tracer;
-use moosicbox_logging::free_log_client::DynLayer;
+use blib_telemetry::init_tracer;
+use blib_logging::free_log_client::DynLayer;
 
 // Initialize OpenTelemetry tracing
 let tracer_layer: DynLayer = init_tracer("my-service")?;
@@ -83,12 +83,12 @@ export OTEL_ENDPOINT=http://jaeger:4317
 
 ```rust
 use actix_web::{web, App, HttpServer};
-use switchy_telemetry::{RequestTracing, get_http_metrics_handler, metrics};
+use blib_telemetry::{RequestTracing, get_http_metrics_handler, metrics};
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
     // Initialize telemetry
-    let tracer_layer = switchy_telemetry::init_tracer("web-service")
+    let tracer_layer = blib_telemetry::init_tracer("web-service")
         .map_err(std::io::Error::other)?;
 
     // Create metrics handler
@@ -118,7 +118,7 @@ async fn my_handler() -> &'static str {
 ### Custom HTTP Metrics Handler
 
 ```rust
-use switchy_telemetry::HttpMetricsHandler;
+use blib_telemetry::HttpMetricsHandler;
 use actix_web::{HttpRequest, HttpResponse};
 use actix_web_opentelemetry::RequestMetrics;
 use futures_util::future::LocalBoxFuture;
@@ -152,7 +152,7 @@ async fn collect_custom_metrics() -> String {
 ### Resource Attribution
 
 ```rust
-use switchy_telemetry::get_resource_attr;
+use blib_telemetry::get_resource_attr;
 use opentelemetry::KeyValue;
 
 // Create resource attributes for service identification
@@ -194,7 +194,7 @@ async fn query_user_data(user_id: u64) -> Result<UserData, DatabaseError> {
 ```rust
 // Enable simulator mode for testing
 #[cfg(feature = "simulator")]
-use switchy_telemetry::init_tracer;
+use blib_telemetry::init_tracer;
 
 // In tests or development
 let tracer_layer = init_tracer("test-service")?;
@@ -224,7 +224,7 @@ let tracer_layer = init_tracer("test-service")?;
 The package provides a `/metrics` endpoint when using Actix Web:
 
 ```rust
-use switchy_telemetry::metrics;
+use blib_telemetry::metrics;
 
 // Add to your Actix Web app
 .service(metrics)
@@ -235,7 +235,7 @@ Access metrics at: `http://localhost:8080/metrics`
 ## Error Handling
 
 ```rust
-use switchy_telemetry::init_tracer;
+use blib_telemetry::init_tracer;
 
 match init_tracer("my-service") {
     Ok(layer) => {

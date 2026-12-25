@@ -1,7 +1,7 @@
 use super::super::{attach, attach_assets};
 use super::*;
-use hyperchad_renderer::assets::AssetNotFoundBehavior;
-use hyperchad_renderer_bmux::renderer::{BmuxConfig, HostRequest};
+use blib_ui_renderer::assets::AssetNotFoundBehavior;
+use blib_ui_bmux::renderer::{BmuxConfig, HostRequest};
 use std::sync::Mutex;
 
 struct TempRoot(PathBuf);
@@ -40,7 +40,7 @@ fn request(source: &str, max_bytes: usize) -> HostRequest {
     }
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn native_public_mount_serves_real_png_and_svg_through_route_adapter() {
     let public = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../app/native/public");
     let png = std::fs::read(public.join("img/icon128.png")).unwrap();
@@ -51,7 +51,7 @@ async fn native_public_mount_serves_real_png_and_svg_through_route_adapter() {
         BmuxConfig::default(),
         vec![mount("/public", AssetPathTarget::Directory(public))],
     );
-    let callback = attach(config, hyperchad_router::Router::new())
+    let callback = attach(config, blib_ui_router::Router::new())
         .host
         .request
         .unwrap();
@@ -65,7 +65,7 @@ async fn native_public_mount_serves_real_png_and_svg_through_route_adapter() {
     }
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn registered_file_and_directory_decoding_boundaries_and_limits() {
     let root = TempRoot::new();
     std::fs::write(root.0.join("cover art.svg"), b"<svg/>").unwrap();
@@ -129,7 +129,7 @@ async fn registered_file_and_directory_decoding_boundaries_and_limits() {
     assert!(callback(request("/one", 100)).await.is_err());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn matching_missing_and_nonregular_fail_closed_except_explicit_not_found_fallthrough() {
     let root = TempRoot::new();
     std::fs::create_dir(root.0.join("directory")).unwrap();
@@ -197,7 +197,7 @@ async fn matching_missing_and_nonregular_fail_closed_except_explicit_not_found_f
     drop(calls);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn registration_order_is_preserved_across_asset_kinds() {
     let root = TempRoot::new();
     std::fs::write(root.0.join("image"), b"disk").unwrap();
@@ -241,7 +241,7 @@ fn bounds_are_checked_on_reader_not_metadata_and_include_sentinel() {
 }
 
 #[cfg(unix)]
-#[switchy_async::test]
+#[blib_async::test]
 async fn symlinks_cannot_escape_and_replacing_root_path_does_not_retarget_capability() {
     use std::os::unix::fs::symlink;
     let root = TempRoot::new();
@@ -283,7 +283,7 @@ async fn symlinks_cannot_escape_and_replacing_root_path_does_not_retarget_capabi
 }
 
 #[cfg(unix)]
-#[switchy_async::test]
+#[blib_async::test]
 async fn fifo_is_rejected_without_waiting_for_a_writer() {
     let root = TempRoot::new();
     assert!(
@@ -303,7 +303,7 @@ async fn fifo_is_rejected_without_waiting_for_a_writer() {
     assert!(callback(request("/public/pipe", 100)).await.is_err());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn missing_file_can_appear_later_and_concurrency_is_bounded() {
     let root = TempRoot::new();
     let assets = Arc::new(Assets::new(vec![mount(
@@ -324,7 +324,7 @@ async fn missing_file_can_appear_later_and_concurrency_is_bounded() {
     assert_eq!(assets.active.load(Ordering::Acquire), MAX_READS - 1);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn filesystem_reads_have_an_independent_hard_byte_cap() {
     let root = TempRoot::new();
     let file = std::fs::File::create(root.0.join("large")).unwrap();

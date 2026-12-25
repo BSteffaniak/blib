@@ -38,7 +38,7 @@ const MAX_REQUESTS: usize = 256;
 const WORKER_STACK_BYTES: usize = 32 * 1024 * 1024;
 /// How much of it a script may use (as much as `QuickJS` gets): a page that nests deeply keeps
 /// the stack it touched for as long as it is open.
-#[cfg(feature = "bmux_js")]
+#[cfg(feature = "blib_js")]
 const SCRIPT_STACK_BYTES: usize = 8 * 1024 * 1024;
 /// The free memory each heap of the allocator may keep.
 #[cfg(any(feature = "native", feature = "scripts"))]
@@ -127,8 +127,8 @@ impl Hosted {
         if !std::mem::take(&mut self.scripts_pending) {
             return;
         }
-        #[cfg(any(feature = "bmux_js", feature = "quickjs"))]
-        let _scripts = bmux_web_api::probe::phase(bmux_web_api::probe::Phase::Scripts);
+        #[cfg(any(feature = "blib_js", feature = "quickjs"))]
+        let _scripts = blib_web_api::probe::phase(blib_web_api::probe::Phase::Scripts);
         if let Some(viewport) = viewport {
             self.script(|engine| engine.laid_out(viewport));
         }
@@ -137,7 +137,7 @@ impl Hosted {
     }
 
     /// Report an engine diagnostic to the console.
-    #[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+    #[cfg(any(feature = "blib_js", feature = "quickjs"))]
     pub(crate) fn log_error(&mut self, text: &str) {
         self.log(ConsoleLevel::Error, text.to_string());
     }
@@ -206,7 +206,7 @@ impl Hosted {
         let _ = catch_unwind(AssertUnwindSafe(move || drop(engine)));
         // Most often the page filled its memory bound: do not keep that much for the process.
         #[cfg(any(feature = "native", feature = "scripts"))]
-        bmux_vmem::release_free_memory();
+        blib_vmem::release_free_memory();
     }
 
     /// Fire a DOM event; returns whether its default action should run. In a frame scope the
@@ -415,8 +415,8 @@ impl Document {
     /// * The engine has crashed.
     pub fn tick(&self, now: Duration) -> Result<Dirty, HtmlError> {
         self.with_page(move |hosted| {
-            #[cfg(any(feature = "bmux_js", feature = "quickjs"))]
-            let _tick = bmux_web_api::probe::phase(bmux_web_api::probe::Phase::Tick);
+            #[cfg(any(feature = "blib_js", feature = "quickjs"))]
+            let _tick = blib_web_api::probe::phase(blib_web_api::probe::Phase::Tick);
             let page = hosted.page.borrow_mut().tick(now);
             let scripted = hosted
                 .script(|engine| engine.tick(now))
@@ -1097,18 +1097,18 @@ fn run_worker(
 ) {
     // Scripts whose source nests too deep throw instead of overflowing the stack, which would
     // abort the process.
-    #[cfg(feature = "bmux_js")]
-    bmux_web_api::bmux_js::set_thread_stack(SCRIPT_STACK_BYTES);
+    #[cfg(feature = "blib_js")]
+    blib_web_api::blib_js::set_thread_stack(SCRIPT_STACK_BYTES);
     // Workers come and go with their pages: what a page's thread freed does not stay with the
     // allocator.
     #[cfg(any(feature = "native", feature = "scripts"))]
     {
         static LIMITED: std::sync::Once = std::sync::Once::new();
-        LIMITED.call_once(|| bmux_vmem::limit_free_memory(FREE_MEMORY_BYTES));
+        LIMITED.call_once(|| blib_vmem::limit_free_memory(FREE_MEMORY_BYTES));
     }
     let created = {
-        #[cfg(any(feature = "bmux_js", feature = "quickjs"))]
-        let _create = bmux_web_api::probe::phase(bmux_web_api::probe::Phase::DocumentCreate);
+        #[cfg(any(feature = "blib_js", feature = "quickjs"))]
+        let _create = blib_web_api::probe::phase(blib_web_api::probe::Phase::DocumentCreate);
         catch_unwind(AssertUnwindSafe(factory))
     };
     let mut hosted = match created {
@@ -1137,7 +1137,7 @@ fn run_worker(
         };
         if let Err(payload) = catch_unwind(AssertUnwindSafe(|| {
             #[cfg(feature = "native")]
-            let _stage = bmux_layout::probe::stage(bmux_layout::probe::Stage::Job);
+            let _stage = blib_layout::probe::stage(blib_layout::probe::Stage::Job);
             job(page);
         })) {
             *crash.lock().unwrap_or_else(PoisonError::into_inner) =
@@ -1147,12 +1147,12 @@ fn run_worker(
             let _ = catch_unwind(AssertUnwindSafe(move || drop(broken)));
         }
     }
-    #[cfg(any(feature = "bmux_js", feature = "quickjs"))]
-    let _teardown = bmux_web_api::probe::phase(bmux_web_api::probe::Phase::Teardown);
+    #[cfg(any(feature = "blib_js", feature = "quickjs"))]
+    let _teardown = blib_web_api::probe::phase(blib_web_api::probe::Phase::Teardown);
     drop(hosted);
     // Closing a heavy page frees its memory for the system, not only for the process.
     #[cfg(any(feature = "native", feature = "scripts"))]
-    bmux_vmem::release_thread_memory();
+    blib_vmem::release_thread_memory();
 }
 
 /// Paint changes scripts made (canvas drawing, scrolling) and layout changes they left.
@@ -1872,8 +1872,8 @@ fn in_frame<R>(
 fn link_url(hosted: &Hosted, href: &str) -> String {
     if hosted.frame_scope.is_some() {
         let base = hosted.page.borrow().base_url().to_string();
-        if let Ok(base) = bmux_web_fetch::Url::parse(&base)
-            && let Ok(url) = bmux_web_fetch::Url::parse_with_base(href, Some(&base))
+        if let Ok(base) = blib_web_fetch::Url::parse(&base)
+            && let Ok(url) = blib_web_fetch::Url::parse_with_base(href, Some(&base))
         {
             return url.as_str().to_string();
         }
@@ -2059,7 +2059,7 @@ fn edit(hosted: &mut Hosted, node: NodeId, text: Option<&str>) -> bool {
                 }
             }
             None => {
-                if let Some(last) = bmux_cell_geometry::graphemes(&value).last() {
+                if let Some(last) = blib_cell_geometry::graphemes(&value).last() {
                     let keep = value.len() - last.len();
                     value.truncate(keep);
                 }
@@ -2102,7 +2102,7 @@ fn is_printable(key: &str, modifiers: Modifiers) -> bool {
     !modifiers.ctrl
         && !modifiers.meta
         && !modifiers.alt
-        && bmux_cell_geometry::graphemes(key).count() == 1
+        && blib_cell_geometry::graphemes(key).count() == 1
         && !key.chars().any(char::is_control)
 }
 

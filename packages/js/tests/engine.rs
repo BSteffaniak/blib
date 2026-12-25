@@ -1,6 +1,6 @@
 //! End-to-end evaluation tests.
 
-use bmux_js::{Runtime, RuntimeOptions, Value};
+use blib_js::{Runtime, RuntimeOptions, Value};
 
 fn eval(src: &str) -> String {
     let mut rt = Runtime::new(RuntimeOptions::default());
@@ -183,7 +183,7 @@ fn limits() {
     });
     assert!(matches!(
         rt.eval_script("while (true) {}", "loop.js"),
-        Err(bmux_js::JsError::Terminated(_))
+        Err(blib_js::JsError::Terminated(_))
     ));
     let mut rt = Runtime::new(RuntimeOptions::default());
     let r = rt.eval_script(
@@ -460,7 +460,7 @@ fn pow_and_to_precision_round_correctly() {
     );
 }
 
-/// Regressions found by the differential fuzzer (`bmux_web_api`'s `fuzz_differential`).
+/// Regressions found by the differential fuzzer (`blib_web_api`'s `fuzz_differential`).
 #[test]
 fn fuzz_regressions() {
     // `flat(Infinity)` on a self-containing array stops with a RangeError (it recursed on the Rust
@@ -1267,7 +1267,7 @@ fn step_limit_stops_straight_line_code_and_recursion_promptly() {
     let src = format!("var x = 0;\n{}", "x = x + 1;\n".repeat(200_000));
     assert!(matches!(
         rt.eval_script(&src, "straight.js"),
-        Err(bmux_js::JsError::Terminated(_))
+        Err(blib_js::JsError::Terminated(_))
     ));
     rt.set_step_budget(None);
     let x = rt.eval_script("x", "x.js").map(|v| rt.display_value(&v));
@@ -1284,7 +1284,7 @@ fn step_limit_stops_straight_line_code_and_recursion_promptly() {
             "var calls = 0; function f() { calls++; try { f(); } catch (e) { f(); } } f()",
             "deep.js"
         ),
-        Err(bmux_js::JsError::Terminated(_))
+        Err(blib_js::JsError::Terminated(_))
     ));
     rt.set_step_budget(None);
     let calls = rt
@@ -1299,7 +1299,7 @@ fn step_limit_stops_straight_line_code_and_recursion_promptly() {
     let mut rt = limited();
     assert!(matches!(
         rt.eval_script("var n = 0; for (;;) { n++; }", "loop.js"),
-        Err(bmux_js::JsError::Terminated(_))
+        Err(blib_js::JsError::Terminated(_))
     ));
     rt.set_step_budget(None);
     let n = rt.eval_script("n", "n.js").map(|v| rt.display_value(&v));

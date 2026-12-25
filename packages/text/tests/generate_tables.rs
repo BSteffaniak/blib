@@ -1,8 +1,8 @@
 //! Generator for `src/tables/ucd.rs` from the vendored Unicode Character Database files in
 //! `data/<VERSION>` (see [`VERSION`]).
 //!
-//! * `cargo test -p bmux_text --test generate_tables` checks the committed tables are fresh.
-//! * `cargo test -p bmux_text --test generate_tables -- --ignored regenerate` rewrites them.
+//! * `cargo test -p blib_text --test generate_tables` checks the committed tables are fresh.
+//! * `cargo test -p blib_text --test generate_tables -- --ignored regenerate` rewrites them.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -595,7 +595,7 @@ fn tables_are_fresh() {
     let committed = std::fs::read_to_string(output_path()).unwrap_or_default();
     assert!(
         generated == committed,
-        "src/tables/ucd.rs is stale; run `cargo test -p bmux_text --test generate_tables -- --ignored regenerate`"
+        "src/tables/ucd.rs is stale; run `cargo test -p blib_text --test generate_tables -- --ignored regenerate`"
     );
 }
 

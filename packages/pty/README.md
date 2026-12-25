@@ -22,7 +22,7 @@ whether the terminal becomes its controlling terminal.
 
 With the `simulator` feature, terminals, pipes, processes and signals are an
 in-memory kernel belonging to the current simulation run, and every operation is
-a `switchy_thread` switch point, so a run's seed decides every interleaving and
+a `blib_thread` switch point, so a run's seed decides every interleaving and
 waits use simulated time. Programs are Rust closures registered by name
 (`simulator::register_program`, or `simulator::install_default_programs` for a
 library of programs such as `cat`, `flood`, `daemonize`, `ignore-hup` and
@@ -40,21 +40,21 @@ late, and pseudo-consoles whose startup cursor query never comes or comes late. 
 program under test saw.
 
 Processes the program under test starts without a terminal are the same kernel's:
-`simulator::host` starts them, and `switchy_process` and `switchy_async::process`
+`simulator::host` starts them, and `blib_process` and `blib_async::process`
 put the usual APIs over it.
 
 ## Installation
 
 ```toml
 [dependencies]
-switchy_pty = "0.5.0"
+blib_pty = "0.5.0"
 ```
 
 ## Usage
 
 ```rust,no_run
 use std::io::Read as _;
-use switchy_pty::{PtyPair, PtySize, SpawnCommand};
+use blib_pty::{PtyPair, PtySize, SpawnCommand};
 
 let PtyPair { slave, master } = PtyPair::open(PtySize::new(80, 24))?;
 let mut child = slave.spawn(&SpawnCommand::new("echo"))?;

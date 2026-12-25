@@ -2,15 +2,15 @@
 
 use std::collections::BTreeMap;
 
-use bmux_css::properties::ComputedValues;
-use bmux_html_models::{LineStyle, NodeId, Rgba};
-use bmux_layout::LayoutTree;
-use bmux_layout::geom::{AvailableSpace, Size};
-use bmux_layout::input::NodeKey;
-use bmux_layout::simple::SimpleTree;
-use bmux_layout::snap::CellSize;
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_paint::{
+use blib_css::properties::ComputedValues;
+use blib_html_models::{LineStyle, NodeId, Rgba};
+use blib_layout::LayoutTree;
+use blib_layout::geom::{AvailableSpace, Size};
+use blib_layout::input::NodeKey;
+use blib_layout::simple::SimpleTree;
+use blib_layout::snap::CellSize;
+use blib_layout::text::MonospaceMeasurer;
+use blib_paint::{
     ControlContent, DisplayItem, IslandContent, PaintSource, Resolved, Semantics, build, cells,
 };
 
@@ -24,7 +24,7 @@ struct Source {
 
 impl Source {
     fn new(markup: &str) -> (Self, Vec<NodeKey>) {
-        let (tree, elements) = bmux_layout::markup::parse(markup);
+        let (tree, elements) = blib_layout::markup::parse(markup);
         let mut parents = BTreeMap::new();
         for &element in &elements {
             for &child in tree.child_keys(element) {
@@ -98,7 +98,7 @@ const CELL: CellSize = CellSize {
     height: 16.0,
 };
 
-fn lay_out(source: &Source) -> bmux_layout::tree::FragmentTree {
+fn lay_out(source: &Source) -> blib_layout::tree::FragmentTree {
     let mut layout = LayoutTree::new(&source.tree);
     layout.layout(
         Size::new(
@@ -236,19 +236,19 @@ fn links_a_scroll_container_clips_take_only_their_shown_cells() {
 #[cfg(feature = "raster")]
 #[test]
 fn raster_draws_backgrounds_borders_and_glyphs() {
-    use bmux_paint::raster::{NoIslands, RasterOptions, rasterize};
+    use blib_paint::raster::{NoIslands, RasterOptions, rasterize};
     let (source, _) = Source::new(MARKUP);
     let tree = lay_out(&source);
     let list = build(&tree, &source);
     let options = RasterOptions {
-        area: Some(bmux_layout::geom::Rect::new(0.0, 0.0, 320.0, 160.0)),
+        area: Some(blib_layout::geom::Rect::new(0.0, 0.0, 320.0, 160.0)),
         ..RasterOptions::default()
     };
     let pixmap = rasterize(&list, &tree, &options, &NoIslands);
     assert_eq!((pixmap.width, pixmap.height), (320, 160));
     let straight = |x: usize, y: usize| {
         let p = pixmap.pixel(x, y);
-        bmux_raster::path::composite::unpremultiply(p)
+        blib_raster::path::composite::unpremultiply(p)
     };
     // The border (blue at half opacity over the border-box background) and the background
     // (red at half opacity over white).
@@ -284,7 +284,7 @@ fn vertical_text_stacks_a_grapheme_per_row() {
     let list = build(&tree, &source);
     assert!(list.all_items().any(|item| matches!(
         item,
-        DisplayItem::Text(text) if text.vertical == Some(bmux_paint::VerticalText::Upright)
+        DisplayItem::Text(text) if text.vertical == Some(blib_paint::VerticalText::Upright)
     )));
     let snapshot = cells::project(&list, &tree, CELL).snapshot;
     let mut runs: Vec<(String, u32, u32)> = snapshot
@@ -310,7 +310,7 @@ fn vertical_text_stacks_a_grapheme_per_row() {
 #[cfg(feature = "raster")]
 #[test]
 fn raster_sets_vertical_text_down_its_column() {
-    use bmux_paint::raster::{NoIslands, RasterOptions, rasterize};
+    use blib_paint::raster::{NoIslands, RasterOptions, rasterize};
     for orientation in ["upright", "sideways"] {
         let (source, _) = Source::new(&format!(
             r#"<div><div style="margin-left:100px;writing-mode:vertical-rl;text-orientation:{orientation};font-size:16px;line-height:16px;height:150px;width:16px">HHHH</div></div>"#
@@ -318,12 +318,12 @@ fn raster_sets_vertical_text_down_its_column() {
         let tree = lay_out(&source);
         let list = build(&tree, &source);
         let options = RasterOptions {
-            area: Some(bmux_layout::geom::Rect::new(0.0, 0.0, 320.0, 160.0)),
+            area: Some(blib_layout::geom::Rect::new(0.0, 0.0, 320.0, 160.0)),
             ..RasterOptions::default()
         };
         let pixmap = rasterize(&list, &tree, &options, &NoIslands);
         let ink = |x: usize, y: usize| {
-            bmux_raster::path::composite::unpremultiply(pixmap.pixel(x, y))[0] < 200
+            blib_raster::path::composite::unpremultiply(pixmap.pixel(x, y))[0] < 200
         };
         let inked: Vec<(usize, usize)> = (0..320)
             .flat_map(|x| (0..160).map(move |y| (x, y)))

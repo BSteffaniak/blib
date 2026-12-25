@@ -1,11 +1,11 @@
 use std::{collections::BTreeMap, sync::Arc, time::SystemTime};
 
 use async_trait::async_trait;
-use hyperchad_shared_state_models::{
+use blib_ui_shared_state_models::{
     ChannelId, CommandEnvelope, CommandId, EventEnvelope, EventId, IdempotencyKey, PayloadBlob,
     PayloadFormat, PayloadStorage, Revision, SnapshotEnvelope,
 };
-use switchy_database::{Database, DatabaseValue, query::FilterableQuery as _};
+use blib_database::{Database, DatabaseValue, query::FilterableQuery as _};
 
 use crate::{
     SharedStateError,
@@ -56,7 +56,7 @@ impl SwitchySharedStateStore {
     }
 
     fn required_string(
-        row: &switchy_database::Row,
+        row: &blib_database::Row,
         column: &str,
     ) -> Result<String, SharedStateError> {
         row.get(column)
@@ -66,13 +66,13 @@ impl SwitchySharedStateStore {
             })
     }
 
-    fn required_i64(row: &switchy_database::Row, column: &str) -> Result<i64, SharedStateError> {
+    fn required_i64(row: &blib_database::Row, column: &str) -> Result<i64, SharedStateError> {
         row.get(column).and_then(|x| x.as_i64()).ok_or_else(|| {
             SharedStateError::Conversion(format!("Missing or invalid '{column}' column"))
         })
     }
 
-    fn optional_string(row: &switchy_database::Row, column: &str) -> Option<String> {
+    fn optional_string(row: &blib_database::Row, column: &str) -> Option<String> {
         row.get(column)
             .and_then(|x| x.as_str().map(ToOwned::to_owned))
     }
@@ -97,7 +97,7 @@ impl SwitchySharedStateStore {
         payload.deserialize().map_err(SharedStateError::from)
     }
 
-    fn map_event_row(row: &switchy_database::Row) -> Result<EventEnvelope, SharedStateError> {
+    fn map_event_row(row: &blib_database::Row) -> Result<EventEnvelope, SharedStateError> {
         let event_id = EventId::new(Self::required_string(row, "event_id")?);
         let channel_id = ChannelId::new(Self::required_string(row, "channel_id")?);
         let revision = Self::revision_from_i64(Self::required_i64(row, "revision")?)?;
@@ -367,7 +367,7 @@ impl CommandStore for SwitchySharedStateStore {
             Ok(CommandEnvelope {
                 command_id: CommandId::new(Self::required_string(&row, "command_id")?),
                 channel_id: ChannelId::new(Self::required_string(&row, "channel_id")?),
-                participant_id: hyperchad_shared_state_models::ParticipantId::new(
+                participant_id: blib_ui_shared_state_models::ParticipantId::new(
                     Self::required_string(&row, "participant_id")?,
                 ),
                 idempotency_key: IdempotencyKey::new(Self::required_string(
@@ -561,7 +561,7 @@ impl EventStore for SwitchySharedStateStore {
                 "created_at_ms",
             ])
             .where_eq("channel_id", channel_id.as_str())
-            .sort("revision", switchy_database::query::SortDirection::Asc)
+            .sort("revision", blib_database::query::SortDirection::Asc)
             .limit(usize::try_from(limit).map_err(|e| {
                 SharedStateError::Conversion(format!("Invalid event read limit: {e}"))
             })?);
@@ -614,7 +614,7 @@ impl SnapshotStore for SwitchySharedStateStore {
                 "created_at_ms",
             ])
             .where_eq("channel_id", channel_id.as_str())
-            .sort("revision", switchy_database::query::SortDirection::Desc)
+            .sort("revision", blib_database::query::SortDirection::Desc)
             .limit(1)
             .execute_first(&**self.db)
             .await?;
@@ -679,7 +679,7 @@ impl SnapshotStore for SwitchySharedStateStore {
 mod tests {
     use std::collections::BTreeMap;
 
-    use hyperchad_shared_state_models::{
+    use blib_ui_shared_state_models::{
         ChannelId, CommandEnvelope, CommandId, IdempotencyKey, ParticipantId, PayloadBlob, Revision,
     };
 
@@ -691,9 +691,9 @@ mod tests {
         },
     };
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn round_trip_append_and_replay() -> Result<(), crate::SharedStateError> {
-        let db = switchy_database_connection::init_sqlite_sqlx(None)
+        let db = blib_database_connection::init_sqlite_sqlx(None)
             .await
             .map_err(|e| {
                 crate::SharedStateError::Conversion(format!("Failed to init sqlite db: {e}"))
@@ -749,7 +749,7 @@ mod tests {
 
         let snapshot_payload = PayloadBlob::from_serializable(&vec!["state"])?;
         store
-            .put_snapshot(&hyperchad_shared_state_models::SnapshotEnvelope {
+            .put_snapshot(&blib_ui_shared_state_models::SnapshotEnvelope {
                 channel_id: command.channel_id.clone(),
                 revision: resulting_revision,
                 payload: snapshot_payload,

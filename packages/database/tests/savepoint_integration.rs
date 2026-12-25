@@ -25,8 +25,8 @@ use std::sync::Arc;
 mod rusqlite_savepoint_tests {
     use super::*;
     use rusqlite::Connection;
-    use switchy_async::sync::Mutex;
-    use switchy_database::rusqlite::RusqliteDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::rusqlite::RusqliteDatabase;
 
     struct RusqliteSavepointTests;
 
@@ -79,43 +79,43 @@ mod rusqlite_savepoint_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_nested_savepoints_three_levels() {
         let suite = RusqliteSavepointTests;
         suite.test_nested_savepoints_three_levels().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_rollback_to_middle_savepoint() {
         let suite = RusqliteSavepointTests;
         suite.test_rollback_to_middle_savepoint().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_release_savepoints_out_of_order() {
         let suite = RusqliteSavepointTests;
         suite.test_release_savepoints_out_of_order().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_savepoint_with_data_operations() {
         let suite = RusqliteSavepointTests;
         suite.test_savepoint_with_data_operations().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_commit_with_unreleased_savepoints() {
         let suite = RusqliteSavepointTests;
         suite.test_commit_with_unreleased_savepoints().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_savepoint_name_validation() {
         let suite = RusqliteSavepointTests;
         suite.test_savepoint_name_validation().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_sequential_savepoints_different_transactions() {
         let suite = RusqliteSavepointTests;
         suite
@@ -123,13 +123,13 @@ mod rusqlite_savepoint_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_rusqlite_concurrent_savepoints_with_isolation() {
         let suite = RusqliteSavepointTests;
         suite.test_concurrent_savepoints_with_isolation().await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_savepoint_after_failed_operation() {
         let suite = RusqliteSavepointTests;
         suite.test_savepoint_after_failed_operation().await;
@@ -141,8 +141,8 @@ mod rusqlite_savepoint_tests {
 mod sqlite_sqlx_savepoint_tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::sqlx::sqlite::SqliteSqlxDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::sqlx::sqlite::SqliteSqlxDatabase;
 
     struct SqliteSqlxSavepointTests;
 
@@ -188,43 +188,43 @@ mod sqlite_sqlx_savepoint_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_nested_savepoints_three_levels() {
         let suite = SqliteSqlxSavepointTests;
         suite.test_nested_savepoints_three_levels().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_rollback_to_middle_savepoint() {
         let suite = SqliteSqlxSavepointTests;
         suite.test_rollback_to_middle_savepoint().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_release_savepoints_out_of_order() {
         let suite = SqliteSqlxSavepointTests;
         suite.test_release_savepoints_out_of_order().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_savepoint_with_data_operations() {
         let suite = SqliteSqlxSavepointTests;
         suite.test_savepoint_with_data_operations().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_commit_with_unreleased_savepoints() {
         let suite = SqliteSqlxSavepointTests;
         suite.test_commit_with_unreleased_savepoints().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_savepoint_name_validation() {
         let suite = SqliteSqlxSavepointTests;
         suite.test_savepoint_name_validation().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_sequential_savepoints_different_transactions() {
         let suite = SqliteSqlxSavepointTests;
         suite
@@ -232,13 +232,13 @@ mod sqlite_sqlx_savepoint_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_concurrent_savepoints_with_isolation() {
         let suite = SqliteSqlxSavepointTests;
         suite.test_concurrent_savepoints_with_isolation().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_savepoint_after_failed_operation() {
         let suite = SqliteSqlxSavepointTests;
         suite.test_savepoint_after_failed_operation().await;
@@ -249,7 +249,7 @@ mod sqlite_sqlx_savepoint_tests {
 #[cfg(all(feature = "postgres-raw", not(feature = "postgres-sqlx")))]
 mod postgres_savepoint_tests {
     use super::*;
-    use switchy_database::postgres::postgres::PostgresDatabase;
+    use blib_database::postgres::postgres::PostgresDatabase;
 
     struct PostgresSavepointTests;
 
@@ -282,43 +282,43 @@ mod postgres_savepoint_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_nested_savepoints_three_levels() {
         let suite = PostgresSavepointTests;
         suite.test_nested_savepoints_three_levels().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_rollback_to_middle_savepoint() {
         let suite = PostgresSavepointTests;
         suite.test_rollback_to_middle_savepoint().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_release_savepoints_out_of_order() {
         let suite = PostgresSavepointTests;
         suite.test_release_savepoints_out_of_order().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_savepoint_with_data_operations() {
         let suite = PostgresSavepointTests;
         suite.test_savepoint_with_data_operations().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_commit_with_unreleased_savepoints() {
         let suite = PostgresSavepointTests;
         suite.test_commit_with_unreleased_savepoints().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_savepoint_name_validation() {
         let suite = PostgresSavepointTests;
         suite.test_savepoint_name_validation().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sequential_savepoints_different_transactions() {
         let suite = PostgresSavepointTests;
         suite
@@ -326,7 +326,7 @@ mod postgres_savepoint_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_concurrent_savepoints_with_isolation() {
         let suite = PostgresSavepointTests;
         suite.test_concurrent_savepoints_with_isolation().await;
@@ -345,8 +345,8 @@ mod postgres_sqlx_savepoint_tests {
     use super::*;
     use sqlx::PgPool;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::sqlx::postgres::PostgresSqlxDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::sqlx::postgres::PostgresSqlxDatabase;
 
     struct PostgresSqlxSavepointTests;
 
@@ -361,43 +361,43 @@ mod postgres_sqlx_savepoint_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_nested_savepoints_three_levels() {
         let suite = PostgresSqlxSavepointTests;
         suite.test_nested_savepoints_three_levels().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_rollback_to_middle_savepoint() {
         let suite = PostgresSqlxSavepointTests;
         suite.test_rollback_to_middle_savepoint().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_release_savepoints_out_of_order() {
         let suite = PostgresSqlxSavepointTests;
         suite.test_release_savepoints_out_of_order().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_savepoint_with_data_operations() {
         let suite = PostgresSqlxSavepointTests;
         suite.test_savepoint_with_data_operations().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_commit_with_unreleased_savepoints() {
         let suite = PostgresSqlxSavepointTests;
         suite.test_commit_with_unreleased_savepoints().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_savepoint_name_validation() {
         let suite = PostgresSqlxSavepointTests;
         suite.test_savepoint_name_validation().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_sequential_savepoints_different_transactions() {
         let suite = PostgresSqlxSavepointTests;
         suite
@@ -405,7 +405,7 @@ mod postgres_sqlx_savepoint_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_concurrent_savepoints_with_isolation() {
         let suite = PostgresSqlxSavepointTests;
         suite.test_concurrent_savepoints_with_isolation().await;
@@ -424,8 +424,8 @@ mod mysql_sqlx_savepoint_tests {
     use super::*;
     use sqlx::MySqlPool;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::sqlx::mysql::MySqlSqlxDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::sqlx::mysql::MySqlSqlxDatabase;
 
     struct MysqlSqlxSavepointTests;
 
@@ -440,43 +440,43 @@ mod mysql_sqlx_savepoint_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_nested_savepoints_three_levels() {
         let suite = MysqlSqlxSavepointTests;
         suite.test_nested_savepoints_three_levels().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_rollback_to_middle_savepoint() {
         let suite = MysqlSqlxSavepointTests;
         suite.test_rollback_to_middle_savepoint().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_release_savepoints_out_of_order() {
         let suite = MysqlSqlxSavepointTests;
         suite.test_release_savepoints_out_of_order().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_savepoint_with_data_operations() {
         let suite = MysqlSqlxSavepointTests;
         suite.test_savepoint_with_data_operations().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_commit_with_unreleased_savepoints() {
         let suite = MysqlSqlxSavepointTests;
         suite.test_commit_with_unreleased_savepoints().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_savepoint_name_validation() {
         let suite = MysqlSqlxSavepointTests;
         suite.test_savepoint_name_validation().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_sequential_savepoints_different_transactions() {
         let suite = MysqlSqlxSavepointTests;
         suite
@@ -484,13 +484,13 @@ mod mysql_sqlx_savepoint_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_concurrent_savepoints_with_isolation() {
         let suite = MysqlSqlxSavepointTests;
         suite.test_concurrent_savepoints_with_isolation().await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_savepoint_after_failed_operation() {
         let suite = MysqlSqlxSavepointTests;
         suite.test_savepoint_after_failed_operation().await;

@@ -1,13 +1,13 @@
-use hyperchad_actions::{
+use blib_ui_actions::{
     ActionEffect, ActionType, LogLevel, Target,
     dsl::{Expression, Literal},
 };
-use hyperchad_template::{
+use blib_ui_template::{
     actions::{ActionTrigger, ElementTarget, StyleAction},
     container,
 };
-use hyperchad_template_actions_dsl::actions_dsl;
-use hyperchad_transformer_models::Visibility;
+use blib_ui_template_actions_dsl::actions_dsl;
+use blib_ui_transformer_models::Visibility;
 use pretty_assertions::assert_eq;
 
 #[test]
@@ -199,8 +199,8 @@ fn test_dsl_basic_features() {
             assert_eq!(name, "modal_id");
             assert_eq!(
                 value,
-                &hyperchad_actions::dsl::Expression::Literal(
-                    hyperchad_actions::dsl::Literal::String("basic-modal".to_string())
+                &blib_ui_actions::dsl::Expression::Literal(
+                    blib_ui_actions::dsl::Literal::String("basic-modal".to_string())
                 )
             );
         }
@@ -302,8 +302,8 @@ fn test_fx_action_with_complex_expression() {
                 actions[0].action,
                 ActionType::Let {
                     name: "element_id".to_string(),
-                    value: hyperchad_actions::dsl::Expression::Literal(
-                        hyperchad_actions::dsl::Literal::String("test-element".to_string())
+                    value: blib_ui_actions::dsl::Expression::Literal(
+                        blib_ui_actions::dsl::Literal::String("test-element".to_string())
                     )
                 }
             );
@@ -540,18 +540,18 @@ fn test_dsl_variable_interpolation() {
 
     assert_eq!(
         action.action,
-        ActionType::Logic(hyperchad_actions::logic::If {
-            condition: hyperchad_actions::logic::Condition::Eq(
-                hyperchad_actions::logic::CalcValue::Visibility {
-                    target: hyperchad_actions::ElementTarget::ById(Target::literal("component")),
+        ActionType::Logic(blib_ui_actions::logic::If {
+            condition: blib_ui_actions::logic::Condition::Eq(
+                blib_ui_actions::logic::CalcValue::Visibility {
+                    target: blib_ui_actions::ElementTarget::ById(Target::literal("component")),
                 }
                 .into(),
-                hyperchad_actions::logic::Value::Visibility(Visibility::Hidden),
+                blib_ui_actions::logic::Value::Visibility(Visibility::Hidden),
             ),
-            actions: vec![hyperchad_actions::ActionEffect {
-                action: hyperchad_actions::ActionType::Log {
+            actions: vec![blib_ui_actions::ActionEffect {
+                action: blib_ui_actions::ActionType::Log {
                     message: "base_id hidden".to_string(),
-                    level: hyperchad_actions::LogLevel::Info,
+                    level: blib_ui_actions::LogLevel::Info,
                 },
                 delay_off: None,
                 throttle: None,
@@ -630,8 +630,8 @@ fn test_dsl_complex_workflow() {
             assert_eq!(name, "modal");
             assert_eq!(
                 value,
-                &hyperchad_actions::dsl::Expression::Literal(
-                    hyperchad_actions::dsl::Literal::String("user-modal".to_string())
+                &blib_ui_actions::dsl::Expression::Literal(
+                    blib_ui_actions::dsl::Literal::String("user-modal".to_string())
                 )
             );
         }
@@ -644,8 +644,8 @@ fn test_dsl_complex_workflow() {
             assert_eq!(name, "overlay");
             assert_eq!(
                 value,
-                &hyperchad_actions::dsl::Expression::Literal(
-                    hyperchad_actions::dsl::Literal::String("modal-overlay".to_string())
+                &blib_ui_actions::dsl::Expression::Literal(
+                    blib_ui_actions::dsl::Literal::String("modal-overlay".to_string())
                 )
             );
         }
@@ -775,28 +775,28 @@ fn test_dsl_moosicbox_patterns() {
 
     assert_eq!(
         action.action,
-        ActionType::Logic(hyperchad_actions::logic::If {
-            condition: hyperchad_actions::logic::Condition::Eq(
-                hyperchad_actions::logic::CalcValue::Visibility {
-                    target: hyperchad_actions::ElementTarget::ById(Target::literal("audio-zones")),
+        ActionType::Logic(blib_ui_actions::logic::If {
+            condition: blib_ui_actions::logic::Condition::Eq(
+                blib_ui_actions::logic::CalcValue::Visibility {
+                    target: blib_ui_actions::ElementTarget::ById(Target::literal("audio-zones")),
                 }
                 .into(),
-                hyperchad_actions::logic::Value::Visibility(Visibility::Visible),
+                blib_ui_actions::logic::Value::Visibility(Visibility::Visible),
             ),
-            actions: vec![hyperchad_actions::ActionEffect {
-                action: hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(Target::literal("audio-zones")),
-                    action: hyperchad_actions::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Hidden
+            actions: vec![blib_ui_actions::ActionEffect {
+                action: blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(Target::literal("audio-zones")),
+                    action: blib_ui_actions::StyleAction::SetVisibility(
+                        blib_ui_transformer_models::Visibility::Hidden
                     ),
                 },
                 ..Default::default()
             }],
-            else_actions: vec![hyperchad_actions::ActionEffect {
-                action: hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(Target::literal("audio-zones")),
-                    action: hyperchad_actions::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Visible
+            else_actions: vec![blib_ui_actions::ActionEffect {
+                action: blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(Target::literal("audio-zones")),
+                    action: blib_ui_actions::StyleAction::SetVisibility(
+                        blib_ui_transformer_models::Visibility::Visible
                     ),
                 },
                 ..Default::default()
@@ -818,28 +818,28 @@ fn test_dsl_method_chaining_patterns() {
 
     assert_eq!(
         action.action,
-        ActionType::Logic(hyperchad_actions::logic::If {
-            condition: hyperchad_actions::logic::Condition::Eq(
-                hyperchad_actions::logic::CalcValue::Visibility {
-                    target: hyperchad_actions::ElementTarget::ById(Target::literal("modal")),
+        ActionType::Logic(blib_ui_actions::logic::If {
+            condition: blib_ui_actions::logic::Condition::Eq(
+                blib_ui_actions::logic::CalcValue::Visibility {
+                    target: blib_ui_actions::ElementTarget::ById(Target::literal("modal")),
                 }
                 .into(),
-                hyperchad_actions::logic::Value::Visibility(Visibility::Hidden),
+                blib_ui_actions::logic::Value::Visibility(Visibility::Hidden),
             ),
-            actions: vec![hyperchad_actions::ActionEffect {
-                action: hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(Target::literal("modal")),
-                    action: hyperchad_actions::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Visible
+            actions: vec![blib_ui_actions::ActionEffect {
+                action: blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(Target::literal("modal")),
+                    action: blib_ui_actions::StyleAction::SetVisibility(
+                        blib_ui_transformer_models::Visibility::Visible
                     ),
                 },
                 ..Default::default()
             }],
-            else_actions: vec![hyperchad_actions::ActionEffect {
-                action: hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(Target::literal("modal")),
-                    action: hyperchad_actions::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Hidden
+            else_actions: vec![blib_ui_actions::ActionEffect {
+                action: blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(Target::literal("modal")),
+                    action: blib_ui_actions::StyleAction::SetVisibility(
+                        blib_ui_transformer_models::Visibility::Hidden
                     ),
                 },
                 ..Default::default()
@@ -1222,8 +1222,8 @@ fn test_dsl_macro_with_variables() {
             assert_eq!(name, "modal_id");
             assert_eq!(
                 value,
-                &hyperchad_actions::dsl::Expression::Literal(
-                    hyperchad_actions::dsl::Literal::String("user-settings".to_string())
+                &blib_ui_actions::dsl::Expression::Literal(
+                    blib_ui_actions::dsl::Literal::String("user-settings".to_string())
                 )
             );
         }
@@ -1264,46 +1264,46 @@ fn test_dsl_macro_conditional_logic() {
 
     assert_eq!(
         action.action,
-        ActionType::Logic(hyperchad_actions::logic::If {
-            condition: hyperchad_actions::logic::Condition::Eq(
-                hyperchad_actions::logic::CalcValue::Visibility {
-                    target: hyperchad_actions::ElementTarget::ById(Target::literal("sidebar")),
+        ActionType::Logic(blib_ui_actions::logic::If {
+            condition: blib_ui_actions::logic::Condition::Eq(
+                blib_ui_actions::logic::CalcValue::Visibility {
+                    target: blib_ui_actions::ElementTarget::ById(Target::literal("sidebar")),
                 }
                 .into(),
-                hyperchad_actions::logic::Value::Visibility(Visibility::Hidden),
+                blib_ui_actions::logic::Value::Visibility(Visibility::Hidden),
             ),
             actions: vec![
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Style {
-                        target: hyperchad_actions::ElementTarget::ById(Target::literal("sidebar")),
-                        action: hyperchad_actions::StyleAction::SetVisibility(
-                            hyperchad_transformer_models::Visibility::Visible
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Style {
+                        target: blib_ui_actions::ElementTarget::ById(Target::literal("sidebar")),
+                        action: blib_ui_actions::StyleAction::SetVisibility(
+                            blib_ui_transformer_models::Visibility::Visible
                         ),
                     },
                     ..Default::default()
                 },
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Log {
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Log {
                         message: "Sidebar opened".to_string(),
-                        level: hyperchad_actions::LogLevel::Info,
+                        level: blib_ui_actions::LogLevel::Info,
                     },
                     ..Default::default()
                 },
             ],
             else_actions: vec![
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Style {
-                        target: hyperchad_actions::ElementTarget::ById(Target::literal("sidebar")),
-                        action: hyperchad_actions::StyleAction::SetVisibility(
-                            hyperchad_transformer_models::Visibility::Hidden
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Style {
+                        target: blib_ui_actions::ElementTarget::ById(Target::literal("sidebar")),
+                        action: blib_ui_actions::StyleAction::SetVisibility(
+                            blib_ui_transformer_models::Visibility::Hidden
                         ),
                     },
                     ..Default::default()
                 },
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Log {
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Log {
                         message: "Sidebar closed".to_string(),
-                        level: hyperchad_actions::LogLevel::Info,
+                        level: blib_ui_actions::LogLevel::Info,
                     },
                     ..Default::default()
                 },
@@ -1419,8 +1419,8 @@ fn test_dsl_macro_with_fx_wrapper() {
                     assert_eq!(name, "panel_id");
                     assert_eq!(
                         value,
-                        &hyperchad_actions::dsl::Expression::Literal(
-                            hyperchad_actions::dsl::Literal::String("info-panel".to_string())
+                        &blib_ui_actions::dsl::Expression::Literal(
+                            blib_ui_actions::dsl::Literal::String("info-panel".to_string())
                         )
                     );
                 }
@@ -1473,94 +1473,94 @@ fn test_dsl_macro_complex_real_world_usage() {
 
     assert_eq!(
         toggle_action.action,
-        ActionType::Logic(hyperchad_actions::logic::If {
-            condition: hyperchad_actions::logic::Condition::Eq(
-                hyperchad_actions::logic::CalcValue::Visibility {
-                    target: hyperchad_actions::ElementTarget::ById(Target::literal("audio-zones")),
+        ActionType::Logic(blib_ui_actions::logic::If {
+            condition: blib_ui_actions::logic::Condition::Eq(
+                blib_ui_actions::logic::CalcValue::Visibility {
+                    target: blib_ui_actions::ElementTarget::ById(Target::literal("audio-zones")),
                 }
                 .into(),
-                hyperchad_actions::logic::Value::Visibility(Visibility::Hidden),
+                blib_ui_actions::logic::Value::Visibility(Visibility::Hidden),
             ),
             actions: vec![
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Style {
-                        target: hyperchad_actions::ElementTarget::ById(Target::literal(
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Style {
+                        target: blib_ui_actions::ElementTarget::ById(Target::literal(
                             "audio-zones"
                         )),
-                        action: hyperchad_actions::StyleAction::SetVisibility(
-                            hyperchad_transformer_models::Visibility::Visible
+                        action: blib_ui_actions::StyleAction::SetVisibility(
+                            blib_ui_transformer_models::Visibility::Visible
                         ),
                     },
                     ..Default::default()
                 },
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Style {
-                        target: hyperchad_actions::ElementTarget::ById(Target::literal(
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Style {
+                        target: blib_ui_actions::ElementTarget::ById(Target::literal(
                             "audio-zones-button-icon"
                         )),
-                        action: hyperchad_actions::StyleAction::SetVisibility(
-                            hyperchad_transformer_models::Visibility::Hidden
+                        action: blib_ui_actions::StyleAction::SetVisibility(
+                            blib_ui_transformer_models::Visibility::Hidden
                         ),
                     },
                     ..Default::default()
                 },
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Style {
-                        target: hyperchad_actions::ElementTarget::ById(Target::literal(
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Style {
+                        target: blib_ui_actions::ElementTarget::ById(Target::literal(
                             "audio-zones-close-icon"
                         )),
-                        action: hyperchad_actions::StyleAction::SetVisibility(
-                            hyperchad_transformer_models::Visibility::Visible
+                        action: blib_ui_actions::StyleAction::SetVisibility(
+                            blib_ui_transformer_models::Visibility::Visible
                         ),
                     },
                     ..Default::default()
                 },
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Log {
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Log {
                         message: "Audio zones panel opened".to_string(),
-                        level: hyperchad_actions::LogLevel::Info,
+                        level: blib_ui_actions::LogLevel::Info,
                     },
                     ..Default::default()
                 },
             ],
             else_actions: vec![
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Style {
-                        target: hyperchad_actions::ElementTarget::ById(Target::literal(
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Style {
+                        target: blib_ui_actions::ElementTarget::ById(Target::literal(
                             "audio-zones"
                         )),
-                        action: hyperchad_actions::StyleAction::SetVisibility(
-                            hyperchad_transformer_models::Visibility::Hidden
+                        action: blib_ui_actions::StyleAction::SetVisibility(
+                            blib_ui_transformer_models::Visibility::Hidden
                         ),
                     },
                     ..Default::default()
                 },
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Style {
-                        target: hyperchad_actions::ElementTarget::ById(Target::literal(
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Style {
+                        target: blib_ui_actions::ElementTarget::ById(Target::literal(
                             "audio-zones-button-icon"
                         )),
-                        action: hyperchad_actions::StyleAction::SetVisibility(
-                            hyperchad_transformer_models::Visibility::Visible
+                        action: blib_ui_actions::StyleAction::SetVisibility(
+                            blib_ui_transformer_models::Visibility::Visible
                         ),
                     },
                     ..Default::default()
                 },
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Style {
-                        target: hyperchad_actions::ElementTarget::ById(Target::literal(
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Style {
+                        target: blib_ui_actions::ElementTarget::ById(Target::literal(
                             "audio-zones-close-icon"
                         )),
-                        action: hyperchad_actions::StyleAction::SetVisibility(
-                            hyperchad_transformer_models::Visibility::Hidden
+                        action: blib_ui_actions::StyleAction::SetVisibility(
+                            blib_ui_transformer_models::Visibility::Hidden
                         ),
                     },
                     ..Default::default()
                 },
-                hyperchad_actions::ActionEffect {
-                    action: hyperchad_actions::ActionType::Log {
+                blib_ui_actions::ActionEffect {
+                    action: blib_ui_actions::ActionType::Log {
                         message: "Audio zones panel closed".to_string(),
-                        level: hyperchad_actions::LogLevel::Info,
+                        level: blib_ui_actions::LogLevel::Info,
                     },
                     ..Default::default()
                 },
@@ -1774,8 +1774,8 @@ fn test_new_fx_syntax_with_variables() {
                     assert_eq!(name, "modal_id");
                     assert_eq!(
                         value,
-                        &hyperchad_actions::dsl::Expression::Literal(
-                            hyperchad_actions::dsl::Literal::String("user-modal".to_string())
+                        &blib_ui_actions::dsl::Expression::Literal(
+                            blib_ui_actions::dsl::Literal::String("user-modal".to_string())
                         )
                     );
                 }
@@ -2050,7 +2050,7 @@ fn test_element_reference_interpolation_multi_statement() {
 #[test]
 fn test_selector_parsing_unit() {
     // Test selector parsing at the unit level
-    use hyperchad_actions::dsl::{ElementReference, ParsedSelector};
+    use blib_ui_actions::dsl::{ElementReference, ParsedSelector};
 
     let id_ref = ElementReference {
         selector: "#my-id".to_string(),

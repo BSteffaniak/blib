@@ -1,5 +1,5 @@
-//! Styling for the native backend: a `bmux_css` [`Stylist`] over the page's stylesheets, the
-//! cascade into a [`StyleMap`] driven by `bmux_dom` invalidations, presentational hints, the
+//! Styling for the native backend: a `blib_css` [`Stylist`] over the page's stylesheets, the
+//! cascade into a [`StyleMap`] driven by `blib_dom` invalidations, presentational hints, the
 //! cell-grid normalization of box lengths, and computed values serialized for scripts.
 
 use std::cell::RefCell;
@@ -7,21 +7,21 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use bmux_css::media::{ColorScheme as CssColorScheme, Device};
-use bmux_css::properties::keywords::BorderStyle;
-use bmux_css::properties::values::{Content, ContentItem, Image, ListStyleType, Size};
-use bmux_css::properties::{ComputedValues, InheritedValues, PropertyDeclarationBlock};
-use bmux_css::selectors::{Element, ElementState, PseudoElement};
-use bmux_css::stylesheet::{ImportResolver, Origin, ParseOptions, Stylesheet};
-use bmux_css::stylist::{NoContainers, RestyleHint, StyleMap, StyledElement, Stylist};
-use bmux_css::values::color::AbsoluteColor;
-use bmux_css::values::length::ComputedLengthPercentage;
-use bmux_dom::{Dom as Arena, ElementRef, NodeId as Id};
-use bmux_web_fetch::csp::{CspList, InlineType};
+use blib_css::media::{ColorScheme as CssColorScheme, Device};
+use blib_css::properties::keywords::BorderStyle;
+use blib_css::properties::values::{Content, ContentItem, Image, ListStyleType, Size};
+use blib_css::properties::{ComputedValues, InheritedValues, PropertyDeclarationBlock};
+use blib_css::selectors::{Element, ElementState, PseudoElement};
+use blib_css::stylesheet::{ImportResolver, Origin, ParseOptions, Stylesheet};
+use blib_css::stylist::{NoContainers, RestyleHint, StyleMap, StyledElement, Stylist};
+use blib_css::values::color::AbsoluteColor;
+use blib_css::values::length::ComputedLengthPercentage;
+use blib_dom::{Dom as Arena, ElementRef, NodeId as Id};
+use blib_web_fetch::csp::{CspList, InlineType};
 
 use crate::assets::AssetLoader;
 use crate::models::{CellPixels, ColorScheme};
-use bmux_paint::style::HOST_FOREGROUND;
+use blib_paint::style::HOST_FOREGROUND;
 
 /// Page border widths from this many pixels draw heavy lines (`thick` is 5px, `medium` 3px).
 const HEAVY_BORDER_PX: f32 = 4.0;
@@ -29,7 +29,7 @@ const HEAVY_BORDER_PX: f32 = 4.0;
 /// Bars from this many pixels thick draw heavy lines.
 const HEAVY_BAR_PX: f32 = 3.0;
 
-/// Key bits marking generated nodes in layout keys (the top of a `bmux_dom` id's generation
+/// Key bits marking generated nodes in layout keys (the top of a `blib_dom` id's generation
 /// half, which real ids never reach).
 pub const PSEUDO_SHIFT: u32 = 61;
 /// The mask of the generated-node bits.
@@ -321,7 +321,7 @@ pub struct Styles {
     /// What changed since the box tree last took it ([`Styles::take_changes`]).
     changes: StyleChanges,
     /// Counters of the latest restyle.
-    pub restyle_stats: bmux_css::stylist::RestyleStats,
+    pub restyle_stats: blib_css::stylist::RestyleStats,
     /// CSP `style-src-attr` for style attributes.
     style_gate: StyleAttributeGate,
     /// CSP decisions on inline `<style>` text (by text and nonce) under
@@ -329,7 +329,7 @@ pub struct Styles {
     inline_decisions: BTreeMap<(u64, String), bool>,
     inline_generation: u64,
     /// The media type styles apply for (`print` while a document is paginated).
-    media: bmux_css::media::MediaType,
+    media: blib_css::media::MediaType,
     /// How many styles are held when freed elements' are next dropped
     /// ([`Self::drop_freed`]).
     sweep_at: usize,
@@ -423,21 +423,21 @@ struct Imports<'a> {
 
 impl ImportResolver for Imports<'_> {
     fn resolve(&mut self, url: &str) -> Option<String> {
-        let resolved = bmux_web_fetch::Url::parse(&self.base)
+        let resolved = blib_web_fetch::Url::parse(&self.base)
             .and_then(|base| base.join(url))
             .map_or_else(
                 |_| self.assets.resolve_href(url),
-                bmux_web_fetch::Url::into_string,
+                blib_web_fetch::Url::into_string,
             );
         let bytes = self
             .assets
-            .fetch_for(&resolved, bmux_web_fetch::Destination::Style)
+            .fetch_for(&resolved, blib_web_fetch::Destination::Style)
             .ok()?;
         Some(String::from_utf8_lossy(&bytes).into_owned())
     }
 }
 
-fn device(viewport: crate::models::Viewport, media: bmux_css::media::MediaType) -> Device {
+fn device(viewport: crate::models::Viewport, media: blib_css::media::MediaType) -> Device {
     let cell = viewport.cell_px;
     let mut device = Device::with_viewport(
         f64::from(viewport.cols) * f64::from(cell.width),
@@ -462,17 +462,17 @@ fn fingerprint(text: &str) -> u64 {
 impl Styles {
     /// The media type styles apply for (the next [`Styles::update`] restyles everything when
     /// it changes).
-    pub const fn set_media(&mut self, media: bmux_css::media::MediaType) {
+    pub const fn set_media(&mut self, media: blib_css::media::MediaType) {
         self.media = media;
     }
 
     /// The `@page` box of `page` from the sheets whose media match (CSS Paged Media 3).
     pub fn page_box(
         &self,
-        page: &bmux_css::page::PageContext<'_>,
+        page: &blib_css::page::PageContext<'_>,
         default_size: (f32, f32),
         default_margins: [f32; 4],
-    ) -> bmux_css::page::PageBox {
+    ) -> blib_css::page::PageBox {
         self.stylist.page_box(page, default_size, default_margins)
     }
 
@@ -481,12 +481,12 @@ impl Styles {
         Self {
             stylist: Stylist::new(device(
                 crate::models::Viewport::new(80, 24),
-                bmux_css::media::MediaType::Screen,
+                blib_css::media::MediaType::Screen,
             )),
             map: StyleMap::new(),
             page_stylist: Stylist::new(device(
                 crate::models::Viewport::new(80, 24),
-                bmux_css::media::MediaType::Screen,
+                blib_css::media::MediaType::Screen,
             )),
             page_map: StyleMap::new(),
             page_sheets_stale: true,
@@ -503,11 +503,11 @@ impl Styles {
             generated: BTreeMap::new(),
             generation: 0,
             changes: StyleChanges::default(),
-            restyle_stats: bmux_css::stylist::RestyleStats::default(),
+            restyle_stats: blib_css::stylist::RestyleStats::default(),
             style_gate: StyleAttributeGate::default(),
             inline_decisions: BTreeMap::new(),
             inline_generation: 0,
-            media: bmux_css::media::MediaType::Screen,
+            media: blib_css::media::MediaType::Screen,
             sweep_at: SWEEP_MIN,
         }
     }
@@ -1049,7 +1049,7 @@ impl Styles {
         for node in dom.layout_dirty_nodes(dom.document()) {
             if dom
                 .dirty_flags(node)
-                .contains(bmux_dom::NodeFlags::ATTRIBUTES_DIRTY)
+                .contains(blib_dom::NodeFlags::ATTRIBUTES_DIRTY)
             {
                 visit.push(node.to_bits());
                 if item(node) {
@@ -1282,7 +1282,7 @@ fn viewport_dependent(text: &str) -> bool {
 /// Whether a `<style>` / `<link>`'s `media` attribute matches the device.
 fn media_matches(dom: &Arena, node: Id, stylist: &Stylist) -> bool {
     dom.get_attribute(node, "media").is_none_or(|media| {
-        bmux_css::media::MediaQueryList::parse_str(&media).matches(stylist.device())
+        blib_css::media::MediaQueryList::parse_str(&media).matches(stylist.device())
     })
 }
 
@@ -1468,7 +1468,7 @@ type MetricsCache = BTreeMap<usize, (Arc<InheritedValues>, Arc<InheritedValues>)
 /// fixed); the cascade keeps the page's own values.
 fn cell_metrics(style: &mut ComputedValues, cell: CellPixels, cache: &mut MetricsCache) {
     let line_height =
-        bmux_css::properties::values::ComputedLineHeight::Length(f32::from(cell.height));
+        blib_css::properties::values::ComputedLineHeight::Length(f32::from(cell.height));
     let current = &style.inherited;
     if current.line_height == line_height
         && current.letter_spacing == 0.0
@@ -1546,25 +1546,25 @@ fn off_grid(value: &ComputedLengthPercentage, cell: f32, horizontal: bool) -> bo
 }
 
 fn margin_off_grid(
-    value: &bmux_css::properties::values::ComputedLengthPercentageOrAuto,
+    value: &blib_css::properties::values::ComputedLengthPercentageOrAuto,
     cell: f32,
     horizontal: bool,
     body: bool,
 ) -> bool {
     match value {
-        bmux_css::properties::values::ComputedLengthPercentageOrAuto::LengthPercentage(v) => {
+        blib_css::properties::values::ComputedLengthPercentageOrAuto::LengthPercentage(v) => {
             off_grid(v, cell, horizontal) || (body && v.resolve(1.0) != 0.0)
         }
-        bmux_css::properties::values::ComputedLengthPercentageOrAuto::Auto => body,
+        blib_css::properties::values::ComputedLengthPercentageOrAuto::Auto => body,
     }
 }
 
 fn gap_off_grid(
-    value: &bmux_css::properties::values::Gap<ComputedLengthPercentage>,
+    value: &blib_css::properties::values::Gap<ComputedLengthPercentage>,
     cell: f32,
     horizontal: bool,
 ) -> bool {
-    matches!(value, bmux_css::properties::values::Gap::LengthPercentage(v)
+    matches!(value, blib_css::properties::values::Gap::LengthPercentage(v)
         if off_grid(v, cell, horizontal))
 }
 
@@ -1614,7 +1614,7 @@ fn normalize(
             &mut reset.margin_bottom,
             &mut reset.margin_left,
         ] {
-            *margin = bmux_css::properties::values::ComputedLengthPercentageOrAuto::ZERO;
+            *margin = blib_css::properties::values::ComputedLengthPercentageOrAuto::ZERO;
         }
     }
     snap_length(&mut reset.padding_top, height, false);
@@ -1627,17 +1627,17 @@ fn normalize(
         (&mut reset.margin_left, width, true),
         (&mut reset.margin_right, width, true),
     ] {
-        if let bmux_css::properties::values::ComputedLengthPercentageOrAuto::LengthPercentage(
+        if let blib_css::properties::values::ComputedLengthPercentageOrAuto::LengthPercentage(
             value,
         ) = margin
         {
             snap_length(value, cell, horizontal);
         }
     }
-    if let bmux_css::properties::values::Gap::LengthPercentage(value) = &mut reset.row_gap {
+    if let blib_css::properties::values::Gap::LengthPercentage(value) = &mut reset.row_gap {
         snap_length(value, height, false);
     }
-    if let bmux_css::properties::values::Gap::LengthPercentage(value) = &mut reset.column_gap {
+    if let blib_css::properties::values::Gap::LengthPercentage(value) = &mut reset.column_gap {
         snap_length(value, width, true);
     }
     let mut heavy = [false; 4];
@@ -1688,7 +1688,7 @@ fn normalize(
 // ---------------------------------------------------------------------------------------
 // Presentational hints
 
-/// An element as the stylist sees it: `bmux_dom`'s element plus HTML presentational hints.
+/// An element as the stylist sees it: `blib_dom`'s element plus HTML presentational hints.
 #[derive(Debug, Clone, Copy)]
 pub struct Hinted<'a> {
     el: ElementRef<'a>,
@@ -2025,7 +2025,7 @@ impl Element for Hinted<'_> {
         self.el.lang()
     }
 
-    fn direction(&self) -> bmux_css::selectors::Direction {
+    fn direction(&self) -> blib_css::selectors::Direction {
         self.el.direction()
     }
 }
@@ -2117,7 +2117,7 @@ fn px(value: f32) -> String {
 }
 
 /// The computed value of a property serialized as CSS, for `getComputedStyle`: every
-/// longhand `bmux_css` computes (`ComputedValues::serialize_property`), `overflow`, and
+/// longhand `blib_css` computes (`ComputedValues::serialize_property`), `overflow`, and
 /// the resolved values layout supplies in `used` (`width` / `height`, margins). The
 /// host-foreground sentinel the cell stylesheet gives unstyled text serializes as the
 /// initial `CanvasText`.
@@ -2169,7 +2169,7 @@ fn linked_sheet(
     crossorigin: Option<&str>,
 ) -> Option<(Arc<Stylesheet>, bool)> {
     let bytes = assets
-        .fetch_element(url, bmux_web_fetch::Destination::Style, crossorigin)
+        .fetch_element(url, blib_web_fetch::Destination::Style, crossorigin)
         .ok()?;
     let text = String::from_utf8_lossy(&bytes);
     let mut imports = Imports {

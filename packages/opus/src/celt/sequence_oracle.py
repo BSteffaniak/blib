@@ -13,7 +13,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 globals().update({k: v for k, v in api.items() if not k.startswith("__")})
 corpus = (
     root
-    / "target/debug/build/moosicbox_opus_native_test_vectors-dba6b52440238931/out/generated/sequences/celt_fb_mono"
+    / "target/debug/build/blib_opus_test_vectors-dba6b52440238931/out/generated/sequences/celt_fb_mono"
 )
 assert (
     corpus.is_dir()

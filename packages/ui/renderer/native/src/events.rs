@@ -13,7 +13,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use emath::{Pos2, Rect, Vec2};
-use hyperchad_actions::{Action, ActionTrigger};
+use blib_ui_actions::{Action, ActionTrigger};
 
 use crate::document::{Document, ElementKey, ElementStamp};
 use crate::geometry::GeometrySnapshot;
@@ -777,7 +777,7 @@ impl EventRouter {
     /// Whether the focused control takes typed text, matching vanilla-js's
     /// `isTyping`: text fields, text areas and selects, but not checkboxes.
     fn typing(&self, document: &Document) -> bool {
-        use hyperchad_transformer::{Element, Input};
+        use blib_ui_transformer::{Element, Input};
         self.focused
             .and_then(|key| document.get(key))
             .is_some_and(|node| match &node.element {
@@ -1489,9 +1489,9 @@ mod tests {
     use crate::document::ViewOrigin;
     use crate::geometry::GeometryViewport;
     use emath::{Rect, pos2, vec2};
-    use hyperchad_actions::ActionType;
-    use hyperchad_renderer::View;
-    use hyperchad_transformer::{
+    use blib_ui_actions::ActionType;
+    use blib_ui_renderer::View;
+    use blib_ui_transformer::{
         Container,
         models::{LayoutOverflow, Selector, SwapStrategy},
     };
@@ -2394,7 +2394,7 @@ mod tests {
 
     #[test]
     fn global_key_down_up_and_shortcut_follow_vanilla_semantics() {
-        use hyperchad_transformer::{Element, Input};
+        use blib_ui_transformer::{Element, Input};
         let global = |name: &str| ActionTrigger::Event(name.into());
         let mut field = node("field", 0.0, 0.0, 30.0, 30.0, vec![], vec![]);
         field.element = Element::Input {
@@ -2549,7 +2549,7 @@ mod tests {
             )],
         ));
         let mut roots = document.roots().to_vec();
-        roots[0].children[0].visibility = Some(hyperchad_transformer::models::Visibility::Hidden);
+        roots[0].children[0].visibility = Some(blib_ui_transformer::models::Visibility::Hidden);
         let hidden = geometry_roots(&document, &roots, &BTreeMap::new());
         let mut router = EventRouter::new();
         router.reconcile(&document).unwrap();
@@ -2671,7 +2671,7 @@ mod tests {
             vec![ActionTrigger::Click, ActionTrigger::Hover],
             vec![],
         );
-        button.visibility = Some(hyperchad_transformer::models::Visibility::Visible);
+        button.visibility = Some(blib_ui_transformer::models::Visibility::Visible);
         let mut parent = node(
             "parent",
             0.0,
@@ -2685,7 +2685,7 @@ mod tests {
             ],
             vec![button],
         );
-        parent.visibility = Some(hyperchad_transformer::models::Visibility::Hidden);
+        parent.visibility = Some(blib_ui_transformer::models::Visibility::Hidden);
         document(parent)
     }
 

@@ -9,7 +9,7 @@
 //! ```rust
 //! # #[cfg(feature = "std")]
 //! # {
-//! use switchy_env::standard::{var, var_parse};
+//! use blib_env::standard::{var, var_parse};
 //!
 //! # unsafe { std::env::set_var("PORT", "8080"); }
 //! // Get a variable as a string

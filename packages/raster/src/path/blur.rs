@@ -130,7 +130,7 @@ const LINES: usize = 4;
 /// A pixel of each of [`LINES`] lines.
 type Lanes = [f32; LINES * 4];
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// Blur every line of `data`. `lines` and `pixels` give the number of lines and of the pixels
     /// in one, each with how far apart they are in `data`.
@@ -220,7 +220,7 @@ fn weighted_blur<P: Pixel>(line: &[Lanes], out: &mut [Lanes], weights: &[f32]) {
 
 #[cfg(test)]
 mod tests {
-    use bmux_cpu_dispatch::testing::for_each_tier;
+    use blib_cpu_dispatch::testing::for_each_tier;
 
     use super::*;
 

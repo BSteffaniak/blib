@@ -10,8 +10,8 @@
 
 use std::fmt::Write as _;
 
-use bmux_html::models::{CellRect, LayoutSnapshot, PagePolicy, ScriptPolicy, Viewport};
-use bmux_html::{Document, HtmlEngine};
+use blib_html::models::{CellRect, LayoutSnapshot, PagePolicy, ScriptPolicy, Viewport};
+use blib_html::{Document, HtmlEngine};
 
 const VIEWPORT: Viewport = Viewport::new(80, 24);
 
@@ -174,13 +174,13 @@ const OFFSETS: [(f64, f64); 11] = [
 ];
 
 /// Every scroll container of `document` (outermost first).
-fn ports(document: &Document) -> Vec<bmux_html::ScrollPort> {
+fn ports(document: &Document) -> Vec<blib_html::ScrollPort> {
     document
         .with_page(|hosted| hosted.page.borrow().scroll_ports())
         .unwrap()
 }
 
-fn set_offset(document: &Document, node: bmux_html::models::NodeId, (x, y): (f64, f64)) {
+fn set_offset(document: &Document, node: blib_html::models::NodeId, (x, y): (f64, f64)) {
     document
         .with_page(move |hosted| {
             let _ = hosted.page.borrow_mut().set_scroll_offset(node, x, y);
@@ -190,7 +190,7 @@ fn set_offset(document: &Document, node: bmux_html::models::NodeId, (x, y): (f64
 
 /// The scroll script: each step is the offsets of every container, as (node, offset)
 /// pairs applied in order.
-fn script(document: &Document) -> Vec<Vec<(bmux_html::models::NodeId, (f64, f64))>> {
+fn script(document: &Document) -> Vec<Vec<(blib_html::models::NodeId, (f64, f64))>> {
     let _ = document.layout(VIEWPORT);
     let nodes: Vec<_> = ports(document).iter().map(|port| port.node).collect();
     let mut steps = Vec::new();
@@ -227,8 +227,8 @@ fn culled(snapshot: &LayoutSnapshot) -> LayoutSnapshot {
         .retain(|item| !hidden(item.rect.rows(), item.clip));
     out.rules.retain(|rule| {
         let rows = match rule.axis {
-            bmux_html::models::RuleAxis::Horizontal => rule.start.row..rule.start.row + 1,
-            bmux_html::models::RuleAxis::Vertical => {
+            blib_html::models::RuleAxis::Horizontal => rule.start.row..rule.start.row + 1,
+            blib_html::models::RuleAxis::Vertical => {
                 rule.start.row..rule.start.row.saturating_add(rule.length)
             }
         };
@@ -238,7 +238,7 @@ fn culled(snapshot: &LayoutSnapshot) -> LayoutSnapshot {
         .retain(|run| !hidden(run.origin.row..run.origin.row + 1, run.clip));
     out.islands
         .retain(|island| !hidden(island.rect.rows(), island.clip));
-    bmux_html::snapshot::index_bands(&mut out, bmux_html::snapshot::DEFAULT_BAND_ROWS);
+    blib_html::snapshot::index_bands(&mut out, blib_html::snapshot::DEFAULT_BAND_ROWS);
     out
 }
 
@@ -273,7 +273,7 @@ fn dump_layer_goldens() {
 /// A full repaint of `document` as it is scrolled: laid out from scratch (a viewport change
 /// and back), so nothing from earlier paints is reused.
 fn full_repaint(document: &Document) -> std::sync::Arc<LayoutSnapshot> {
-    let _ = document.layout(VIEWPORT.with_color_scheme(bmux_html::models::ColorScheme::Dark));
+    let _ = document.layout(VIEWPORT.with_color_scheme(blib_html::models::ColorScheme::Dark));
     document.layout(VIEWPORT)
 }
 
@@ -338,7 +338,7 @@ fn scroll_steps_match_a_full_repaint() {
 fn visible(
     document: &Document,
     snapshot: &LayoutSnapshot,
-    node: bmux_html::models::NodeId,
+    node: blib_html::models::NodeId,
     rect: CellRect,
 ) -> bool {
     let viewport = CellRect::new(0, 0, u32::from(VIEWPORT.cols), u32::from(VIEWPORT.rows));
@@ -380,8 +380,8 @@ fn snapshot_metadata_is_the_whole_documents_where_it_shows() {
                 continue;
             }
             let whole = document
-                .snapshot(bmux_html::SnapshotRequest::whole(
-                    bmux_html::SnapshotOffsets::Current,
+                .snapshot(blib_html::SnapshotRequest::whole(
+                    blib_html::SnapshotOffsets::Current,
                 ))
                 .unwrap()
                 .unwrap();

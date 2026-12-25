@@ -75,7 +75,7 @@ pub mod simulator {
     mod tests {
         use super::*;
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_simulator_service_daemon_register() {
             let daemon = SimulatorServiceDaemon;
             let service_info = ServiceInfo::new(
@@ -95,7 +95,7 @@ pub mod simulator {
             );
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_simulator_service_daemon_multiple_registrations() {
             let daemon = SimulatorServiceDaemon;
 

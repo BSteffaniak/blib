@@ -47,7 +47,7 @@ fn max_f32(a: f32, b: f32) -> f32 {
 /// # Examples
 ///
 /// ```rust
-/// use hyperchad_renderer::viewport::is_visible;
+/// use blib_ui_renderer::viewport::is_visible;
 ///
 /// let (visible, distance) = is_visible(0.0, 0.0, 800.0, 600.0, 20.0, 20.0, 100.0, 100.0);
 /// assert!(visible);

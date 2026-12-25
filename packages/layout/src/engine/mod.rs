@@ -16,7 +16,7 @@ pub mod table;
 
 use std::sync::Arc;
 
-use bmux_css::properties::values::Size as CssSize;
+use blib_css::properties::values::Size as CssSize;
 
 use crate::boxtree::{BoxId, BoxKind, BoxTree};
 use crate::fragment::Fragment;
@@ -486,7 +486,7 @@ impl Engine<'_> {
     /// `content-visibility`): `contain-intrinsic-width` / `-height` (`auto`: the remembered
     /// size first), `None` per axis for `none` (zero). `None` when its contents show.
     pub(crate) fn skipped(&self, id: BoxId) -> Option<(Option<f32>, Option<f32>)> {
-        use bmux_css::properties::keywords::ContentVisibility;
+        use blib_css::properties::keywords::ContentVisibility;
         let b = self.tree.get(id);
         let reset = &b.style.css().reset;
         match reset.content_visibility {
@@ -502,7 +502,7 @@ impl Engine<'_> {
             }
         }
         let remembered = b.node.and_then(|node| self.skips.remembered.get(&node));
-        let axis = |value: &bmux_css::properties::values::ContainIntrinsic<f32>,
+        let axis = |value: &blib_css::properties::values::ContainIntrinsic<f32>,
                     remembered: Option<f32>| {
             if value.auto {
                 remembered.or(value.length)
@@ -603,7 +603,7 @@ impl Engine<'_> {
     pub fn width_keyword(
         &mut self,
         id: BoxId,
-        value: &CssSize<bmux_css::values::length::ComputedLengthPercentage>,
+        value: &CssSize<blib_css::values::length::ComputedLengthPercentage>,
         available: Option<f32>,
         cb_width: Option<f32>,
     ) -> Option<f32> {

@@ -9,17 +9,17 @@ fn vault_path_precedence() {
             let expected = match case.as_str() {
                 "override" => PathBuf::from("explicit-vault"),
                 "empty" => PathBuf::new(),
-                _ => switchy_fs::directories::home_dir().map_or_else(
+                _ => blib_fs::directories::home_dir().map_or_else(
                     || PathBuf::from(".sshenv/vault"),
                     |home| home.join(".sshenv/vault"),
                 ),
             };
-            assert_eq!(sshenv_vault::default_vault_path(), expected);
+            assert_eq!(blib_vault::default_vault_path(), expected);
         };
         #[cfg(feature = "simulated-directories")]
         {
             use std::sync::Arc;
-            use switchy_fs::{
+            use blib_fs::{
                 directories::DirectoryLocations,
                 simulator::{Filesystem, with_filesystem},
             };
@@ -29,7 +29,7 @@ fn vault_path_precedence() {
                     ..DirectoryLocations::default()
                 }));
                 with_filesystem(&fs, || {
-                    assert_eq!(switchy_fs::directories::home_dir(), home);
+                    assert_eq!(blib_fs::directories::home_dir(), home);
                     check();
                 });
             }

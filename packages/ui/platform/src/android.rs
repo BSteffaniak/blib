@@ -97,7 +97,7 @@ fn dispatch(plugin: &str, method: &str, payload: &str) {
         Ok::<_, jni::errors::Error>(())
     });
     if let Err(e) = result {
-        log::error!("hyperchad_platform: dispatch {plugin}.{method}: {e}");
+        log::error!("blib_ui_platform: dispatch {plugin}.{method}: {e}");
     }
 }
 

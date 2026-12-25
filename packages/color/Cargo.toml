@@ -5,7 +5,7 @@ description = "Terminal-independent color values and perceptual color math for b
 edition     = { workspace = true }
 keywords    = ["bmux", "color", "oklab", "contrast", "theme"]
 license     = { workspace = true }
-name        = "bmux_color"
+name        = "blib_color"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }

@@ -13,7 +13,7 @@
 //! # Examples
 //!
 //! ```rust,ignore
-//! use switchy_web_server::test_client::{ConcreteTestClient, TestClient};
+//! use blib_web_server::test_client::{ConcreteTestClient, TestClient};
 //!
 //! let client = ConcreteTestClient::new_with_test_routes();
 //!

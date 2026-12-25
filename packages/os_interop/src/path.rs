@@ -14,7 +14,7 @@
 /// # Examples
 ///
 /// ```
-/// use moosicbox_os_interop::path::to_native_path;
+/// use blib_os_interop::path::to_native_path;
 ///
 /// let path = to_native_path("/mnt/d/Music/song.flac");
 ///
@@ -44,7 +44,7 @@ pub fn to_native_path(path: &str) -> String {
 /// # Examples
 ///
 /// ```
-/// use moosicbox_os_interop::path::wsl_to_windows_path;
+/// use blib_os_interop::path::wsl_to_windows_path;
 ///
 /// assert_eq!(wsl_to_windows_path("/mnt/c/Users/me"), "C:\\Users\\me");
 /// assert_eq!(wsl_to_windows_path("/mnt/e"), "E:\\");

@@ -25,7 +25,7 @@
 //! Two derives cooperate:
 //!
 //! * [`FlattenedVariants`] on each domain enum declares the variant names it owns and generates the
-//!   `bmux_codec::FlattenedVariants` implementation used for routing.
+//!   `blib_codec::FlattenedVariants` implementation used for routing.
 //! * [`FlattenedEnum`] on the composed enum hoists every `#[flattened]` domain's variants into one
 //!   flat space.
 //!
@@ -52,7 +52,7 @@
 //! # Requirements and limits
 //!
 //! * Every variant of a [`FlattenedEnum`] must be `#[flattened]` and hold exactly one enum that
-//!   implements `bmux_codec::FlattenedVariants`. Mixing flattened and plain variants is rejected,
+//!   implements `blib_codec::FlattenedVariants`. Mixing flattened and plain variants is rejected,
 //!   because a plain variant's own name would silently occupy the same flat namespace.
 //! * Variant names must be unique across the whole flattened space; duplicates cannot be
 //!   disambiguated by a flat namespace.
@@ -63,8 +63,8 @@
 
 extern crate proc_macro;
 
-use switchy_macro_toolkit::item::{Attribute, Data, DeriveInput, Fields, Variant};
-use switchy_macro_toolkit::{Error, Ident, Literal, Result, TokenStream, TokenTree, tokens};
+use blib_macro_toolkit::item::{Attribute, Data, DeriveInput, Fields, Variant};
+use blib_macro_toolkit::{Error, Ident, Literal, Result, TokenStream, TokenTree, tokens};
 
 /// Run a derive's expansion, reporting its error as `compile_error!`.
 fn derive(
@@ -147,7 +147,7 @@ fn serde_strings<'a>(
         .flatten()
         .filter(move |entry| entry.is(key))
         .map(|entry| match entry.meta {
-            switchy_macro_toolkit::item::Meta::NameValue(value) => (entry.str_value(), value),
+            blib_macro_toolkit::item::Meta::NameValue(value) => (entry.str_value(), value),
             _ => (None, entry.tokens),
         })
 }
@@ -178,7 +178,7 @@ fn wire_name(variant: &Variant<'_>, style: RenameAll) -> String {
 }
 
 /// A string literal with `span`.
-fn string_literal(value: &str, span: switchy_macro_toolkit::Span) -> Literal {
+fn string_literal(value: &str, span: blib_macro_toolkit::Span) -> Literal {
     let mut literal = Literal::string(value);
     literal.span = span;
     literal
@@ -281,7 +281,7 @@ fn expand_variants(input: &DeriveInput<'_>) -> Result<TokenStream> {
                     .iter()
                     .zip(&field_idents)
                     .map(|(field, ident)| {
-                        let attrs = switchy_macro_toolkit::item::attribute_tokens(
+                        let attrs = blib_macro_toolkit::item::attribute_tokens(
                             field.attrs.iter().filter(|attr| attr.path_is("serde")),
                         );
                         let ty = field.ty;
@@ -365,7 +365,7 @@ fn expand_variants(input: &DeriveInput<'_>) -> Result<TokenStream> {
     }
 
     Ok(tokens!(
-        r#"impl ::bmux_codec::FlattenedVariants for #name {
+        r#"impl ::blib_codec::FlattenedVariants for #name {
             const OWNED_VARIANTS: &'static [&'static str] = &[#names];
 
             fn deserialize_variant<'de, A: ::serde::de::VariantAccess<'de>>(
@@ -376,7 +376,7 @@ fn expand_variants(input: &DeriveInput<'_>) -> Result<TokenStream> {
                     #deserialize_arms
                     other => ::core::result::Result::Err(::serde::de::Error::unknown_variant(
                         other,
-                        <Self as ::bmux_codec::FlattenedVariants>::OWNED_VARIANTS,
+                        <Self as ::blib_codec::FlattenedVariants>::OWNED_VARIANTS,
                     )),
                 }
             }
@@ -413,8 +413,8 @@ fn expand_variants(input: &DeriveInput<'_>) -> Result<TokenStream> {
                         self,
                         data: A,
                     ) -> ::core::result::Result<Self::Value, A::Error> {
-                        let (variant, access) = ::bmux_codec::split_variant(data)?;
-                        <#name as ::bmux_codec::FlattenedVariants>::deserialize_variant(
+                        let (variant, access) = ::blib_codec::split_variant(data)?;
+                        <#name as ::blib_codec::FlattenedVariants>::deserialize_variant(
                             variant.as_str(),
                             access,
                         )
@@ -423,7 +423,7 @@ fn expand_variants(input: &DeriveInput<'_>) -> Result<TokenStream> {
 
                 deserializer.deserialize_enum(
                     #enum_name_lit,
-                    <#name as ::bmux_codec::FlattenedVariants>::OWNED_VARIANTS,
+                    <#name as ::blib_codec::FlattenedVariants>::OWNED_VARIANTS,
                     DomainVisitor,
                 )
             }
@@ -499,11 +499,11 @@ fn expand_composed(input: &DeriveInput<'_>) -> Result<TokenStream> {
         .iter()
         .map(|(ident, inner)| {
             tokens!(
-                "if <#inner as ::bmux_codec::FlattenedVariants>::OWNED_VARIANTS
+                "if <#inner as ::blib_codec::FlattenedVariants>::OWNED_VARIANTS
                     .contains(&variant.as_str())
                 {
                     return ::core::result::Result::Ok(#name::#ident(
-                        <#inner as ::bmux_codec::FlattenedVariants>::deserialize_variant(
+                        <#inner as ::blib_codec::FlattenedVariants>::deserialize_variant(
                             variant.as_str(),
                             access,
                         )?,
@@ -521,7 +521,7 @@ fn expand_composed(input: &DeriveInput<'_>) -> Result<TokenStream> {
         .map(|(_, inner)| {
             tokens!(
                 "names.extend_from_slice(
-                    <#inner as ::bmux_codec::FlattenedVariants>::OWNED_VARIANTS,
+                    <#inner as ::blib_codec::FlattenedVariants>::OWNED_VARIANTS,
                 );",
                 inner
             )
@@ -572,7 +572,7 @@ fn expand_composed(input: &DeriveInput<'_>) -> Result<TokenStream> {
                         self,
                         data: A,
                     ) -> ::core::result::Result<Self::Value, A::Error> {
-                        let (variant, access) = ::bmux_codec::split_variant(data)?;
+                        let (variant, access) = ::blib_codec::split_variant(data)?;
                         #route_arms
                         ::core::result::Result::Err(::serde::de::Error::custom(
                             ::std::format!("unknown variant `{}`", variant.as_str()),
@@ -598,8 +598,8 @@ fn expand_composed(input: &DeriveInput<'_>) -> Result<TokenStream> {
 mod tests {
     use std::path::Path;
 
-    use switchy_macro_toolkit::item::DeriveInput;
-    use switchy_macro_toolkit::testing::check_cases;
+    use blib_macro_toolkit::item::DeriveInput;
+    use blib_macro_toolkit::testing::check_cases;
 
     #[test]
     fn expansions_match_the_recorded_ones() {

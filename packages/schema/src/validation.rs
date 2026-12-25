@@ -17,7 +17,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "validation")]
 //! # {
-//! use switchy_schema::validation::MigrationValidator;
+//! use blib_schema::validation::MigrationValidator;
 //!
 //! let validator = MigrationValidator::new();
 //! # }

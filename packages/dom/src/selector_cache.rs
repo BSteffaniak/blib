@@ -3,7 +3,7 @@
 
 use std::cell::RefCell;
 
-use bmux_css::selectors::SelectorList;
+use blib_css::selectors::SelectorList;
 
 use crate::dom::Dom;
 use crate::error::{DomError, DomResult};

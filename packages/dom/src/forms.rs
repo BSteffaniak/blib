@@ -622,7 +622,7 @@ impl Dom {
     }
 
     /// Record a state invalidation when a control's selector-visible state changed.
-    fn control_changed(&mut self, element: NodeId, before: bmux_css::selectors::ElementState) {
+    fn control_changed(&mut self, element: NodeId, before: blib_css::selectors::ElementState) {
         self.bump_version();
         if !self.is_connected(element) {
             return;
@@ -631,7 +631,7 @@ impl Dom {
         if before != after {
             self.invalidations.push(Invalidation::State {
                 node: element,
-                changed: bmux_css::selectors::ElementState(before.0 ^ after.0),
+                changed: blib_css::selectors::ElementState(before.0 ^ after.0),
             });
         }
         self.mark_layout_dirty(element);

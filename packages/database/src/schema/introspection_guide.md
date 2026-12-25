@@ -99,7 +99,7 @@ CREATE TABLE myapp.users (id SERIAL);
 **Solution**: Use the multi-schema relation APIs, which work for every backend:
 
 ```rust,ignore
-use switchy_database::schema::RelationRef;
+use blib_database::schema::RelationRef;
 
 for schema in db.list_schemas().await? {          // pg_namespace
     if schema.is_system { continue; }

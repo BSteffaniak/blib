@@ -1,10 +1,10 @@
-# moosicbox_log_watch
+# blib_log_watch
 
 Generic log watching, filtering, and optional TUI.
 
 ## Description
 
-`moosicbox_log_watch` provides reusable primitives for:
+`blib_log_watch` provides reusable primitives for:
 
 - resolving the active rolled log file by prefix (`active_log_file_path`)
 - filtering lines with include/exclude regex rules (`LogFilterRule`, `line_visible_in_watch`)
@@ -41,14 +41,14 @@ the watcher as well as `q`.
 
 ```toml
 [dependencies]
-moosicbox_log_watch = "0.1.0"
+blib_log_watch = "0.1.0"
 ```
 
 Enable optional features as needed:
 
 ```toml
 [dependencies]
-moosicbox_log_watch = { version = "0.1.0", features = ["persistence-json", "tui"] }
+blib_log_watch = { version = "0.1.0", features = ["persistence-json", "tui"] }
 ```
 
 ## Usage
@@ -56,7 +56,7 @@ moosicbox_log_watch = { version = "0.1.0", features = ["persistence-json", "tui"
 Core filtering APIs:
 
 ```rust
-use moosicbox_log_watch::{
+use blib_log_watch::{
     LogFilterCaseMode, LogFilterKind, LogFilterRule, line_visible_in_watch,
 };
 
@@ -83,11 +83,11 @@ assert!(line_visible_in_watch(
 Time-based helpers:
 
 ```rust
-use moosicbox_log_watch::{line_matches_since, parse_since_cutoff};
+use blib_log_watch::{line_matches_since, parse_since_cutoff};
 
 let cutoff = parse_since_cutoff("10m")?;
 assert!(line_matches_since("2026-01-01T00:00:00Z some log line", Some(cutoff)) == false);
-# Ok::<(), moosicbox_log_watch::Error>(())
+# Ok::<(), blib_log_watch::Error>(())
 ```
 
 TUI entry point (`tui` feature):
@@ -96,7 +96,7 @@ TUI entry point (`tui` feature):
 #[cfg(feature = "tui")]
 {
     use std::path::PathBuf;
-    use moosicbox_log_watch::{WatchRunConfig, run_watch};
+    use blib_log_watch::{WatchRunConfig, run_watch};
 
     run_watch(WatchRunConfig {
         title: "Server Logs".to_string(),
@@ -112,7 +112,7 @@ TUI entry point (`tui` feature):
         state_file: Some(PathBuf::from("./watch-state.json")),
     })?;
 }
-# Ok::<(), moosicbox_log_watch::Error>(())
+# Ok::<(), blib_log_watch::Error>(())
 ```
 
 ## License

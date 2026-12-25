@@ -7,7 +7,7 @@
 
 use std::path::PathBuf;
 
-use bmux_html_parser::{Dom, Namespace, ParseOpts, ParseStatus, Parser, QualName, TreeBuilderOpts};
+use blib_html_parser::{Dom, Namespace, ParseOpts, ParseStatus, Parser, QualName, TreeBuilderOpts};
 
 struct Case {
     file: String,

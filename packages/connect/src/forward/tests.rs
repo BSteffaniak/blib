@@ -8,12 +8,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use pretty_assertions::assert_eq;
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _, DuplexStream, duplex};
-use switchy_async::sync::{Mutex, mpsc};
-use switchy_async::task::spawn;
-use switchy_async::time::timeout;
-use switchy_p2p::PeerAddr;
-use switchy_p2p::simulator::{SimRelay, simulate};
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _, DuplexStream, duplex};
+use blib_async::sync::{Mutex, mpsc};
+use blib_async::task::spawn;
+use blib_async::time::timeout;
+use blib_p2p::PeerAddr;
+use blib_p2p::simulator::{SimRelay, simulate};
 
 use super::*;
 use crate::cross_backend_tests::{current, until};
@@ -145,7 +145,7 @@ fn datagrams_are_framed_by_their_length() {
     assert_eq!(encode_datagram(&vec![0; MAX_DATAGRAM + 1]), None);
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn framed_datagrams_read_back_until_the_stream_ends() {
     let frames: &[u8] = &[0, 3, b'a', b'b', b'c', 0, 0, 0, 1, b'z'];
     let mut reader = frames;
@@ -161,8 +161,8 @@ async fn framed_datagrams_read_back_until_the_stream_ends() {
 
 /// Echo what `stream` reads back to it, then finish.
 async fn echo(stream: DuplexStream) {
-    let (mut read, mut write) = switchy_async::io::split(stream);
-    let _ = switchy_async::io::copy(&mut read, &mut write).await;
+    let (mut read, mut write) = blib_async::io::split(stream);
+    let _ = blib_async::io::copy(&mut read, &mut write).await;
     let _ = write.shutdown().await;
 }
 
@@ -264,11 +264,11 @@ async fn acceptor_bytes(forwarding: &Forwarding, request: &[u8]) -> (Vec<u8>, bo
         far.read_to_end(&mut answer).await.unwrap();
         answer
     };
-    let (served, answer) = switchy_async::join!(served, client);
+    let (served, answer) = blib_async::join!(served, client);
     (answer, matches!(served, Err(ServeError::Request(_))))
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn an_acceptor_writes_each_answer() {
     let forwarding = services(1);
     let request = |name: &str| {
@@ -328,7 +328,7 @@ async fn an_acceptor_writes_each_answer() {
     assert_eq!(none.report().busy, 1);
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_requester_reads_every_answer() {
     let config = ForwardConfig::new();
     let cases: Vec<(&[u8], Result<bool, Refusal>)> = vec![
@@ -369,7 +369,7 @@ async fn a_requester_reads_every_answer() {
     assert_eq!(error.to_string(), "forward refusal reason is too long");
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_requester_gives_up_on_a_silent_acceptor() {
     let _clock = Clock::drive();
     let config = ForwardConfig::new().with_answer_timeout(Duration::from_secs(3));
@@ -382,7 +382,7 @@ async fn a_requester_gives_up_on_a_silent_acceptor() {
     );
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn an_acceptor_gives_up_on_a_silent_requester() {
     let _clock = Clock::drive();
     let forwarding = Forwarding::new(
@@ -407,7 +407,7 @@ async fn host(prefix: &str, per_link: Option<usize>) -> Arc<Node> {
     let node = Arc::new(
         node(
             prefix,
-            switchy_p2p::SecretKey::generate(),
+            blib_p2p::SecretKey::generate(),
             two_homes(),
             |builder| {
                 builder.forwarding(
@@ -442,10 +442,10 @@ struct PipeFallback {
 }
 
 #[async_trait]
-impl ForwardFallback<switchy_p2p::PeerId> for PipeFallback {
+impl ForwardFallback<blib_p2p::PeerId> for PipeFallback {
     async fn open(
         &self,
-        _key: &switchy_p2p::PeerId,
+        _key: &blib_p2p::PeerId,
         _reason: &FallbackReason,
     ) -> io::Result<Box<dyn ByteStream>> {
         self.opened.fetch_add(1, Ordering::SeqCst);
@@ -463,7 +463,7 @@ impl ForwardFallback<switchy_p2p::PeerId> for PipeFallback {
 async fn client(prefix: &str, configure: impl FnOnce(NodeBuilder) -> NodeBuilder) -> Node {
     node(
         prefix,
-        switchy_p2p::SecretKey::generate(),
+        blib_p2p::SecretKey::generate(),
         two_homes(),
         |builder| configure(builder.forward_config(ForwardConfig::new())),
     )
@@ -613,7 +613,7 @@ fn an_acceptor_out_of_permits_answers_busy() {
         let host = Arc::new(
             node(
                 "h",
-                switchy_p2p::SecretKey::generate(),
+                blib_p2p::SecretKey::generate(),
                 two_homes(),
                 |builder| {
                     builder.forwarding(
@@ -673,7 +673,7 @@ fn forwards_a_link_has_no_room_for_go_to_the_fallback() {
         // Without a fallback, the reason comes back.
         let alone = node(
             "d",
-            switchy_p2p::SecretKey::generate(),
+            blib_p2p::SecretKey::generate(),
             two_homes(),
             |builder| builder.forward_config(ForwardConfig::new()),
         )
@@ -700,7 +700,7 @@ fn a_peer_that_takes_no_forwards_is_reached_by_the_fallback() {
         let host = Arc::new(
             node(
                 "h",
-                switchy_p2p::SecretKey::generate(),
+                blib_p2p::SecretKey::generate(),
                 two_homes(),
                 |builder| builder,
             )
@@ -761,7 +761,7 @@ fn a_peer_that_takes_no_forwards_is_reached_by_the_fallback() {
 fn a_forward_survives_its_relay_dying() {
     simulate(67, || async {
         let _relays = relays();
-        switchy_network::partition(["h-0", "h-1"], ["c-0", "c-1"]);
+        blib_network_sim::partition(["h-0", "h-1"], ["c-0", "c-1"]);
         let host = host("h", Some(4)).await;
         let client = client("c", |builder| builder).await;
         let addr = PeerAddr::new(host.id());
@@ -779,7 +779,7 @@ fn a_forward_survives_its_relay_dying() {
         })
         .await;
         let dying = current(&link).backend;
-        switchy_network::node_down(if dying == "one" {
+        blib_network_sim::node_down(if dying == "one" {
             "relay-one"
         } else {
             "relay-two"
@@ -909,7 +909,7 @@ impl tunnel::Listener for PipeListener {
     }
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn an_offer_relays_the_connection_with_the_token() {
     let listener = PipeListener::new();
     let connect = listener.connector();
@@ -937,7 +937,7 @@ async fn an_offer_relays_the_connection_with_the_token() {
     relay.await.unwrap().unwrap();
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn an_unused_offer_closes() {
     let _clock = Clock::drive();
     let listener = PipeListener::new();

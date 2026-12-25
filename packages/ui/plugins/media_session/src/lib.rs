@@ -4,7 +4,7 @@
 //!
 //! The app tells the controls what it plays with [`update`], sending only what
 //! changed, and gets the controls' [`Command`]s through [`on_command`]. A
-//! platform plugin (`hyperchad_platform`) does the rest: a Media3 session in a
+//! platform plugin (`blib_ui_platform`) does the rest: a Media3 session in a
 //! foreground service on Android, which keeps playback going in the
 //! background; `MPNowPlayingInfoCenter` and remote commands on iOS, with the
 //! `audio` background mode. `hyperchad-app` adds both to apps that depend on
@@ -64,13 +64,13 @@ pub enum Command {
 
 /// Tells the media controls what changed.
 pub fn update(update: &Update) {
-    hyperchad_platform::send(PLUGIN, "update", update);
+    blib_ui_platform::send(PLUGIN, "update", update);
 }
 
 /// Hands the media controls' commands to `handler`, on the platform's main
 /// thread: it should hand slow work off.
 pub fn on_command(handler: impl Fn(Command) + Send + Sync + 'static) {
-    hyperchad_platform::on_typed_event(PLUGIN, handler);
+    blib_ui_platform::on_typed_event(PLUGIN, handler);
 }
 
 #[cfg(test)]

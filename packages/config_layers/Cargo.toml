@@ -5,13 +5,13 @@ description = "Raw configuration file discovery and layering policy for bcode"
 edition     = { workspace = true }
 keywords    = ["bcode", "config"]
 license     = { workspace = true }
-name        = "bcode_config_layers"
+name        = "blib_config_layers"
 readme      = { workspace = true }
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-bmux_config_composition = { workspace = true }
+blib_config_composition = { workspace = true }
 serde                   = { workspace = true, features = ["derive", "std"] }
 tempfile                = { workspace = true }
 thiserror               = { workspace = true, features = ["std"] }

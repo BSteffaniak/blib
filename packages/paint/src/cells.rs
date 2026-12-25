@@ -22,20 +22,20 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::sync::Arc;
 
-use bmux_html_models::{
+use blib_html_models::{
     Anchor, BorderEdge, Borders, CellPoint, CellRect, ComputedStyle, FocusRole, Focusable,
     LayoutBox, LayoutSnapshot, LineStyle, LinkRegion, NodeId, RasterIsland, Rule, RuleAxis,
     TextCluster, TextRun, TextRunKind, TextStyle,
 };
-use bmux_layout::geom::{Point, Rect};
-use bmux_layout::snap::{CellSize, snap_rect};
-use bmux_layout::tree::FragmentTree;
+use blib_layout::geom::{Point, Rect};
+use blib_layout::snap::{CellSize, snap_rect};
+use blib_layout::tree::FragmentTree;
 
 use crate::list::{
     BoxItem, BoxRole, ControlItem, ControlText, DisplayItem, DisplayList, IslandItem, TextItem,
 };
 
-type Snapped = bmux_layout::snap::CellRect;
+type Snapped = blib_layout::snap::CellRect;
 
 /// The projected snapshot.
 #[derive(Debug, Clone, Default)]
@@ -128,7 +128,7 @@ fn placements(tree: &FragmentTree, cell: CellSize) -> Vec<Placement> {
 /// projected before.
 #[must_use]
 pub fn project(list: &DisplayList, tree: &FragmentTree, cell: CellSize) -> Projected {
-    let _stage = bmux_layout::probe::stage(bmux_layout::probe::Stage::Projection);
+    let _stage = blib_layout::probe::stage(blib_layout::probe::Stage::Projection);
     let mut projector = Projector::new(list, tree, cell);
     let mut ops = Vec::new();
     for index in shown_metadata(list, tree, &mut projector.select()) {
@@ -175,7 +175,7 @@ fn shown_metadata(list: &DisplayList, tree: &FragmentTree, filter: &mut Select<'
                 .iter()
                 .rev()
                 .copied()
-                .filter(|&child| bmux_layout::tree::PaintFilter::keep(filter, child)),
+                .filter(|&child| blib_layout::tree::PaintFilter::keep(filter, child)),
         );
     }
     out
@@ -189,7 +189,7 @@ fn shown_metadata(list: &DisplayList, tree: &FragmentTree, filter: &mut Select<'
 /// show.
 #[must_use]
 pub fn project_all(list: &DisplayList, tree: &FragmentTree, cell: CellSize) -> Projected {
-    let _stage = bmux_layout::probe::stage(bmux_layout::probe::Stage::Projection);
+    let _stage = blib_layout::probe::stage(blib_layout::probe::Stage::Projection);
     let mut projector = Projector::new(list, tree, cell);
     projector.cull = false;
     let mut ops = Vec::new();
@@ -222,7 +222,7 @@ pub fn project_all(list: &DisplayList, tree: &FragmentTree, cell: CellSize) -> P
 /// projected: whole-document queries (focus traversal, fragment targets) read this.
 #[must_use]
 pub fn project_metadata(list: &DisplayList, tree: &FragmentTree, cell: CellSize) -> Projected {
-    let _stage = bmux_layout::probe::stage(bmux_layout::probe::Stage::Metadata);
+    let _stage = blib_layout::probe::stage(blib_layout::probe::Stage::Metadata);
     let mut projector = Projector::new(list, tree, cell);
     projector.cull = false;
     let mut ops = Vec::new();
@@ -256,7 +256,7 @@ pub fn project_fragments(
     fragments: &[usize],
     metadata: bool,
 ) -> Projected {
-    let _stage = bmux_layout::probe::stage(bmux_layout::probe::Stage::Projection);
+    let _stage = blib_layout::probe::stage(blib_layout::probe::Stage::Projection);
     let mut projector = Projector::new(list, tree, cell);
     projector.cull = false;
     let mut ops = Vec::new();
@@ -338,7 +338,7 @@ struct Rows<'a> {
     bottom: f32,
 }
 
-impl bmux_layout::tree::PaintFilter for Rows<'_> {
+impl blib_layout::tree::PaintFilter for Rows<'_> {
     fn keep(&mut self, index: usize) -> bool {
         let tree = self.tree;
         // Scroll containers' content overflows their subtrees' bounds (they clip it).
@@ -832,11 +832,11 @@ impl Span {
 
 /// Whether the positions every item below a fragment reads come from fragments below it
 /// (a box or group holds its text's containing blocks and lines, its legends).
-fn contains_dependencies(flat: Option<&bmux_layout::tree::FlatFragment>) -> bool {
+fn contains_dependencies(flat: Option<&blib_layout::tree::FlatFragment>) -> bool {
     flat.is_some_and(|flat| {
         matches!(
             flat.fragment.kind,
-            bmux_layout::fragment::FragmentKind::Box | bmux_layout::fragment::FragmentKind::Group
+            blib_layout::fragment::FragmentKind::Box | blib_layout::fragment::FragmentKind::Group
         )
     })
 }
@@ -995,7 +995,7 @@ impl CellPainter {
         snapshot.anchors.reserve(anchors);
         let mut visited = 0usize;
         // The document's metadata, in tree order, then what the layers show, in paint order.
-        let stage = bmux_layout::probe::stage(bmux_layout::probe::Stage::Metadata);
+        let stage = blib_layout::probe::stage(blib_layout::probe::Stage::Metadata);
         if list.nodes.first().is_some_and(|node| node.meta_below) && tree.get(0).is_some() {
             let mut filter = projector.select();
             let (span, _) =
@@ -1005,7 +1005,7 @@ impl CellPainter {
             self.meta.spans.clear();
         }
         drop(stage);
-        let _stage = bmux_layout::probe::stage(bmux_layout::probe::Stage::Projection);
+        let _stage = blib_layout::probe::stage(blib_layout::probe::Stage::Projection);
         let selection = projector.selection();
         let mut marks = Vec::new();
         for &index in &selection {
@@ -1108,7 +1108,7 @@ impl CellPainter {
         let children = flat.map_or(&[][..], |flat| flat.children.as_slice());
         for &child in node.meta_children(children) {
             // What the clips leave out (with their descendants) adds no metadata.
-            if !bmux_layout::tree::PaintFilter::keep(filter, child) {
+            if !blib_layout::tree::PaintFilter::keep(filter, child) {
                 complete = false;
                 continue;
             }
@@ -1412,7 +1412,7 @@ impl Select<'_> {
     }
 }
 
-impl bmux_layout::tree::PaintFilter for Select<'_> {
+impl blib_layout::tree::PaintFilter for Select<'_> {
     fn keep(&mut self, index: usize) -> bool {
         let tree = self.tree;
         (self.unprunable && tree.holds_fixed(index))
@@ -2307,7 +2307,7 @@ impl<'a> Projector<'a> {
         let mut reversed: Vec<(usize, &str)> = Vec::new();
         if item.rtl {
             let mut offset = 0;
-            for grapheme in bmux_cell_geometry::graphemes(slice) {
+            for grapheme in blib_cell_geometry::graphemes(slice) {
                 reversed.push((offset, grapheme));
                 offset += grapheme.len();
             }
@@ -2320,7 +2320,7 @@ impl<'a> Projector<'a> {
             self.ascii_text(item, row, start_col, (context, padding), ops);
             return;
         }
-        let mut forward = bmux_cell_geometry::graphemes(if printable { "" } else { slice });
+        let mut forward = blib_cell_geometry::graphemes(if printable { "" } else { slice });
         let mut reversed = reversed.into_iter();
         let mut next = move || {
             if item.rtl {
@@ -2365,7 +2365,7 @@ impl<'a> Projector<'a> {
             let width = if printable {
                 1
             } else {
-                u8::try_from(bmux_cell_geometry::display_width(grapheme)).unwrap_or(2)
+                u8::try_from(blib_cell_geometry::display_width(grapheme)).unwrap_or(2)
             };
             if skip {
                 if let Some(run) = pending.take() {
@@ -2404,7 +2404,7 @@ impl<'a> Projector<'a> {
         let slice = item.as_str();
         let mut clusters: Vec<(usize, &str)> = Vec::new();
         let mut offset = 0;
-        for grapheme in bmux_cell_geometry::graphemes(slice) {
+        for grapheme in blib_cell_geometry::graphemes(slice) {
             clusters.push((offset, grapheme));
             offset += grapheme.len();
         }
@@ -2413,7 +2413,7 @@ impl<'a> Projector<'a> {
         }
         let mut row = top;
         for (byte, grapheme) in clusters {
-            let width = u8::try_from(bmux_cell_geometry::display_width(grapheme)).unwrap_or(2);
+            let width = u8::try_from(blib_cell_geometry::display_width(grapheme)).unwrap_or(2);
             if width == 0 {
                 continue;
             }
@@ -2565,8 +2565,8 @@ impl<'a> Projector<'a> {
         };
         let mut run = Pending::new(content.col, text.len());
         let mut offset = 0usize;
-        for grapheme in bmux_cell_geometry::graphemes(&text) {
-            let width = u8::try_from(bmux_cell_geometry::grapheme_width(grapheme)).unwrap_or(2);
+        for grapheme in blib_cell_geometry::graphemes(&text) {
+            let width = u8::try_from(blib_cell_geometry::grapheme_width(grapheme)).unwrap_or(2);
             if run.width + u32::from(width) > content.width.max(1) {
                 break;
             }

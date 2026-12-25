@@ -6,8 +6,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use pretty_assertions::assert_eq;
-use switchy_async::time::timeout;
-use switchy_p2p::CloseReason;
+use blib_async::time::timeout;
+use blib_p2p::CloseReason;
 
 use crate::admission::{Admitted, PeerInfo, Refusal};
 use crate::link_tests::{PROTOCOL, connect, pair, round_trip, until};
@@ -25,7 +25,7 @@ impl Drop for Release {
 
 /// A refused peer's dial fails with the refusal's code and reason, and no
 /// link reaches the accepting side.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_refused_peer_reads_the_code_and_reason() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -64,7 +64,7 @@ async fn a_refused_peer_reads_the_code_and_reason() {
 /// The admission sees each channel's peer, protocol and backend, and
 /// whether it starts its link or joins one; the link keeps what the first
 /// channel was granted, and each channel's hold lives as long as it does.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn admission_sees_every_channel_and_holds_while_it_lives() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -118,7 +118,7 @@ mod resume {
     use std::time::Duration;
 
     use pretty_assertions::assert_eq;
-    use switchy_async::time::timeout;
+    use blib_async::time::timeout;
 
     use crate::admission::{Admitted, PeerInfo};
     use crate::link_tests::{connect, pair};
@@ -132,7 +132,7 @@ mod resume {
     /// What an admission allows a link applies before the link answers
     /// any resumable stream: a kind it turns off is never offered, and a
     /// kind's lower limit holds from the first stream.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn an_admitted_links_limits_apply_before_any_stream() {
         let _clock = Clock::drive();
         let (a, b) = pair(

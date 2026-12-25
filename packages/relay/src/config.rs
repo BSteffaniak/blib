@@ -32,7 +32,7 @@ pub const DEFAULT_METRICS_PORT: u16 = iroh_relay::defaults::DEFAULT_METRICS_PORT
 ///
 /// ```rust
 /// use std::num::NonZeroU32;
-/// use switchy_relay::{Access, Limits, RateLimit, RelayConfig};
+/// use blib_relay::{Access, Limits, RateLimit, RelayConfig};
 ///
 /// // A relay behind a proxy that terminates TLS, rate limiting each client.
 /// let config = RelayConfig::new()
@@ -103,7 +103,7 @@ impl RelayConfig {
     /// A relay on loopback for tests and examples: plain HTTP on
     /// `127.0.0.1` at a free port, no metrics, open to everyone.
     ///
-    /// iroh endpoints (and `switchy_p2p`'s) accept `http://` relay URLs
+    /// iroh endpoints (and `blib_p2p`'s) accept `http://` relay URLs
     /// with no certificate to trust; what they relay is end-to-end
     /// encrypted QUIC either way.
     #[must_use]

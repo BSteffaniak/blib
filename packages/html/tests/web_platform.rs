@@ -1,18 +1,18 @@
-//! The SPA essentials of `bmux_web_api`, run against every enabled DOM
+//! The SPA essentials of `blib_web_api`, run against every enabled DOM
 //! backend: script ordering and modules, microtask checkpoints, the event
 //! model, the history API and location, `URL`, encoding, custom elements,
 //! fetch and XHR with abort, and message channels.
 
 #![cfg(all(
-    any(feature = "bmux_js", feature = "quickjs"),
+    any(feature = "blib_js", feature = "quickjs"),
     any(feature = "simulator", feature = "native")
 ))]
 
 use std::sync::Arc;
 use std::time::Duration;
 
-use bmux_html::models::{Activation, CellPoint, InputEvent, PagePolicy, Viewport};
-use bmux_html::{AssetRequest, HtmlEngine};
+use blib_html::models::{Activation, CellPoint, InputEvent, PagePolicy, Viewport};
+use blib_html::{AssetRequest, HtmlEngine};
 
 const BASE: &str = "https://app.test/site/";
 
@@ -40,13 +40,13 @@ fn assets(request: &AssetRequest) -> Option<Vec<u8>> {
     Some(body.as_bytes().to_vec())
 }
 
-fn eval(document: &bmux_html::Document, source: &str) -> String {
+fn eval(document: &blib_html::Document, source: &str) -> String {
     document.evaluate(source).expect("evaluate")
 }
 
 /// Run due timers until nothing is scheduled (document time advances 1 ms per
 /// round).
-fn settle(document: &bmux_html::Document) {
+fn settle(document: &blib_html::Document) {
     for ms in 1..200 {
         document.tick(Duration::from_millis(ms)).unwrap();
         if document.next_wake().unwrap().is_none() {
@@ -55,7 +55,7 @@ fn settle(document: &bmux_html::Document) {
     }
 }
 
-fn cell_of(document: &bmux_html::Document, id: &str) -> CellPoint {
+fn cell_of(document: &blib_html::Document, id: &str) -> CellPoint {
     let id = id.to_string();
     document
         .with_page(move |hosted| {
@@ -72,7 +72,7 @@ macro_rules! web_platform_suite {
         mod $name {
             use super::*;
 
-            fn load(source: &str) -> bmux_html::Document {
+            fn load(source: &str) -> blib_html::Document {
                 let engine: HtmlEngine = $engine;
                 engine
                     .with_resolver(Arc::new(assets))
@@ -97,7 +97,7 @@ macro_rules! web_platform_suite {
 
             #[test]
             fn linked_pages_exchange_messages_through_the_host() {
-                use bmux_html::models::WindowEvent;
+                use blib_html::models::WindowEvent;
                 let opener = load(
                     r#"<body><script>window.got = [];
                     addEventListener('message', (e) => got.push(JSON.stringify([e.data instanceof Map ? [...e.data] : e.data, e.origin, e.source === popup])));
@@ -110,7 +110,7 @@ macro_rules! web_platform_suite {
                     addEventListener('message', (e) => { got.push([e.data.a[1] instanceof Date, 1 / e.data.n, e.data.a.length, e.source === opener, e.origin].join()); e.source.postMessage(new Map([['k', 'v']]), '*'); });
                     </script></body>"#,
                 );
-                let posts = |document: &bmux_html::Document| {
+                let posts = |document: &blib_html::Document| {
                     document
                         .take_activations()
                         .unwrap()
@@ -561,7 +561,7 @@ macro_rules! web_platform_suite {
                 assert_eq!(eval(&document, "report"), "true,true,true,true");
             }
 
-            /// Patterns, path objects, hit tests and encoding reach `bmux_canvas`.
+            /// Patterns, path objects, hit tests and encoding reach `blib_canvas`.
             #[cfg(feature = "canvas")]
             #[test]
             fn canvas_patterns_paths_hit_tests_and_encoding() {

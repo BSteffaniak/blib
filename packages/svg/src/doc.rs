@@ -1,6 +1,6 @@
 //! The internal SVG document model shared by standalone parsing and inline SVG.
 //!
-//! Both inputs (an XML [`crate::xml::Document`] or a `bmux_dom` subtree) are lowered into a
+//! Both inputs (an XML [`crate::xml::Document`] or a `blib_dom` subtree) are lowered into a
 //! [`Doc`]: an arena of SVG elements and text runs with namespaced attributes normalized to
 //! plain names (`xlink:href` becomes `href`). [`Doc::finish`] then applies the CSS cascade
 //! (presentation attributes, `<style>` sheets and `style` attributes) so every property is

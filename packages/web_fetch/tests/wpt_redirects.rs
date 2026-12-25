@@ -4,8 +4,8 @@
 
 mod common;
 
-use bmux_web_fetch::transport::HttpResponse;
-use bmux_web_fetch::{HeaderList, Mode, NetworkErrorKind, RedirectMode, Request, ResponseType};
+use blib_web_fetch::transport::HttpResponse;
+use blib_web_fetch::{HeaderList, Mode, NetworkErrorKind, RedirectMode, Request, ResponseType};
 
 const A: &str = "https://a.test";
 const B: &str = "https://b.test";

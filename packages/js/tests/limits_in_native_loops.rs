@@ -5,7 +5,7 @@
 
 use std::time::Duration;
 
-use bmux_js::{JsError, Runtime, RuntimeOptions};
+use blib_js::{JsError, Runtime, RuntimeOptions};
 
 /// Script-controlled huge sizes: each must end (any way but a hang or an unbounded allocation)
 /// within the bounds of [`bounded`].

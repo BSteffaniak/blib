@@ -1,7 +1,7 @@
 use std::{collections::BTreeMap, sync::RwLock};
 
 use async_trait::async_trait;
-use hyperchad_shared_state_models::{ChannelId, EventEnvelope};
+use blib_ui_shared_state_models::{ChannelId, EventEnvelope};
 
 use crate::{SharedStateError, traits::FanoutBus};
 

@@ -1,8 +1,8 @@
 //! Render text to a PNG for visual inspection: `render FONT TEXT OUT.png [PX] [SCRIPT]`.
 //! Colour glyphs (COLR) render in colour; others in black on white.
 
-use bmux_fonts::Face;
-use bmux_fonts::shape::{Script, shape};
+use blib_fonts::Face;
+use blib_fonts::shape::{Script, shape};
 
 fn crc32(data: &[u8]) -> u32 {
     let mut crc = 0xffff_ffffu32;
@@ -76,7 +76,7 @@ fn main() {
         let (a, b) = range.split_once('-').expect("-last");
         let (a, b): (u16, u16) = (a.parse().unwrap(), b.parse().unwrap());
         (a..=b)
-            .map(|g| bmux_fonts::shape::GlyphPosition {
+            .map(|g| blib_fonts::shape::GlyphPosition {
                 glyph_id: g,
                 x_advance: i32::from(face.units_per_em()),
                 ..Default::default()

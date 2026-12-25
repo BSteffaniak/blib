@@ -5,7 +5,7 @@ description = "Switchy Web Server Core package"
 edition     = { workspace = true }
 keywords    = ["async", "http", "network", "web"]
 license     = { workspace = true }
-name        = "switchy_web_server_core"
+name        = "blib_web_server_core"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

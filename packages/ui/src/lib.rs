@@ -17,9 +17,9 @@
 //! ```rust,no_run
 //! # #[cfg(all(feature = "app", feature = "router", feature = "template"))]
 //! # {
-//! use hyperchad::app::{App, AppBuilder};
-//! use hyperchad::router::{Router, RoutePath, RouteRequest};
-//! use hyperchad::template::container;
+//! use blib_ui::app::{App, AppBuilder};
+//! use blib_ui::router::{Router, RoutePath, RouteRequest};
+//! use blib_ui::template::container;
 //!
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! let router = Router::new()
@@ -98,83 +98,83 @@
 
 /// Action system and event handling APIs.
 #[cfg(feature = "actions")]
-pub use hyperchad_actions as actions;
+pub use blib_ui_actions as actions;
 /// Application builder and runtime APIs.
 #[cfg(feature = "app")]
-pub use hyperchad_app as app;
+pub use blib_ui_app as app;
 /// Color management and theming APIs.
 #[cfg(feature = "color")]
-pub use hyperchad_color as color;
+pub use blib_ui_color as color;
 /// JavaScript bundling utilities for web targets.
 #[cfg(feature = "js-bundler")]
-pub use hyperchad_js_bundler as js_bundler;
+pub use blib_ui_js_bundler as js_bundler;
 /// Markdown parsing and rendering APIs.
 #[cfg(feature = "markdown")]
-pub use hyperchad_markdown as markdown;
+pub use blib_ui_markdown as markdown;
 /// Base renderer traits and shared renderer APIs.
 #[cfg(feature = "renderer")]
-pub use hyperchad_renderer as renderer;
+pub use blib_ui_renderer as renderer;
 /// Egui desktop renderer APIs.
 #[cfg(feature = "renderer-bmux")]
-pub use hyperchad_renderer_bmux as renderer_bmux;
+pub use blib_ui_bmux as renderer_bmux;
 
 #[cfg(feature = "renderer-egui")]
-pub use hyperchad_renderer_egui as renderer_egui;
+pub use blib_ui_egui as renderer_egui;
 /// FLTK desktop renderer APIs.
 #[cfg(feature = "renderer-fltk")]
-pub use hyperchad_renderer_fltk as renderer_fltk;
+pub use blib_ui_fltk as renderer_fltk;
 /// Base HTML renderer APIs.
 #[cfg(feature = "renderer-html")]
-pub use hyperchad_renderer_html as renderer_html;
+pub use blib_ui_html as renderer_html;
 /// Actix web server renderer APIs.
 #[cfg(feature = "renderer-html-actix")]
-pub use hyperchad_renderer_html_actix as renderer_html_actix;
+pub use blib_ui_html_actix as renderer_html_actix;
 /// CDN-hosted HTML renderer APIs.
 #[cfg(feature = "renderer-html-cdn")]
-pub use hyperchad_renderer_html_cdn as renderer_html_cdn;
+pub use blib_ui_html_cdn as renderer_html_cdn;
 /// HTTP server renderer APIs.
 #[cfg(feature = "renderer-html-http")]
-pub use hyperchad_renderer_html_http as renderer_html_http;
+pub use blib_ui_html_http as renderer_html_http;
 /// AWS Lambda HTML renderer APIs.
 #[cfg(feature = "renderer-html-lambda")]
-pub use hyperchad_renderer_html_lambda as renderer_html_lambda;
+pub use blib_ui_html_lambda as renderer_html_lambda;
 /// Generic web server HTML renderer APIs.
 #[cfg(feature = "renderer-html-web-server")]
-pub use hyperchad_renderer_html_web_server as renderer_html_web_server;
+pub use blib_ui_html_web_server as renderer_html_web_server;
 /// Vanilla JavaScript client-side renderer APIs.
 #[cfg(feature = "renderer-vanilla-js")]
-pub use hyperchad_renderer_vanilla_js as renderer_vanilla_js;
+pub use blib_ui_vanilla_js as renderer_vanilla_js;
 /// Routing APIs for application navigation.
 #[cfg(feature = "router")]
-pub use hyperchad_router as router;
+pub use blib_ui_router as router;
 /// Shared state runtime APIs.
 #[cfg(feature = "shared-state")]
-pub use hyperchad_shared_state as shared_state;
+pub use blib_ui_shared_state as shared_state;
 /// Shared state bridge APIs for `HyperChad` route integration.
 #[cfg(feature = "shared-state-bridge")]
-pub use hyperchad_shared_state_bridge as shared_state_bridge;
+pub use blib_ui_shared_state_bridge as shared_state_bridge;
 /// Shared state protocol model APIs.
 #[cfg(feature = "shared-state-models")]
-pub use hyperchad_shared_state_models as shared_state_models;
+pub use blib_ui_shared_state_models as shared_state_models;
 /// Shared state transport APIs.
 #[cfg(feature = "shared-state-transport")]
-pub use hyperchad_shared_state_transport as shared_state_transport;
+pub use blib_ui_shared_state_transport as shared_state_transport;
 /// State persistence APIs.
 #[cfg(feature = "state")]
-pub use hyperchad_state as state;
+pub use blib_ui_state as state;
 /// Template macros and UI composition APIs.
 #[cfg(feature = "template")]
-pub use hyperchad_template as template;
+pub use blib_ui_template as template;
 /// Transformer APIs for container and element processing.
 #[cfg(feature = "transformer")]
-pub use hyperchad_transformer as transformer;
+pub use blib_ui_transformer as transformer;
 /// Shared data models for transformer APIs.
 #[cfg(feature = "transformer-models")]
-pub use hyperchad_transformer_models as transformer_models;
+pub use blib_ui_transformer_models as transformer_models;
 
 /// Testing and simulation utilities.
 #[cfg(feature = "simulator")]
-pub use hyperchad_simulator as simulator;
+pub use blib_ui_simulator as simulator;
 /// Shared testing helpers and utilities.
 #[cfg(feature = "test-utils")]
-pub use hyperchad_test_utils as test_utils;
+pub use blib_ui_test_utils as test_utils;

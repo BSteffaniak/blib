@@ -4,11 +4,11 @@
 //! Phase 3): every thread, lock, condvar, and clock read is scheduled by a seeded
 //! scheduler, so each seed is one reproducible interleaving.
 //!
-//! Run: `cargo test -p moosicbox_audio_pipeline --features simulator --test pipeline_simulated`
+//! Run: `cargo test -p blib_audio_pipeline --features simulator --test pipeline_simulated`
 
 use std::time::Duration;
 
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     Data, Emitter, ErrorKind, FormatInfo, Item, Negotiated, PipelineBuilder, PipelineError,
     PipelineHandle, PipelineOptions, Processor, Result, Sink,
     models::{
@@ -17,7 +17,7 @@ use moosicbox_audio_pipeline::{
     nodes::{Gain, MemorySource, NullSink},
     segment::{processor_descriptor, sink_descriptor},
 };
-use switchy_thread::{
+use blib_thread::{
     simulator,
     sync::{Arc, Mutex},
     thread,
@@ -341,7 +341,7 @@ fn backpressure_holds_under_every_schedule() {
 
 #[test]
 fn taps_never_stall_or_lose_data_under_every_schedule() {
-    use moosicbox_audio_pipeline::{TapItem, TapOptions, TapPoint, TapPolicy};
+    use blib_audio_pipeline::{TapItem, TapOptions, TapPoint, TapPolicy};
 
     for seed in 0..SEEDS {
         simulate(seed, || {
@@ -480,9 +480,9 @@ fn edit_storm(seed: u64) -> EditStormResult {
 }
 
 /// The description's edges form one path from the source to the sink.
-fn assert_connected(description: &moosicbox_audio_pipeline::models::PipelineDescription) {
+fn assert_connected(description: &blib_audio_pipeline::models::PipelineDescription) {
     let mut edges = description.edges.clone();
-    let mut at = moosicbox_audio_pipeline::models::NodeId(0);
+    let mut at = blib_audio_pipeline::models::NodeId(0);
     let mut visited = 1;
     while let Some(index) = edges.iter().position(|edge| edge.from == at) {
         at = edges.remove(index).to;
@@ -582,7 +582,7 @@ impl Sink for Counting {
 
 #[test]
 fn a_lossy_slow_branch_never_costs_a_lossless_branch_any_audio() {
-    use moosicbox_audio_pipeline::{BranchOptions, BranchPolicy};
+    use blib_audio_pipeline::{BranchOptions, BranchPolicy};
 
     for seed in 0..SEEDS {
         simulate(seed, || {

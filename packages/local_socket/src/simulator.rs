@@ -13,8 +13,8 @@ use std::{
     task::{Context, Poll, Waker},
 };
 
-use switchy_async::io::{AsyncRead, AsyncWrite, ReadBuf};
-use switchy_fs::simulator::current_filesystem;
+use blib_async::io::{AsyncRead, AsyncWrite, ReadBuf};
+use blib_fs::simulator::current_filesystem;
 
 use crate::Name;
 
@@ -78,7 +78,7 @@ struct Socket;
 struct Connection;
 
 fn kernel() -> Arc<Kernel> {
-    switchy_simulation::state::<Kernel>()
+    blib_sim_context::state::<Kernel>()
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -117,7 +117,7 @@ fn strikes(rate: f64) -> bool {
     if rate <= 0.0 {
         return false;
     }
-    let draw = switchy_simulation::stream("switchy_local_socket")
+    let draw = blib_sim_context::stream("blib_local_socket")
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .below(u64::from(PARTS));
@@ -128,7 +128,7 @@ fn strikes(rate: f64) -> bool {
 /// From one to `most`, when a transfer is cut short at `rate`.
 fn cut(most: usize, rate: f64) -> usize {
     if most > 1 && strikes(rate) {
-        1 + switchy_simulation::stream("switchy_local_socket")
+        1 + blib_sim_context::stream("blib_local_socket")
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .index(most - 1)
@@ -248,8 +248,8 @@ impl Listener {
         let kernel = kernel();
         match name {
             Name::Path(path) => {
-                let id = switchy_simulation::next_id::<Socket>();
-                switchy_fs::simulator::bind_socket(path, id).map_err(|error| {
+                let id = blib_sim_context::next_id::<Socket>();
+                blib_fs::simulator::bind_socket(path, id).map_err(|error| {
                     if error.kind() == io::ErrorKind::AlreadyExists {
                         io::Error::new(
                             io::ErrorKind::AddrInUse,
@@ -377,7 +377,7 @@ fn close_instance(kernel: &Kernel, key: &str) {
 
 /// The queue of the listener whose socket is at `path`, if the run's user may connect to it.
 fn listener_at(kernel: &Kernel, path: &Path) -> io::Result<Arc<Queue>> {
-    let id = switchy_fs::simulator::socket_at(path)?;
+    let id = blib_fs::simulator::socket_at(path)?;
     id.and_then(|id| lock(&kernel.sockets).get(&id).cloned())
         .ok_or_else(|| {
             io::Error::new(
@@ -463,7 +463,7 @@ impl Stream {
         let uid = is_path.then(|| current_filesystem().credentials().0);
         let to_server = Channel::new(buffer);
         let to_client = Channel::new(buffer);
-        let id = switchy_simulation::next_id::<Connection>();
+        let id = blib_sim_context::next_id::<Connection>();
         let end = |inbound: &Arc<Channel>, outbound: &Arc<Channel>, server| Self {
             kernel: Arc::clone(&kernel),
             id,
@@ -493,7 +493,7 @@ impl Stream {
         for acceptor in acceptors {
             acceptor.wake();
         }
-        switchy_simulation::observe("switchy_local_socket", "connect", &id.to_le_bytes());
+        blib_sim_context::observe("blib_local_socket", "connect", &id.to_le_bytes());
         Ok(client)
     }
 
@@ -551,8 +551,8 @@ impl AsyncRead for Stream {
             let taken: Vec<u8> = flow.bytes.drain(..cut(most, rate)).collect();
             let writer = flow.writer.take();
             drop(flow);
-            switchy_simulation::observe(
-                "switchy_local_socket",
+            blib_sim_context::observe(
+                "blib_local_socket",
                 if self.server {
                     "server read"
                 } else {

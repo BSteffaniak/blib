@@ -1,9 +1,9 @@
 # Switchy Database Carbon Copy
 
 Copy a database's tables, indexes and rows to another database through
-`switchy_database`.
+`blib_database`.
 
-The source is read with `switchy_database`'s schema introspection and the
+The source is read with `blib_database`'s schema introspection and the
 tables are recreated on the destination with its portable schema builders, so
 the two databases can use different backends (for example `SQLite` to
 `PostgreSQL`) as long as the column types and values carry over. Rows are
@@ -13,14 +13,14 @@ streamed out of the source, not loaded all at once.
 
 ```toml
 [dependencies]
-switchy_database_carbon_copy = "0.5.0"
+blib_database_carbon_copy = "0.5.0"
 ```
 
 ## Usage
 
 ```rust,no_run
-use switchy_database::Database;
-use switchy_database_carbon_copy::{CopyError, DatabaseCloner};
+use blib_database::Database;
+use blib_database_carbon_copy::{CopyError, DatabaseCloner};
 
 async fn copy(source: &dyn Database, destination: &dyn Database) -> Result<(), CopyError> {
     let report = DatabaseCloner::new()

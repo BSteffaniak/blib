@@ -61,11 +61,11 @@ Runtime shut down cleanly
 
 ## Dependencies
 
-- `switchy_async` - Async runtime with cancellation support
+- `blib_async` - Async runtime with cancellation support
 - `ctrlc` - Ctrl+C signal handling
 - `pretty_env_logger` - Logging setup
 
 ## Related
 
-- [`switchy_async`](../../../README.md) - Main async runtime package
+- [`blib_async`](../../../README.md) - Main async runtime package
 - [Simulated Example](../simulated/README.md) - Task spawning example

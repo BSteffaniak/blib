@@ -42,12 +42,12 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_color = "0.1.4"
+blib_ui_color = "0.1.4"
 ```
 
 ```toml
 [dependencies]
-hyperchad_color = { version = "0.1.4", features = ["serde", "egui", "arb"] }
+blib_ui_color = { version = "0.1.4", features = ["serde", "egui", "arb"] }
 ```
 
 ## Usage
@@ -55,7 +55,7 @@ hyperchad_color = { version = "0.1.4", features = ["serde", "egui", "arb"] }
 ### Basic Color Creation
 
 ```rust
-use hyperchad_color::Color;
+use blib_ui_color::Color;
 
 // Create colors from hex strings (runtime parsing)
 let red = Color::from_hex("#FF0000");
@@ -74,7 +74,7 @@ let transparent_blue = Color::from_hex("#00F8");  // Short form with alpha
 ### Compile-Time Color Parsing
 
 ```rust
-use hyperchad_color::color_from_hex;
+use blib_ui_color::color_from_hex;
 
 // Parse hex colors at compile time (errors at compile time if invalid)
 let color = color_from_hex!("#FF5733");
@@ -83,7 +83,7 @@ let color = color_from_hex!("#FF5733");
 ### Error Handling
 
 ```rust
-use hyperchad_color::{Color, ParseHexError};
+use blib_ui_color::{Color, ParseHexError};
 
 // Safe parsing with error handling
 match Color::try_from_hex("#INVALID") {
@@ -101,7 +101,7 @@ match Color::try_from_hex("#INVALID") {
 ### Color Constants
 
 ```rust
-use hyperchad_color::Color;
+use blib_ui_color::Color;
 
 // Use predefined constants
 let black = Color::BLACK;
@@ -115,7 +115,7 @@ assert_eq!(Color::WHITE, Color::from_hex("#FFFFFF"));
 ### Color Display
 
 ```rust
-use hyperchad_color::Color;
+use blib_ui_color::Color;
 
 // Colors display as hex strings
 let color = Color::from_hex("#FF5733");
@@ -129,7 +129,7 @@ println!("{}", transparent); // Output: "#FF573380"
 ### String Conversion
 
 ```rust
-use hyperchad_color::Color;
+use blib_ui_color::Color;
 
 // From &str
 let color1: Color = "#FF0000".into();
@@ -145,7 +145,7 @@ let color3: Color = (&hex_string).into();
 ### Color Properties
 
 ```rust
-use hyperchad_color::Color;
+use blib_ui_color::Color;
 
 let color = Color::from_hex("#FF573380");
 
@@ -164,7 +164,7 @@ if color.a.is_some() {
 ### egui Integration (with `egui` feature)
 
 ```rust
-use hyperchad_color::Color;
+use blib_ui_color::Color;
 use egui::Color32;
 
 let color = Color::from_hex("#FF5733");
@@ -225,7 +225,7 @@ pub enum ParseHexError {
 
 - **color-hex**: Core hex parsing functionality
 - **thiserror**: Error handling and display
-- **moosicbox_assert**: Assertion utilities (with `std`)
+- **blib_assert**: Assertion utilities (with `std`)
 - **log**: Logging functionality
 
 ### Optional Dependencies

@@ -21,7 +21,7 @@
 //! # Basic Example
 //!
 //! ```rust
-//! use hyperchad_router::Router;
+//! use blib_ui_router::Router;
 //!
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! // Create a router with some routes
@@ -44,7 +44,7 @@
 //! Routes can match in different ways:
 //!
 //! ```rust
-//! use hyperchad_router::{Router, RoutePath};
+//! use blib_ui_router::{Router, RoutePath};
 //!
 //! # async fn example() {
 //! let router = Router::new()
@@ -66,9 +66,9 @@
 //! ```rust
 //! # #[cfg(all(feature = "serde", feature = "form"))]
 //! # {
-//! use hyperchad_router::Router;
+//! use blib_ui_router::Router;
 //! use serde::Deserialize;
-//! use switchy::http::models::Method;
+//! use blib::http::models::Method;
 //!
 //! #[derive(Deserialize)]
 //! struct LoginForm {
@@ -103,11 +103,11 @@ use std::{
 use bytes::Bytes;
 use flume::{Receiver, Sender};
 use futures::Future;
-use hyperchad_renderer::{Content, NavigationClock, NavigationSequence};
-pub use hyperchad_transformer::{Container, Element};
+use blib_ui_renderer::{Content, NavigationClock, NavigationSequence};
+pub use blib_ui_transformer::{Container, Element};
 use qstring::QString;
-use switchy::http::models::Method;
-use switchy_async::task::JoinHandle;
+use blib::http::models::Method;
+use blib_async::task::JoinHandle;
 use thiserror::Error;
 
 /// Default client information based on the current operating system.
@@ -904,7 +904,7 @@ impl RouteRequest {
     /// # #[cfg(all(feature = "serde", feature = "form"))]
     /// # {
     /// use bytes::Bytes;
-    /// use hyperchad_router::{RequestInfo, RouteRequest};
+    /// use blib_ui_router::{RequestInfo, RouteRequest};
     /// use serde::Deserialize;
     /// use std::sync::Arc;
     ///
@@ -1047,7 +1047,7 @@ impl RouteRequest {
     /// # #[cfg(feature = "serde")]
     /// # {
     /// use bytes::Bytes;
-    /// use hyperchad_router::{RequestInfo, RouteRequest};
+    /// use blib_ui_router::{RequestInfo, RouteRequest};
     /// use serde::Deserialize;
     /// use std::sync::Arc;
     ///
@@ -1284,7 +1284,7 @@ pub trait Origin: Send + Sync {
     /// The app's breakpoints, by name, as far as this origin knows them. A
     /// remote origin learns them from its server; an in-process router has none
     /// of its own (the app registers them with its renderer).
-    fn responsive_triggers(&self) -> BTreeMap<String, hyperchad_transformer::ResponsiveTrigger> {
+    fn responsive_triggers(&self) -> BTreeMap<String, blib_ui_transformer::ResponsiveTrigger> {
         BTreeMap::new()
     }
 }
@@ -1300,7 +1300,7 @@ impl<T: Origin + ?Sized> Origin for Arc<T> {
         (**self).request(request)
     }
 
-    fn responsive_triggers(&self) -> BTreeMap<String, hyperchad_transformer::ResponsiveTrigger> {
+    fn responsive_triggers(&self) -> BTreeMap<String, blib_ui_transformer::ResponsiveTrigger> {
         (**self).responsive_triggers()
     }
 }
@@ -1839,7 +1839,7 @@ impl Router {
 
         log::debug!("navigate_spawn: navigation={navigation:?}");
 
-        self.navigate_spawn_on(&switchy_async::runtime::Handle::current(), navigation)
+        self.navigate_spawn_on(&blib_async::runtime::Handle::current(), navigation)
     }
 
     /// Spawn a task to navigate and send the result on a specific runtime handle.
@@ -1850,7 +1850,7 @@ impl Router {
     #[must_use]
     pub fn navigate_spawn_on(
         &self,
-        handle: &switchy_async::runtime::Handle,
+        handle: &blib_async::runtime::Handle,
         navigation: impl Into<RouteRequest>,
     ) -> JoinHandle<Result<(), Box<dyn std::error::Error + Send>>> {
         let navigation = navigation.into();
@@ -2223,13 +2223,13 @@ mod tests {
     mod router_tests {
         use super::*;
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_router_new() {
             let router = Router::new();
             assert_eq!(router.routes.read().unwrap().len(), 0);
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_with_route_simple() {
             let router =
                 Router::new().with_route("/home", |_req| async { "Home Page".to_string() });
@@ -2238,7 +2238,7 @@ mod tests {
             assert!(content.is_some());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_with_route_not_found() {
             let router = Router::new().with_route("/home", |_req| async { "Home".to_string() });
 
@@ -2246,7 +2246,7 @@ mod tests {
             assert!(matches!(result, Err(NavigateError::InvalidPath)));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_multiple_routes() {
             let router = Router::new()
                 .with_route("/home", |_req| async { "Home".to_string() })
@@ -2258,7 +2258,7 @@ mod tests {
             assert!(about.is_some());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_route_with_prefix() {
             let router = Router::new().with_route(
                 RoutePath::LiteralPrefix("/static/".to_string()),
@@ -2269,7 +2269,7 @@ mod tests {
             assert!(result.is_some());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_route_with_multiple_paths() {
             let router = Router::new().with_route(&["/api/v1", "/api/v2"][..], |_req| async {
                 "API".to_string()
@@ -2284,7 +2284,7 @@ mod tests {
             assert!(matches!(v3, Err(NavigateError::InvalidPath)));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_with_route_result_success() {
             let router = Router::new().with_route_result("/data", |_req| async {
                 Ok::<_, Box<dyn std::error::Error>>("Success".to_string())
@@ -2294,7 +2294,7 @@ mod tests {
             assert!(result.is_some());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_with_route_result_error() {
             let router = Router::new().with_route_result("/error", |_req| async {
                 Err::<String, _>(
@@ -2306,7 +2306,7 @@ mod tests {
             assert!(matches!(result, Err(NavigateError::Handler(_))));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_with_no_content_result() {
             let router = Router::new().with_no_content_result("/action", |_req| async {
                 Ok::<_, Box<dyn std::error::Error>>(())
@@ -2316,7 +2316,7 @@ mod tests {
             assert!(result.is_none());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_has_route() {
             let router = Router::new()
                 .with_route("/home", |_req| async { "Home".to_string() })
@@ -2328,7 +2328,7 @@ mod tests {
         }
 
         #[cfg(feature = "static-routes")]
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_with_static_route() {
             let router = Router::new()
                 .with_static_route("/static", |_req| async { "Static".to_string() })
@@ -2340,7 +2340,7 @@ mod tests {
         }
 
         #[cfg(feature = "static-routes")]
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_static_route_navigation() {
             let router = Router::new()
                 .with_static_route("/page", |_req| async { "Static Page".to_string() });
@@ -2349,7 +2349,7 @@ mod tests {
             assert!(result.is_some());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_get_route_func_present() {
             let router = Router::new().with_route("/home", |_req| async { "Home".to_string() });
 
@@ -2357,7 +2357,7 @@ mod tests {
             assert!(route_func.is_some());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_get_route_func_missing() {
             let router = Router::new().with_route("/home", |_req| async { "Home".to_string() });
 
@@ -2365,7 +2365,7 @@ mod tests {
             assert!(route_func.is_none());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_add_route_result() {
             let router = Router::new();
             router.add_route_result("/dynamic", |_req| async {
@@ -2376,7 +2376,7 @@ mod tests {
             assert!(result.is_some());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_navigate_with_query_params() {
             let router = Router::new().with_route("/search", |req| async move {
                 let query = req.query.get("q").cloned().unwrap_or_default();
@@ -2388,7 +2388,7 @@ mod tests {
             assert!(result.is_some());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_navigate_with_different_methods() {
             let router = Router::new().with_route("/api", |req| async move {
                 match req.method {
@@ -2409,7 +2409,7 @@ mod tests {
             assert!(post_result.is_some());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_router_clone() {
             let router = Router::new().with_route("/home", |_req| async { "Home".to_string() });
 
@@ -3429,7 +3429,7 @@ mod tests {
     mod channel_tests {
         use super::*;
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_navigate_send_success() {
             let router =
                 Router::new().with_route("/home", |_req| async { "Home Content".to_string() });
@@ -3450,14 +3450,14 @@ mod tests {
             }
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn navigate_send_stamps_views_in_start_order_on_a_shared_clock() {
             let router = Router::new()
                 .with_route("/page", |_req| async {
-                    hyperchad_renderer::View::default()
+                    blib_ui_renderer::View::default()
                 })
                 .with_route("/stamped", |_req| async {
-                    hyperchad_renderer::View {
+                    blib_ui_renderer::View {
                         sequence: Some(NavigationSequence(1)),
                         ..Default::default()
                     }
@@ -3475,7 +3475,7 @@ mod tests {
             assert_eq!(sent_sequence(&router), Some(NavigationSequence(1)));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_navigate_send_invalid_path() {
             let router = Router::new().with_route("/home", |_req| async { "Home".to_string() });
 
@@ -3483,7 +3483,7 @@ mod tests {
             assert!(matches!(result, Err(NavigateError::InvalidPath)));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_navigate_send_handler_error() {
             let router = Router::new().with_route_result("/error", |_req| async {
                 Err::<String, _>(
@@ -3495,7 +3495,7 @@ mod tests {
             assert!(matches!(result, Err(NavigateError::Handler(_))));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_navigate_send_no_content() {
             let router = Router::new().with_no_content_result("/action", |_req| async {
                 Ok::<_, Box<dyn std::error::Error>>(())
@@ -3509,14 +3509,14 @@ mod tests {
             assert!(content.is_err());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_wait_for_navigation() {
             let router =
                 Router::new().with_route("/page", |_req| async { "Page Content".to_string() });
 
             // Send content in background
             let router_clone = router.clone();
-            switchy_async::task::spawn(async move {
+            blib_async::task::spawn(async move {
                 router_clone.navigate_send("/page").await.unwrap();
             });
 
@@ -3525,7 +3525,7 @@ mod tests {
             assert!(content.is_some());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_navigate_spawn_success() {
             let router = Router::new().with_route("/spawn", |_req| async { "Spawned".to_string() });
 
@@ -3538,7 +3538,7 @@ mod tests {
             assert!(content.is_ok());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_navigate_spawn_invalid_path() {
             let router = Router::new();
 
@@ -3547,12 +3547,12 @@ mod tests {
             assert!(result.is_err());
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_navigate_spawn_on_with_handle() {
             let router =
                 Router::new().with_route("/handle", |_req| async { "Handle Test".to_string() });
 
-            let handle = switchy_async::runtime::Handle::current();
+            let handle = blib_async::runtime::Handle::current();
             let join_handle = router.navigate_spawn_on(&handle, "/handle");
             let result = join_handle.await.unwrap();
             assert!(result.is_ok());
@@ -3563,7 +3563,7 @@ mod tests {
         use super::*;
 
         #[cfg(feature = "static-routes")]
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_static_route_result_success() {
             let router = Router::new().with_static_route_result("/static", |_req| async {
                 Ok::<_, Box<dyn std::error::Error>>("Static Content".to_string())
@@ -3574,7 +3574,7 @@ mod tests {
         }
 
         #[cfg(feature = "static-routes")]
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_static_route_result_error() {
             let router = Router::new().with_static_route_result("/static_err", |_req| async {
                 Err::<String, _>(
@@ -3587,7 +3587,7 @@ mod tests {
         }
 
         #[cfg(feature = "static-routes")]
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_dynamic_route_takes_precedence() {
             let router = Router::new()
                 .with_static_route("/page", |_req| async { "Static".to_string() })

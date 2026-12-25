@@ -5,7 +5,7 @@
 
 use std::rc::Rc;
 
-use bmux_js::{CompileKind, CompileRequest, Runtime, RuntimeOptions, Value};
+use blib_js::{CompileKind, CompileRequest, Runtime, RuntimeOptions, Value};
 
 /// A runtime whose hook asks the page's `host(code, kind, args)`: it returns the code to
 /// run (or undefined to leave `eval`'s argument alone) and throws to refuse.

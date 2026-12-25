@@ -20,7 +20,7 @@
 
 use std::sync::Arc;
 
-use bmux_css::properties::keywords::Clear;
+use blib_css::properties::keywords::Clear;
 
 use super::block::{Bfc, ChildFlow, FLOW_RECORDS, Flow, FlowCb, FlowKey, FlowOut, FlowStart};
 use super::{Constraint, Engine};

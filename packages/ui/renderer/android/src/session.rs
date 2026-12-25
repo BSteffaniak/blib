@@ -1,9 +1,9 @@
 //! One app window: the shared native session, measuring text with Android's
 //! own text layout.
 
-use hyperchad_renderer_native::session::MOBILE_CALCULATOR_DEFAULTS;
-pub use hyperchad_renderer_native::session::{AppConfig, AppRoutes, InputQueue};
-use hyperchad_transformer::layout::calc::{Calculator, CalculatorDefaults};
+use blib_ui_native::session::MOBILE_CALCULATOR_DEFAULTS;
+pub use blib_ui_native::session::{AppConfig, AppRoutes, InputQueue};
+use blib_ui_transformer::layout::calc::{Calculator, CalculatorDefaults};
 
 use crate::text::AndroidFontMetrics;
 
@@ -11,7 +11,7 @@ use crate::text::AndroidFontMetrics;
 pub const ANDROID_CALCULATOR_DEFAULTS: CalculatorDefaults = MOBILE_CALCULATOR_DEFAULTS;
 
 /// An Android app window.
-pub type Session = hyperchad_renderer_native::session::Session<AndroidFontMetrics>;
+pub type Session = blib_ui_native::session::Session<AndroidFontMetrics>;
 
 /// Starts `app`, measuring text with `metrics`.
 ///

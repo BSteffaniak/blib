@@ -182,7 +182,7 @@ class AcceptanceTests(unittest.TestCase):
     def test_combined_requires_actual_complete_output_and_missing_receipt_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            command = dict(argv=["/original/moosicbox_opus_native_test_runner"], exit_code=0)
+            command = dict(argv=["/original/blib_opus_test_runner"], exit_code=0)
             commands = root / "commands.json"
             commands.write_text(json.dumps([command]))
             inventory = json.loads((acceptance.ci.ROOT / "packages/opus_native/test_vectors/frozen/corpus/inventory.json").read_text(encoding="utf-8"))

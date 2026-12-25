@@ -1,6 +1,6 @@
 # API Testing Simulation Example
 
-This example demonstrates API testing using simvar and switchy_web_server to validate REST endpoint behavior.
+This example demonstrates API testing using simvar and blib_web_server to validate REST endpoint behavior.
 
 ## Overview
 
@@ -83,13 +83,13 @@ The server implements these REST endpoints:
 
 ```bash
 # From the MoosicBox root directory
-cargo run -p simvar_api_testing_example
+cargo run -p blib_sim_api_testing_example
 
 # With detailed logging
-RUST_LOG=info cargo run -p simvar_api_testing_example
+RUST_LOG=info cargo run -p blib_sim_api_testing_example
 
 # With debug logging for troubleshooting
-RUST_LOG=debug cargo run -p simvar_api_testing_example
+RUST_LOG=debug cargo run -p blib_sim_api_testing_example
 ```
 
 ## Configuration

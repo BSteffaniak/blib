@@ -14,8 +14,8 @@
 
 use std::sync::Arc;
 
-use bmux_css::properties::keywords::ColumnFill;
-use bmux_css::properties::values::Gap;
+use blib_css::properties::keywords::ColumnFill;
+use blib_css::properties::values::Gap;
 
 use super::block::{Bfc, FlowCb, FlowOut, layout_flow_children, layout_spanner};
 use super::{Engine, Hoisted, inline};

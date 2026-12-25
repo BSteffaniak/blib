@@ -4,22 +4,22 @@ This package provides a web server backend for HyperChad HTML rendering using th
 
 ## Features
 
-- **Web Server Backend**: Uses `switchy_web_server` for HTTP handling
+- **Web Server Backend**: Uses `blib_web_server` for HTTP handling
 - **Actix Support**: Optional actix-web backend support via the `actix` feature
 - **Simulator Support**: Easy testing and simulation via the `simulator` feature
 - **Assets**: Static asset serving via the `assets` feature
 
 ## Usage
 
-This package provides low-level web server backend infrastructure. Users typically interact with it via higher-level packages like `hyperchad_renderer_html` which provides the `router_to_web_server()` helper function.
+This package provides low-level web server backend infrastructure. Users typically interact with it via higher-level packages like `blib_ui_html` which provides the `router_to_web_server()` helper function.
 
 To use this package directly, implement the `WebServerResponseProcessor` trait:
 
 Note: the current `RenderRunner::run()` implementation starts a built-in `/example` route and does not invoke `WebServerResponseProcessor` methods yet.
 
 ```rust
-use hyperchad_renderer_html_web_server::*;
-use hyperchad_renderer::{Handle, ToRenderRunner};
+use blib_ui_html_web_server::*;
+use blib_ui_renderer::{Handle, ToRenderRunner};
 use flume::unbounded;
 use async_trait::async_trait;
 use std::sync::Arc;
@@ -48,7 +48,7 @@ impl WebServerResponseProcessor<MyRequestType> for MyProcessor {
         // Implementation here
     }
 
-    async fn to_body(&self, content: hyperchad_renderer::Content, data: MyRequestType) -> Result<(bytes::Bytes, String), WebServerError> {
+    async fn to_body(&self, content: blib_ui_renderer::Content, data: MyRequestType) -> Result<(bytes::Bytes, String), WebServerError> {
         // Implementation here
     }
 }
@@ -66,8 +66,8 @@ runner.run()?;
 
 ## Public API
 
-- `switchy_web_server` - Re-export of the underlying web server crate for advanced setup
-- `HttpRequest`, `HttpResponse`, `WebServerError` - Re-exported HTTP request/response and error types from `switchy_web_server`
+- `blib_web_server` - Re-export of the underlying web server crate for advanced setup
+- `HttpRequest`, `HttpResponse`, `WebServerError` - Re-exported HTTP request/response and error types from `blib_web_server`
 - `WebServerResponseProcessor<T>` - Trait for request preparation and response/body generation (`prepare_request`, `to_response`, `to_body`)
 - `WebServerApp::new(processor, renderer_event_rx)` - Main constructor for creating a web server renderer application
 - `ToRenderRunner::to_runner(handle)` - Converts `WebServerApp` into a runnable `RenderRunner`
@@ -80,7 +80,7 @@ runner.run()?;
 
 ## Cargo Features
 
-- `actix` - Enable actix-web backend support in `switchy_web_server`
-- `simulator` - Enable simulation capabilities for testing in `switchy_web_server`
+- `actix` - Enable actix-web backend support in `blib_web_server`
+- `simulator` - Enable simulation capabilities for testing in `blib_web_server`
 - `assets` - Enable static asset serving (enabled by default)
 - `debug` - Enable debug features (enabled by default)

@@ -11,7 +11,7 @@ use std::{
 
 use async_trait::async_trait;
 use flume::{Receiver, Sender};
-use hyperchad_renderer::{
+use blib_ui_renderer::{
     RendererEvent, View,
     canvas::{self},
 };
@@ -188,7 +188,7 @@ pub trait ExtendHtmlRenderer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyperchad_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
+    use blib_ui_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
 
     #[test_log::test]
     fn test_html_renderer_event_pub_new() {

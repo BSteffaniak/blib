@@ -1,6 +1,6 @@
-//! Page scripts on `QuickJS` through `bmux_web_api`.
+//! Page scripts on `QuickJS` through `blib_web_api`.
 //!
-//! The web platform (prelude, natives, turns) lives in `bmux_web_api`, written
+//! The web platform (prelude, natives, turns) lives in `blib_web_api`, written
 //! against its engine-neutral `JsRuntime`; this module is its host: a
 //! [`WebHost`] over the facade's [`Dom`](crate::Dom),
 //! [`StyleEngine`](crate::StyleEngine) and [`LayoutEngine`](crate::LayoutEngine)
@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::time::Duration;
 
-use bmux_web_api::{
+use blib_web_api::{
     FrameDocument, LoadedImage, Stopped, TextMetrics, UrlChange, WebHost, WebPlatform,
 };
 
@@ -32,12 +32,12 @@ use crate::seams::{
     DomEvent, NodeKind, ScriptEngine, ScriptRequest, ScrollAlign, SharedPage, script_stopped,
 };
 
-/// The engine page scripts run on: the owned `bmux_js` with the `bmux_js`
+/// The engine page scripts run on: the owned `blib_js` with the `blib_js`
 /// feature (even when `quickjs` is on too), `QuickJS` with `quickjs` alone.
-#[cfg(feature = "bmux_js")]
-type Engine = bmux_web_api::bmux_js::BmuxJsEngine;
-#[cfg(all(feature = "quickjs", not(feature = "bmux_js")))]
-type Engine = bmux_web_api::quickjs::QuickJsEngine;
+#[cfg(feature = "blib_js")]
+type Engine = blib_web_api::blib_js::BmuxJsEngine;
+#[cfg(all(feature = "quickjs", not(feature = "blib_js")))]
+type Engine = blib_web_api::quickjs::QuickJsEngine;
 
 /// The error of whatever would grow a page past its memory bound (its scripts stop then).
 const MEMORY_FULL: &str = "the page exceeded its memory bound";
@@ -86,7 +86,7 @@ impl Images {
 fn decode_image(bytes: &[u8]) -> Option<RasterImage> {
     const MAX_SIDE: u32 = 16_384;
     const MAX_DECODED_BYTES: u64 = 256 * 1024 * 1024;
-    let raster = bmux_raster::decode(bytes, MAX_SIDE, MAX_SIDE, MAX_DECODED_BYTES).ok()?;
+    let raster = blib_raster::decode(bytes, MAX_SIDE, MAX_SIDE, MAX_DECODED_BYTES).ok()?;
     Some(RasterImage {
         size: PixelSize::new(raster.width, raster.height),
         rgba: raster.rgba.into(),
@@ -163,7 +163,7 @@ impl PageHost {
 
 /// The serialized origin of the document at `url` (`null` when opaque).
 fn serialized_origin(url: &str) -> String {
-    bmux_web_fetch::Url::parse(url).map_or_else(
+    blib_web_fetch::Url::parse(url).map_or_else(
         |_| "null".to_string(),
         |url| url.origin().ascii_serialization(),
     )
@@ -178,7 +178,7 @@ fn framing_allowed(
     response: &DocumentResponse,
     ancestors: &[String],
 ) -> Result<(), &'static str> {
-    let Ok(target) = bmux_web_fetch::Url::parse(url) else {
+    let Ok(target) = blib_web_fetch::Url::parse(url) else {
         return Ok(());
     };
     let header = |name: &'static str| {
@@ -189,23 +189,23 @@ fn framing_allowed(
             .map(|(_, v)| v.to_ascii_lowercase())
     };
     if header("content-security-policy").any(|value| value.contains("frame-ancestors")) {
-        let headers: bmux_web_fetch::headers::HeaderList = response
+        let headers: blib_web_fetch::headers::HeaderList = response
             .headers
             .iter()
             .map(|(name, value)| (name.as_str(), value.as_bytes().to_vec()))
             .collect();
         let opaque = || {
-            bmux_web_fetch::Url::parse("data:,")
+            blib_web_fetch::Url::parse("data:,")
                 .map(|u| u.origin())
                 .expect("a data: URL parses")
         };
-        let origins: Vec<bmux_web_fetch::Origin> = ancestors
+        let origins: Vec<blib_web_fetch::Origin> = ancestors
             .iter()
             .map(|origin| {
-                bmux_web_fetch::Url::parse(origin).map_or_else(|_| opaque(), |url| url.origin())
+                blib_web_fetch::Url::parse(origin).map_or_else(|_| opaque(), |url| url.origin())
             })
             .collect();
-        let csp = bmux_web_fetch::csp::CspList::from_headers(&headers);
+        let csp = blib_web_fetch::csp::CspList::from_headers(&headers);
         return if csp.check_frame_ancestors(&target, &origins).blocked {
             Err("its Content-Security-Policy frame-ancestors forbids it")
         } else {
@@ -282,23 +282,23 @@ impl PageHost {
         element: NodeId,
         page: &SharedPage,
         held: Rc<MemoryShare>,
-    ) -> bmux_html_models::FrameId {
+    ) -> blib_html_models::FrameId {
         let id = self.frame_ids.get().saturating_add(1);
-        if id > bmux_html_models::FrameId::MAX {
-            return bmux_html_models::FrameId::TOP;
+        if id > blib_html_models::FrameId::MAX {
+            return blib_html_models::FrameId::TOP;
         }
         self.frame_ids.set(id);
         if let Ok(mut parent) = self.page.try_borrow_mut() {
             parent.attach_frame(
                 element,
                 crate::frames::Subdocument {
-                    id: bmux_html_models::FrameId(id),
+                    id: blib_html_models::FrameId(id),
                     page: Rc::clone(page),
                     held: Some(held),
                 },
             );
         }
-        bmux_html_models::FrameId(id)
+        blib_html_models::FrameId(id)
     }
 
     fn sweep_canvases(&self) {
@@ -433,10 +433,10 @@ impl WebHost for PageHost {
 
     fn node_type(&self, node: NodeId) -> Option<u16> {
         self.page.borrow().kind(node).map(|kind| match kind {
-            NodeKind::Element => bmux_web_api::ELEMENT_NODE,
-            NodeKind::Text => bmux_web_api::TEXT_NODE,
-            NodeKind::Comment => bmux_web_api::COMMENT_NODE,
-            NodeKind::Document => bmux_web_api::DOCUMENT_NODE,
+            NodeKind::Element => blib_web_api::ELEMENT_NODE,
+            NodeKind::Text => blib_web_api::TEXT_NODE,
+            NodeKind::Comment => blib_web_api::COMMENT_NODE,
+            NodeKind::Document => blib_web_api::DOCUMENT_NODE,
             NodeKind::Other => 0,
         })
     }
@@ -954,7 +954,7 @@ impl WebHost for PageHost {
 
     fn fetch(&self, url: &str) -> Result<Vec<u8>, String> {
         self.assets
-            .fetch_for(url, bmux_web_fetch::Destination::Script)
+            .fetch_for(url, blib_web_fetch::Destination::Script)
             .map_err(|error| error.message)
     }
 
@@ -966,7 +966,7 @@ impl WebHost for PageHost {
             .unwrap_or_default();
         self.assets.allows_inline_in(
             Some(node.0),
-            bmux_web_fetch::csp::InlineType::Script,
+            blib_web_fetch::csp::InlineType::Script,
             &nonce,
             source,
         )
@@ -975,7 +975,7 @@ impl WebHost for PageHost {
     fn allows_inline_handler(&self, node: NodeId, source: &str) -> bool {
         self.assets.allows_inline_in(
             Some(node.0),
-            bmux_web_fetch::csp::InlineType::ScriptAttribute,
+            blib_web_fetch::csp::InlineType::ScriptAttribute,
             "",
             source,
         )
@@ -1035,7 +1035,7 @@ impl WebHost for PageHost {
         self.assets
             .fetch_element(
                 url,
-                bmux_web_fetch::Destination::Script,
+                blib_web_fetch::Destination::Script,
                 crossorigin.as_deref(),
             )
             .map_err(|error| error.message)
@@ -1043,8 +1043,8 @@ impl WebHost for PageHost {
 
     fn fetch_request(
         &self,
-        request: &bmux_web_api::FetchRequest,
-    ) -> Result<bmux_web_api::FetchResponse, String> {
+        request: &blib_web_api::FetchRequest,
+    ) -> Result<blib_web_api::FetchResponse, String> {
         let script = crate::assets::script_request(
             &request.method,
             &request.url,
@@ -1055,7 +1055,7 @@ impl WebHost for PageHost {
             &request.integrity,
         );
         let response = self.assets.fetch_script(&script)?;
-        Ok(bmux_web_api::FetchResponse {
+        Ok(blib_web_api::FetchResponse {
             response_type: response.response_type.to_string(),
             url: response.url,
             redirected: response.redirected,
@@ -1142,7 +1142,7 @@ impl WebHost for PageHost {
         }
         let bytes = self
             .assets
-            .fetch_for(url, bmux_web_fetch::Destination::Image)
+            .fetch_for(url, blib_web_fetch::Destination::Image)
             .map_err(|error| error.message)?;
         let image = decode_image(&bytes).ok_or("the image cannot be decoded")?;
         if !self.may_grow(image.rgba.len()) {
@@ -1583,7 +1583,7 @@ impl QuickJs {
                     let crossorigin = page.attribute(node, "crossorigin");
                     match self.host.assets.fetch_element(
                         &url,
-                        bmux_web_fetch::Destination::Script,
+                        blib_web_fetch::Destination::Script,
                         crossorigin.as_deref(),
                     ) {
                         // Valid UTF-8 (nearly every script) becomes the text without a copy.
@@ -1602,7 +1602,7 @@ impl QuickJs {
                     // A refused script is left to the document script pass, which reports
                     // the refusal; one that runs here reports here (report-only violations).
                     if !self.host.assets.permits_inline(
-                        bmux_web_fetch::csp::InlineType::Script,
+                        blib_web_fetch::csp::InlineType::Script,
                         &nonce,
                         &text,
                     ) || !self.host.allows_inline_script(node, &text)

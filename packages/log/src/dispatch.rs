@@ -12,7 +12,7 @@ use crate::span::{SpanData, current_span};
 
 /// Receives events and spans and decides which it wants.
 ///
-/// Spans are created, stored and entered by `switchy_log`; a subscriber keeps what it needs
+/// Spans are created, stored and entered by `blib_log`; a subscriber keeps what it needs
 /// about one in its [`extensions`](SpanData::extensions).
 pub trait Subscriber: Send + Sync + 'static {
     /// Whether a call site's records are wanted always, never, or depending on context.

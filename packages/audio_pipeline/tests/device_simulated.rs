@@ -4,16 +4,16 @@
 //! its ring every period of simulated time, so progress, seek latency, pause, and
 //! underruns are checked deterministically, seed by seed.
 //!
-//! Run: `cargo test -p moosicbox_audio_pipeline --features simulator,resample --test device_simulated`
+//! Run: `cargo test -p blib_audio_pipeline --features simulator,resample --test device_simulated`
 
 use std::time::Duration;
 
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     PipelineBuilder, PipelineHandle, PipelineOptions,
     models::{ChannelLayout, MediaPos, PipelineEvent, SampleFormat, StreamSpec},
     nodes::{ClockedSink, DeviceCapture, MemorySource},
 };
-use switchy_thread::{simulator, thread};
+use blib_thread::{simulator, thread};
 
 const SOURCE_RATE: u32 = 44_100;
 const DEVICE_RATE: u32 = 48_000;
@@ -26,7 +26,7 @@ const PERIOD_FRAMES: usize = 480;
 /// seed and can be hours, far coarser than a device period).
 fn simulate<R>(seed: u64, f: impl FnOnce() -> R) -> R {
     let outcome = simulator::run(seed, || {
-        switchy_time::simulator::set_step_multiplier(1);
+        blib_time::simulator::set_step_multiplier(1);
         f()
     });
     assert!(
@@ -55,7 +55,7 @@ fn source() -> MemorySource {
 struct Playback {
     handle: PipelineHandle,
     capture: DeviceCapture,
-    clock: moosicbox_audio_pipeline::SinkClock,
+    clock: blib_audio_pipeline::SinkClock,
 }
 
 fn play(ring: Duration, options: PipelineOptions) -> Playback {

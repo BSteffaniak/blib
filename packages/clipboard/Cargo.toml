@@ -5,15 +5,15 @@ description = "Clipboard integration for bmux"
 edition     = { workspace = true }
 keywords    = ["bmux", "clipboard", "terminal"]
 license     = { workspace = true }
-name        = "bmux_clipboard"
+name        = "blib_clipboard"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-bmux_raster          = { workspace = true, features = ["formats"] }
-switchy_error_derive = { workspace = true }
-switchy_log          = { workspace = true }
+blib_raster          = { workspace = true, features = ["formats"] }
+blib_error_derive = { workspace = true }
+blib_log          = { workspace = true }
 
 [target.'cfg(all(unix, not(any(target_os = "macos", target_os = "android", target_os = "emscripten"))))'.dependencies]
 libc                  = { workspace = true }
@@ -24,10 +24,10 @@ x11rb                 = { workspace = true }
 
 [dev-dependencies]
 # Shared waits on test conditions (a deadline is only a hang guard).
-bmux_socket_path  = { workspace = true }
-bmux_test_support = { workspace = true }
-switchy_fs        = { workspace = true, features = ["std"] }
+blib_socket_path  = { workspace = true }
+blib_test_support = { workspace = true }
+blib_fs        = { workspace = true, features = ["std"] }
 
 [features]
 default          = []
-fail-on-warnings = ["bmux_raster/fail-on-warnings"]
+fail-on-warnings = ["blib_raster/fail-on-warnings"]

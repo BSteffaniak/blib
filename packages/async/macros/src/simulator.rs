@@ -4,7 +4,7 @@
 //! macros when the simulator feature is enabled. These implementations provide 100% compatibility
 //! with their tokio counterparts while integrating with the simulator runtime.
 
-use switchy_macro_toolkit::{
+use blib_macro_toolkit::{
     Cursor, Delimiter, Error, Ident, Result, Span, TokenStream, TokenTree, render, separated,
     tokens,
 };
@@ -21,8 +21,8 @@ use crate::runtime::parse_path_prefix;
 /// This parses the input tokens as `SelectWithPathInput`, extracts the crate path and
 /// branches, and expands them with [`expand_select`].
 ///
-/// **Note:** This is an internal implementation detail of `switchy_async` and should not
-/// be called directly. Use the `select!` macro from `switchy_async` instead.
+/// **Note:** This is an internal implementation detail of `blib_async` and should not
+/// be called directly. Use the `select!` macro from `blib_async` instead.
 ///
 /// # Errors
 ///
@@ -540,8 +540,8 @@ impl Parse for SelectBranch {
 ///
 /// This provides 100% `tokio::join!` compatibility for the simulator runtime.
 ///
-/// **Note:** This is an internal implementation detail of `switchy_async` and should not
-/// be called directly. Use the `join!` macro from `switchy_async` instead.
+/// **Note:** This is an internal implementation detail of `blib_async` and should not
+/// be called directly. Use the `join!` macro from `blib_async` instead.
 ///
 /// # Errors
 ///
@@ -556,8 +556,8 @@ pub fn join_internal(input: &TokenStream) -> Result<TokenStream> {
 ///
 /// This provides 100% `tokio::try_join!` compatibility for the simulator runtime.
 ///
-/// **Note:** This is an internal implementation detail of `switchy_async` and should not
-/// be called directly. Use the `try_join!` macro from `switchy_async` instead.
+/// **Note:** This is an internal implementation detail of `blib_async` and should not
+/// be called directly. Use the `try_join!` macro from `blib_async` instead.
 ///
 /// # Errors
 ///
@@ -673,7 +673,7 @@ mod tests {
     use super::*;
 
     fn toks(text: &str) -> TokenStream {
-        switchy_macro_toolkit::lex(text).unwrap()
+        blib_macro_toolkit::lex(text).unwrap()
     }
 
     /// Tests parsing of `SelectInput` with a single branch.
@@ -798,7 +798,7 @@ mod tests {
     #[::core::prelude::v1::test]
     fn select_with_path_input_biased() {
         let input = toks(
-            "@path = switchy_async::futures;
+            "@path = blib_async::futures;
             biased;
             a = fut_a() => {},
             b = fut_b() => {}",
@@ -827,7 +827,7 @@ mod tests {
     #[::core::prelude::v1::test]
     fn join_with_path_input_multiple() {
         let input = toks(
-            "@path = switchy_async;
+            "@path = blib_async;
             async { 1 },
             async { 2 },
             async { 3 },

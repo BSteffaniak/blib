@@ -8,9 +8,9 @@
 
 use std::{collections::BTreeMap, io::Write};
 
-use hyperchad_renderer::{Color, HtmlTagRenderer};
-use hyperchad_router::Container;
-use hyperchad_transformer::{
+use blib_ui_renderer::{Color, HtmlTagRenderer};
+use blib_ui_router::Container;
+use blib_ui_transformer::{
     Calculation, Element, HeaderSize, Input, Number,
     models::{
         AlignItems, Cursor, ImageFit, ImageLoading, JustifyContent, LayoutDirection,
@@ -90,7 +90,7 @@ pub fn write_css_attr_important(
     Ok(())
 }
 
-/// CSS for an app's element defaults (see [`hyperchad_renderer::ElementDefaults`]).
+/// CSS for an app's element defaults (see [`blib_ui_renderer::ElementDefaults`]).
 ///
 /// For each kind, a rule that drops the browser's native chrome when the kind
 /// is plain, then one with the kind's default styles. Element selectors have
@@ -102,8 +102,8 @@ pub fn write_css_attr_important(
 ///
 /// * If writing to an in-memory buffer fails (should never happen)
 #[must_use]
-pub fn element_defaults_css(defaults: &hyperchad_renderer::ElementDefaults) -> String {
-    use hyperchad_renderer::ElementKind;
+pub fn element_defaults_css(defaults: &blib_ui_renderer::ElementDefaults) -> String {
+    use blib_ui_renderer::ElementKind;
     use std::fmt::Write as _;
 
     let mut css = String::new();
@@ -1046,8 +1046,8 @@ fn render_option_child(
 /// # Examples
 ///
 /// ```rust,ignore
-/// use hyperchad_renderer_html::{DefaultHtmlTagRenderer, html::element_to_html};
-/// use hyperchad_router::Container;
+/// use blib_ui_html::{DefaultHtmlTagRenderer, html::element_to_html};
+/// use blib_ui_router::Container;
 ///
 /// let mut out = Vec::new();
 /// element_to_html(
@@ -1631,8 +1631,8 @@ pub fn container_to_html(
 /// ```rust,ignore
 /// use std::collections::BTreeMap;
 ///
-/// use hyperchad_renderer_html::{DefaultHtmlTagRenderer, html::container_element_to_html_response};
-/// use hyperchad_router::Container;
+/// use blib_ui_html::{DefaultHtmlTagRenderer, html::container_element_to_html_response};
+/// use blib_ui_router::Container;
 ///
 /// let html = container_element_to_html_response(
 ///     &BTreeMap::new(),
@@ -1689,8 +1689,8 @@ pub fn container_element_to_html_response(
 mod tests {
     use super::*;
     use crate::{DefaultHtmlTagRenderer, override_item_to_css_name};
-    use hyperchad_router::Container;
-    use hyperchad_transformer::{Flex, Input, OverrideItem, TextDecoration, models::*};
+    use blib_ui_router::Container;
+    use blib_ui_transformer::{Flex, Input, OverrideItem, TextDecoration, models::*};
 
     #[test_log::test]
     fn test_number_to_html_string_real() {
@@ -1905,14 +1905,14 @@ mod tests {
     #[test_log::test]
     fn element_defaults_css_keeps_native_look_without_defaults() {
         assert_eq!(
-            element_defaults_css(&hyperchad_renderer::ElementDefaults::new()),
+            element_defaults_css(&blib_ui_renderer::ElementDefaults::new()),
             ""
         );
     }
 
     #[test]
     fn element_defaults_css_drops_plain_chrome_and_writes_styles() {
-        use hyperchad_renderer::{ElementDefaults, ElementKind};
+        use blib_ui_renderer::{ElementDefaults, ElementKind};
 
         let defaults = ElementDefaults::new()
             .plain(ElementKind::Anchor)
@@ -2122,7 +2122,7 @@ mod tests {
     fn test_element_to_html_div() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             ..Default::default()
         };
 
@@ -2138,7 +2138,7 @@ mod tests {
     fn test_element_to_html_raw() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Raw {
+            element: blib_ui_transformer::Element::Raw {
                 value: "Hello <b>World</b>".to_string(),
             },
             ..Default::default()
@@ -2155,7 +2155,7 @@ mod tests {
     fn test_element_to_html_image_with_source_and_alt() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Image {
+            element: blib_ui_transformer::Element::Image {
                 source: Some("/images/logo.png".to_string()),
                 alt: Some("Logo".to_string()),
                 fit: Some(ImageFit::Cover),
@@ -2180,7 +2180,7 @@ mod tests {
     fn test_element_to_html_anchor_with_href_and_target() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Anchor {
+            element: blib_ui_transformer::Element::Anchor {
                 href: Some("https://example.com".to_string()),
                 target: Some(LinkTarget::Blank),
             },
@@ -2201,7 +2201,7 @@ mod tests {
     fn test_element_to_html_button_with_custom_type() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Button {
+            element: blib_ui_transformer::Element::Button {
                 r#type: Some("submit".to_string()),
             },
             ..Default::default()
@@ -2220,7 +2220,7 @@ mod tests {
     fn test_element_to_html_button_default_type() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Button { r#type: None },
+            element: blib_ui_transformer::Element::Button { r#type: None },
             ..Default::default()
         };
 
@@ -2236,7 +2236,7 @@ mod tests {
     fn test_element_to_html_input_text_with_placeholder() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Input {
+            element: blib_ui_transformer::Element::Input {
                 input: Input::Text {
                     value: Some("initial".to_string()),
                     placeholder: Some("Enter text...".to_string()),
@@ -2263,7 +2263,7 @@ mod tests {
     fn test_element_to_html_input_checkbox_checked() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Input {
+            element: blib_ui_transformer::Element::Input {
                 input: Input::Checkbox {
                     checked: Some(true),
                 },
@@ -2285,13 +2285,13 @@ mod tests {
     fn test_element_to_html_file_input_and_multipart_form() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Form {
+            element: blib_ui_transformer::Element::Form {
                 action: Some("/upload".to_string()),
                 method: Some("post".to_string()),
                 multipart: true,
             },
             children: vec![Container {
-                element: hyperchad_transformer::Element::Input {
+                element: blib_ui_transformer::Element::Input {
                     input: Input::File,
                     name: Some("avatar".to_string()),
                     autofocus: None,
@@ -2321,7 +2321,7 @@ mod tests {
             (HeaderSize::H6, "h6"),
         ] {
             let container = Container {
-                element: hyperchad_transformer::Element::Heading { size },
+                element: blib_ui_transformer::Element::Heading { size },
                 ..Default::default()
             };
 
@@ -2346,7 +2346,7 @@ mod tests {
 
         // Test TH with rows/columns
         let th_container = Container {
-            element: hyperchad_transformer::Element::TH {
+            element: blib_ui_transformer::Element::TH {
                 rows: Some(Number::Integer(2)),
                 columns: Some(Number::Integer(3)),
             },
@@ -2363,7 +2363,7 @@ mod tests {
 
         // Test TD with rows/columns
         let table_data_container = Container {
-            element: hyperchad_transformer::Element::TD {
+            element: blib_ui_transformer::Element::TD {
                 rows: Some(Number::Integer(4)),
                 columns: None,
             },
@@ -2385,7 +2385,7 @@ mod tests {
 
         // Test open details
         let container = Container {
-            element: hyperchad_transformer::Element::Details { open: Some(true) },
+            element: blib_ui_transformer::Element::Details { open: Some(true) },
             ..Default::default()
         };
 
@@ -2399,7 +2399,7 @@ mod tests {
 
         // Test closed details
         let container_closed = Container {
-            element: hyperchad_transformer::Element::Details { open: Some(false) },
+            element: blib_ui_transformer::Element::Details { open: Some(false) },
             ..Default::default()
         };
 
@@ -2414,7 +2414,7 @@ mod tests {
     fn test_element_to_html_textarea() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Textarea {
+            element: blib_ui_transformer::Element::Textarea {
                 value: "Hello World".to_string(),
                 placeholder: Some("Enter message...".to_string()),
                 rows: Some(Number::Integer(5)),
@@ -2442,7 +2442,7 @@ mod tests {
     fn test_element_style_to_html_flex_container() {
         let container = Container {
             direction: LayoutDirection::Column,
-            justify_content: Some(hyperchad_transformer::models::JustifyContent::Center),
+            justify_content: Some(blib_ui_transformer::models::JustifyContent::Center),
             ..Default::default()
         };
 
@@ -2593,7 +2593,7 @@ mod tests {
 
     #[test_log::test]
     fn test_element_style_to_html_borders() {
-        let color = hyperchad_renderer::Color {
+        let color = blib_ui_renderer::Color {
             r: 255,
             g: 0,
             b: 0,
@@ -2618,7 +2618,7 @@ mod tests {
 
     #[test_log::test]
     fn test_element_style_to_html_text_decoration() {
-        let color = hyperchad_renderer::Color {
+        let color = blib_ui_renderer::Color {
             r: 0,
             g: 0,
             b: 255,
@@ -2674,7 +2674,7 @@ mod tests {
     #[test_log::test]
     fn test_element_classes_to_html_button() {
         let container = Container {
-            element: hyperchad_transformer::Element::Button { r#type: None },
+            element: blib_ui_transformer::Element::Button { r#type: None },
             ..Default::default()
         };
 
@@ -2689,7 +2689,7 @@ mod tests {
     #[test_log::test]
     fn test_element_classes_to_html_table() {
         let container = Container {
-            element: hyperchad_transformer::Element::Table,
+            element: blib_ui_transformer::Element::Table,
             ..Default::default()
         };
 
@@ -2704,7 +2704,7 @@ mod tests {
     #[test_log::test]
     fn test_element_classes_to_html_custom_classes() {
         let container = Container {
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             classes: vec!["my-class".to_string(), "another-class".to_string()],
             ..Default::default()
         };
@@ -2721,7 +2721,7 @@ mod tests {
     #[test_log::test]
     fn test_element_classes_to_html_button_with_custom_classes() {
         let container = Container {
-            element: hyperchad_transformer::Element::Button { r#type: None },
+            element: blib_ui_transformer::Element::Button { r#type: None },
             classes: vec!["custom-btn".to_string()],
             ..Default::default()
         };
@@ -2737,7 +2737,7 @@ mod tests {
     #[test_log::test]
     fn test_element_classes_to_html_no_classes() {
         let container = Container {
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             classes: vec![],
             ..Default::default()
         };
@@ -2755,14 +2755,14 @@ mod tests {
     fn test_container_element_to_html_with_children() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             children: vec![
                 Container {
-                    element: hyperchad_transformer::Element::Span,
+                    element: blib_ui_transformer::Element::Span,
                     ..Default::default()
                 },
                 Container {
-                    element: hyperchad_transformer::Element::Raw {
+                    element: blib_ui_transformer::Element::Raw {
                         value: "text".to_string(),
                     },
                     ..Default::default()
@@ -2783,7 +2783,7 @@ mod tests {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
             element: Element::Heading {
-                size: hyperchad_transformer::HeaderSize::H2,
+                size: blib_ui_transformer::HeaderSize::H2,
             },
             str_id: Some("counter-value".to_string()),
             children: vec![Container {
@@ -2808,11 +2808,11 @@ mod tests {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let containers = vec![
             Container {
-                element: hyperchad_transformer::Element::Div,
+                element: blib_ui_transformer::Element::Div,
                 ..Default::default()
             },
             Container {
-                element: hyperchad_transformer::Element::Span,
+                element: blib_ui_transformer::Element::Span,
                 ..Default::default()
             },
         ];
@@ -2836,7 +2836,7 @@ mod tests {
         data.insert("value".to_string(), "hello".to_string());
 
         let container = Container {
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             data,
             ..Default::default()
         };
@@ -2854,7 +2854,7 @@ mod tests {
     fn test_element_to_html_image_with_srcset_and_loading() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Image {
+            element: blib_ui_transformer::Element::Image {
                 source: Some("/img.jpg".to_string()),
                 alt: None,
                 fit: None,
@@ -2879,7 +2879,7 @@ mod tests {
 
     fn image_with_placeholder(placeholder: &str, fit: Option<ImageFit>) -> String {
         let container = Container {
-            element: hyperchad_transformer::Element::Image {
+            element: blib_ui_transformer::Element::Image {
                 source: Some("/cover.jpg".to_string()),
                 alt: None,
                 fit,
@@ -2940,7 +2940,7 @@ mod tests {
     #[test_log::test]
     fn test_element_to_html_image_placeholder_after_background_color() {
         let container = Container {
-            element: hyperchad_transformer::Element::Image {
+            element: blib_ui_transformer::Element::Image {
                 source: Some("/cover.jpg".to_string()),
                 alt: None,
                 fit: None,
@@ -2967,7 +2967,7 @@ mod tests {
     fn test_element_to_html_input_password() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Input {
+            element: blib_ui_transformer::Element::Input {
                 input: Input::Password {
                     value: None,
                     placeholder: Some("Enter password".to_string()),
@@ -2991,7 +2991,7 @@ mod tests {
     fn test_element_to_html_input_hidden() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Input {
+            element: blib_ui_transformer::Element::Input {
                 input: Input::Hidden {
                     value: Some("secret".to_string()),
                 },
@@ -3015,7 +3015,7 @@ mod tests {
     fn test_element_to_html_anchor_with_custom_target() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Anchor {
+            element: blib_ui_transformer::Element::Anchor {
                 href: Some("/page".to_string()),
                 target: Some(LinkTarget::Custom("my-frame".to_string())),
             },
@@ -3098,23 +3098,23 @@ mod tests {
         let tag_renderer = DefaultHtmlTagRenderer::default();
 
         for (element, expected_tag) in [
-            (hyperchad_transformer::Element::Aside, "aside"),
-            (hyperchad_transformer::Element::Main, "main"),
-            (hyperchad_transformer::Element::Header, "header"),
-            (hyperchad_transformer::Element::Footer, "footer"),
-            (hyperchad_transformer::Element::Section, "section"),
+            (blib_ui_transformer::Element::Aside, "aside"),
+            (blib_ui_transformer::Element::Main, "main"),
+            (blib_ui_transformer::Element::Header, "header"),
+            (blib_ui_transformer::Element::Footer, "footer"),
+            (blib_ui_transformer::Element::Section, "section"),
             (
-                hyperchad_transformer::Element::Form {
+                blib_ui_transformer::Element::Form {
                     action: None,
                     method: None,
                     multipart: false,
                 },
                 "form",
             ),
-            (hyperchad_transformer::Element::UnorderedList, "ul"),
-            (hyperchad_transformer::Element::OrderedList, "ol"),
-            (hyperchad_transformer::Element::ListItem, "li"),
-            (hyperchad_transformer::Element::Summary, "summary"),
+            (blib_ui_transformer::Element::UnorderedList, "ul"),
+            (blib_ui_transformer::Element::OrderedList, "ol"),
+            (blib_ui_transformer::Element::ListItem, "li"),
+            (blib_ui_transformer::Element::Summary, "summary"),
         ] {
             let container = Container {
                 element,
@@ -3148,7 +3148,7 @@ mod tests {
             (LinkTarget::Top, "_top"),
         ] {
             let container = Container {
-                element: hyperchad_transformer::Element::Anchor {
+                element: blib_ui_transformer::Element::Anchor {
                     href: Some("/page".to_string()),
                     target: Some(target),
                 },
@@ -3171,7 +3171,7 @@ mod tests {
     fn test_element_to_html_image_with_eager_loading() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Image {
+            element: blib_ui_transformer::Element::Image {
                 source: Some("/priority-img.jpg".to_string()),
                 alt: Some("Important image".to_string()),
                 fit: None,
@@ -3201,7 +3201,7 @@ mod tests {
             (ImageFit::None, "object-fit:none"),
         ] {
             let container = Container {
-                element: hyperchad_transformer::Element::Image {
+                element: blib_ui_transformer::Element::Image {
                     source: Some("/img.jpg".to_string()),
                     alt: None,
                     fit: Some(fit),
@@ -3485,9 +3485,9 @@ mod tests {
         let headers = BTreeMap::new();
 
         let container = Container {
-            element: hyperchad_transformer::Element::Div,
+            element: blib_ui_transformer::Element::Div,
             children: vec![Container {
-                element: hyperchad_transformer::Element::Raw {
+                element: blib_ui_transformer::Element::Raw {
                     value: "Hello World".to_string(),
                 },
                 ..Default::default()
@@ -3648,7 +3648,7 @@ mod tests {
     // Test borders for all sides
     #[test_log::test]
     fn test_element_style_to_html_borders_all_sides() {
-        let color = hyperchad_renderer::Color {
+        let color = blib_ui_renderer::Color {
             r: 128,
             g: 128,
             b: 128,
@@ -3680,7 +3680,7 @@ mod tests {
     fn test_element_to_html_canvas() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Canvas,
+            element: blib_ui_transformer::Element::Canvas,
             str_id: Some("my-canvas".to_string()),
             ..Default::default()
         };
@@ -3700,10 +3700,10 @@ mod tests {
         let tag_renderer = DefaultHtmlTagRenderer::default();
 
         for (element, expected_tag) in [
-            (hyperchad_transformer::Element::Table, "table"),
-            (hyperchad_transformer::Element::THead, "thead"),
-            (hyperchad_transformer::Element::TBody, "tbody"),
-            (hyperchad_transformer::Element::TR, "tr"),
+            (blib_ui_transformer::Element::Table, "table"),
+            (blib_ui_transformer::Element::THead, "thead"),
+            (blib_ui_transformer::Element::TBody, "tbody"),
+            (blib_ui_transformer::Element::TR, "tr"),
         ] {
             let container = Container {
                 element,
@@ -3730,7 +3730,7 @@ mod tests {
     fn test_element_style_to_html_flex_row_direction() {
         let container = Container {
             direction: LayoutDirection::Row,
-            justify_content: Some(hyperchad_transformer::models::JustifyContent::Start),
+            justify_content: Some(blib_ui_transformer::models::JustifyContent::Start),
             ..Default::default()
         };
 
@@ -3787,7 +3787,7 @@ mod tests {
     fn test_element_to_html_input_checkbox_unchecked() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Input {
+            element: blib_ui_transformer::Element::Input {
                 input: Input::Checkbox {
                     checked: Some(false),
                 },
@@ -3811,7 +3811,7 @@ mod tests {
     fn test_element_to_html_details_none_open() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let container = Container {
-            element: hyperchad_transformer::Element::Details { open: None },
+            element: blib_ui_transformer::Element::Details { open: None },
             ..Default::default()
         };
 

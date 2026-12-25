@@ -1,4 +1,4 @@
-# hyperchad_markdown
+# blib_ui_markdown
 
 Markdown to HyperChad Container conversion with GitHub Flavored Markdown support.
 
@@ -17,7 +17,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_markdown = { workspace = true }
+blib_ui_markdown = { workspace = true }
 ```
 
 ## Usage
@@ -25,7 +25,7 @@ hyperchad_markdown = { workspace = true }
 ### Basic Conversion
 
 ```rust
-use hyperchad_markdown::markdown_to_container;
+use blib_ui_markdown::markdown_to_container;
 
 let markdown = "# Hello World\n\nThis is **bold** and *italic* text.";
 let container = markdown_to_container(markdown);
@@ -34,7 +34,7 @@ let container = markdown_to_container(markdown);
 ### Custom Options
 
 ```rust
-use hyperchad_markdown::{markdown_to_container_with_options, MarkdownOptions};
+use blib_ui_markdown::{markdown_to_container_with_options, MarkdownOptions};
 
 let markdown = "| Header |\n|--------|\n| Cell   |";
 let options = MarkdownOptions {

@@ -10,11 +10,11 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::keywords::{
+use blib_css::properties::ComputedValues;
+use blib_css::properties::keywords::{
     ListStylePosition, Overflow, Position, TextWrapMode, WhiteSpaceCollapse, WritingMode,
 };
-use bmux_css::properties::values::{
+use blib_css::properties::values::{
     Content, ContentItem, Display, DisplayInside, DisplayInternal, DisplayOutside, ListStyleType,
 };
 
@@ -213,11 +213,11 @@ impl LayoutBox {
                     )
                     || self.style.css().reset.contain.0 != 0
                     || self.style.css().reset.content_visibility
-                        != bmux_css::properties::keywords::ContentVisibility::Visible
+                        != blib_css::properties::keywords::ContentVisibility::Visible
                     || self.style.css().reset.column_count.is_some()
                     || self.style.css().reset.column_width.is_some()
                     || self.style.css().reset.align_content.keyword
-                        != bmux_css::properties::values::AlignKeyword::Normal
+                        != blib_css::properties::values::AlignKeyword::Normal
             }
             BoxKind::Inline | BoxKind::Text(_) | BoxKind::LineBreak => false,
             _ => true,
@@ -1316,7 +1316,7 @@ fn holds_positioned(b: &LayoutBox) -> (bool, bool) {
 /// Whether a box of `style` holds fixed boxes (a transform, or layout or paint
 /// containment).
 pub(crate) fn positions_fixed(style: &ComputedValues) -> bool {
-    use bmux_css::properties::values::Contain;
+    use blib_css::properties::values::Contain;
     !style.reset.transform.is_empty()
         || style.containment() & (Contain::LAYOUT | Contain::PAINT) != 0
 }

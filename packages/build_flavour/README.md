@@ -1,4 +1,4 @@
-# bmux_build_flavour
+# blib_build_flavour
 
 Release build flavours of one cargo executable, chosen at build time (`bmux-flavour`):
 

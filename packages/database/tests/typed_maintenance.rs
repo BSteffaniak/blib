@@ -2,14 +2,14 @@
 
 #[cfg(feature = "sqlite-rusqlite")]
 use std::sync::Arc;
-use switchy_database::Database;
+use blib_database::Database;
 #[cfg(feature = "sqlite-rusqlite")]
-use switchy_database::{DatabaseValue, rusqlite::RusqliteDatabase};
+use blib_database::{DatabaseValue, rusqlite::RusqliteDatabase};
 
 #[cfg(feature = "turso")]
 #[tokio::test]
 async fn turso_typed_maintenance() {
-    let db = switchy_database::turso::TursoDatabase::new(":memory:")
+    let db = blib_database::turso::TursoDatabase::new(":memory:")
         .await
         .unwrap();
     db.check_connection().await.unwrap();
@@ -20,7 +20,7 @@ async fn turso_typed_maintenance() {
     assert!(!db.sqlite_integrity_check().await.unwrap().is_empty());
     assert!(matches!(
         db.sqlite_foreign_key_check().await,
-        Err(switchy_database::DatabaseError::UnsupportedOperation(_))
+        Err(blib_database::DatabaseError::UnsupportedOperation(_))
     ));
     assert_eq!(db.sqlite_checkpoint_truncate().await.unwrap().len(), 1);
     db.close().await.unwrap();
@@ -30,7 +30,7 @@ async fn turso_typed_maintenance() {
 #[cfg(feature = "sqlite-rusqlite")]
 #[tokio::test]
 async fn typed_maintenance_preserves_results_and_closed_errors() {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     db.check_connection().await.unwrap();

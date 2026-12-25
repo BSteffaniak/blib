@@ -1,5 +1,5 @@
 //! Images the native backend loads through the page's asset loader: raster images (PNG,
-//! JPEG, GIF, BMP, WebP) decoded by `bmux_raster`, SVG documents parsed by `bmux_svg` (or
+//! JPEG, GIF, BMP, WebP) decoded by `blib_raster`, SVG documents parsed by `blib_svg` (or
 //! kept as source without `svg-raster`) with their natural size.
 
 use std::collections::BTreeMap;
@@ -70,16 +70,16 @@ impl Images {
 }
 
 fn load(assets: &AssetLoader, url: &str, crossorigin: Option<&str>) -> Loaded {
-    let Ok(bytes) = assets.fetch_element(url, bmux_web_fetch::Destination::Image, crossorigin)
+    let Ok(bytes) = assets.fetch_element(url, blib_web_fetch::Destination::Image, crossorigin)
     else {
         return Loaded::Failed;
     };
     if SIGNATURES
         .iter()
         .any(|signature| bytes.starts_with(signature))
-        || bmux_raster::webp::is_webp(&bytes)
+        || blib_raster::webp::is_webp(&bytes)
     {
-        return bmux_raster::decode(&bytes, MAX_SIDE, MAX_SIDE, MAX_DECODED_BYTES).map_or(
+        return blib_raster::decode(&bytes, MAX_SIDE, MAX_SIDE, MAX_DECODED_BYTES).map_or(
             Loaded::Failed,
             |raster| {
                 Loaded::Raster(RasterImage {
@@ -92,7 +92,7 @@ fn load(assets: &AssetLoader, url: &str, crossorigin: Option<&str>) -> Loaded {
     load_svg(&bytes)
 }
 
-/// An SVG image (text, or gzip-compressed `.svgz`), parsed by `bmux_svg`.
+/// An SVG image (text, or gzip-compressed `.svgz`), parsed by `blib_svg`.
 #[cfg(feature = "svg-raster")]
 fn load_svg(bytes: &[u8]) -> Loaded {
     let compressed = bytes.starts_with(&[0x1f, 0x8b]);
@@ -110,7 +110,7 @@ fn load_svg(bytes: &[u8]) -> Loaded {
         let (width, height) = svg.size();
         PixelSize::new(width.ceil() as u32, height.ceil() as u32)
     };
-    // The root's own attributes decide whether it has a natural size at all (bmux_svg
+    // The root's own attributes decide whether it has a natural size at all (blib_svg
     // falls back to a default size).
     let size = if compressed {
         Some(parsed())
@@ -134,7 +134,7 @@ fn load_svg(bytes: &[u8]) -> Loaded {
 
 /// The natural size of an SVG document from its root's `width` / `height` (or `viewBox`).
 pub fn svg_size(source: &str) -> Option<PixelSize> {
-    let dom = bmux_dom::Dom::parse_html(source.as_bytes(), super::parse::options(false));
+    let dom = blib_dom::Dom::parse_html(source.as_bytes(), super::parse::options(false));
     let svg = dom
         .descendants(dom.document())
         .find(|&node| dom.local_name(node) == Some("svg"))?;

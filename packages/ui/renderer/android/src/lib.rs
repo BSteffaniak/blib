@@ -7,9 +7,9 @@
 //! methods an app's library provides with [`export_app!`]:
 //!
 //! ```rust,ignore
-//! use hyperchad_renderer_android::{AppConfig, AppEnvironment, AppRoutes};
+//! use blib_ui_android::{AppConfig, AppEnvironment, AppRoutes};
 //!
-//! hyperchad_renderer_android::export_app!(|_env: &AppEnvironment| AppConfig {
+//! blib_ui_android::export_app!(|_env: &AppEnvironment| AppConfig {
 //!     routes: AppRoutes::Bundled(my_app::router()),
 //!     initial_route: "/".to_owned(),
 //!     background: None,
@@ -31,7 +31,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 #[doc(hidden)]
-pub use hyperchad_platform as __platform;
+pub use blib_ui_platform as __platform;
 pub use jni;
 use jni::objects::{JByteArray, JClass, JObject, JString};
 use jni::sys::{jint, jlong};
@@ -72,7 +72,7 @@ struct Handle {
     session: Mutex<Session>,
     inputs: InputQueue,
     /// The app's own images, loaded without waiting for frames.
-    images: hyperchad_renderer_native::images::AppImages,
+    images: blib_ui_native::images::AppImages,
 }
 
 /// The handle behind a value the toolkit holds.
@@ -104,7 +104,7 @@ unsafe fn session<'a>(value: jlong) -> Result<&'a Mutex<Session>, HostError> {
 /// starts.
 #[cfg(target_os = "android")]
 fn init_ndk_context(env: &Env<'_>, context: &JObject<'_>) -> Result<(), HostError> {
-    hyperchad_platform::android::init_ndk_context(env, context)?;
+    blib_ui_platform::android::init_ndk_context(env, context)?;
     Ok(())
 }
 
@@ -236,7 +236,7 @@ pub unsafe fn frame<'local>(
 /// `HyperChadNative.image(handle, source, width, height)`: an app image, or null.
 ///
 /// The encoded image the app ships at `source` (see
-/// [`hyperchad_renderer_native::images::AppImages::load`]). Called from the
+/// [`blib_ui_native::images::AppImages::load`]). Called from the
 /// toolkit's image threads; never waits for a frame.
 ///
 /// # Safety

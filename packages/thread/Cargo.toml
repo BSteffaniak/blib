@@ -5,7 +5,7 @@ description = "Threads and blocking synchronization with a deterministic simulat
 edition     = { workspace = true }
 keywords    = ["deterministic", "scheduler", "simulation", "testing", "thread"]
 license     = { workspace = true }
-name        = "switchy_thread"
+name        = "blib_thread"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -14,23 +14,23 @@ version     = "0.6.0"
 group = "switchy"
 
 [dependencies]
-switchy_simulation = { workspace = true, optional = true }
-switchy_time       = { workspace = true, optional = true, features = ["simulator"] }
+blib_sim_context = { workspace = true, optional = true }
+blib_time       = { workspace = true, optional = true, features = ["simulator"] }
 
 [dev-dependencies]
-switchy_time = { workspace = true, features = ["simulator"] }
+blib_time = { workspace = true, features = ["simulator"] }
 
 [features]
 default = ["simulator", "std"]
 
 fail-on-warnings = [
-    "switchy_simulation?/fail-on-warnings",
-    "switchy_time?/fail-on-warnings",
+    "blib_sim_context?/fail-on-warnings",
+    "blib_time?/fail-on-warnings",
 ]
 
 simulator = [
-    "dep:switchy_simulation",
-    "dep:switchy_time",
-    "switchy_time?/simulator",
+    "dep:blib_sim_context",
+    "dep:blib_time",
+    "blib_time?/simulator",
 ]
-std = ["switchy_time?/std"]
+std = ["blib_time?/std"]

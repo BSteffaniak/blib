@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use bmux_build_flavour::{Error, Flavour, Options, tools};
+use blib_build_flavour::{Error, Flavour, Options, tools};
 
 /// Writes a one-binary package called `name` whose hot loop calls functions named after it,
 /// and which prints its flavour label.
@@ -106,7 +106,7 @@ fn a_profile_that_applies_makes_speed_and_a_foreign_one_falls_back() {
     let alpha = program(&root, "alpha");
     let mut log = Vec::new();
     let outcome =
-        bmux_build_flavour::build(&options(&root, &alpha, Flavour::Speed), &mut |l: &str| {
+        blib_build_flavour::build(&options(&root, &alpha, Flavour::Speed), &mut |l: &str| {
             log.push(l.to_string());
         })
         .unwrap();
@@ -121,7 +121,7 @@ fn a_profile_that_applies_makes_speed_and_a_foreign_one_falls_back() {
     beta_options.profile = Some(profile.clone());
     beta_options.target_dir = Some(root.join("target/beta-flavour"));
     let mut log = Vec::new();
-    let outcome = bmux_build_flavour::build(&beta_options, &mut |l: &str| {
+    let outcome = blib_build_flavour::build(&beta_options, &mut |l: &str| {
         log.push(l.to_string());
     })
     .unwrap();
@@ -140,7 +140,7 @@ fn a_profile_that_applies_makes_speed_and_a_foreign_one_falls_back() {
 
     // Strict: the same build fails instead.
     beta_options.strict = true;
-    match bmux_build_flavour::build(&beta_options, &mut |_: &str| {}) {
+    match blib_build_flavour::build(&beta_options, &mut |_: &str| {}) {
         Err(Error::NotApplied { flavour, reason }) => {
             assert_eq!(flavour, Flavour::Speed);
             assert!(reason.contains("not applied"), "{reason}");
@@ -159,7 +159,7 @@ fn a_broken_profile_falls_back() {
     options.profile = Some(profile);
     let mut log = Vec::new();
     let outcome =
-        bmux_build_flavour::build(&options, &mut |l: &str| log.push(l.to_string())).unwrap();
+        blib_build_flavour::build(&options, &mut |l: &str| log.push(l.to_string())).unwrap();
     assert_eq!(outcome.flavour, Flavour::Plain, "{log:#?}");
     assert!(label_of(&outcome.executable).starts_with("plain (fallback from speed:"));
 }
@@ -199,7 +199,7 @@ fn main() {
     options.strict = true;
     let mut log = Vec::new();
     let outcome =
-        bmux_build_flavour::build(&options, &mut |l: &str| log.push(l.to_string())).unwrap();
+        blib_build_flavour::build(&options, &mut |l: &str| log.push(l.to_string())).unwrap();
     assert_eq!(outcome.flavour, Flavour::Speed, "{log:#?}");
     assert!(
         log.iter().any(|l| l.contains(" 1 raw profiles, ")),
@@ -239,7 +239,7 @@ fn llvm_profdata_of_another_llvm_falls_back() {
     options.profdata = Some(fake);
     let mut log = Vec::new();
     let outcome =
-        bmux_build_flavour::build(&options, &mut |l: &str| log.push(l.to_string())).unwrap();
+        blib_build_flavour::build(&options, &mut |l: &str| log.push(l.to_string())).unwrap();
     assert_eq!(outcome.flavour, Flavour::Plain, "{log:#?}");
     let reason = outcome.fallback.unwrap();
     assert!(reason.contains("LLVM \"1.0.0\""), "{reason}");
@@ -258,7 +258,7 @@ fn failed_training_falls_back() {
     options.train = vec!["exit 3".to_string()];
     let mut log = Vec::new();
     let outcome =
-        bmux_build_flavour::build(&options, &mut |l: &str| log.push(l.to_string())).unwrap();
+        blib_build_flavour::build(&options, &mut |l: &str| log.push(l.to_string())).unwrap();
     assert_eq!(outcome.flavour, Flavour::Plain, "{log:#?}");
     assert!(
         outcome
@@ -274,7 +274,7 @@ fn lean_orders_the_hot_functions_first_or_falls_back() {
     let alpha = program(&root, "alpha");
     let mut log = Vec::new();
     let outcome =
-        bmux_build_flavour::build(&options(&root, &alpha, Flavour::Lean), &mut |l: &str| {
+        blib_build_flavour::build(&options(&root, &alpha, Flavour::Lean), &mut |l: &str| {
             log.push(l.to_string());
         })
         .unwrap();
@@ -301,6 +301,6 @@ fn lean_orders_the_hot_functions_first_or_falls_back() {
     );
     // Stripped like a release build.
     let bytes = std::fs::read(&outcome.executable).unwrap();
-    let elf = bmux_build_flavour::elf::Elf::parse(&bytes).unwrap();
+    let elf = blib_build_flavour::elf::Elf::parse(&bytes).unwrap();
     assert!(elf.functions().is_empty());
 }

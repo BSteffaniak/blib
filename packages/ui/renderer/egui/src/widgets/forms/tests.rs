@@ -1,7 +1,7 @@
 use super::*;
 use crate::document::ViewOrigin;
-use hyperchad_renderer::View;
-use hyperchad_transformer::models::{Selector, SwapStrategy};
+use blib_ui_renderer::View;
+use blib_ui_transformer::models::{Selector, SwapStrategy};
 
 fn node(id: usize, element: Element, children: Vec<Container>) -> Container {
     Container {

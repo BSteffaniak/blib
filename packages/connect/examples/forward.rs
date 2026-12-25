@@ -9,7 +9,7 @@
 //! Like `two_nodes`, it runs on the switchy simulator, in this process:
 //!
 //! ```sh
-//! cargo run -p switchy_connect --example forward --features forward
+//! cargo run -p blib_connect --example forward --features forward
 //! ```
 //!
 //! A real resolver connects a TCP or UDP socket for each target; a peer
@@ -26,20 +26,20 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _, DuplexStream, duplex};
-use switchy_async::sync::{Mutex, mpsc};
-use switchy_async::task::spawn;
-use switchy_async::time::sleep;
-use switchy_connect::forward::{
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _, DuplexStream, duplex};
+use blib_async::sync::{Mutex, mpsc};
+use blib_async::task::spawn;
+use blib_async::time::sleep;
+use blib_connect::forward::{
     DatagramSocket, Destination, ForwardConfig, ForwardError, ForwardLimits, Refusal, Requester,
     Resolver, encode_datagram, read_datagram,
 };
-use switchy_connect::homes::{Home, Homes};
-use switchy_connect::node::{Node, NodeBuilder};
-use switchy_p2p::simulator::{
+use blib_connect::homes::{Home, Homes};
+use blib_connect::node::{Node, NodeBuilder};
+use blib_p2p::simulator::{
     SimEndpoint, SimEndpointConfig, SimRelay, relay_node, relay_url, simulate,
 };
-use switchy_p2p::{Endpoint as _, EndpointConfig, PeerAddr, SecretKey};
+use blib_p2p::{Endpoint as _, EndpointConfig, PeerAddr, SecretKey};
 
 const PROTOCOL: &[u8] = b"example/1";
 
@@ -87,8 +87,8 @@ async fn node(
 fn echo_service() -> DuplexStream {
     let (near, far) = duplex(64 * 1024);
     drop(spawn(async move {
-        let (mut read, mut write) = switchy_async::io::split(far);
-        let _ = switchy_async::io::copy(&mut read, &mut write).await;
+        let (mut read, mut write) = blib_async::io::split(far);
+        let _ = blib_async::io::copy(&mut read, &mut write).await;
         let _ = write.shutdown().await;
     }));
     near
@@ -157,7 +157,7 @@ fn main() {
             SimRelay::spawn("relay-east", None).expect("spawn relay-east"),
             SimRelay::spawn("relay-west", None).expect("spawn relay-west"),
         ];
-        switchy_network::partition(["alice-0", "alice-1"], ["bob-0", "bob-1"]);
+        blib_network_sim::partition(["alice-0", "alice-1"], ["bob-0", "bob-1"]);
 
         let bob = Arc::new(
             node("bob", SecretKey::generate(), |builder| {
@@ -224,7 +224,7 @@ fn main() {
             "relay-west"
         };
         println!("taking {relay} down");
-        switchy_network::node_down(relay);
+        blib_network_sim::node_down(relay);
         let mut reply = [0; 5];
         echo.stream.write_all(b"world").await.expect("write after");
         echo.stream

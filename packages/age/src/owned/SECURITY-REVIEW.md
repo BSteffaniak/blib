@@ -1,14 +1,14 @@
 # Owned age implementation: security review guide
 
-Status: **not in production.** `switchy_age`'s default backend is still the `age` crate. This
-code compiles only with the non-default `owned` feature, and it serves `switchy_age::wrap` /
+Status: **not in production.** `blib_age`'s default backend is still the `age` crate. This
+code compiles only with the non-default `owned` feature, and it serves `blib_age::wrap` /
 `unwrap` only in a build that enables `owned` without `native` and without `simulator`. Nothing
 enables that today. Switching the default is waiting on an independent review. This file is the
 reviewer's map.
 
 ## Scope
 
-It implements exactly what `switchy_age` and `sshenv_vault` use from age:
+It implements exactly what `blib_age` and `blib_vault` use from age:
 
 | Piece | Spec | File |
 |---|---|---|
@@ -26,8 +26,8 @@ It implements exactly what `switchy_age` and `sshenv_vault` use from age:
 
 Left out on purpose (nothing here uses them): scrypt passphrase recipients, ASCII armor, plugins,
 post-quantum hybrid recipients, passphrase-protected SSH keys (refused with
-`KeyError::Encrypted`), streaming I/O. `sshenv_vault` still uses the `age` crate directly for its
-X25519 recipients, plugin recipients and encrypted SSH keys; only `switchy_age` has an owned
+`KeyError::Encrypted`), streaming I/O. `blib_vault` still uses the `age` crate directly for its
+X25519 recipients, plugin recipients and encrypted SSH keys; only `blib_age` has an owned
 backend.
 
 ## What to check
@@ -115,7 +115,7 @@ verified with `ct_eq` only after a file key is unwrapped.
 
 `Secret<N>` and `SecretVec` wipe with volatile writes plus a compiler fence. `SecretVec` never
 reallocates (capacity is fixed up front). Limits: copies in registers, spilled stack temporaries
-and the arguments of non-owned callers are not wiped; `switchy_age::unwrap` returns a plain
+and the arguments of non-owned callers are not wiped; `blib_age::unwrap` returns a plain
 `Vec<u8>` (the same API as the `age` backend), so its caller owns that buffer's custody.
 
 ## Deliberate differences from the `age` crate
@@ -134,7 +134,7 @@ All are stricter; each rejects input `age` would accept or refuses a degenerate 
 
 ## What was verified
 
-All in `cargo test -p switchy_age --features owned` (see the module tests and `tests.rs`):
+All in `cargo test -p blib_age --features owned` (see the module tests and `tests.rs`):
 
 * Known answers: FIPS 180-4 SHA-256/512 examples (including the million-`a` SHA-512); RFC 4231
   HMAC cases 1-7; RFC 5869 HKDF cases 1-3; RFC 8439 sections 2.3.2, 2.4.2, 2.5.2, 2.8.2 and every

@@ -10,7 +10,7 @@
 
 use std::time::{Duration, Instant};
 
-use bmux_js::{JsError, Runtime, RuntimeOptions};
+use blib_js::{JsError, Runtime, RuntimeOptions};
 
 /// The heap bound of every case.
 const BOUND: usize = 16 << 20;
@@ -257,7 +257,7 @@ fn no_operation_takes_the_process_far_past_the_heap_bound() {
         std::thread::Builder::new()
             .stack_size(STACK)
             .spawn(move || {
-                bmux_js::stack::set_thread_stack(STACK);
+                blib_js::stack::set_thread_stack(STACK);
                 child(script, Some(OPERATION_DEADLINE));
             })
             .expect("a thread")

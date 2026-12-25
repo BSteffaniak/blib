@@ -1,7 +1,7 @@
-//! Queries: `querySelector(All)`, `matches`, `closest` with `bmux_css` selectors, and
+//! Queries: `querySelector(All)`, `matches`, `closest` with `blib_css` selectors, and
 //! `getElementsByTagName(NS)` / `getElementsByClassName` with live collections.
 
-use bmux_css::selectors::{
+use blib_css::selectors::{
     MatchingContext, Namespaces, SelectorList, matches_selector, parse_selectors,
 };
 
@@ -267,7 +267,7 @@ impl Dom {
                 if classes.is_empty() {
                     return Vec::new();
                 }
-                let quirks = self.css_quirks_mode(root) == bmux_css::selectors::QuirksMode::Quirks;
+                let quirks = self.css_quirks_mode(root) == blib_css::selectors::QuirksMode::Quirks;
                 self.descendants(root)
                     .filter(|&d| {
                         let Some(data) = self.element_data(d) else {

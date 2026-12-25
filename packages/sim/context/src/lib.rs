@@ -6,7 +6,7 @@
 //! a fresh one of its own, so threads that know nothing about each other stay independent,
 //! exactly as thread-local state would.
 //!
-//! Simulated threads (`switchy_thread`) are real OS threads, so a spawned simulated thread is
+//! Simulated threads (`blib_thread`) are real OS threads, so a spawned simulated thread is
 //! given its parent's context with [`set_current`] before it runs any user code. All threads of
 //! one run then share the same seed, clock and RNG streams. Scheduling guarantees that only one
 //! of them runs at a time, so this sharing stays deterministic.
@@ -23,11 +23,11 @@
 //! #[derive(Default)]
 //! struct Counter(Mutex<u64>);
 //!
-//! let counter = switchy_simulation::state::<Counter>();
+//! let counter = blib_sim_context::state::<Counter>();
 //! *counter.0.lock().unwrap() += 1;
-//! assert_eq!(*switchy_simulation::state::<Counter>().0.lock().unwrap(), 1);
+//! assert_eq!(*blib_sim_context::state::<Counter>().0.lock().unwrap(), 1);
 //!
-//! let value = switchy_simulation::stream("example").lock().unwrap().next_u64();
+//! let value = blib_sim_context::stream("example").lock().unwrap().next_u64();
 //! # let _ = value;
 //! ```
 
@@ -232,7 +232,7 @@ static CONTEXTS_REQUIRED: std::sync::atomic::AtomicBool = std::sync::atomic::Ato
 ///
 /// Simulation harnesses (simvar) call this as a simulation starts, after giving their own
 /// threads contexts. Every thread taking part in a run is then one the run knows: a simulated
-/// thread (`switchy_thread`), which shares its run's context. A thread started any other way
+/// thread (`blib_thread`), which shares its run's context. A thread started any other way
 /// (`std::thread::spawn` in simulated code, or a dependency's thread pool) is outside the
 /// run's scheduler, clock and seed, and is reported at its first simulator call.
 pub fn require_contexts() {
@@ -274,7 +274,7 @@ pub fn current() -> Arc<Context> {
         "thread {:?} reached a switchy simulator, but no simulation run knows it: it was \
              started outside the simulation's scheduler (std::thread::spawn, or a \
              dependency's thread pool), so its clock, randomness and schedule are no run's. \
-             Start it with switchy_thread (or switchy_async), or keep it off simulated code. \
+             Start it with blib_thread (or blib_async), or keep it off simulated code. \
              RUST_BACKTRACE=1 shows where it reached the simulator.",
         std::thread::current().name().unwrap_or("<unnamed>")
     );

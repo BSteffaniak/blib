@@ -1,5 +1,5 @@
 //! Encoder throughput and size on representative images (`cargo test --release -p
-//! bmux_raster -- --ignored bench --nocapture`).
+//! blib_raster -- --ignored bench --nocapture`).
 
 use super::*;
 

@@ -21,7 +21,7 @@
 //! # Running the Example
 //!
 //! ```bash
-//! cargo run -p hyperchad_http_events_example
+//! cargo run -p blib_ui_http_events_example
 //! ```
 //!
 //! Then open <http://localhost:8080> in your browser and check the browser console
@@ -31,7 +31,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use hyperchad::{
+use blib_ui::{
     app::AppBuilder,
     renderer::View,
     router::{Container, RouteRequest, Router},
@@ -43,16 +43,16 @@ use log::info;
 use std::sync::LazyLock;
 
 #[cfg(feature = "assets")]
-static ASSETS: LazyLock<Vec<hyperchad::renderer::assets::StaticAssetRoute>> = LazyLock::new(|| {
+static ASSETS: LazyLock<Vec<blib_ui::renderer::assets::StaticAssetRoute>> = LazyLock::new(|| {
     vec![
         #[cfg(feature = "vanilla-js")]
-        hyperchad::renderer::assets::StaticAssetRoute {
+        blib_ui::renderer::assets::StaticAssetRoute {
             route: format!(
                 "js/{}",
-                hyperchad::renderer_vanilla_js::SCRIPT_NAME_HASHED.as_str()
+                blib_ui::renderer_vanilla_js::SCRIPT_NAME_HASHED.as_str()
             ),
-            target: hyperchad::renderer::assets::AssetPathTarget::FileContents(
-                hyperchad::renderer_vanilla_js::SCRIPT.as_bytes().into(),
+            target: blib_ui::renderer::assets::AssetPathTarget::FileContents(
+                blib_ui::renderer_vanilla_js::SCRIPT.as_bytes().into(),
             ),
             not_found_behavior: None,
         },
@@ -411,7 +411,7 @@ fn create_router() -> Router {
         })
         // Normal task creation (500ms delay)
         .with_route("/api/tasks", |_req: RouteRequest| async move {
-            switchy::unsync::time::sleep(std::time::Duration::from_millis(500)).await;
+            blib::unsync::time::sleep(std::time::Duration::from_millis(500)).await;
 
             // Return button + clear input using fragments
             View::builder()
@@ -421,13 +421,13 @@ fn create_router() -> Router {
         })
         // Error endpoint (always fails)
         .with_route_result("/api/tasks/error", |_req: RouteRequest| async move {
-            switchy::unsync::time::sleep(std::time::Duration::from_millis(100)).await;
+            blib::unsync::time::sleep(std::time::Duration::from_millis(100)).await;
             Err("Simulated error for testing HTTP error events".into())
                 as Result<Container, Box<dyn std::error::Error>>
         })
         // Slow endpoint (3 second delay)
         .with_route("/api/tasks/slow", |_req: RouteRequest| async move {
-            switchy::unsync::time::sleep(std::time::Duration::from_secs(3)).await;
+            blib::unsync::time::sleep(std::time::Duration::from_secs(3)).await;
 
             // Return button + clear input using fragments
             View::builder()
@@ -455,7 +455,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     info!("Starting HyperChad HTTP Events Example");
 
     // Create async runtime
-    let runtime = switchy::unsync::runtime::Builder::new().build()?;
+    let runtime = blib::unsync::runtime::Builder::new().build()?;
 
     // Create router
     let router = create_router();

@@ -1,5 +1,5 @@
 //! The memory a page holds outside its script heap, held to the page's bound: its documents
-//! (see `bmux_dom::Dom::memory_bytes`), canvases, decoded images, blobs, frames, and what it
+//! (see `blib_dom::Dom::memory_bytes`), canvases, decoded images, blobs, frames, and what it
 //! asked its host for. Past the bound its scripts stop and nothing grows any more; what the
 //! page shows stays.
 

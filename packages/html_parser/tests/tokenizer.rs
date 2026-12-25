@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use bmux_html_parser::{
+use blib_html_parser::{
     ParseError, Position, RunResult, SinkResult, State, TagKind, Token, TokenSink, Tokenizer,
     TokenizerOpts,
 };

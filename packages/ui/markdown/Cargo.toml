@@ -5,7 +5,7 @@ description = "Markdown to HyperChad Container conversion with GitHub Flavored M
 edition     = { workspace = true }
 keywords    = ["gfm", "hyperchad", "markdown", "rendering"]
 license     = { workspace = true }
-name        = "hyperchad_markdown"
+name        = "blib_ui_markdown"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,9 +17,9 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_color              = { workspace = true }
-hyperchad_transformer        = { workspace = true, default-features = false }
-hyperchad_transformer_models = { workspace = true, default-features = false }
+blib_ui_color              = { workspace = true }
+blib_ui_transformer        = { workspace = true, default-features = false }
+blib_ui_transformer_models = { workspace = true, default-features = false }
 
 log       = { workspace = true }
 thiserror = { workspace = true, features = ["std"] }
@@ -35,9 +35,9 @@ test-log = { workspace = true }
 default = ["emoji", "xss-protection"]
 
 fail-on-warnings = [
-    "hyperchad_color/fail-on-warnings",
-    "hyperchad_transformer/fail-on-warnings",
-    "hyperchad_transformer_models/fail-on-warnings",
+    "blib_ui_color/fail-on-warnings",
+    "blib_ui_transformer/fail-on-warnings",
+    "blib_ui_transformer_models/fail-on-warnings",
 ]
 
 emoji               = ["dep:gh-emoji"]

@@ -1,7 +1,7 @@
 //! Semantic form serialization. File capabilities are supplied by the host, never opened here.
 use super::{ActionError, ActionLimits, Effect, EventKind, RequestEffect, Source, Work, selectors};
-use hyperchad_transformer::{Container, Element, Input};
-use hyperchad_transformer_models::{Route, RouteTrigger, Selector, SwapStrategy};
+use blib_ui_transformer::{Container, Element, Input};
+use blib_ui_transformer_models::{Route, RouteTrigger, Selector, SwapStrategy};
 use std::collections::BTreeMap;
 
 /// Opaque authorization to read a selected file. Only the host may mint/resolve `token`.

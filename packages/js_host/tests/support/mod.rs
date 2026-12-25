@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Duration;
 
-use bmux_js_host::{Host, HostOptions, Limits, Stop, Stream, System, on_script_thread};
+use blib_js_host::{Host, HostOptions, Limits, Stop, Stream, System, on_script_thread};
 
 #[derive(Default)]
 pub struct TestSystem {

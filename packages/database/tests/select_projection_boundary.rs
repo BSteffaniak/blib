@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database,
     rusqlite::RusqliteDatabase,
     schema::{Column, DataType},
@@ -10,7 +10,7 @@ use switchy_database::{
 #[tokio::test]
 async fn select_projection_and_table_respect_raw_boundary() {
     let connection = rusqlite::Connection::open_in_memory().unwrap();
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(connection))]);
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(connection))]);
     db.create_table("items")
         .column(Column {
             name: "id".into(),
@@ -74,7 +74,7 @@ async fn select_projection_and_table_respect_raw_boundary() {
             {
                 assert_eq!(
                     row.columns[0].1,
-                    switchy_database::DatabaseValue::String(projection.into())
+                    blib_database::DatabaseValue::String(projection.into())
                 );
             }
         }

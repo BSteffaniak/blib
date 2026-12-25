@@ -134,8 +134,8 @@ The web_server backend provides:
 
 ```rust
 router.get("/path", |_req: RouteRequest| async move {
-    Ok(Some(hyperchad_renderer::Content::View(
-        hyperchad_renderer::View {
+    Ok(Some(blib_ui_renderer::Content::View(
+        blib_ui_renderer::View {
             immediate: create_page(),
             deferred: None,
         },
@@ -148,7 +148,7 @@ router.get("/path", |_req: RouteRequest| async move {
 ```rust
 router.get("/api/data", |_req: RouteRequest| async move {
     let data = serde_json::json!({"key": "value"});
-    Ok(Some(hyperchad_renderer::Content::Json(data)))
+    Ok(Some(blib_ui_renderer::Content::Json(data)))
 });
 ```
 
@@ -166,8 +166,8 @@ StaticAssetRoute {
 ```rust
 router.post("/contact", |req: RouteRequest| async move {
     // Process form data from req.body
-    Ok(Some(hyperchad_renderer::Content::View(
-        hyperchad_renderer::View {
+    Ok(Some(blib_ui_renderer::Content::View(
+        blib_ui_renderer::View {
             immediate: create_success_page(),
             deferred: None,
         },
@@ -229,7 +229,7 @@ PORT=8080 cargo run --bin basic_web_server
 
 ```bash
 # Check dependencies
-cargo check -p hyperchad_renderer_html_web_server
+cargo check -p blib_ui_html_web_server
 
 # Clean build
 cargo clean && cargo build

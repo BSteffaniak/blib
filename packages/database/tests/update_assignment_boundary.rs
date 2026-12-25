@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     rusqlite::RusqliteDatabase,
     schema::{Column, DataType},
@@ -10,7 +10,7 @@ use switchy_database::{
 #[tokio::test]
 async fn update_assignment_key_is_not_an_assignment_list() {
     let connection = rusqlite::Connection::open_in_memory().unwrap();
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(connection))]);
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(connection))]);
     let mut table = db.create_table("items");
     for name in ["id", "other"] {
         table = table.column(Column {
@@ -58,7 +58,7 @@ async fn update_assignment_key_is_not_an_assignment_list() {
 #[tokio::test]
 async fn update_assignment_preserves_exact_identifier_and_bound_value() {
     let connection = rusqlite::Connection::open_in_memory().unwrap();
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(connection))]);
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(connection))]);
     for (index, name) in ["table.column", "a\"b", "id=99, other", "漢字"]
         .into_iter()
         .enumerate()

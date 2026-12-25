@@ -1,6 +1,6 @@
 //! A command-line tool reporting async code that `#[inject_yields]` does not cover.
 //!
-//! It scans a crate's `src` (see [`switchy_async_cargo::uncovered`]) and reports every
+//! It scans a crate's `src` (see [`blib_async_cargo::uncovered`]) and reports every
 //! `async fn`, async method, `async` block and `async` closure that no `#[inject_yields]`
 //! (on it or an enclosing item) or `inject_yields_mod!` covers.
 //!
@@ -8,10 +8,10 @@
 //!
 //! ```bash
 //! # Check the crate in CARGO_MANIFEST_DIR
-//! switchy_async_cargo
+//! blib_async_cargo
 //!
 //! # Check a specific crate, leaving out `#[cfg(test)]` code
-//! switchy_async_cargo --root /path/to/crate --skip-tests
+//! blib_async_cargo --root /path/to/crate --skip-tests
 //! ```
 //!
 //! # Exit Codes
@@ -59,7 +59,7 @@ fn main() {
         )
     });
 
-    let findings: Vec<_> = switchy_async_cargo::uncovered(&root)
+    let findings: Vec<_> = blib_async_cargo::uncovered(&root)
         .into_iter()
         .filter(|finding| !(cli.skip_tests && finding.cfg_test))
         .collect();

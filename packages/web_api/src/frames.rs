@@ -15,7 +15,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::rc::{Rc, Weak};
 
-use bmux_html_models::{ConsoleLevel, NodeId};
+use blib_html_models::{ConsoleLevel, NodeId};
 
 use crate::host::FrameDocument;
 use crate::natives::{self, number};
@@ -59,8 +59,8 @@ impl Frames {
     }
 
     /// The shown frame whose layout id is `frame`.
-    pub fn by_layout(&self, frame: bmux_html_models::FrameId) -> Option<Rc<State>> {
-        if frame == bmux_html_models::FrameId::TOP {
+    pub fn by_layout(&self, frame: blib_html_models::FrameId) -> Option<Rc<State>> {
+        if frame == blib_html_models::FrameId::TOP {
             return None;
         }
         self.states
@@ -90,7 +90,7 @@ impl Frames {
     /// The origin of a document at `url`: `scheme://host[:port]`, `file://` for every local
     /// file, otherwise a new opaque origin.
     pub fn origin_of(&self, url: &str) -> String {
-        switchy_url::Url::parse(url)
+        blib_url::Url::parse(url)
             .ok()
             .and_then(|url| {
                 let scheme = url.scheme().to_string();
@@ -170,7 +170,7 @@ pub struct FrameInfo {
     pub inherits_base: bool,
     /// Its id in the page's layout (`FrameId::TOP` for the top-level document, or a frame
     /// that is not shown): host events at its nodes carry it.
-    pub layout: bmux_html_models::FrameId,
+    pub layout: blib_html_models::FrameId,
     /// Child contexts by `<iframe>` element (`None`: the host has no frame for it).
     pub children: RefCell<BTreeMap<NodeId, Option<Rc<State>>>>,
     /// All contexts of the page.
@@ -190,7 +190,7 @@ impl FrameInfo {
             origin,
             scripts: true,
             inherits_base: false,
-            layout: bmux_html_models::FrameId::TOP,
+            layout: blib_html_models::FrameId::TOP,
             children: RefCell::new(BTreeMap::new()),
             frames,
         }
@@ -459,7 +459,7 @@ fn post<'js, R: JsRuntime<'js>>(
         "*" => true,
         "/" => same_origin(source, target),
         other => {
-            let Ok(url) = switchy_url::Url::parse(other) else {
+            let Ok(url) = blib_url::Url::parse(other) else {
                 return Err(rt.throw_dom_exception(
                     "SyntaxError",
                     &format!("invalid target origin '{other}'"),

@@ -11,7 +11,7 @@
 //!
 //! The listener is the application's ([`Listener`]): bound on loopback,
 //! through whatever socket layer (and permissions) it runs on. With the
-//! `tcp` feature, `switchy_tcp`'s listener is one.
+//! `tcp` feature, `blib_tcp`'s listener is one.
 
 use std::future::Future;
 use std::io;
@@ -20,9 +20,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_async::io::AsyncReadExt as _;
-use switchy_async::sync::watch;
-use switchy_async::time::{Instant, timeout};
+use blib_async::io::AsyncReadExt as _;
+use blib_async::sync::watch;
+use blib_async::time::{Instant, timeout};
 
 use super::serve::join;
 use super::{ByteStream, Forwarded, Refusal};
@@ -68,19 +68,19 @@ pub trait Listener: Send + Sync + 'static {
 
 #[cfg(feature = "tcp")]
 #[async_trait]
-impl Listener for switchy_tcp::TcpListener {
-    type Stream = switchy_tcp::TcpStream;
+impl Listener for blib_tcp::TcpListener {
+    type Stream = blib_tcp::TcpStream;
 
     async fn accept(&self) -> io::Result<Self::Stream> {
         self.accept_from().await.map(|(stream, _)| stream)
     }
 
     async fn accept_from(&self) -> io::Result<(Self::Stream, Option<SocketAddr>)> {
-        switchy_tcp::GenericTcpListener::accept(self)
+        blib_tcp::GenericTcpListener::accept(self)
             .await
             .map(|(stream, peer)| (stream, Some(peer)))
             .map_err(|error| match error {
-                switchy_tcp::Error::IO(error) => error,
+                blib_tcp::Error::IO(error) => error,
                 error => io::Error::other(error.to_string()),
             })
     }
@@ -122,7 +122,7 @@ pub fn offer<L: Listener>(
     wait: Duration,
 ) -> io::Result<(Offer, impl Future<Output = io::Result<()>> + Send + 'static)> {
     let mut token = [0; TOKEN_LEN];
-    switchy_random::secure_fill_bytes(&mut token)
+    blib_random::secure_fill_bytes(&mut token)
         .map_err(|_| io::Error::other("no secure randomness for a tunnel token"))?;
     let address = listener.local_addr()?;
     Ok((
@@ -159,7 +159,7 @@ async fn relay<L: Listener>(
     };
     // The port served its one connection.
     drop(listener);
-    let (recv, send) = switchy_async::io::split(client);
+    let (recv, send) = blib_async::io::split(client);
     join(stream, recv, send)
         .await
         .map_err(|error| io::Error::new(error.kind(), format!("tunnel: {error}")))
@@ -199,7 +199,7 @@ where
         let open = Arc::clone(&open);
         let on_error = on_error.clone();
         let mut stopped = stopped.clone();
-        drop(switchy_async::task::spawn(async move {
+        drop(blib_async::task::spawn(async move {
             let joined = async {
                 let forwarded = match open().await {
                     Ok(Ok(forwarded)) if !forwarded.datagrams => forwarded,
@@ -217,10 +217,10 @@ where
                     }
                     Err(error) => return Err(error),
                 };
-                let (recv, send) = switchy_async::io::split(client);
+                let (recv, send) = blib_async::io::split(client);
                 join(forwarded.stream, recv, send).await
             };
-            switchy_async::select! {
+            blib_async::select! {
                 joined = joined => {
                     if let (Err(error), Some(on_error)) = (joined, on_error) {
                         on_error(&error);

@@ -18,7 +18,7 @@
 //! ```rust
 //! # #[cfg(feature = "viewport-retained")]
 //! # {
-//! use hyperchad_renderer::viewport::retained::{WidgetPosition, ViewportPosition, Viewport};
+//! use blib_ui_renderer::viewport::retained::{WidgetPosition, ViewportPosition, Viewport};
 //!
 //! struct MyWidget {
 //!     x: i32,
@@ -345,7 +345,7 @@ impl ViewportListener {
     /// # Examples
     ///
     /// ```rust
-    /// use hyperchad_renderer::viewport::retained::{Viewport, ViewportListener, ViewportPosition, WidgetPosition};
+    /// use blib_ui_renderer::viewport::retained::{Viewport, ViewportListener, ViewportPosition, WidgetPosition};
     ///
     /// #[derive(Clone)]
     /// struct Rect {

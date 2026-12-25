@@ -9,19 +9,19 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use pretty_assertions::assert_eq;
-use switchy_connect::forward::{
+use blib_connect::forward::{
     Destination, ForwardLimits, Forwarding, Refusal, Requester, Resolver,
 };
-use switchy_connect::publish::{PublishConfig, Published, Publisher, SECRET_LEN, SlugScheme};
-use switchy_p2p::iroh::IrohEndpoint;
-use switchy_p2p::iroh::test_utils::{local_addr, local_config};
-use switchy_p2p::{EndpointConfig, PeerAddr, SecretKey};
-use switchy_share_relay::front::{
+use blib_connect::publish::{PublishConfig, Published, Publisher, SECRET_LEN, SlugScheme};
+use blib_p2p::iroh::IrohEndpoint;
+use blib_p2p::iroh::test_utils::{local_addr, local_config};
+use blib_p2p::{EndpointConfig, PeerAddr, SecretKey};
+use blib_share_relay::front::{
     BUSY_REASON, ClientAddr, DefaultSite, FrontLimits, Page, PageText, Screened, Site, Upstream,
     Visit, load_tls,
 };
-use switchy_share_relay::server::{Running, Server};
-use switchy_share_relay::{HostLimits, PublicBase, ShareRelay};
+use blib_share_relay::server::{Running, Server};
+use blib_share_relay::{HostLimits, PublicBase, ShareRelay};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 const WAIT: Duration = Duration::from_secs(20);
@@ -111,7 +111,7 @@ impl Host {
         secret: SecretKey,
         app: SocketAddr,
     ) -> Self {
-        let endpoint = IrohEndpoint::bind(&switchy_p2p::iroh::IrohConfig {
+        let endpoint = IrohEndpoint::bind(&blib_p2p::iroh::IrohConfig {
             base: EndpointConfig::new(secret),
             ..local_config(Vec::new())
         })
@@ -171,7 +171,7 @@ async fn relay_with(
         .await
         .unwrap();
     let address = local_addr(&endpoint);
-    let listener = switchy_tcp::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let listener = blib_tcp::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let links =
         PublicBase::new("http", "share.localhost").with_port(listener.local_addr().unwrap().port());
     let relay = ShareRelay::new(links.clone(), config.clone());
@@ -284,7 +284,7 @@ async fn publishes_are_checked_and_blocked_hosts_refused() {
         .await
         .unwrap();
     let address = local_addr(&endpoint);
-    let listener = switchy_tcp::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let listener = blib_tcp::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let relay = ShareRelay::new(PublicBase::new("https", "share.localhost"), config.clone());
     let running = Server::new(relay, Arc::new(DefaultSite::default()))
         .with_blocklist(&blocklist, Duration::from_millis(50))
@@ -350,11 +350,11 @@ struct Marked {
     inner: Upstream,
 }
 
-impl switchy_async::io::AsyncRead for Marked {
+impl blib_async::io::AsyncRead for Marked {
     fn poll_read(
         mut self: std::pin::Pin<&mut Self>,
         cx: &mut std::task::Context<'_>,
-        buf: &mut switchy_async::io::ReadBuf<'_>,
+        buf: &mut blib_async::io::ReadBuf<'_>,
     ) -> std::task::Poll<std::io::Result<()>> {
         let before = buf.filled().len();
         let polled = std::pin::Pin::new(&mut self.inner).poll_read(cx, buf);
@@ -363,7 +363,7 @@ impl switchy_async::io::AsyncRead for Marked {
     }
 }
 
-impl switchy_async::io::AsyncWrite for Marked {
+impl blib_async::io::AsyncWrite for Marked {
     fn poll_write(
         mut self: std::pin::Pin<&mut Self>,
         cx: &mut std::task::Context<'_>,
@@ -413,7 +413,7 @@ impl Site for Custom {
     fn page(&self, page: &Page<'_>) -> PageText {
         match page {
             Page::NotFound { host } => PageText::new("Gone", format!("<p>{host} is gone</p>")),
-            page => switchy_share_relay::front::default_page(page, Some("ops@example.com")),
+            page => blib_share_relay::front::default_page(page, Some("ops@example.com")),
         }
     }
 }
@@ -459,7 +459,7 @@ async fn a_site_routes_screens_wraps_and_words_the_pages() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn one_port_serves_https_and_http() {
-    use switchy_rustls::rustls;
+    use blib_rustls::rustls;
     let root = std::env::temp_dir().join(format!(
         "switchy-share-relay-tls-{}",
         SecretKey::generate().public()
@@ -476,7 +476,7 @@ async fn one_port_serves_https_and_http() {
         .await
         .unwrap();
     let address = local_addr(&endpoint);
-    let listener = switchy_tcp::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let listener = blib_tcp::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let links = PublicBase::new("https", "share.localhost");
     let relay = ShareRelay::new(links.clone(), config.clone());
     let running = Server::new(relay, Arc::new(DefaultSite::default()))
@@ -501,7 +501,7 @@ async fn one_port_serves_https_and_http() {
     );
     let tcp = tokio::net::TcpStream::connect(front).await.unwrap();
     let server_name = rustls::pki_types::ServerName::try_from(name.clone()).unwrap();
-    let mut stream = switchy_rustls::connect(client, server_name, tcp)
+    let mut stream = blib_rustls::connect(client, server_name, tcp)
         .await
         .unwrap();
     stream
@@ -593,7 +593,7 @@ async fn a_host_has_one_live_connection_and_must_speak_soon() {
         .await
         .unwrap();
     let address = local_addr(&endpoint);
-    let listener = switchy_tcp::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let listener = blib_tcp::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let links =
         PublicBase::new("http", "share.localhost").with_port(listener.local_addr().unwrap().port());
     let relay = ShareRelay::with_limits(
@@ -633,7 +633,7 @@ async fn a_host_has_one_live_connection_and_must_speak_soon() {
 fn grind(
     scheme: &SlugScheme,
     name: &str,
-    host: &switchy_p2p::PeerId,
+    host: &blib_p2p::PeerId,
     token_len: usize,
     slug: &str,
 ) -> [u8; SECRET_LEN] {
@@ -770,7 +770,7 @@ async fn front_reading(client_addr: ClientAddr) -> Running<IrohEndpoint> {
     let endpoint = IrohEndpoint::bind(&local_config(vec![config.protocol.clone()]))
         .await
         .unwrap();
-    let listener = switchy_tcp::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let listener = blib_tcp::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let relay = ShareRelay::new(PublicBase::new("http", "share.localhost"), config);
     Server::new(relay, Arc::new(Peers))
         .with_client_addr(client_addr)

@@ -18,7 +18,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_json_utils = "0.1.4"
+blib_json = "0.1.4"
 ```
 
 ## Usage
@@ -26,7 +26,7 @@ moosicbox_json_utils = "0.1.4"
 ### Basic Type Conversion
 
 ```rust
-use moosicbox_json_utils::{ToValueType, ParseError};
+use blib_json::{ToValueType, ParseError};
 
 fn main() -> Result<(), ParseError> {
     // Convert JSON number to i32
@@ -56,7 +56,7 @@ fn main() -> Result<(), ParseError> {
 ### Nested Value Access
 
 ```rust
-use moosicbox_json_utils::serde_json::ToNestedValue;
+use blib_json::serde_json::ToNestedValue;
 
 let metadata = serde_json::json!({
     "track": {
@@ -79,7 +79,7 @@ println!("Title: {}, Duration: {}s", title, duration);
 ### Optional Value Handling
 
 ```rust
-use moosicbox_json_utils::serde_json::ToValue;
+use blib_json::serde_json::ToValue;
 
 let data = serde_json::json!({
     "name": "John",
@@ -134,7 +134,7 @@ pub enum ParseError {
 ```rust
 #[cfg(feature = "database")]
 pub mod database {
-    use switchy_database::DatabaseValue;
+    use blib_database::DatabaseValue;
 
     // DatabaseValue implements ToValueType for various types
     impl ToValueType<String> for &DatabaseValue { /* ... */ }
@@ -202,7 +202,7 @@ pub mod rusqlite {
 
 ### Feature Flags
 
-- `database`: Enable database integration utilities (requires `switchy_database`)
+- `database`: Enable database integration utilities (requires `blib_database`)
 - `rusqlite`: Enable SQLite-specific value conversion functions
 - `tantivy`: Enable Tantivy search engine value conversion
 - `serde_json`: Enable serde_json value conversion utilities
@@ -214,7 +214,7 @@ pub mod rusqlite {
 ### Music Library JSON Processing
 
 ```rust
-use moosicbox_json_utils::serde_json::ToValue;
+use blib_json::serde_json::ToValue;
 
 fn process_album_metadata() -> Result<(), Box<dyn std::error::Error>> {
     // Process album metadata
@@ -265,8 +265,8 @@ fn process_album_metadata() -> Result<(), Box<dyn std::error::Error>> {
 ### Database Value Conversion
 
 ```rust
-use moosicbox_json_utils::database::ToValue;
-use switchy_database::{Database, DatabaseValue, Row};
+use blib_json::database::ToValue;
+use blib_database::{Database, DatabaseValue, Row};
 
 async fn query_albums(db: &dyn Database) -> Result<(), Box<dyn std::error::Error>> {
     // Query album data from database
@@ -291,7 +291,7 @@ async fn query_albums(db: &dyn Database) -> Result<(), Box<dyn std::error::Error
 ## Error Handling
 
 ```rust
-use moosicbox_json_utils::ParseError;
+use blib_json::ParseError;
 
 let result: Result<String, ParseError> = json_value.to_value_type();
 
@@ -329,5 +329,5 @@ cargo test --all-features
 
 ## See Also
 
-- [`switchy_database`](../switchy/database/README.md) - Database abstraction layer
+- [`blib_database`](../switchy/database/README.md) - Database abstraction layer
 - [`moosicbox_search`](../search/README.md) - Search engine functionality

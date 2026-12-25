@@ -17,7 +17,7 @@ use std::{
 };
 
 use bytes::Bytes;
-use moosicbox_audio_pipeline_models::{Epoch, NodeDescriptor, PortKind, QueueId, QueueStats};
+use blib_audio_pipeline_models::{Epoch, NodeDescriptor, PortKind, QueueId, QueueStats};
 
 use crate::{
     Data, ErrorKind, FormatInfo, Item, Negotiated, PipelineError, PipelineHandle, Result,
@@ -30,7 +30,7 @@ use crate::{
 pub fn byte_stream(capacity: u64) -> (ByteStreamSink, ByteStream) {
     let queue = Arc::new(BoundedQueue::new(
         QueueId(u32::MAX),
-        moosicbox_audio_pipeline_models::CostUnit::Bytes,
+        blib_audio_pipeline_models::CostUnit::Bytes,
         capacity.max(1),
     ));
     (

@@ -5,7 +5,7 @@ description = "Switchy Async runtime package"
 edition     = { workspace = true }
 keywords    = ["async"]
 license     = { workspace = true }
-name        = "switchy_async"
+name        = "blib_async"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,15 +17,15 @@ examples = true
 group = "switchy"
 
 [dependencies]
-switchy_async_macros = { workspace = true, optional = true }
-switchy_error_derive = { workspace = true }
-switchy_log          = { workspace = true }
-switchy_process      = { workspace = true, optional = true }
-switchy_pty          = { workspace = true, optional = true }
-switchy_random       = { workspace = true, optional = true, features = ["rand"] }
-switchy_simulation   = { workspace = true, optional = true }
-switchy_thread       = { workspace = true, optional = true }
-switchy_time         = { workspace = true, optional = true, features = ["std"] }
+blib_async_macros = { workspace = true, optional = true }
+blib_error_derive = { workspace = true }
+blib_log          = { workspace = true }
+blib_process      = { workspace = true, optional = true }
+blib_pty          = { workspace = true, optional = true }
+blib_random       = { workspace = true, optional = true, features = ["rand"] }
+blib_sim_context   = { workspace = true, optional = true }
+blib_thread       = { workspace = true, optional = true }
+blib_time         = { workspace = true, optional = true, features = ["std"] }
 
 # `FusedFuture` impls and the `futures` re-export, for the Tokio backend's users.
 futures = { workspace = true, optional = true }
@@ -56,7 +56,7 @@ windows-sys = { workspace = true, optional = true, features = [
 [dev-dependencies]
 futures           = { workspace = true }
 pretty_assertions = { workspace = true }
-switchy_time      = { workspace = true, features = ["random", "simulator"] }
+blib_time      = { workspace = true, features = ["random", "simulator"] }
 test-log          = { workspace = true }
 tokio             = { workspace = true, features = ["sync"] }
 tokio-util        = { workspace = true }
@@ -77,19 +77,19 @@ default = [
 ]
 
 fail-on-warnings = [
-    "switchy_async_macros?/fail-on-warnings",
-    "switchy_error_derive/fail-on-warnings",
-    "switchy_log/fail-on-warnings",
-    "switchy_process?/fail-on-warnings",
-    "switchy_pty?/fail-on-warnings",
-    "switchy_random?/fail-on-warnings",
-    "switchy_simulation?/fail-on-warnings",
-    "switchy_thread?/fail-on-warnings",
-    "switchy_time?/fail-on-warnings",
+    "blib_async_macros?/fail-on-warnings",
+    "blib_error_derive/fail-on-warnings",
+    "blib_log/fail-on-warnings",
+    "blib_process?/fail-on-warnings",
+    "blib_pty?/fail-on-warnings",
+    "blib_random?/fail-on-warnings",
+    "blib_sim_context?/fail-on-warnings",
+    "blib_thread?/fail-on-warnings",
+    "blib_time?/fail-on-warnings",
 ]
 
-# Without a switchy_log subscriber, log messages reach the `log` crate's logger.
-log = ["switchy_log/log", "switchy_random?/log", "switchy_time?/log"]
+# Without a blib_log subscriber, log messages reach the `log` crate's logger.
+log = ["blib_log/log", "blib_random?/log", "blib_time?/log"]
 
 owned-driver = []
 
@@ -99,17 +99,17 @@ futures = ["dep:futures"]
 _any_backend = []
 simulator = [
     "_any_backend",
-    "dep:switchy_random",
-    "dep:switchy_simulation",
-    "dep:switchy_time",
+    "dep:blib_random",
+    "dep:blib_sim_context",
+    "dep:blib_time",
     "macros",
-    "switchy_async_macros?/simulator",
-    "switchy_process?/simulator",
-    "switchy_pty?/simulator",
-    "switchy_random?/simulator",
-    "switchy_thread?/simulator",
-    "switchy_time?/random",
-    "switchy_time?/simulator",
+    "blib_async_macros?/simulator",
+    "blib_process?/simulator",
+    "blib_pty?/simulator",
+    "blib_random?/simulator",
+    "blib_thread?/simulator",
+    "blib_time?/random",
+    "blib_time?/simulator",
     "time",
 ]
 tokio = ["_any_backend", "dep:flume", "dep:tokio", "dep:tokio-util", "futures"]
@@ -119,32 +119,32 @@ native = [
     "_any_backend",
     "dep:libc",
     "dep:windows-sys",
-    "switchy_async_macros?/select",
-    "switchy_pty?/native",
+    "blib_async_macros?/select",
+    "blib_pty?/native",
 ]
 # Tasks, timers and the clock delegated to an executor installed at run time
-# (`switchy_async::injected::install`): for an image with no runtime of its own, such as a plugin
+# (`blib_async::injected::install`): for an image with no runtime of its own, such as a plugin
 # loaded as a dynamic library, whose host hands it an executor. Below the simulator and Tokio, above
 # `native` (see build.rs): an image enabling it never starts a runtime, and Tokio hosts and
 # simulations that also link it keep theirs, but a `native` host that links it (or is built in the
 # same cargo invocation as a package enabling it) is switched to it, and fails to build its runtime.
 # No `_any_backend`: it has no runtime of its own to build.
-injected = ["switchy_async_macros?/select"]
-# The simulator with switchy_thread's simulated threads: `spawn_blocking` runs on one, and an
+injected = ["blib_async_macros?/select"]
+# The simulator with blib_thread's simulated threads: `spawn_blocking` runs on one, and an
 # executor with nothing to run lets them run (on the run's clock) until a waker wakes it. With
-# `process`, child processes are the run's (see `switchy_process`), as their programs are threads.
+# `process`, child processes are the run's (see `blib_process`), as their programs are threads.
 thread-simulator = [
-    "dep:switchy_process",
-    "dep:switchy_pty",
-    "dep:switchy_simulation",
-    "dep:switchy_thread",
+    "dep:blib_process",
+    "dep:blib_pty",
+    "dep:blib_sim_context",
+    "dep:blib_thread",
     "simulator",
-    "switchy_thread/simulator",
+    "blib_thread/simulator",
 ]
 
 fs     = ["io", "tokio?/fs"]
 io     = ["tokio?/io-std", "tokio?/io-util"]
-macros = ["dep:switchy_async_macros", "tokio?/macros"]
+macros = ["dep:blib_async_macros", "tokio?/macros"]
 net    = ["io", "tokio?/net"]
 signal = ["tokio?/signal"]
 # A paused clock (`start_paused`, `time::advance`) on the Tokio backend (the native backend
@@ -153,6 +153,6 @@ process         = ["io", "macros", "tokio?/process"]
 rt-multi-thread = ["tokio?/rt-multi-thread"]
 sync            = ["tokio?/sync"]
 test-util       = ["tokio?/test-util"]
-time            = ["dep:switchy_time", "switchy_time?/std", "tokio?/time"]
+time            = ["dep:blib_time", "blib_time?/std", "tokio?/time"]
 # The simulator's `util` is its own; the Tokio backend's wraps tokio-util (see `tokio`).
 util = []

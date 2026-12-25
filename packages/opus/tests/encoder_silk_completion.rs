@@ -1,7 +1,7 @@
 //! Standalone SILK completion: persistent speech coding and explicit C oracle.
 #![cfg(all(feature = "silk", feature = "celt"))]
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-use moosicbox_opus_native::{Channels, Decoder, Encoder, EncoderConfig, SampleRate};
+use blib_opus::{Channels, Decoder, Encoder, EncoderConfig, SampleRate};
 use std::io::Write;
 use std::process::{Command, Stdio};
 

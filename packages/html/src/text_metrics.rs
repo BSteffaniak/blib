@@ -10,9 +10,9 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
-use bmux_fonts::Face;
-use bmux_fonts::shape::{Script, shape_directed};
-use bmux_fonts::system::{Family, FontQuery, Style};
+use blib_fonts::Face;
+use blib_fonts::shape::{Script, shape_directed};
+use blib_fonts::system::{Family, FontQuery, Style};
 
 use crate::fonts::{FaceData, page_fonts};
 

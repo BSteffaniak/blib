@@ -7,9 +7,9 @@
 
 use std::collections::BTreeSet;
 
-use switchy_async::{sync::oneshot, task::JoinSet};
+use blib_async::{sync::oneshot, task::JoinSet};
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn join_next_yields_every_output_then_none() {
     let mut set = JoinSet::new();
     assert!(set.is_empty());
@@ -27,7 +27,7 @@ async fn join_next_yields_every_output_then_none() {
     assert!(set.join_next().await.is_none());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn join_next_waits_for_a_pending_task() {
     let mut set = JoinSet::new();
     let (tx, rx) = oneshot::channel::<u32>();
@@ -37,7 +37,7 @@ async fn join_next_waits_for_a_pending_task() {
     assert_eq!(set.join_next().await.unwrap().unwrap(), 42);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn abort_all_cancels_unfinished_tasks_but_keeps_finished_results() {
     let mut set = JoinSet::new();
     set.spawn(async { 1_u32 });
@@ -57,7 +57,7 @@ async fn abort_all_cancels_unfinished_tasks_but_keeps_finished_results() {
     assert!(set.join_next().await.is_none());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn abort_handle_cancels_one_task() {
     let mut set = JoinSet::new();
     let pending = set.spawn(std::future::pending::<u32>());
@@ -78,7 +78,7 @@ async fn abort_handle_cancels_one_task() {
     assert!(pending.is_finished());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn dropping_the_set_aborts_its_tasks() {
     let (tx, rx) = oneshot::channel::<()>();
     let mut set = JoinSet::new();
@@ -86,13 +86,13 @@ async fn dropping_the_set_aborts_its_tasks() {
         let _tx = tx;
         std::future::pending::<()>().await;
     });
-    switchy_async::task::yield_now().await;
+    blib_async::task::yield_now().await;
     drop(set);
     // The aborted task drops its future, and with it the sender.
     assert!(rx.await.is_err());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn shutdown_aborts_and_drains() {
     let mut set = JoinSet::new();
     for _ in 0..3 {
@@ -102,7 +102,7 @@ async fn shutdown_aborts_and_drains() {
     assert!(set.is_empty());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn spawn_blocking_joins_like_a_task() {
     let mut set = JoinSet::new();
     set.spawn_blocking(|| 5_u32);
@@ -115,7 +115,7 @@ async fn spawn_blocking_joins_like_a_task() {
     assert_eq!(outputs, [5, 6]);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn join_all_collects_outputs() {
     let set: JoinSet<u32> = (0..4_u32).map(|i| async move { i }).collect();
     let mut outputs = set.join_all().await;
@@ -123,7 +123,7 @@ async fn join_all_collects_outputs() {
     assert_eq!(outputs, [0, 1, 2, 3]);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn detach_all_empties_the_set_and_lets_tasks_finish() {
     let (tx, rx) = oneshot::channel::<u32>();
     let mut set = JoinSet::new();
@@ -138,7 +138,7 @@ async fn detach_all_empties_the_set_and_lets_tasks_finish() {
 
 /// Non-`Send` futures join through the set too (tokio needs a `LocalSet` for this).
 #[cfg(feature = "simulator")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn simulator_spawn_local_joins() {
     let mut set = JoinSet::new();
     let local = std::rc::Rc::new(4_u32);
@@ -149,13 +149,13 @@ async fn simulator_spawn_local_joins() {
 /// The order tasks of one set finish in under the simulator.
 #[cfg(feature = "simulator")]
 fn completion_order() -> Vec<u32> {
-    let runtime = switchy_async::simulator::runtime::Runtime::new();
+    let runtime = blib_async::simulator::runtime::Runtime::new();
     let order = runtime.block_on(async {
         let mut set = JoinSet::new();
         for i in 0..16_u32 {
             set.spawn(async move {
                 for _ in 0..(i % 3) {
-                    switchy_async::task::yield_now().await;
+                    blib_async::task::yield_now().await;
                 }
                 i
             });
@@ -189,8 +189,8 @@ fn simulator_completion_order_is_reproducible() {
 #[test]
 fn simulator_completion_order_follows_the_seed() {
     fn order(seed: u64) -> Vec<u32> {
-        switchy_thread::simulator::run(seed, || {
-            switchy_random::simulator::reset_rng();
+        blib_thread::simulator::run(seed, || {
+            blib_random::simulator::reset_rng();
             completion_order()
         })
         .result
@@ -207,9 +207,9 @@ fn simulator_completion_order_follows_the_seed() {
 #[test]
 fn simulator_spawn_blocking_on_simulated_threads_is_deterministic() {
     fn order(seed: u64) -> Vec<u32> {
-        switchy_thread::simulator::run(seed, || {
-            switchy_random::simulator::reset_rng();
-            let runtime = switchy_async::simulator::runtime::Runtime::new();
+        blib_thread::simulator::run(seed, || {
+            blib_random::simulator::reset_rng();
+            let runtime = blib_async::simulator::runtime::Runtime::new();
             let order = runtime.block_on(async {
                 let mut set = JoinSet::new();
                 for i in 0..6_u32 {

@@ -1,9 +1,9 @@
 //! Paints: solid colours, gradient shaders and pattern tiles.
 
-use bmux_raster::path::composite::{
+use blib_raster::path::composite::{
     BlendMode as PdMode, Paint as RasterPaint, Shader, fill_mask, fill_mask_with,
 };
-use bmux_raster::path::{
+use blib_raster::path::{
     Gradient, GradientShape, GradientStop, Mask, Pixmap, Point, Spread, Transform,
 };
 
@@ -114,9 +114,9 @@ fn gradient(
         SpreadMethod::Repeat => Spread::Repeat,
     };
     let interpolation = if base.color_space == crate::tree::ColorSpace::LinearRgb {
-        bmux_raster::path::Interpolation::LinearRgb
+        blib_raster::path::Interpolation::LinearRgb
     } else {
-        bmux_raster::path::Interpolation::Srgb
+        blib_raster::path::Interpolation::Srgb
     };
     Gradient::with_interpolation(shape, &stops, spread, &full, interpolation)
 }

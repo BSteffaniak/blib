@@ -181,7 +181,7 @@ impl CanvasGradient {
 /// Interpolate two colours in premultiplied Oklab (CSS Color 4), returning premultiplied
 /// sRGB.
 fn oklab_mix(from: Rgba, to: Rgba, fraction: f32) -> [f32; 4] {
-    use bmux_css::values::color::{AbsoluteColor, ColorSpace};
+    use blib_css::values::color::{AbsoluteColor, ColorSpace};
     let lab = |color: Rgba| {
         let alpha = f64::from(color.a) / 255.0;
         let oklab =
@@ -474,7 +474,7 @@ impl Shader<'_> {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// Paint a row of a layer with `shader` by its coverage, from device pixel `start` on.
     pub(crate) fn paint_row(

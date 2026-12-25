@@ -2,11 +2,11 @@
 
 mod common;
 
-use bmux_layout::geom::{AvailableSpace, Point, Size};
-use bmux_layout::snap::{CellSize, snap_to_cells};
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_layout::tree::ScrollState;
-use bmux_layout::{LayoutTree, markup};
+use blib_layout::geom::{AvailableSpace, Point, Size};
+use blib_layout::snap::{CellSize, snap_to_cells};
+use blib_layout::text::MonospaceMeasurer;
+use blib_layout::tree::ScrollState;
+use blib_layout::{LayoutTree, markup};
 use common::{assert_xywh, layout};
 
 #[test]
@@ -161,7 +161,7 @@ fn body_overflow_propagates_to_the_viewport() {
     );
     let viewport = doc.layout.box_tree().viewport_overflow();
     assert_eq!(viewport.source, Some(doc.nodes[1]));
-    assert_eq!(viewport.y, bmux_css::properties::keywords::Overflow::Auto);
+    assert_eq!(viewport.y, blib_css::properties::keywords::Overflow::Auto);
     assert!(doc.tree.scroll_containers().is_empty());
     assert!(doc.tree.scroll_range(doc.nodes[1]).is_none());
     // The tall child extends the document.
@@ -190,13 +190,13 @@ fn propagation_survives_style_updates() {
     );
     let mut layout = LayoutTree::new(&source);
     // A paint-only change of the body keeps its used overflow visible.
-    let style = bmux_layout::simple::style_from_css(
+    let style = blib_layout::simple::style_from_css(
         source.style(nodes[0]),
         "display:block;overflow:auto;height:100px;background-color:red",
     );
     assert_ne!(
         layout.update_style(nodes[1], &style),
-        bmux_layout::StyleChange::Rebuild
+        blib_layout::StyleChange::Rebuild
     );
     let viewport = Size::new(
         AvailableSpace::Definite(100.0),
@@ -206,10 +206,10 @@ fn propagation_survives_style_updates() {
     assert!(tree.scroll_containers().is_empty());
     // Changing the body's overflow may change what propagates: rebuild.
     let style =
-        bmux_layout::simple::style_from_css(source.style(nodes[0]), "display:block;height:100px");
+        blib_layout::simple::style_from_css(source.style(nodes[0]), "display:block;height:100px");
     assert_eq!(
         layout.update_style(nodes[1], &style),
-        bmux_layout::StyleChange::Rebuild
+        blib_layout::StyleChange::Rebuild
     );
 }
 
@@ -243,7 +243,7 @@ fn rescrolling_moves_and_clips_without_layout() {
     let clip = moved.clip_rect(moved.fragments_of(nodes[3])[0]);
     assert_eq!(
         clip,
-        Some(bmux_layout::geom::Rect::new(0.0, 0.0, 100.0, 100.0))
+        Some(blib_layout::geom::Rect::new(0.0, 0.0, 100.0, 100.0))
     );
     assert_eq!(moved.scroll_state(), &scroll);
     let metrics = moved.scroll_metrics(scroller).unwrap();
@@ -257,14 +257,14 @@ fn rescrolling_moves_and_clips_without_layout() {
 }
 
 /// The topmost fragment at a document point by scanning the whole paint order backwards.
-fn scanned_hit(tree: &bmux_layout::tree::FragmentTree, point: Point) -> Option<usize> {
+fn scanned_hit(tree: &blib_layout::tree::FragmentTree, point: Point) -> Option<usize> {
     tree.paint_order().iter().rev().copied().find(|&index| {
         let f = tree.get(index).unwrap();
         index != 0
             && f.visible
             && !matches!(
                 f.fragment.kind,
-                bmux_layout::fragment::FragmentKind::Line { .. }
+                blib_layout::fragment::FragmentKind::Line { .. }
             )
             && tree
                 .clip_rect(index)
@@ -342,7 +342,7 @@ fn content_visibility_contains_paint_stacking_and_positioned_boxes() {
         let inner = doc.tree.fragments_of(doc.nodes[3])[0];
         assert_eq!(
             doc.tree.clip_rect(inner),
-            Some(bmux_layout::geom::Rect::new(0.0, 30.0, 60.0, 30.0)),
+            Some(blib_layout::geom::Rect::new(0.0, 30.0, 60.0, 30.0)),
             "{style}"
         );
         let abs = doc.rect(4);

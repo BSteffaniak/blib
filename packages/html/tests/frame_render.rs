@@ -2,19 +2,19 @@
 //! (ids namespaced by frame), hit tests and frame queries reach into it, and a frame that
 //! changes shows on the page's next layout.
 
-#![cfg(all(feature = "bmux_js", feature = "native"))]
+#![cfg(all(feature = "blib_js", feature = "native"))]
 
 use std::sync::Arc;
 use std::time::Duration;
 
-use bmux_html::models::{CellPoint, InputEvent, Modifiers, PagePolicy, Viewport};
-use bmux_html::{AssetRequest, HtmlEngine};
+use blib_html::models::{CellPoint, InputEvent, Modifiers, PagePolicy, Viewport};
+use blib_html::{AssetRequest, HtmlEngine};
 
 fn no_assets(_: &AssetRequest) -> Option<Vec<u8>> {
     None
 }
 
-fn load(source: &str) -> bmux_html::Document {
+fn load(source: &str) -> blib_html::Document {
     let document = HtmlEngine::native()
         .with_resolver(Arc::new(no_assets))
         .load(source, Some("https://app.test/"), PagePolicy::default())
@@ -78,7 +78,7 @@ fn the_wheel_and_find_scroll_a_frames_root_and_chain_to_the_page() {
          <div style='height:30em'>Bottom</div></body>"
     ));
     let viewport = Viewport::new(40, 12);
-    let frame_top = |snapshot: &bmux_html::models::LayoutSnapshot| {
+    let frame_top = |snapshot: &blib_html::models::LayoutSnapshot| {
         snapshot
             .runs
             .iter()

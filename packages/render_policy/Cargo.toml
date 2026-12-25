@@ -5,15 +5,15 @@ description = "Which GPU adapter, CPU threads and SIMD level a renderer uses, an
 edition     = { workspace = true }
 keywords    = ["adapter", "bmux", "gpu", "rendering"]
 license     = { workspace = true }
-name        = "bmux_render_policy"
+name        = "blib_render_policy"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-bmux_cpu_dispatch = { workspace = true }
+blib_cpu_dispatch = { workspace = true }
 serde             = { workspace = true, features = ["derive", "std"] }
 
 [features]
 default          = []
-fail-on-warnings = ["bmux_cpu_dispatch/fail-on-warnings"]
+fail-on-warnings = ["blib_cpu_dispatch/fail-on-warnings"]

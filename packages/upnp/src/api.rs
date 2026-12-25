@@ -487,7 +487,7 @@ pub async fn subscribe_endpoint(query: web::Query<SubscribeQuery>) -> Result<Jso
     };
     let (sid, mut stream) = subscribe_events(&service, device.url()).await?;
 
-    switchy_async::runtime::Handle::current().spawn_with_name(
+    blib_async::runtime::Handle::current().spawn_with_name(
         &format!("upnp: api subscribe {sid}"),
         {
             let sid = sid.clone();

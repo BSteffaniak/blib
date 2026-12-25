@@ -4,7 +4,7 @@ A public relay for links to apps on machines that dial it: ngrok-style
 sharing, from your own code, or with the `switchy-share-relay` binary.
 
 A host behind NAT or a firewall dials the relay and publishes apps on its
-connection (`switchy_connect`'s `publish` feature); the relay answers each
+connection (`blib_connect`'s `publish` feature); the relay answers each
 publish with a link, `https://<slug>.<domain>/`. A visitor opening the link
 reaches the relay's public port, which routes the request by host name to
 the host's connection and opens a stream to the slug there; the host's
@@ -15,16 +15,16 @@ resolver decides, on every stream, what the slug still reaches.
 ```rust,ignore
 use std::sync::Arc;
 use std::time::Duration;
-use switchy_connect::publish::PublishConfig;
-use switchy_share_relay::front::{DefaultSite, load_tls};
-use switchy_share_relay::server::Server;
-use switchy_share_relay::{PublicBase, ShareRelay, load_or_create_key};
+use blib_connect::publish::PublishConfig;
+use blib_share_relay::front::{DefaultSite, load_tls};
+use blib_share_relay::server::Server;
+use blib_share_relay::{PublicBase, ShareRelay, load_or_create_key};
 
 let config = PublishConfig::new();
 // The key lives in a file, so the address hosts dial survives restarts.
 let key = load_or_create_key("relay.key".as_ref())?;
-let endpoint = /* any switchy_p2p endpoint with `key`, for config.protocol */;
-let listener = switchy_tcp::TcpListener::bind("0.0.0.0:443").await?;
+let endpoint = /* any blib_p2p endpoint with `key`, for config.protocol */;
+let listener = blib_tcp::TcpListener::bind("0.0.0.0:443").await?;
 
 let relay = ShareRelay::new(PublicBase::new("https", "share.example.com"), config);
 let running = Server::new(relay, Arc::new(DefaultSite { contact: Some("abuse@example.com".into()) }))
@@ -33,7 +33,7 @@ let running = Server::new(relay, Arc::new(DefaultSite { contact: Some("abuse@exa
     .start(endpoint, listener)?;
 ```
 
-And a host, with `switchy_connect`:
+And a host, with `blib_connect`:
 
 ```rust,ignore
 let publisher = Publisher::connect(&endpoint, &relay_addr, PublishConfig::new(), timeout).await?;
@@ -46,13 +46,13 @@ publisher.serve(&forwarding).await; // visitors' streams, through your resolver
 a local HTTP app, and a visitor fetching it by its link.
 
 ```sh
-cargo run -p switchy_share_relay --example share --features server
+cargo run -p blib_share_relay --example share --features server
 ```
 
 ## The pieces
 
 - **`ShareRelay`**, the core: serves hosts' connections (`serve_host`, or
-  `accept_hosts` on any `switchy_p2p` endpoint), checks every publish, and
+  `accept_hosts` on any `blib_p2p` endpoint), checks every publish, and
   opens visitors' streams by slug (`open`). A slug is `<name>-<token>`,
   the token a hash of the host's key and a secret it keeps, so only that
   host can publish it again, and it keeps its link across reconnects and
@@ -97,7 +97,7 @@ cargo run -p switchy_share_relay --example share --features server
   PROXY protocol header (`ClientAddr::ProxyProtocol`), set with
   `with_client_addr`.
 - **`server::Server`** (the `server` feature): a whole relay over any
-  endpoint and any listener (`switchy_connect::forward::tunnel::Listener`),
+  endpoint and any listener (`blib_connect::forward::tunnel::Listener`),
   with a blocklist file read again on an interval, every task run by the
   application's spawner (`with_spawner`), and `Running::stop`.
 - **Files**: `load_or_create_key` (64 hex digits, created readable by this
@@ -105,7 +105,7 @@ cargo run -p switchy_share_relay --example share --features server
   comments).
 
 The wire (protocol name, slug tag, token and name lengths, message size,
-quotas, timeouts, close code) is `switchy_connect::publish::PublishConfig`,
+quotas, timeouts, close code) is `blib_connect::publish::PublishConfig`,
 shared by both sides, so an application that already speaks this protocol
 under its own names keeps them.
 

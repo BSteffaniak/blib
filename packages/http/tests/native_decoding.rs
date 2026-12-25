@@ -1,6 +1,6 @@
 //! The async client's content decoding: `gzip` and `deflate` (zlib and raw) bodies
-//! are decoded by `switchy_deflate` (and with the `brotli` and `zstd` features, `br`
-//! and `zstd` bodies by `switchy_brotli` and `switchy_zstd`), `Accept-Encoding` lists
+//! are decoded by `blib_deflate` (and with the `brotli` and `zstd` features, `br`
+//! and `zstd` bodies by `blib_brotli` and `blib_zstd`), `Accept-Encoding` lists
 //! the enabled codings, and a request that sets its own `Accept-Encoding` gets the
 //! body untouched.
 // Loopback sockets: switchy's or Tokio's (the simulator's TCP cannot reach them).
@@ -21,8 +21,8 @@ use std::{
     thread,
 };
 
-use switchy_http::native::{Client, Error};
-use switchy_http_wire::{Limits, Parsed, parse_request};
+use blib_http::native::{Client, Error};
+use blib_http_wire::{Limits, Parsed, parse_request};
 
 fn body() -> Vec<u8> {
     b"compressible text, compressible text, compressible text! ".repeat(2000)
@@ -178,7 +178,7 @@ fn gzip_and_deflate_bodies_are_decoded() {
             .unwrap_err();
         assert!(matches!(
             error,
-            Error::Protocol(switchy_http_wire::Error::BodyTooLarge)
+            Error::Protocol(blib_http_wire::Error::BodyTooLarge)
         ));
     });
 }

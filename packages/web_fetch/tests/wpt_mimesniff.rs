@@ -4,8 +4,8 @@
 
 mod common;
 
-use bmux_web_fetch::headers::{Guard, Headers, isomorphic_encode};
-use bmux_web_fetch::{HeaderList, MimeType, Request};
+use blib_web_fetch::headers::{Guard, Headers, isomorphic_encode};
+use blib_web_fetch::{HeaderList, MimeType, Request};
 use serde_json::Value;
 
 /// The harness's `isByteCompatible`.

@@ -6,7 +6,7 @@
 //!
 //! Three replica hosts each keep a counter. Every few milliseconds a replica may increment it,
 //! writes it to its (simulated) disk, syncs the disk now and then, and broadcasts it to the
-//! others over the simulated network ([`simvar::switchy::network`]); a replica receiving a
+//! others over the simulated network ([`blib_sim::blib::network`]); a replica receiving a
 //! larger value adopts it. A restarted replica starts from what its disk had synced: a crash
 //! hook throws away unsynced writes, as a power cut would.
 //!
@@ -22,11 +22,11 @@ use std::{
     time::Duration,
 };
 
-use simvar::{
+use blib_sim::{
     Sim, SimBootstrap, fault,
     fault::network::{self, Endpoint, LinkPolicy},
     host::HostResult,
-    switchy::{random::rng, unsync::time::sleep},
+    blib::{random::rng, unsync::time::sleep},
 };
 
 /// The replica hosts.
@@ -148,7 +148,7 @@ async fn nemesis(world: Shared) -> Result<(), Box<dyn std::error::Error + Send>>
             break;
         }
     }
-    simvar::record(values[0]);
+    blib_sim::record(values[0]);
     if values.iter().any(|x| *x != values[0]) {
         return Err(boxed(format!("the replicas did not converge: {values:?}")));
     }
@@ -160,7 +160,7 @@ async fn nemesis(world: Shared) -> Result<(), Box<dyn std::error::Error + Send>>
         )));
     }
     drop(world);
-    simvar::utils::cancel_simulation();
+    blib_sim::utils::cancel_simulation();
     Ok(())
 }
 

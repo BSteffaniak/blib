@@ -1,6 +1,6 @@
 //! A deterministic simulated network for switchy simulations.
 //!
-//! Every simulation run (a [`switchy_simulation`] context) has one network. Its nodes are named
+//! Every simulation run (a [`blib_sim_context`] context) has one network. Its nodes are named
 //! by strings; in a `simvar` simulation they are the names of its hosts and clients. The network
 //! carries messages between nodes subject to faults:
 //!
@@ -14,8 +14,8 @@
 //!   new [incarnation](incarnation), so transports can tell connections of an earlier life apart.
 //!
 //! Every random decision (latency, loss, duplication) is drawn from the run's
-//! `"switchy_network"` RNG stream, so the same seed replays the same deliveries and drops.
-//! Time is the run's simulated clock ([`switchy_time::Instant`]).
+//! `"blib_network_sim"` RNG stream, so the same seed replays the same deliveries and drops.
+//! Time is the run's simulated clock ([`blib_time::Instant`]).
 //!
 //! There are two ways to use it:
 //!
@@ -23,7 +23,7 @@
 //!   [`recv`](Endpoint::recv) waits (asynchronously, on the simulated clock) until a message
 //!   arrives or a timeout passes.
 //! * The fault model for other transports: [`is_blocked`], [`is_up`], [`incarnation`],
-//!   [`sample_latency`] and [`wake_on_change`]. `switchy_tcp`'s simulator uses these, so TCP
+//!   [`sample_latency`] and [`wake_on_change`]. `blib_tcp`'s simulator uses these, so TCP
 //!   applications see the same partitions, crashes and latency.
 //!
 //! # Example
@@ -31,10 +31,10 @@
 //! ```rust
 //! use std::time::Duration;
 //!
-//! use switchy_network::{Endpoint, LinkPolicy};
+//! use blib_network_sim::{Endpoint, LinkPolicy};
 //!
-//! switchy_network::reset();
-//! switchy_network::set_default_policy(LinkPolicy::reliable());
+//! blib_network_sim::reset();
+//! blib_network_sim::set_default_policy(LinkPolicy::reliable());
 //!
 //! let a = Endpoint::bind("a").unwrap();
 //! let b = Endpoint::bind("b").unwrap();
@@ -45,11 +45,11 @@
 //! assert_eq!(message.payload, b"hello");
 //!
 //! // Partitioned links drop everything sent across them.
-//! switchy_network::partition(["a"], ["b"]);
+//! blib_network_sim::partition(["a"], ["b"]);
 //! a.send("b", b"lost".to_vec()).unwrap();
 //! assert_eq!(b.try_recv().unwrap(), None);
 //!
-//! switchy_network::heal();
+//! blib_network_sim::heal();
 //! a.send("b", b"again".to_vec()).unwrap();
 //! assert_eq!(b.try_recv().unwrap().unwrap().payload, b"again");
 //! ```
@@ -69,7 +69,7 @@ use std::{
 };
 
 pub use endpoint::{Endpoint, Recv};
-pub use switchy_time::Instant;
+pub use blib_time::Instant;
 
 use state::with_state;
 

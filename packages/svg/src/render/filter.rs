@@ -8,8 +8,8 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use bmux_raster::path::blur::{Kernel, blur_columns, blur_rows};
-use bmux_raster::path::{Pixmap, Transform};
+use blib_raster::path::blur::{Kernel, blur_columns, blur_rows};
+use blib_raster::path::{Pixmap, Transform};
 
 use crate::tree::{
     BlendMode, ColorMatrixKind, ColorSpace, CompositeOperator, Filter, Input, MorphologyOperator,
@@ -97,13 +97,13 @@ fn luts() -> &'static ([u8; 256], [u8; 256]) {
 #[allow(clippy::inline_always)] // Compiled into the row kernels.
 #[inline(always)]
 fn unpremultiply(p: [u8; 4]) -> [u8; 4] {
-    bmux_raster::path::composite::unpremultiply(p)
+    blib_raster::path::composite::unpremultiply(p)
 }
 
 #[allow(clippy::inline_always)] // Compiled into the row kernels.
 #[inline(always)]
 fn premultiply(p: [u8; 4]) -> [u8; 4] {
-    bmux_raster::path::composite::premultiply(p)
+    blib_raster::path::composite::premultiply(p)
 }
 
 fn convert(img: &mut Img, space: ColorSpace) {
@@ -461,7 +461,7 @@ pub fn apply(ctx: &Context, f: &Filter, ts: &Transform, bbox: Option<Rect>, laye
         let mask = super::coverage(
             &region.to_path(),
             ts,
-            bmux_raster::path::FillRule::NonZero,
+            blib_raster::path::FillRule::NonZero,
             true,
             layer,
         );
@@ -576,7 +576,7 @@ fn composite(i1: &Img, i2: &Img, op: CompositeOperator) -> Img {
     out
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// `out` = `above` `op` `below`.
     fn composite_pixels(
@@ -686,7 +686,7 @@ fn color_matrix(img: &mut Img, kind: &ColorMatrixKind) {
     apply_matrix(img.pixels_mut(), matrix_for(kind));
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// Multiply every colour by `m`, or turn its luminance to alpha without one.
     fn apply_matrix(pixels: &mut [[u8; 4]], m: Option<[f32; 20]>) {

@@ -12,7 +12,7 @@
 use std::collections::BTreeMap;
 
 use emath::{Pos2, Rect, Vec2, vec2};
-use hyperchad_transformer::{
+use blib_ui_transformer::{
     Container,
     layout::{StickyAxis, sticky_offset},
     models::{LayoutOverflow, Position, Visibility},
@@ -753,7 +753,7 @@ impl<K: Copy + Ord> GeometrySnapshot<K> {
 pub fn is_dropdown(node: &Container) -> bool {
     matches!(
         node.element,
-        hyperchad_transformer::Element::Select { multiple, .. } if multiple != Some(true)
+        blib_ui_transformer::Element::Select { multiple, .. } if multiple != Some(true)
     )
 }
 
@@ -896,7 +896,7 @@ mod tests {
 
     /// Runs the shared calculator with a scrollbar gutter, without text.
     fn calculate(tree: &mut Container) {
-        use hyperchad_transformer::layout::{
+        use blib_ui_transformer::layout::{
             Calc as _,
             calc::{Calculator, CalculatorDefaults},
             font::{FontMetrics, FontMetricsBounds},
@@ -906,8 +906,8 @@ mod tests {
         impl FontMetrics for NoText {
             fn measure_text(
                 &self,
-                _: &hyperchad_transformer::layout::font::TextMeasureRequest<'_>,
-            ) -> Result<FontMetricsBounds, hyperchad_transformer::layout::font::TextMeasureError>
+                _: &blib_ui_transformer::layout::font::TextMeasureRequest<'_>,
+            ) -> Result<FontMetricsBounds, blib_ui_transformer::layout::font::TextMeasureError>
             {
                 Ok(FontMetricsBounds { rows: Vec::new() })
             }
@@ -1151,7 +1151,7 @@ mod tests {
 
     #[test]
     fn borders_inset_the_padding_box_child_origin_and_clip() {
-        let black = hyperchad_color::Color::BLACK;
+        let black = blib_ui_color::Color::BLACK;
         let mut root = node(1, 0.0, 0.0, 100.0, 50.0);
         root.calculated_border_left = Some((black, 4.0));
         root.calculated_border_top = Some((black, 2.0));
@@ -1404,7 +1404,7 @@ mod tests {
 
     #[test]
     fn modal_top_zero_header_moves_subtree_without_changing_flow() {
-        use hyperchad_transformer::Number;
+        use blib_ui_transformer::Number;
 
         // Same positioning/overflow contract as native UI modal(): fixed host,
         // overflow-auto dialog and a sticky top=0 header before dialog content.
@@ -1516,7 +1516,7 @@ mod tests {
 
     #[test]
     fn sticky_uses_nearest_nested_scrollport_and_containing_end() {
-        use hyperchad_transformer::Number;
+        use blib_ui_transformer::Number;
 
         let mut root = node(1, 0.0, 0.0, 100.0, 100.0);
         root.overflow_y = LayoutOverflow::Scroll;
@@ -1553,7 +1553,7 @@ mod tests {
 
     #[test]
     fn sticky_both_axes_no_inset_and_oversized_scrollport() {
-        use hyperchad_transformer::Number;
+        use blib_ui_transformer::Number;
 
         let mut root = node(1, 0.0, 0.0, 100.0, 100.0);
         root.overflow_x = LayoutOverflow::Scroll;
@@ -1577,7 +1577,7 @@ mod tests {
 
     #[test]
     fn sticky_end_insets_and_hidden_scrollport_keep_ancestor_clipping() {
-        use hyperchad_transformer::Number;
+        use blib_ui_transformer::Number;
 
         let mut root = node(1, 0.0, 0.0, 100.0, 100.0);
         root.overflow_y = LayoutOverflow::Scroll;
@@ -1604,7 +1604,7 @@ mod tests {
     fn invalid_sticky_inset_and_missing_geometry_are_errors() {
         let mut root = node(1, 0.0, 0.0, 100.0, 100.0);
         root.position = Some(Position::Sticky);
-        root.top = Some(hyperchad_transformer::Number::Real(f32::NAN));
+        root.top = Some(blib_ui_transformer::Number::Real(f32::NAN));
         let viewport = GeometryViewport {
             rect: Rect::from_min_size(Pos2::ZERO, Vec2::splat(100.0)),
             zoom: 1.0,

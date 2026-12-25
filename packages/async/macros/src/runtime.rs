@@ -1,8 +1,8 @@
 //! Runtime setup for tests and `main` functions: parsing the attribute arguments and the
 //! `@path = ...;` input of the internal macros, and the expansions.
 
-use switchy_macro_toolkit::item::{Attribute, ItemFn, attribute_tokens};
-use switchy_macro_toolkit::{Cursor, Error, Result, TokenStream, TokenTree, render, tokens};
+use blib_macro_toolkit::item::{Attribute, ItemFn, attribute_tokens};
+use blib_macro_toolkit::{Cursor, Error, Result, TokenStream, TokenTree, render, tokens};
 
 use crate::Parse;
 
@@ -199,17 +199,17 @@ impl Parse for RuntimeOptions {
 
 /// The crate a macro is exported for, which fixes the path its expansion names the runtime by.
 ///
-/// Each macro is reached through one facade (`switchy_async::test`, `switchy::unsync::main`),
+/// Each macro is reached through one facade (`blib_async::test`, `blib::unsync::main`),
 /// whose crate the caller depends on directly, so the path is a property of the macro, not of
 /// the caller's manifest.
 #[derive(Clone, Copy)]
 pub enum Facade {
-    /// `switchy_async`: `test`, `main`, `inject_yields`, `inject_yields_mod` and the Tokio
+    /// `blib_async`: `test`, `main`, `inject_yields`, `inject_yields_mod` and the Tokio
     /// wrappers.
     Async,
-    /// The umbrella's `switchy::unsync`: `unsync_test` and `unsync_main`.
+    /// The umbrella's `blib::unsync`: `unsync_test` and `unsync_main`.
     Unsync,
-    /// `crate`: the internal macros used inside `switchy_async` itself.
+    /// `crate`: the internal macros used inside `blib_async` itself.
     Internal,
 }
 
@@ -217,8 +217,8 @@ impl Facade {
     pub fn path(self) -> TokenStream {
         render(
             match self {
-                Self::Async => "::switchy_async",
-                Self::Unsync => "::switchy::unsync",
+                Self::Async => "::blib_async",
+                Self::Unsync => "::blib::unsync",
                 Self::Internal => "crate",
             },
             &[],
@@ -331,14 +331,14 @@ pub fn test_internal(input: &TokenStream) -> Result<TokenStream> {
 
     // Determine the correct paths for fs and time modules based on crate_path
     let (fs_path, time_path) = match crate_path.compact_string().as_str() {
-        // Direct invocation from switchy_async or internal tests: use the fs/time crates
-        // directly, for packages that only depend on switchy_async.
-        "switchy_async" | "::switchy_async" | "crate" => {
-            (render("switchy_fs", &[]), render("switchy_time", &[]))
+        // Direct invocation from blib_async or internal tests: use the fs/time crates
+        // directly, for packages that only depend on blib_async.
+        "blib_async" | "::blib_async" | "crate" => {
+            (render("blib_fs", &[]), render("blib_time", &[]))
         }
-        // The umbrella: switchy::fs, not switchy::unsync::fs.
-        "switchy::unsync" | "::switchy::unsync" => {
-            (render("switchy::fs", &[]), render("switchy::time", &[]))
+        // The umbrella: blib::fs, not blib::unsync::fs.
+        "blib::unsync" | "::blib::unsync" => {
+            (render("blib::fs", &[]), render("blib::time", &[]))
         }
         // Some other crate that might have its own fs/time modules
         _ => (
@@ -394,7 +394,7 @@ pub fn test(facade: Facade, args: &TokenStream, item: &TokenStream) -> Result<To
     test_internal(&build_test_tokens(&facade.path(), &test_args, item))
 }
 
-/// `tokio_test_wrapper`: a test running its body on a `switchy_async` runtime built with the
+/// `tokio_test_wrapper`: a test running its body on a `blib_async` runtime built with the
 /// Tokio runtime options.
 pub fn tokio_test_wrapper(args: &TokenStream, item: &TokenStream) -> Result<TokenStream> {
     let runtime_options = RuntimeOptions::parse(args.trees())?;
@@ -519,7 +519,7 @@ pub fn main(facade: Facade, item: &TokenStream) -> Result<TokenStream> {
     main_internal(&build_main_tokens(&facade.path(), item))
 }
 
-/// `tokio_main_wrapper`: a `main` running its body on a `switchy_async` runtime.
+/// `tokio_main_wrapper`: a `main` running its body on a `blib_async` runtime.
 pub fn tokio_main_wrapper(item: &TokenStream) -> Result<TokenStream> {
     let input_fn = ItemFn::parse(item.trees())?;
     Ok(main_tokens(&Facade::Async.path(), &input_fn))

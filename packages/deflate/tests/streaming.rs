@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use switchy_deflate::{
+use blib_deflate::{
     Decoder, Error, Format, InflateError, Inflater, Level, Status, compress, decompress,
 };
 

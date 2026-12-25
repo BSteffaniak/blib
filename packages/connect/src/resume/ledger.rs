@@ -3,7 +3,7 @@
 
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
 
-use switchy_async::sync::watch;
+use blib_async::sync::watch;
 
 use super::wire::len_u64;
 use super::{KindId, ResumeConfig};

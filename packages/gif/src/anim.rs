@@ -16,7 +16,7 @@
 
 use std::collections::VecDeque;
 use std::io::Write;
-use switchy_thread::sync::{Arc, Mutex, PoisonError, mpsc};
+use blib_thread::sync::{Arc, Mutex, PoisonError, mpsc};
 
 use super::encode::{EncodeError, Encoder, Repeat, min_code_size};
 use super::quantize::{ColorMap, Dither, Quantizer};

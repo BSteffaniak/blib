@@ -11,8 +11,8 @@
 
 use std::fmt::Write as _;
 
-use bmux_html::models::{LayoutSnapshot, NodeId, PagePolicy, ScriptPolicy, Viewport};
-use bmux_html::{Document, HtmlEngine, NodeKind};
+use blib_html::models::{LayoutSnapshot, NodeId, PagePolicy, ScriptPolicy, Viewport};
+use blib_html::{Document, HtmlEngine, NodeKind};
 
 const VIEWPORT: Viewport = Viewport::new(80, 24);
 
@@ -306,7 +306,7 @@ fn check_random_mutations(source: &str, steps: usize) {
 #[test]
 fn switching_the_cell_size_and_back_matches_a_layout_from_scratch() {
     let other = Viewport {
-        cell_px: bmux_html::models::CellPixels {
+        cell_px: blib_html::models::CellPixels {
             width: 9,
             height: 18,
         },

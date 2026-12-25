@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use bmux_raster::path::composite::{premultiply, unpremultiply};
-use bmux_raster::path::{
+use blib_raster::path::composite::{premultiply, unpremultiply};
+use blib_raster::path::{
     FillRule as RasterFillRule, LineCap as RasterCap, LineJoin as RasterJoin, Mask,
     Path as RasterPath, Pixmap, Stroke, Transform, rasterize_in, stroke,
 };
@@ -1048,7 +1048,7 @@ impl Canvas2d {
         }
         let (w, h) = (self.surface.width, self.surface.height);
         let limit = f64::from(
-            u32::try_from(bmux_raster::path::fill::MAX_SIDE.saturating_sub(w.max(h)) / 2)
+            u32::try_from(blib_raster::path::fill::MAX_SIDE.saturating_sub(w.max(h)) / 2)
                 .unwrap_or(0),
         );
         let m = margin.ceil().clamp(0.0, limit) as i32;
@@ -1716,7 +1716,7 @@ impl Canvas2d {
             return None;
         }
         let bytes =
-            bmux_raster::encode_png(self.width(), self.height(), 4, &self.surface.to_straight())
+            blib_raster::encode_png(self.width(), self.height(), 4, &self.surface.to_straight())
                 .ok()?;
         Some(Blob {
             mime: "image/png".into(),
@@ -1727,11 +1727,11 @@ impl Canvas2d {
 
 /// Drop subpaths whose points all coincide (zero-length subpaths draw nothing).
 fn prune_degenerate(path: &RasterPath) -> RasterPath {
-    use bmux_raster::path::PathCommand;
+    use blib_raster::path::PathCommand;
     fn degenerate(commands: &[PathCommand]) -> bool {
         let mut first = None;
         for c in commands {
-            let points: Vec<bmux_raster::path::Point> = match *c {
+            let points: Vec<blib_raster::path::Point> = match *c {
                 PathCommand::MoveTo(p) | PathCommand::LineTo(p) => vec![p],
                 PathCommand::QuadTo(a, b) => vec![a, b],
                 PathCommand::CurveTo(a, b, d) => vec![a, b, d],

@@ -20,10 +20,10 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_image = "0.1.4"
+blib_image = "0.1.4"
 
 # Or with specific features:
-moosicbox_image = { version = "0.1.4", features = ["image", "libvips"] }
+blib_image = { version = "0.1.4", features = ["image", "libvips"] }
 ```
 
 Available features:
@@ -60,7 +60,7 @@ The package provides both a library API and a CLI tool.
 The `image` module provides pure Rust image processing:
 
 ```rust
-use moosicbox_image::{Encoding, image::{try_resize_local_file, try_resize_local_file_async}};
+use blib_image::{Encoding, image::{try_resize_local_file, try_resize_local_file_async}};
 
 // Sync resize
 let bytes = try_resize_local_file(
@@ -85,7 +85,7 @@ To scale an image held in memory down to cover a box (keeping its aspect
 ratio, never cropping or enlarging it, see `covering_size`):
 
 ```rust
-use moosicbox_image::{Encoding, covering_size, image::try_resize_bytes_covering};
+use blib_image::{Encoding, covering_size, image::try_resize_bytes_covering};
 
 assert_eq!(covering_size((1280, 720), (160, 160)), (285, 160));
 let thumbnail = try_resize_bytes_covering(160, 160, &bytes, Encoding::Webp, 80)?;
@@ -96,7 +96,7 @@ let thumbnail = try_resize_bytes_covering(160, 160, &bytes, Encoding::Webp, 80)?
 The `libvips` module provides high-performance processing (Linux/macOS only):
 
 ```rust
-use moosicbox_image::libvips::{get_error, resize_bytes, resize_bytes_covering, resize_local_file};
+use blib_image::libvips::{get_error, resize_bytes, resize_bytes_covering, resize_local_file};
 
 // Resize from file path
 let bytes = resize_local_file(800, 600, "input.jpg")?;
@@ -114,7 +114,7 @@ let last_error = get_error();
 ### Encoding Types
 
 ```rust
-use moosicbox_image::Encoding;
+use blib_image::Encoding;
 
 let encoding = Encoding::Jpeg;  // or Encoding::Webp
 ```

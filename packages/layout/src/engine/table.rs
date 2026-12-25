@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::keywords::{BorderCollapse, BorderStyle, CaptionSide, TableLayout};
-use bmux_css::properties::values::{Size as CssSize, VerticalAlign};
+use blib_css::properties::ComputedValues;
+use blib_css::properties::keywords::{BorderCollapse, BorderStyle, CaptionSide, TableLayout};
+use blib_css::properties::values::{Size as CssSize, VerticalAlign};
 
 use super::{Constraint, Engine, Input, Mode, Output, Sizing, positioned};
 use crate::boxtree::{BoxId, BoxKind, RowGroupKind};
@@ -322,7 +322,7 @@ pub fn layout_table(e: &mut Engine<'_>, id: BoxId, input: Input) -> Output {
                 for column in &mut columns[index.min(ncols)..(index + span).min(ncols)] {
                     if let Some(w) = lp.as_length() {
                         column.fixed = Some(w);
-                    } else if let bmux_css::values::length::ComputedLengthPercentage::Percentage(
+                    } else if let blib_css::values::length::ComputedLengthPercentage::Percentage(
                         p,
                     ) = lp
                     {
@@ -339,7 +339,7 @@ pub fn layout_table(e: &mut Engine<'_>, id: BoxId, input: Input) -> Output {
         col.max = col.max.max(cell.max);
         let cs = &tree.get(cell.id).style;
         if let CssSize::LengthPercentage(lp) = &cs.reset.width {
-            if let bmux_css::values::length::ComputedLengthPercentage::Percentage(p) = lp {
+            if let blib_css::values::length::ComputedLengthPercentage::Percentage(p) = lp {
                 col.percent = Some(col.percent.unwrap_or(0.0).max(*p));
             } else if lp.as_length().is_some() {
                 col.fixed = Some(col.fixed.unwrap_or(0.0).max(cell.max));

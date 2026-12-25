@@ -4,7 +4,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue, TransactionMode,
     query::FilterableQuery,
     rusqlite::RusqliteDatabase,
@@ -18,7 +18,7 @@ use switchy_database::{
 };
 
 async fn fixture() -> RusqliteDatabase {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     for (table, fields) in [

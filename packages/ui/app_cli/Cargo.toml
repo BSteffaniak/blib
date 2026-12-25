@@ -5,7 +5,7 @@ description = "Builds HyperChad apps for Android and iOS with any toolkit, from 
 edition     = { workspace = true }
 keywords    = ["android", "build", "hyperchad", "ios", "mobile"]
 license     = { workspace = true }
-name        = "hyperchad_app_cli"
+name        = "blib_ui_app_cli"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.1.0"

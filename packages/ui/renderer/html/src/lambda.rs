@@ -20,11 +20,11 @@ use std::{
 
 use async_trait::async_trait;
 use bytes::Bytes;
-use hyperchad_renderer::{Color, HtmlTagRenderer};
-use hyperchad_router::{ClientInfo, ClientOs, RequestInfo, RouteRequest, Router};
-use hyperchad_transformer::ResponsiveTrigger;
+use blib_ui_renderer::{Color, HtmlTagRenderer};
+use blib_ui_router::{ClientInfo, ClientOs, RequestInfo, RouteRequest, Router};
+use blib_ui_transformer::ResponsiveTrigger;
 use lambda_http::{Request, RequestExt as _, http::header::USER_AGENT};
-use switchy::http::models::Method;
+use blib::http::models::Method;
 use uaparser::{Parser as _, UserAgentParser};
 
 use crate::{
@@ -32,7 +32,7 @@ use crate::{
     html::{container_element_to_html, container_to_html},
 };
 
-pub use hyperchad_renderer_html_lambda::*;
+pub use blib_ui_html_lambda::*;
 
 /// Converts a hyperchad router to an AWS Lambda-compatible HTML renderer.
 ///
@@ -41,11 +41,11 @@ pub use hyperchad_renderer_html_lambda::*;
 #[must_use]
 pub fn router_to_lambda<T: HtmlTagRenderer + Clone + Send + Sync + 'static>(
     tag_renderer: T,
-    value: hyperchad_router::Router,
+    value: blib_ui_router::Router,
 ) -> HtmlRenderer<
-    hyperchad_renderer_html_lambda::LambdaApp<PreparedRequest, HtmlLambdaResponseProcessor<T>>,
+    blib_ui_html_lambda::LambdaApp<PreparedRequest, HtmlLambdaResponseProcessor<T>>,
 > {
-    HtmlRenderer::new(hyperchad_renderer_html_lambda::LambdaApp::new(
+    HtmlRenderer::new(blib_ui_html_lambda::LambdaApp::new(
         HtmlLambdaResponseProcessor::new(tag_renderer, value),
     ))
 }
@@ -114,7 +114,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
             .add_responsive_trigger(name, trigger);
     }
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         self.processor.tag_renderer.set_element_defaults(defaults);
     }
 
@@ -161,7 +161,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[cfg(feature = "extend")]
     fn with_html_renderer_event_rx(
         self,
-        _rx: flume::Receiver<hyperchad_renderer::RendererEvent>,
+        _rx: flume::Receiver<blib_ui_renderer::RendererEvent>,
     ) -> Self {
         self
     }
@@ -169,14 +169,14 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[cfg(feature = "extend")]
     fn set_html_renderer_event_rx(
         &mut self,
-        _rx: flume::Receiver<hyperchad_renderer::RendererEvent>,
+        _rx: flume::Receiver<blib_ui_renderer::RendererEvent>,
     ) {
     }
 
     #[cfg(feature = "assets")]
     fn with_static_asset_routes(
         mut self,
-        paths: impl Into<Vec<hyperchad_renderer::assets::StaticAssetRoute>>,
+        paths: impl Into<Vec<blib_ui_renderer::assets::StaticAssetRoute>>,
     ) -> Self {
         self.static_asset_routes = paths.into();
         self
@@ -185,14 +185,14 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[cfg(feature = "assets")]
     fn static_asset_routes(
         &self,
-    ) -> impl Iterator<Item = &hyperchad_renderer::assets::StaticAssetRoute> {
+    ) -> impl Iterator<Item = &blib_ui_renderer::assets::StaticAssetRoute> {
         self.static_asset_routes.iter()
     }
 
     #[cfg(feature = "assets")]
     fn with_asset_not_found_behavior(
         self,
-        _behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        _behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) -> Self {
         // Lambda doesn't currently use this behavior - assets are typically
         // served via CloudFront/S3 rather than the Lambda function
@@ -202,7 +202,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[cfg(feature = "assets")]
     fn set_asset_not_found_behavior(
         &mut self,
-        _behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        _behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) {
         // Lambda doesn't currently use this behavior
     }
@@ -247,7 +247,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     }
 }
 
-fn response_cookie(cookie: &hyperchad_renderer::ResponseCookie) -> String {
+fn response_cookie(cookie: &blib_ui_renderer::ResponseCookie) -> String {
     let mut value = format!("{}={}; Path={}", cookie.name, cookie.value, cookie.path);
     if let Some(max_age_seconds) = cookie.max_age_seconds {
         use std::fmt::Write as _;
@@ -260,9 +260,9 @@ fn response_cookie(cookie: &hyperchad_renderer::ResponseCookie) -> String {
         value.push_str("; Secure");
     }
     value.push_str(match cookie.same_site {
-        hyperchad_renderer::SameSite::Strict => "; SameSite=Strict",
-        hyperchad_renderer::SameSite::Lax => "; SameSite=Lax",
-        hyperchad_renderer::SameSite::None => "; SameSite=None",
+        blib_ui_renderer::SameSite::Strict => "; SameSite=Strict",
+        blib_ui_renderer::SameSite::Lax => "; SameSite=Lax",
+        blib_ui_renderer::SameSite::None => "; SameSite=None",
     });
     value
 }
@@ -278,7 +278,7 @@ pub struct PreparedRequest {
 
 #[async_trait]
 impl<T: HtmlTagRenderer + Clone + Send + Sync>
-    hyperchad_renderer_html_lambda::LambdaResponseProcessor<PreparedRequest>
+    blib_ui_html_lambda::LambdaResponseProcessor<PreparedRequest>
     for HtmlLambdaResponseProcessor<T>
 {
     fn prepare_request(
@@ -346,7 +346,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
     async fn to_response(
         &self,
         req: PreparedRequest,
-    ) -> Result<Option<hyperchad_renderer_html_lambda::PreparedResponse>, lambda_runtime::Error>
+    ) -> Result<Option<blib_ui_html_lambda::PreparedResponse>, lambda_runtime::Error>
     {
         let full = req.full;
         let content = self
@@ -358,10 +358,10 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
         if let Some(content) = content {
             let mut headers = self.headers(&content).unwrap_or_default();
             let navigation = match &content {
-                hyperchad_renderer::Content::View(view) => view.response.navigation.as_ref(),
-                hyperchad_renderer::Content::Raw { .. } => None,
+                blib_ui_renderer::Content::View(view) => view.response.navigation.as_ref(),
+                blib_ui_renderer::Content::Raw { .. } => None,
                 #[cfg(feature = "json")]
-                hyperchad_renderer::Content::Json(_) => None,
+                blib_ui_renderer::Content::Json(_) => None,
             };
             let status = if full && navigation.is_some() {
                 303
@@ -375,7 +375,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
                 ));
             }
             let body = self.to_body(content, req).await?;
-            Ok(Some(hyperchad_renderer_html_lambda::PreparedResponse {
+            Ok(Some(blib_ui_html_lambda::PreparedResponse {
                 content: body,
                 headers,
                 status,
@@ -385,9 +385,9 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
         }
     }
 
-    fn headers(&self, content: &hyperchad_renderer::Content) -> Option<Vec<(String, String)>> {
+    fn headers(&self, content: &blib_ui_renderer::Content) -> Option<Vec<(String, String)>> {
         match content {
-            hyperchad_renderer::Content::View(view) => {
+            blib_ui_renderer::Content::View(view) => {
                 let mut headers = Vec::new();
 
                 for cookie in &view.response.cookies {
@@ -421,21 +421,21 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
                     Some(headers)
                 }
             }
-            hyperchad_renderer::Content::Raw { .. } => None,
+            blib_ui_renderer::Content::Raw { .. } => None,
             #[cfg(feature = "json")]
-            hyperchad_renderer::Content::Json(..) => None,
+            blib_ui_renderer::Content::Json(..) => None,
         }
     }
 
     async fn to_body(
         &self,
-        content: hyperchad_renderer::Content,
+        content: blib_ui_renderer::Content,
         req: PreparedRequest,
     ) -> Result<Content, lambda_runtime::Error> {
         static HEADERS: LazyLock<BTreeMap<String, String>> = LazyLock::new(BTreeMap::new);
 
         Ok(match content {
-            hyperchad_renderer::Content::View(view) => {
+            blib_ui_renderer::Content::View(view) => {
                 let mut parts = Vec::new();
 
                 // Render primary content
@@ -493,11 +493,11 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
 
                 Content::Html(parts.join(""))
             }
-            hyperchad_renderer::Content::Raw { data, content_type } => {
+            blib_ui_renderer::Content::Raw { data, content_type } => {
                 Content::Raw { data, content_type }
             }
             #[cfg(feature = "json")]
-            hyperchad_renderer::Content::Json(value) => Content::Json(value),
+            blib_ui_renderer::Content::Json(value) => Content::Json(value),
         })
     }
 }

@@ -2,7 +2,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-pub use moosicbox_opus_native::{Error, Result};
+pub use blib_opus::{Error, Result};
 #[path = "../src/output.rs"]
 mod output;
 
@@ -142,7 +142,7 @@ fn malformed_shape_and_short_buffer_do_not_mutate_state_or_output() {
 #[cfg(feature = "celt")]
 #[test]
 fn public_silence_packet_counts_and_reset_match_all_rates_and_channels() {
-    use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+    use blib_opus::{Channels, Decoder, SampleRate};
     for rate in [8000, 12000, 16000, 24000, 48000] {
         for channels in [Channels::Mono, Channels::Stereo] {
             let mut decoder = Decoder::new(SampleRate::from_hz(rate).unwrap(), channels).unwrap();
@@ -202,7 +202,7 @@ fn output_durations_and_reset_state_are_exact() {
 
 #[cfg(all(feature = "silk", feature = "celt"))]
 fn mono_packet_output_oracle(rate_filter: u32) {
-    use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+    use blib_opus::{Channels, Decoder, SampleRate};
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for (rate, paths) in [
         (
@@ -314,7 +314,7 @@ fn celt_mono_to_stereo_exact_public_api() {
 #[test]
 #[ignore = "live C oracle: set MOOSICBOX_OPUS_REFERENCE_ORACLE and run with --include-ignored"]
 fn silk_stereo_coded_output_mapping_matches_pinned_api_all_rates() {
-    use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+    use blib_opus::{Channels, Decoder, SampleRate};
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut failures = Vec::new();
     for name in ["mb_mixed_stereo.packet", "wb_mixed.packet"] {
@@ -391,7 +391,7 @@ fn silk_stereo_coded_output_mapping_matches_pinned_api_all_rates() {
 #[test]
 #[ignore = "live C oracle: set MOOSICBOX_OPUS_REFERENCE_ORACLE and run with --include-ignored"]
 fn celt_stereo_coded_output_mapping_matches_pinned_api_all_rates() {
-    use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+    use blib_opus::{Channels, Decoder, SampleRate};
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let base = root.join("test_vectors/frozen/celt_fb_stereo");
     let packets = [".", "packet_001", "packet_002", "packet_003"]
@@ -469,7 +469,7 @@ fn celt_stereo_coded_output_mapping_matches_pinned_api_all_rates() {
 #[cfg(feature = "silk")]
 #[test]
 fn long_silk_fec_short_request_conceals_and_preserves_recovery() {
-    use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+    use blib_opus::{Channels, Decoder, SampleRate};
     let packet = include_bytes!("../src/silk/reference/nb_sine_mono.packet");
     for configuration in [2_u8, 3] {
         let mut decoder = Decoder::new(SampleRate::Hz8000, Channels::Mono).unwrap();
@@ -521,7 +521,7 @@ fn long_silk_fec_short_request_conceals_and_preserves_recovery() {
 #[cfg(feature = "celt")]
 #[test]
 fn celt_plc_is_nonzero_and_invalid_requests_preserve_state() {
-    use moosicbox_opus_native::{Channels, Decoder, Error, SampleRate};
+    use blib_opus::{Channels, Decoder, Error, SampleRate};
     let packet = include_bytes!("../test_vectors/frozen/celt_fb_mono/packet.bin");
     let mut decoder = Decoder::new(SampleRate::Hz48000, Channels::Mono).unwrap();
     let mut control = Decoder::new(SampleRate::Hz48000, Channels::Mono).unwrap();
@@ -555,7 +555,7 @@ fn celt_plc_is_nonzero_and_invalid_requests_preserve_state() {
 #[cfg(all(feature = "silk", feature = "celt"))]
 #[test]
 fn hybrid_fec_and_loss_support_integer_float_and_recovery() {
-    use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+    use blib_opus::{Channels, Decoder, SampleRate};
     let packet = include_bytes!("../test_vectors/frozen/hybrid_fb_mono/packet.bin");
     let mut decoder = Decoder::new(SampleRate::Hz48000, Channels::Mono).unwrap();
     let mut floating = Decoder::new(SampleRate::Hz48000, Channels::Mono).unwrap();
@@ -579,7 +579,7 @@ fn hybrid_fec_and_loss_support_integer_float_and_recovery() {
 
 #[test]
 fn unknown_loss_duration_is_unsupported_and_output_atomic() {
-    use moosicbox_opus_native::{Channels, Decoder, Error, SampleRate};
+    use blib_opus::{Channels, Decoder, Error, SampleRate};
     let mut decoder = Decoder::new(SampleRate::Hz48000, Channels::Mono).unwrap();
     for fec in [false, true] {
         let mut output = [123; 960];
@@ -616,7 +616,7 @@ fn non_res24_reference_rounding_boundary_is_preserved() {
 #[test]
 #[ignore = "live C oracle: set MOOSICBOX_OPUS_REFERENCE_ORACLE and run with --include-ignored"]
 fn storage_shrink_matches_upstream_shared_entropy_exactly() {
-    use moosicbox_opus_native::range::RangeDecoder;
+    use blib_opus::range::RangeDecoder;
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let reference = oracle_command()
         .arg(root.join("tests/output_oracle.py"))
@@ -664,7 +664,7 @@ fn storage_shrink_matches_upstream_shared_entropy_exactly() {
 #[test]
 #[ignore = "live C oracle: set MOOSICBOX_OPUS_REFERENCE_ORACLE and run with --include-ignored"]
 fn hybrid_nonzero_persistent_mapping_matches_pinned_api_all_rates() {
-    use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+    use blib_opus::{Channels, Decoder, SampleRate};
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let base = root.join("test_vectors/frozen/hybrid_fb_mono");
     let packets = [".", "packet_001", "packet_002", "packet_003"]
@@ -743,7 +743,7 @@ fn hybrid_nonzero_persistent_mapping_matches_pinned_api_all_rates() {
 #[test]
 #[ignore = "live C oracle: set MOOSICBOX_OPUS_REFERENCE_ORACLE and run with --include-ignored"]
 fn hybrid_stereo_nonzero_persistent_mapping_matches_pinned_api_all_rates() {
-    use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+    use blib_opus::{Channels, Decoder, SampleRate};
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let base = root.join("test_vectors/frozen/corpus/sequences/hybrid_swb_stereo");
     let packets = [".", "packet_001", "packet_002", "packet_003"]
@@ -821,7 +821,7 @@ fn hybrid_stereo_nonzero_persistent_mapping_matches_pinned_api_all_rates() {
 #[cfg(all(feature = "silk", feature = "celt"))]
 #[test]
 fn hybrid_transitions_and_coded_channel_changes_preserve_contracts() {
-    use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+    use blib_opus::{Channels, Decoder, SampleRate};
     let mono = include_bytes!("../test_vectors/frozen/hybrid_fb_mono/packet.bin");
     let stereo =
         include_bytes!("../test_vectors/frozen/corpus/sequences/hybrid_swb_stereo/packet.bin");

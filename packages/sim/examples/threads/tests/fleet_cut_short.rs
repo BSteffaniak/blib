@@ -17,6 +17,6 @@ fn runs_cut_short_by_a_failure_are_cancelled_and_not_verified() {
         ("SIMULATOR_VERIFY_DETERMINISM", "1"),
     ]);
     let recorder = Recorder::install();
-    let results = simvar::run_simulation(CutShort::new(4)).unwrap();
+    let results = blib_sim::run_simulation(CutShort::new(4)).unwrap();
     assert_cut_short(&results, &recorder.events(), 4);
 }

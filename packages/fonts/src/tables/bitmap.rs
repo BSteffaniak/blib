@@ -1,7 +1,7 @@
 //! Colour bitmap glyphs: `sbix` (Apple) and `CBLC` / `CBDT` (Google).
 //!
 //! Lookups return the embedded image bytes (usually PNG) with placement metrics; decoding
-//! the image is left to the caller (for example `bmux_raster`). Monochrome and greyscale
+//! the image is left to the caller (for example `blib_raster`). Monochrome and greyscale
 //! `CBDT` image formats (1-9) are reported with [`ImageFormat::Other`].
 
 use crate::reader::{Reader, Tag, u16_at, u32_at};

@@ -111,7 +111,7 @@ pub(super) fn to_rgba<'a>(planes: &Planes<'a>, width: usize, height: usize, rgba
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// One row of pixels from its luma and, for each chroma plane, the nearer and the farther
     /// row. `upsampled` is room for a row of each.

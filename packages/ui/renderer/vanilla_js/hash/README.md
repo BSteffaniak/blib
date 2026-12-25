@@ -61,7 +61,7 @@ Add this to your `Cargo.toml`:
 ```toml
 [dependencies]
 # Match the same plugins as your main vanilla_js renderer
-hyperchad_renderer_vanilla_js_hash = {
+blib_ui_vanilla_js_hash = {
     path = "../hyperchad/renderer/vanilla_js/hash",
     default-features = false,
     features = [
@@ -79,7 +79,7 @@ hyperchad_renderer_vanilla_js_hash = {
 ### Basic Hash Generation
 
 ```rust
-use hyperchad_renderer_vanilla_js_hash::{PLUGIN_HASH_HEX, PLUGIN_HASH};
+use blib_ui_vanilla_js_hash::{PLUGIN_HASH_HEX, PLUGIN_HASH};
 
 fn main() {
     // Get the hex-encoded hash string
@@ -97,7 +97,7 @@ fn main() {
 ### Script Filename Generation
 
 ```rust
-use hyperchad_renderer_vanilla_js_hash::PLUGIN_HASH_HEX;
+use blib_ui_vanilla_js_hash::PLUGIN_HASH_HEX;
 
 fn generate_script_filename() -> String {
     format!("hyperchad-{}.min.js", &PLUGIN_HASH_HEX[..10])
@@ -113,7 +113,7 @@ fn main() {
 ### Cache Headers
 
 ```rust
-use hyperchad_renderer_vanilla_js_hash::PLUGIN_HASH_HEX;
+use blib_ui_vanilla_js_hash::PLUGIN_HASH_HEX;
 
 fn get_cache_headers() -> Vec<(String, String)> {
     vec![
@@ -136,7 +136,7 @@ fn main() {
 ### Web Server Integration
 
 ```rust
-use hyperchad_renderer_vanilla_js_hash::PLUGIN_HASH_HEX;
+use blib_ui_vanilla_js_hash::PLUGIN_HASH_HEX;
 use actix_web::{HttpResponse, Result};
 
 async fn serve_script() -> Result<HttpResponse> {
@@ -164,7 +164,7 @@ async fn serve_versioned_script(filename: String) -> Result<HttpResponse> {
 ### HTML Template Integration
 
 ```rust
-use hyperchad_renderer_vanilla_js_hash::PLUGIN_HASH_HEX;
+use blib_ui_vanilla_js_hash::PLUGIN_HASH_HEX;
 use maud::{html, Markup};
 
 fn render_page_with_script() -> Markup {
@@ -192,7 +192,7 @@ fn render_page_with_script() -> Markup {
 ### Development vs Production
 
 ```rust
-use hyperchad_renderer_vanilla_js_hash::PLUGIN_HASH_HEX;
+use blib_ui_vanilla_js_hash::PLUGIN_HASH_HEX;
 
 fn get_script_url() -> String {
     #[cfg(debug_assertions)]
@@ -212,7 +212,7 @@ fn get_script_url() -> String {
 ### CDN Integration
 
 ```rust
-use hyperchad_renderer_vanilla_js_hash::PLUGIN_HASH_HEX;
+use blib_ui_vanilla_js_hash::PLUGIN_HASH_HEX;
 
 fn get_cdn_script_url() -> String {
     let hash = &PLUGIN_HASH_HEX[..10];
@@ -340,7 +340,7 @@ Integrate with build systems for automatic asset management:
 
 ```rust
 // build.rs
-use hyperchad_renderer_vanilla_js_hash::PLUGIN_HASH_HEX;
+use blib_ui_vanilla_js_hash::PLUGIN_HASH_HEX;
 
 fn main() {
     println!("cargo:rustc-env=SCRIPT_HASH={}", PLUGIN_HASH_HEX);

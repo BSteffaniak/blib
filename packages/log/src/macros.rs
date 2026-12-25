@@ -11,8 +11,8 @@
 /// Records an event at a level given as an expression.
 ///
 /// ```
-/// switchy_log::event!(switchy_log::Level::INFO, count = 3, "loaded {} items", 3);
-/// switchy_log::event!(target: "app.io", switchy_log::Level::WARN, path = %"a.txt", "slow read");
+/// blib_log::event!(blib_log::Level::INFO, count = 3, "loaded {} items", 3);
+/// blib_log::event!(target: "app.io", blib_log::Level::WARN, path = %"a.txt", "slow read");
 /// ```
 #[macro_export]
 macro_rules! event {
@@ -27,7 +27,7 @@ macro_rules! event {
 /// Creates a span at a level given as an expression.
 ///
 /// ```
-/// let span = switchy_log::span!(switchy_log::Level::INFO, "request", id = 7);
+/// let span = blib_log::span!(blib_log::Level::INFO, "request", id = 7);
 /// let _entered = span.enter();
 /// ```
 #[macro_export]
@@ -43,7 +43,7 @@ macro_rules! span {
 /// Whether an event at this level (and target) would be recorded now.
 ///
 /// ```
-/// if switchy_log::enabled!(switchy_log::Level::TRACE) {
+/// if blib_log::enabled!(blib_log::Level::TRACE) {
 ///     // Work only worth doing for a trace record.
 /// }
 /// ```

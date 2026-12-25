@@ -2,14 +2,14 @@
 #![cfg(all(feature = "directory", feature = "embedded", not(feature = "raw-sql")))]
 
 use bytes::Bytes;
-use switchy_schema::{
+use blib_schema::{
     MigrationError,
     checksum_database::ChecksumDatabase,
     discovery::{directory::FileMigration, embedded::EmbeddedMigration},
     migration::Migration,
 };
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn sql_discovery_rejects_execution_without_raw_capability() {
     let db = ChecksumDatabase::new();
     let file = FileMigration::new(
@@ -37,7 +37,7 @@ async fn sql_discovery_rejects_execution_without_raw_capability() {
     }
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn empty_discovery_preserves_no_op_behavior() {
     let db = ChecksumDatabase::new();
     let file = FileMigration::new("file".into(), "/unused".into(), Some("  ".into()), None);

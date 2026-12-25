@@ -170,7 +170,7 @@ class Execution:
             example,
             "--message-format=json-render-diagnostics",
         ]
-        if package != "moosicbox_opus_native_libopus":
+        if package != "blib_opus_libopus":
             arguments += ["--no-default-features", "--features", FEATURES]
         if profile == "release":
             arguments.append("--release")
@@ -193,7 +193,7 @@ class Execution:
         return destination
 
 
-def native_tests(execution, profile, package="moosicbox_opus_native"):
+def native_tests(execution, profile, package="blib_opus"):
     args = [
         "cargo",
         "test",
@@ -210,7 +210,7 @@ def native_tests(execution, profile, package="moosicbox_opus_native"):
         "--tests",
     ]
     # test_runner is a binary crate, not a library.
-    if package == "moosicbox_opus_native_test_runner":
+    if package == "blib_opus_test_runner":
         args.remove("--lib")
     if profile == "release":
         args.append("--release")
@@ -595,7 +595,7 @@ def reject_zero_selection(output):
 
 def ignored_listing(execution, kind, target, profile, env):
     argv = ["cargo", "test", "--locked", "--offline", "-j", "2", "-p",
-            "moosicbox_opus_native", "--no-default-features", "--features", FEATURES, kind]
+            "blib_opus", "--no-default-features", "--features", FEATURES, kind]
     if target:
         argv.append(target)
     if profile == "release":
@@ -625,7 +625,7 @@ def expand_live_inventory(execution, required, profile, env):
     for group, listing in listings.items():
         require_filters_select(listing, [name for kind, target, name in expanded
                                          if (kind, target) == group],
-                               f"{group[0]} {group[1] or 'moosicbox_opus_native'}")
+                               f"{group[0]} {group[1] or 'blib_opus'}")
     return expanded
 
 
@@ -688,7 +688,7 @@ def live_acceptance(execution, profile, env, shard=None):
             "-j",
             "2",
             "-p",
-            "moosicbox_opus_native",
+            "blib_opus",
             "--no-default-features",
             "--features",
             FEATURES,
@@ -853,7 +853,7 @@ def run(args):
                 "--locked",
                 "--offline",
                 "-p",
-                "moosicbox_opus_native",
+                "blib_opus",
                 "--no-default-features",
                 "--features",
                 FEATURES,
@@ -864,7 +864,7 @@ def run(args):
             ]
         )
         allowed = {
-            "moosicbox_opus_native",
+            "blib_opus",
             "log",
             "thiserror",
             "thiserror-impl",
@@ -883,7 +883,7 @@ def run(args):
         native_tests(execution, args.profile)
         report["products"] = product_tests(execution, args.profile)
         executable = execution.build(
-            "moosicbox_opus_native", "qualification_probe", args.profile
+            "blib_opus", "qualification_probe", args.profile
         )
         if sources() != before:
             raise RuntimeError("source changed during native build")
@@ -915,10 +915,10 @@ def run(args):
 
         receipt_before = native_source_identity()
         native = execution.build(
-            "moosicbox_opus_native_test_runner", "native_oracle", args.profile
+            "blib_opus_test_runner", "native_oracle", args.profile
         )
         reference = execution.build(
-            "moosicbox_opus_native_libopus", "reference_oracle", args.profile
+            "blib_opus_libopus", "reference_oracle", args.profile
         )
         receipt_after = native_source_identity()
         if receipt_after != receipt_before or sources() != before:
@@ -945,11 +945,11 @@ def run(args):
                 ],
                 timeout=600,
             )
-            native_tests(execution, args.profile, "moosicbox_opus_native_test_runner")
+            native_tests(execution, args.profile, "blib_opus_test_runner")
             scoreboard_build = len(execution.commands)
             scoreboard = execution.build(
-                "moosicbox_opus_native_test_runner",
-                "moosicbox_opus_native_test_runner",
+                "blib_opus_test_runner",
+                "blib_opus_test_runner",
                 args.profile,
                 binary=True,
             )

@@ -1,7 +1,7 @@
 //! Binary encoding and decoding of the vault file format.
 
 use anyhow::{Context, Result};
-use sshenv_vault_models::{
+use blib_vault_models::{
     MAGIC, RecipientEntry, VERSION, VERSION_V2, VaultHeader, VaultModelsError,
     VaultPolicyMetadataV2,
 };

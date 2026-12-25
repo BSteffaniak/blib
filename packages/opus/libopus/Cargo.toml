@@ -2,7 +2,7 @@
 description = "Internal: Minimal libopus FFI for test vector generation"
 edition     = { workspace = true }
 license     = { workspace = true }
-name        = "moosicbox_opus_native_libopus"
+name        = "blib_opus_libopus"
 publish     = false
 readme      = "README.md"
 version     = { workspace = true }

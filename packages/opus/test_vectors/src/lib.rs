@@ -9,7 +9,7 @@
 //! # Usage
 //!
 //! ```rust,no_run
-//! use moosicbox_opus_native_test_vectors::{TestVector, test_vectors_dir, calculate_snr};
+//! use blib_opus_test_vectors::{TestVector, test_vectors_dir, calculate_snr};
 //!
 //! # fn decode_opus_packet(packet: &[u8], sample_rate: u32, channels: u8) -> Vec<i16> {
 //! #     // Placeholder decoder implementation
@@ -78,7 +78,7 @@ impl TestVector {
     /// # Examples
     ///
     /// ```rust,no_run
-    /// use moosicbox_opus_native_test_vectors::TestVector;
+    /// use blib_opus_test_vectors::TestVector;
     ///
     /// let vector = TestVector::load("/path/to/vector")?;
     /// assert!(!vector.packet.is_empty());
@@ -202,7 +202,7 @@ impl TestVector {
     /// # Examples
     ///
     /// ```rust,no_run
-    /// use moosicbox_opus_native_test_vectors::{TestVector, test_vectors_dir};
+    /// use blib_opus_test_vectors::{TestVector, test_vectors_dir};
     ///
     /// let vectors = TestVector::load_all(test_vectors_dir().join("silk"))?;
     /// println!("Loaded {} vectors", vectors.len());
@@ -309,7 +309,7 @@ impl TestSequence {
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_opus_native_test_vectors::calculate_snr;
+/// use blib_opus_test_vectors::calculate_snr;
 ///
 /// let reference = [1000, -1000, 500, -500];
 /// let decoded = [995, -1005, 490, -510];

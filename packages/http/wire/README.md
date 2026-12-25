@@ -3,7 +3,7 @@
 Transport-agnostic ("sans-IO") HTTP/1.1 and WebSocket wire protocol.
 
 The crate parses and writes bytes; it never opens sockets, reads clocks or
-spawns tasks. Clients and servers (`switchy_http`'s native backends) drive it
+spawns tasks. Clients and servers (`blib_http`'s native backends) drive it
 over whatever transport they have: std sockets, an async runtime's sockets, TLS
 streams, or the simulator.
 
@@ -52,5 +52,5 @@ streams, or the simulator.
 
 ```toml
 [dependencies]
-switchy_http_wire = "0.5.0"
+blib_http_wire = "0.5.0"
 ```

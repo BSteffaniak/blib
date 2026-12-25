@@ -5,8 +5,8 @@
 //! through a channel for processing by the application.
 
 use http::Response;
-use hyperchad_renderer::transformer::actions::logic::Value;
-use hyperchad_router::RouteRequest;
+use blib_ui_renderer::transformer::actions::logic::Value;
+use blib_ui_router::RouteRequest;
 use serde::{Deserialize, Serialize};
 
 use crate::Error;
@@ -42,10 +42,10 @@ pub struct ActionPayload {
 ///
 /// ```ignore
 /// use bytes::Bytes;
-/// use hyperchad_renderer_html_http::http;
-/// use hyperchad_router::{RequestInfo, RouteRequest};
+/// use blib_ui_html_http::http;
+/// use blib_ui_router::{RequestInfo, RouteRequest};
 /// use std::{collections::BTreeMap, sync::Arc};
-/// use switchy::http::models::Method;
+/// use blib::http::models::Method;
 ///
 /// # #[cfg(feature = "actions")]
 /// # {
@@ -99,9 +99,9 @@ mod tests {
 
     use super::*;
     use bytes::Bytes;
-    use hyperchad_renderer::transformer::actions::logic::Value;
-    use hyperchad_router::RequestInfo;
-    use switchy::http::models::Method;
+    use blib_ui_renderer::transformer::actions::logic::Value;
+    use blib_ui_router::RequestInfo;
+    use blib::http::models::Method;
 
     fn create_request_with_body(body: &[u8]) -> RouteRequest {
         RouteRequest {

@@ -13,8 +13,8 @@ upstream signature (check with `sha256sum -c SHA256SUMS` from `18.0.0/`).
 `UNICODE_VERSION` constant) from these local files only:
 
 ```sh
-cargo test -p bmux_unicode_segmentation --test generate_properties                       # check the table is fresh
-cargo test -p bmux_unicode_segmentation --test generate_properties -- --ignored regenerate  # rewrite it
+cargo test -p blib_unicode_segmentation --test generate_properties                       # check the table is fresh
+cargo test -p blib_unicode_segmentation --test generate_properties -- --ignored regenerate  # rewrite it
 ```
 
 The Rust build reads the generated source; no generator or network access is
@@ -28,4 +28,4 @@ occurrence in ascending code point order. Unlisted properties default to Other,
 No and None, respectively. The Rust test in `tools/verify_properties.rs`
 independently parses the raw inputs into a flat reference and checks the
 production lookup on every Unicode scalar; it runs as part of
-`cargo test -p bmux_unicode_segmentation`.
+`cargo test -p blib_unicode_segmentation`.

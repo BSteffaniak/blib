@@ -5,7 +5,7 @@ description = "HyperChad Router package"
 edition     = { workspace = true }
 keywords    = ["dom", "hyperchad", "router", "web"]
 license     = { workspace = true }
-name        = "hyperchad_router"
+name        = "blib_ui_router"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,11 +17,11 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_renderer    = { workspace = true }
-hyperchad_transformer = { workspace = true, features = ["html"] }
+blib_ui_renderer    = { workspace = true }
+blib_ui_transformer = { workspace = true, features = ["html"] }
 
-switchy = { workspace = true, features = ["http-models"] }
-switchy_async = { workspace = true, features = [
+blib = { workspace = true, features = ["http-models"] }
+blib_async = { workspace = true, features = [
     "rt-multi-thread",
     "sync",
     "time",
@@ -34,7 +34,7 @@ futures      = { workspace = true }
 log          = { workspace = true }
 os_info      = { workspace = true }
 qstring      = { workspace = true }
-switchy_http = { workspace = true, optional = true }
+blib_http = { workspace = true, optional = true }
 thiserror    = { workspace = true, features = ["std"] }
 
 base64           = { workspace = true, optional = true }
@@ -49,26 +49,26 @@ serde_urlencoded = { workspace = true, optional = true }
 default = ["form", "format", "json", "serde", "static-routes"]
 
 fail-on-warnings = [
-    "hyperchad_renderer/fail-on-warnings",
-    "hyperchad_transformer/fail-on-warnings",
-    "switchy/fail-on-warnings",
-    "switchy_async/fail-on-warnings",
-    "switchy_http?/fail-on-warnings",
+    "blib_ui_renderer/fail-on-warnings",
+    "blib_ui_transformer/fail-on-warnings",
+    "blib/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_http?/fail-on-warnings",
 ]
 
-simd = ["hyperchad_transformer/simd"]
+simd = ["blib_ui_transformer/simd"]
 
-format              = ["hyperchad_transformer/format"]
-syntax-highlighting = ["hyperchad_transformer/syntax-highlighting"]
+format              = ["blib_ui_transformer/format"]
+syntax-highlighting = ["blib_ui_transformer/syntax-highlighting"]
 
-json = ["hyperchad_renderer/json", "switchy_http?/json"]
+json = ["blib_ui_renderer/json", "blib_http?/json"]
 serde = [
     "dep:serde",
     "dep:serde_json",
     "dep:serde_urlencoded",
-    "hyperchad_renderer/serde",
-    "hyperchad_transformer/serde",
-    "switchy_http?/serde",
+    "blib_ui_renderer/serde",
+    "blib_ui_transformer/serde",
+    "blib_http?/serde",
 ]
 
 form = ["dep:base64", "dep:hyper_old", "dep:mime_old", "serde"]
@@ -78,16 +78,16 @@ static-routes = []
 # `RemoteOrigin`: the app's routes answered by a server, for a thin client.
 remote = [
     "dep:serde_json",
-    "dep:switchy_http",
-    "hyperchad_renderer/serde",
+    "dep:blib_http",
+    "blib_ui_renderer/serde",
     # Views are large and repetitive: gzip shrinks them many times over.
-    "switchy_http/gzip",
-    "switchy_http/native",
-    "switchy_http/net-tokio",
+    "blib_http/gzip",
+    "blib_http/native",
+    "blib_http/net-tokio",
 ]
 
 [dev-dependencies]
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "macros",
     "sync",
     "time",

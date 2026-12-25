@@ -4,9 +4,9 @@
 #[test]
 fn exclusive_creation_preserves_existing_bytes() {
     use std::io::{ErrorKind, Write as _};
-    use switchy_fs::sync::{OpenOptions, read};
+    use blib_fs::sync::{OpenOptions, read};
 
-    let root = switchy_fs::temp_dir::TempDir::new().unwrap();
+    let root = blib_fs::temp_dir::TempDir::new().unwrap();
     let path = root.path().join("exclusive");
     let mut file = OpenOptions::new()
         .write(true)
@@ -35,5 +35,5 @@ fn exclusive_creation_preserves_existing_bytes() {
     } else {
         assert_eq!(error.kind(), ErrorKind::NotADirectory);
     }
-    assert!(!switchy_fs::exists(&child));
+    assert!(!blib_fs::exists(&child));
 }

@@ -1,7 +1,7 @@
 //! RFC 1950/1951/1952 conformance: hand-assembled streams for each block type and each
 //! way a stream can be malformed, and compression round trips.
 
-use switchy_deflate::{Deflater, Format, InflateError, Level, compress, decompress};
+use blib_deflate::{Deflater, Format, InflateError, Level, compress, decompress};
 
 /// Bits in DEFLATE order: values LSB first, Huffman codes MSB first.
 #[derive(Default)]

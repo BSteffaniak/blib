@@ -4,7 +4,7 @@
 
 use std::process::Command;
 
-use bmux_cpu_dispatch::{
+use blib_cpu_dispatch::{
     ENV_VAR, Limit, Source, Tier, Tiers, active, dispatch, selection, set_process_limit, tier_name,
     with_limit,
 };

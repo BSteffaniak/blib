@@ -12,7 +12,7 @@ use std::{
 };
 
 #[cfg(test)]
-use switchy_time::instant_now;
+use blib_time::instant_now;
 
 /// A future that completes after a specified duration.
 ///
@@ -20,7 +20,7 @@ use switchy_time::instant_now;
 /// is controlled by the simulator runtime.
 #[derive(Debug, Copy, Clone)]
 pub struct Sleep {
-    now: switchy_time::Instant,
+    now: blib_time::Instant,
     duration: Duration,
     polled: bool,
     completed: bool,
@@ -31,7 +31,7 @@ impl Sleep {
     #[must_use]
     pub fn new(duration: Duration) -> Self {
         Self {
-            now: switchy_time::Instant::now(),
+            now: blib_time::Instant::now(),
             duration,
             polled: false,
             completed: false,
@@ -47,7 +47,7 @@ impl Future for Sleep {
         if this.completed {
             return Poll::Ready(());
         }
-        switchy_log::trace!(
+        blib_log::trace!(
             "Polling Sleep: now={:?} duration={:?} polled={} completed={}",
             this.now,
             this.duration,
@@ -59,7 +59,7 @@ impl Future for Sleep {
 
         if polled {
             let duration = this.now.elapsed();
-            switchy_log::trace!(
+            blib_log::trace!(
                 "Sleep polled: {}ms/{}ms",
                 duration.as_millis(),
                 this.duration.as_millis(),
@@ -85,9 +85,9 @@ impl Future for Sleep {
 
 impl Sleep {
     /// Moves the deadline to `deadline` (the sleep can complete again).
-    pub fn reset(self: Pin<&mut Self>, deadline: switchy_time::Instant) {
+    pub fn reset(self: Pin<&mut Self>, deadline: blib_time::Instant) {
         let this = self.get_mut();
-        this.now = switchy_time::Instant::now();
+        this.now = blib_time::Instant::now();
         this.duration = deadline.remaining();
         this.polled = false;
         this.completed = false;
@@ -135,7 +135,7 @@ impl Future for Instant {
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context) -> Poll<Self::Output> {
         let this = self.get_mut();
-        switchy_log::trace!(
+        blib_log::trace!(
             "Polling Instant: instant={:?} polled={} completed={}",
             this.instant,
             this.polled,
@@ -145,8 +145,8 @@ impl Future for Instant {
         let polled = this.polled;
 
         if polled {
-            let now = switchy_time::instant_now();
-            switchy_log::trace!("Instant polled: now={:?} instant={:?}", now, this.instant);
+            let now = blib_time::instant_now();
+            blib_log::trace!("Instant polled: now={:?} instant={:?}", now, this.instant);
             if now >= this.instant {
                 if super::faults::spurious_pending_now(cx, || true) {
                     return Poll::Pending;
@@ -213,7 +213,7 @@ impl Interval {
     pub fn new(interval: Duration) -> Self {
         assert!(!interval.is_zero(), "interval period must be nonzero");
         Self {
-            now: switchy_time::instant_now(),
+            now: blib_time::instant_now(),
             period: interval,
             missed_tick_behavior: MissedTickBehavior::Burst,
         }
@@ -225,9 +225,9 @@ impl Interval {
     ///
     /// * If the interval is zero.
     #[must_use]
-    pub fn starting_at(start: switchy_time::Instant, interval: Duration) -> Self {
+    pub fn starting_at(start: blib_time::Instant, interval: Duration) -> Self {
         let mut this = Self::new(interval);
-        let now = switchy_time::instant_now();
+        let now = blib_time::instant_now();
         this.now = now
             .checked_add(start.remaining())
             .expect("interval deadline overflow");
@@ -263,7 +263,7 @@ impl Interval {
     ///
     /// * If the next deadline exceeds the representable instant range.
     pub fn reset(&mut self) {
-        self.now = switchy_time::instant_now()
+        self.now = blib_time::instant_now()
             .checked_add(self.period)
             .expect("interval deadline overflow");
     }
@@ -274,7 +274,7 @@ impl Interval {
     ///
     /// * If the next deadline exceeds the representable instant range.
     pub fn poll_tick(&mut self, cx: &mut Context) -> Poll<std::time::Instant> {
-        let now = switchy_time::instant_now();
+        let now = blib_time::instant_now();
         if now >= self.now {
             if super::faults::spurious_pending_now(cx, || true) {
                 return Poll::Pending;
@@ -478,10 +478,10 @@ mod tests {
             let mut context = Context::from_waker(&waker);
             assert!(sleep.as_mut().poll(&mut context).is_pending());
             for _ in 0..8 {
-                switchy_time::simulator::reset_epoch_offset();
+                blib_time::simulator::reset_epoch_offset();
                 assert!(sleep.as_mut().poll(&mut context).is_pending());
             }
-            let _ = switchy_time::simulator::next_step();
+            let _ = blib_time::simulator::next_step();
             assert!(sleep.as_mut().poll(&mut context).is_ready());
             assert!(sleep.is_terminated());
         })
@@ -498,10 +498,10 @@ mod tests {
             let mut context = Context::from_waker(&waker);
             assert!(interval.poll_tick(&mut context).is_pending());
             for _ in 0..8 {
-                switchy_time::simulator::reset_epoch_offset();
+                blib_time::simulator::reset_epoch_offset();
                 assert!(interval.poll_tick(&mut context).is_pending());
             }
-            let _ = switchy_time::simulator::next_step();
+            let _ = blib_time::simulator::next_step();
             assert!(interval.poll_tick(&mut context).is_ready());
             interval.reset();
             assert!(interval.poll_tick(&mut context).is_pending());
@@ -513,7 +513,7 @@ mod tests {
     #[test]
     fn cancelled_interval_tick_preserves_poll_tick_state() {
         std::thread::spawn(|| {
-            let period = Duration::from_millis(switchy_time::simulator::step_multiplier());
+            let period = Duration::from_millis(blib_time::simulator::step_multiplier());
             assert!(!period.is_zero());
             let mut interval = Interval::new(period);
             interval.reset();
@@ -523,13 +523,13 @@ mod tests {
                 let mut tick = std::pin::pin!(interval.tick());
                 assert!(tick.as_mut().poll(&mut context).is_pending());
             }
-            let _ = switchy_time::simulator::next_step();
+            let _ = blib_time::simulator::next_step();
             assert!(interval.poll_tick(&mut context).is_ready());
             // Consuming through poll_tick starts the next period for tick too.
             let mut tick = std::pin::pin!(interval.tick());
             assert!(tick.as_mut().poll(&mut context).is_pending());
             assert!(tick.as_mut().poll(&mut context).is_pending());
-            let _ = switchy_time::simulator::next_step();
+            let _ = blib_time::simulator::next_step();
             assert!(tick.as_mut().poll(&mut context).is_ready());
         })
         .join()
@@ -538,7 +538,7 @@ mod tests {
 
     #[test]
     fn instant_completes_at_exact_deadline() {
-        let deadline = switchy_time::instant_now();
+        let deadline = blib_time::instant_now();
         let mut timer = Box::pin(Instant::new(deadline));
         let waker = std::task::Waker::noop().clone();
         let mut context = Context::from_waker(&waker);
@@ -567,7 +567,7 @@ mod tests {
 
         assert_eq!(
             interval.now,
-            switchy_time::instant_now() + Duration::from_millis(100)
+            blib_time::instant_now() + Duration::from_millis(100)
         );
     }
 
@@ -584,7 +584,7 @@ mod tests {
             assert!(matches!(interval.poll_tick(&mut cx), Poll::Pending));
 
             // Advance time in test by updating the deadline
-            interval.now = switchy_time::instant_now()
+            interval.now = blib_time::instant_now()
                 .checked_sub(Duration::from_millis(2))
                 .unwrap();
 
@@ -626,7 +626,7 @@ mod tests {
     #[test_log::test]
     fn sleep_creates_with_current_time() {
         let sleep = Sleep::new(Duration::from_millis(100));
-        let now = switchy_time::Instant::now();
+        let now = blib_time::Instant::now();
 
         let diff = now.checked_duration_since(sleep.now).unwrap();
         assert!(diff < Duration::from_millis(10));
@@ -635,7 +635,7 @@ mod tests {
     #[test_log::test]
     fn interval_creates_with_current_time() {
         let interval = Interval::new(Duration::from_millis(100));
-        let now = switchy_time::instant_now();
+        let now = blib_time::instant_now();
         let diff = now.duration_since(interval.now);
         assert!(diff < Duration::from_millis(10));
     }
@@ -703,7 +703,7 @@ mod tests {
     fn interval_preserves_deadlines_when_ticks_are_missed() {
         let period = Duration::from_millis(1);
         let mut interval = Interval::new(period);
-        let now = switchy_time::instant_now();
+        let now = blib_time::instant_now();
         let waker = std::task::Waker::noop().clone();
         let mut cx = Context::from_waker(&waker);
         assert_eq!(interval.poll_tick(&mut cx), Poll::Ready(now));
@@ -725,7 +725,7 @@ mod tests {
     #[test_log::test]
     fn missed_tick_policies_preserve_phase_or_delay_as_requested() {
         let period = Duration::from_millis(10);
-        let now = switchy_time::instant_now();
+        let now = blib_time::instant_now();
         let waker = std::task::Waker::noop().clone();
         let mut cx = Context::from_waker(&waker);
         for (behavior, next_offset) in [
@@ -765,7 +765,7 @@ mod tests {
         let mut cx = Context::from_waker(&waker);
         assert!(sleep.as_mut().poll(&mut cx).is_pending());
         assert!(sleep.as_mut().poll(&mut cx).is_ready());
-        switchy_time::simulator::reset_step();
+        blib_time::simulator::reset_step();
         assert!(sleep.as_mut().poll(&mut cx).is_ready());
         assert!(sleep.is_terminated());
     }
@@ -776,7 +776,7 @@ mod tests {
         let waker = std::task::Waker::noop().clone();
         let mut cx = Context::from_waker(&waker);
         assert!(sleep.as_mut().poll(&mut cx).is_pending());
-        switchy_time::simulator::reset_step();
+        blib_time::simulator::reset_step();
         assert!(
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 sleep.as_mut().poll(&mut cx)
@@ -802,7 +802,7 @@ mod tests {
             {
                 let projected = pinned_sleep.as_mut().get_mut();
                 projected.polled = true;
-                projected.now = switchy_time::Instant::now()
+                projected.now = blib_time::Instant::now()
                     .checked_sub(Duration::from_millis(2))
                     .unwrap();
             }

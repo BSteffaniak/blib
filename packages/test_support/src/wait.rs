@@ -56,7 +56,7 @@ pub fn until(what: &str, mut ready: impl FnMut() -> bool) {
 /// Waits until `ready` returns `true`, awaiting `pause()` between checks.
 ///
 /// `pause` is the caller's runtime sleep (for example
-/// `|| switchy_async::time::sleep(POLL_INTERVAL)`), so this crate needs no
+/// `|| blib_async::time::sleep(POLL_INTERVAL)`), so this crate needs no
 /// async runtime of its own.
 ///
 /// # Panics

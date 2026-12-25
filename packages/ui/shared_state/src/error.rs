@@ -1,6 +1,6 @@
-use hyperchad_shared_state_models::{CommandId, PayloadError, Revision};
-use switchy_database::DatabaseError;
-use switchy_schema::MigrationError;
+use blib_ui_shared_state_models::{CommandId, PayloadError, Revision};
+use blib_database::DatabaseError;
+use blib_schema::MigrationError;
 
 #[derive(Debug, thiserror::Error)]
 pub enum SharedStateError {

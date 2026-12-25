@@ -1,4 +1,4 @@
-//! Shrinking a failed run's thread schedule in-process with `simvar::control().shrink`, and
+//! Shrinking a failed run's thread schedule in-process with `blib_sim::control().shrink`, and
 //! replaying the schedule it finds.
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
@@ -9,7 +9,7 @@ mod common;
 use std::process::Command;
 
 use common::{Recorder, TracedBank, finished_runs, set_env};
-use simvar::observer::{RunKind, SimEvent};
+use blib_sim::observer::{RunKind, SimEvent};
 
 #[test]
 fn a_shrink_job_reports_a_smaller_schedule_that_still_fails() {
@@ -22,15 +22,15 @@ fn a_shrink_job_reports_a_smaller_schedule_that_still_fails() {
     let recorder = Recorder::install();
 
     // The default `SIMULATOR_ON_FAILURE=stop`: the first failure ends the fleet.
-    let results = simvar::run_simulation(TracedBank { racy: true }).unwrap();
-    assert!(results.iter().any(simvar::SimResult::is_failure));
+    let results = blib_sim::run_simulation(TracedBank { racy: true }).unwrap();
+    assert!(results.iter().any(blib_sim::SimResult::is_failure));
     let failed = *finished_runs(&recorder.events())
         .iter()
         .find(|run| !run.success)
         .unwrap();
 
     // The fleet is over, and a job still runs.
-    let id = simvar::control()
+    let id = blib_sim::control()
         .shrink(failed.seed, failed.epoch_offset)
         .unwrap();
     recorder.wait_until("the shrink to finish", |events| {

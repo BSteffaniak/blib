@@ -1,4 +1,4 @@
-use bmux_config_composition::*;
+use blib_config_composition::*;
 use std::collections::BTreeMap;
 fn value(text: &str) -> ConfigValue {
     TomlCodec::parse(text).unwrap()

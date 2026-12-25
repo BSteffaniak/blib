@@ -22,7 +22,7 @@ code points, `u32` word count, `u16` block size, `u16` maximum word length in ch
 the first word of each block has no shared prefix.
 
 To refresh, download the four `.txt` files into a directory and run
-`BMUX_TEXT_ICU_DICTS=<dir> cargo test -p bmux_text --test generate_dictionaries -- --ignored`.
+`BMUX_TEXT_ICU_DICTS=<dir> cargo test -p blib_text --test generate_dictionaries -- --ignored`.
 
 SHA-256 of the source files used:
 

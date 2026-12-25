@@ -5,7 +5,7 @@ description = "HyperChad renderer package"
 edition     = { workspace = true }
 keywords    = ["desktop", "gui", "render", "renderer"]
 license     = { workspace = true }
-name        = "hyperchad_renderer"
+name        = "blib_ui_renderer"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,9 +17,9 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_color       = { workspace = true }
-hyperchad_transformer = { workspace = true, features = ["html"] }
-switchy_async         = { workspace = true, features = ["rt-multi-thread", "tokio"] }
+blib_ui_color       = { workspace = true }
+blib_ui_transformer = { workspace = true, features = ["html"] }
+blib_async         = { workspace = true, features = ["rt-multi-thread", "tokio"] }
 
 async-trait = { workspace = true }
 bytes       = { workspace = true }
@@ -44,28 +44,28 @@ default = [
 ]
 
 fail-on-warnings = [
-    "hyperchad_color/fail-on-warnings",
-    "hyperchad_transformer/fail-on-warnings",
-    "switchy_async/fail-on-warnings",
+    "blib_ui_color/fail-on-warnings",
+    "blib_ui_transformer/fail-on-warnings",
+    "blib_async/fail-on-warnings",
 ]
 
-canvas = ["hyperchad_transformer/canvas"]
+canvas = ["blib_ui_transformer/canvas"]
 
-profiling-puffin  = ["hyperchad_transformer/profiling-puffin"]
-profiling-tracing = ["hyperchad_transformer/profiling-tracing"]
-profiling-tracy   = ["hyperchad_transformer/profiling-tracy"]
+profiling-puffin  = ["blib_ui_transformer/profiling-puffin"]
+profiling-tracing = ["blib_ui_transformer/profiling-tracing"]
+profiling-tracy   = ["blib_ui_transformer/profiling-tracy"]
 
-benchmark = ["hyperchad_transformer/benchmark"]
+benchmark = ["blib_ui_transformer/benchmark"]
 
 viewport           = []
 viewport-immediate = ["viewport"]
 viewport-retained  = ["viewport"]
 
-html = ["hyperchad_transformer/html"]
+html = ["blib_ui_transformer/html"]
 json = ["dep:serde_json"]
 
 assets = []
 
-logic = ["hyperchad_transformer/logic"]
+logic = ["blib_ui_transformer/logic"]
 
-serde = ["dep:serde", "hyperchad_color/serde", "hyperchad_transformer/serde"]
+serde = ["dep:serde", "blib_ui_color/serde", "blib_ui_transformer/serde"]

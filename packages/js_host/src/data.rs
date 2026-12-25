@@ -1,9 +1,9 @@
 //! The natives under the prelude's `URL`, `URLSearchParams`, `TextEncoder`, `TextDecoder` and
 //! `structuredClone`.
 
-use bmux_js::inspect::ObjectView;
-use bmux_js::{Gc, JsResult, Runtime, Value};
-use switchy_url::Url;
+use blib_js::inspect::ObjectView;
+use blib_js::{Gc, JsResult, Runtime, Value};
+use blib_url::Url;
 
 /// The text of argument `i` (`String(value)`, lone surrogates as U+FFFD).
 fn text(rt: &mut Runtime, args: &[Value], i: usize) -> JsResult<String> {
@@ -212,7 +212,7 @@ pub fn install(rt: &mut Runtime, natives: Gc) {
     rt.define_function(natives, "formParse", 1, |rt, _, args| {
         let input = text(rt, args, 0)?;
         let input = input.strip_prefix('?').unwrap_or(&input);
-        let pairs = switchy_url::form_urlencoded_parse(input.as_bytes());
+        let pairs = blib_url::form_urlencoded_parse(input.as_bytes());
         Ok(strings(
             rt,
             pairs.iter().flat_map(|(k, v)| [k.as_str(), v.as_str()]),
@@ -226,7 +226,7 @@ pub fn install(rt: &mut Runtime, natives: Gc) {
             flat.push(rt.string_text(value));
         }
         let (pairs, _) = flat.as_chunks::<2>();
-        let text = switchy_url::form_urlencoded_serialize(
+        let text = blib_url::form_urlencoded_serialize(
             pairs.iter().map(|[k, v]| (k.as_str(), v.as_str())),
         );
         Ok(rt.string_value(&text))

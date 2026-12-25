@@ -131,7 +131,7 @@ static SCROLLBAR_SIZE: AtomicU16 = AtomicU16::new(16);
 /// # Examples
 ///
 /// ```rust
-/// # use hyperchad_transformer::float_eq;
+/// # use blib_ui_transformer::float_eq;
 /// assert!(float_eq!(1.0_f32, 1.0005_f32));
 /// assert!(!float_eq!(1.0_f32, 1.01_f32));
 /// ```
@@ -147,7 +147,7 @@ macro_rules! float_eq {
 /// # Examples
 ///
 /// ```rust
-/// # use hyperchad_transformer::float_lt;
+/// # use blib_ui_transformer::float_lt;
 /// assert!(float_lt!(1.0, 2.0));
 /// assert!(!float_lt!(2.0, 1.0));
 /// ```
@@ -163,7 +163,7 @@ macro_rules! float_lt {
 /// # Examples
 ///
 /// ```rust
-/// # use hyperchad_transformer::float_lte;
+/// # use blib_ui_transformer::float_lte;
 /// assert!(float_lte!(1.0, 2.0));
 /// assert!(float_lte!(1.0, 1.0001));
 /// ```
@@ -179,7 +179,7 @@ macro_rules! float_lte {
 /// # Examples
 ///
 /// ```rust
-/// # use hyperchad_transformer::float_gt;
+/// # use blib_ui_transformer::float_gt;
 /// assert!(float_gt!(2.0, 1.0));
 /// assert!(!float_gt!(1.0, 2.0));
 /// ```
@@ -195,7 +195,7 @@ macro_rules! float_gt {
 /// # Examples
 ///
 /// ```rust
-/// # use hyperchad_transformer::float_gte;
+/// # use blib_ui_transformer::float_gte;
 /// assert!(float_gte!(2.0, 1.0));
 /// assert!(float_gte!(1.0, 1.0001));
 /// ```
@@ -209,7 +209,7 @@ macro_rules! float_gte {
 /// # Examples
 ///
 /// ```rust
-/// # use hyperchad_transformer::min_float;
+/// # use blib_ui_transformer::min_float;
 /// assert_eq!(min_float!(1.0, 2.0), 1.0);
 /// assert_eq!(min_float!(3.0, 1.5), 1.5);
 /// ```
@@ -223,7 +223,7 @@ macro_rules! min_float {
 /// # Examples
 ///
 /// ```rust
-/// # use hyperchad_transformer::max_float;
+/// # use blib_ui_transformer::max_float;
 /// assert_eq!(max_float!(1.0, 2.0), 2.0);
 /// assert_eq!(max_float!(3.0, 1.5), 3.0);
 /// ```

@@ -18,7 +18,7 @@ const ALPN: &[u8] = b"test/iroh-observe/1";
 fn within<F: std::future::Future>(future: F) -> impl std::future::Future<Output = F::Output> {
     let caller = std::panic::Location::caller();
     async move {
-        switchy_async::tokio::time::timeout(Duration::from_secs(20), future)
+        blib_async::tokio::time::timeout(Duration::from_secs(20), future)
             .await
             .unwrap_or_else(|_| panic!("iroh step at {caller} timed out"))
     }
@@ -66,7 +66,7 @@ async fn dials_and_incoming_connections_are_recorded_with_matching_attempts() {
     // One accepted connection.
     let accepting = {
         let server = server.clone();
-        switchy_async::tokio::task::spawn(async move {
+        blib_async::tokio::task::spawn(async move {
             server.accept().await.unwrap().accept().await.unwrap()
         })
     };
@@ -79,7 +79,7 @@ async fn dials_and_incoming_connections_are_recorded_with_matching_attempts() {
     for answer in ["refused by the application", "ignored by the application"] {
         let answering = {
             let server = server.clone();
-            switchy_async::tokio::task::spawn(async move {
+            blib_async::tokio::task::spawn(async move {
                 let incoming = server.accept().await.unwrap();
                 if answer.starts_with("refused") {
                     incoming.refuse();
@@ -291,7 +291,7 @@ async fn dials_and_incoming_connections_are_recorded_with_matching_attempts() {
     );
     within(async {
         while !accepted.observer().is_closed() {
-            switchy_async::tokio::time::sleep(Duration::from_millis(10)).await;
+            blib_async::tokio::time::sleep(Duration::from_millis(10)).await;
         }
     })
     .await;
@@ -364,7 +364,7 @@ async fn recorded_events_round_trip_through_serde() {
     let client = bind_local(Vec::new()).await.unwrap();
     let accepting = {
         let server = server.clone();
-        switchy_async::tokio::task::spawn(async move {
+        blib_async::tokio::task::spawn(async move {
             server.accept().await.unwrap().accept().await.unwrap()
         })
     };
@@ -404,7 +404,7 @@ mod relayed {
     use std::time::Duration;
 
     use pretty_assertions::assert_eq;
-    use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
     use super::super::test_utils::{LocalRelay, local_config, local_relay};
     use super::super::*;
@@ -476,7 +476,7 @@ mod relayed {
 
         let accepting = {
             let server = server.clone();
-            switchy_async::tokio::task::spawn(async move {
+            blib_async::tokio::task::spawn(async move {
                 server.accept().await.unwrap().accept().await.unwrap()
             })
         };
@@ -496,7 +496,7 @@ mod relayed {
         assert_eq!(dialed.kind, RouteKind::Relayed { relay: url.clone() });
 
         // Traffic, while the endpoints find their direct path.
-        let echo = switchy_async::tokio::task::spawn(async move {
+        let echo = blib_async::tokio::task::spawn(async move {
             // Until the dialer closes, whenever in a stream that comes.
             while let Ok((mut send, mut recv)) = accepted.accept_bi().await {
                 let mut data = Vec::new();
@@ -511,7 +511,7 @@ mod relayed {
         let mut paths = connection.observer().replay();
         let traffic = {
             let connection = connection.clone();
-            switchy_async::tokio::task::spawn(async move {
+            blib_async::tokio::task::spawn(async move {
                 loop {
                     let Ok((mut send, mut recv)) = connection.open_bi().await else {
                         return;
@@ -523,7 +523,7 @@ mod relayed {
                     if recv.read_to_end(&mut back).await.is_err() {
                         return;
                     }
-                    switchy_async::tokio::time::sleep(Duration::from_millis(50)).await;
+                    blib_async::tokio::time::sleep(Duration::from_millis(50)).await;
                 }
             })
         };

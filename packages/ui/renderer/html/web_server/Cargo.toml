@@ -5,7 +5,7 @@ description = "HyperChad HTML Web Server renderer package"
 edition     = { workspace = true }
 keywords    = ["gui", "html", "render", "renderer", "web"]
 license     = { workspace = true }
-name        = "hyperchad_renderer_html_web_server"
+name        = "blib_ui_html_web_server"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,10 +17,10 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_renderer  = { workspace = true, features = ["canvas"] }
-moosicbox_env_utils = { workspace = true }
-switchy_env         = { workspace = true }
-switchy_web_server  = { workspace = true, features = ["cors"] }
+blib_ui_renderer  = { workspace = true, features = ["canvas"] }
+blib_env_utils = { workspace = true }
+blib_env         = { workspace = true }
+blib_web_server  = { workspace = true, features = ["cors"] }
 
 async-trait = { workspace = true }
 bytes       = { workspace = true }
@@ -31,18 +31,18 @@ log         = { workspace = true }
 default = ["assets", "debug"]
 
 fail-on-warnings = [
-    "hyperchad_renderer/fail-on-warnings",
-    "moosicbox_env_utils/fail-on-warnings",
-    "switchy_env/fail-on-warnings",
-    "switchy_web_server/fail-on-warnings",
+    "blib_ui_renderer/fail-on-warnings",
+    "blib_env_utils/fail-on-warnings",
+    "blib_env/fail-on-warnings",
+    "blib_web_server/fail-on-warnings",
 ]
 
 debug = []
 
-# Enable actix backend in switchy_web_server
-actix = ["switchy_web_server/actix"]
+# Enable actix backend in blib_web_server
+actix = ["blib_web_server/actix"]
 
-# Enable simulator feature in switchy_web_server
-simulator = ["switchy_env/simulator", "switchy_web_server/simulator"]
+# Enable simulator feature in blib_web_server
+simulator = ["blib_env/simulator", "blib_web_server/simulator"]
 
-assets = ["hyperchad_renderer/assets"]
+assets = ["blib_ui_renderer/assets"]

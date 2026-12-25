@@ -1,6 +1,6 @@
 //! Responses (Fetch section 2.2.6) and filtered responses.
 
-use switchy_url::Url;
+use blib_url::Url;
 
 use crate::body::Body;
 use crate::error::{NetworkError, NetworkErrorKind};

@@ -7,8 +7,8 @@
 
 use std::collections::BTreeMap;
 
-use hyperchad_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
-use hyperchad_renderer_native_protocol::{CanvasOp, Color};
+use blib_ui_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
+use blib_ui_native_protocol::{CanvasOp, Color};
 
 /// The most steps kept for one canvas: past this, the oldest go.
 const MAX_STEPS: usize = 16_384;
@@ -173,8 +173,8 @@ impl Canvas {
 
 #[cfg(test)]
 mod tests {
-    use hyperchad_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
-    use hyperchad_renderer_native_protocol::{CanvasOp, Color};
+    use blib_ui_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
+    use blib_ui_native_protocol::{CanvasOp, Color};
 
     use super::Canvases;
 
@@ -196,7 +196,7 @@ mod tests {
     fn steps_add_up_until_the_canvas_is_cleared() {
         let mut canvases = Canvases::default();
         canvases.apply(&update(vec![
-            CanvasAction::StrokeColor(hyperchad_color::Color::WHITE),
+            CanvasAction::StrokeColor(blib_ui_color::Color::WHITE),
             CanvasAction::FillRect(Pos(0.0, 0.0), Pos(2.0, 2.0)),
         ]));
         canvases.apply(&update(vec![CanvasAction::Line(
@@ -225,7 +225,7 @@ mod tests {
     fn drawing_erased_or_painted_over_is_dropped() {
         let mut canvases = Canvases::default();
         canvases.apply(&update(vec![
-            CanvasAction::StrokeColor(hyperchad_color::Color::WHITE),
+            CanvasAction::StrokeColor(blib_ui_color::Color::WHITE),
             CanvasAction::FillRect(Pos(0.0, 0.0), Pos(2.0, 10.0)),
             CanvasAction::FillRect(Pos(3.0, 0.0), Pos(5.0, 10.0)),
             CanvasAction::FillRect(Pos(6.0, 0.0), Pos(8.0, 10.0)),
@@ -234,7 +234,7 @@ mod tests {
         for _ in 0..100 {
             canvases.apply(&update(vec![
                 CanvasAction::ClearRect(Pos(2.5, 0.0), Pos(8.5, 10.0)),
-                CanvasAction::StrokeColor(hyperchad_color::Color::WHITE),
+                CanvasAction::StrokeColor(blib_ui_color::Color::WHITE),
                 CanvasAction::FillRect(Pos(3.0, 0.0), Pos(5.0, 10.0)),
                 CanvasAction::FillRect(Pos(6.0, 0.0), Pos(8.0, 10.0)),
             ]));
@@ -267,7 +267,7 @@ mod tests {
         let mut canvases = Canvases::default();
         canvases.apply(&update(vec![
             CanvasAction::FillRect(Pos(0.0, 0.0), Pos(4.0, 4.0)),
-            CanvasAction::StrokeColor(hyperchad_color::Color {
+            CanvasAction::StrokeColor(blib_ui_color::Color {
                 r: 0,
                 g: 0,
                 b: 0,

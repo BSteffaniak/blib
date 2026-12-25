@@ -1,19 +1,19 @@
-//! Script `fetch()` and `XMLHttpRequest` through `bmux_web_fetch`: methods, bodies and
+//! Script `fetch()` and `XMLHttpRequest` through `blib_web_fetch`: methods, bodies and
 //! headers reach a host transport, CORS filters what scripts see, and CSP `connect-src`
 //! (from a `<meta>` element) blocks requests.
 
 #![cfg(all(
-    any(feature = "bmux_js", feature = "quickjs"),
+    any(feature = "blib_js", feature = "quickjs"),
     any(feature = "simulator", feature = "native")
 ))]
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use bmux_html::fetch::headers::HeaderList;
-use bmux_html::fetch::{BlockingTransport, HttpRequest, HttpResponse, NetworkError};
-use bmux_html::models::{NetworkPolicy, PagePolicy, ScriptPolicy, Viewport};
-use bmux_html::{HtmlEngine, NetworkHooks};
+use blib_html::fetch::headers::HeaderList;
+use blib_html::fetch::{BlockingTransport, HttpRequest, HttpResponse, NetworkError};
+use blib_html::models::{NetworkPolicy, PagePolicy, ScriptPolicy, Viewport};
+use blib_html::{HtmlEngine, NetworkHooks};
 
 /// Answers `https://api.test` with CORS headers echoing the request, and records requests.
 struct Api(Arc<Mutex<Vec<HttpRequest>>>);
@@ -37,7 +37,7 @@ impl BlockingTransport for Api {
     }
 }
 
-fn run(engine: &HtmlEngine, source: &str) -> bmux_html::Document {
+fn run(engine: &HtmlEngine, source: &str) -> blib_html::Document {
     let document = engine
         .load(
             source,
@@ -161,8 +161,8 @@ fn meta_csp_script_src_blocks_inline_scripts_without_the_nonce() {
 
 /// A `'sha256-...'` source for `text`.
 fn sha256_source(text: &str) -> String {
-    let digest = bmux_html::fetch::sri::Algorithm::Sha256.digest(text.as_bytes());
-    format!("'sha256-{}'", bmux_html::fetch::base64::encode(&digest))
+    let digest = blib_html::fetch::sri::Algorithm::Sha256.digest(text.as_bytes());
+    format!("'sha256-{}'", blib_html::fetch::base64::encode(&digest))
 }
 
 #[test]
@@ -327,7 +327,7 @@ fn form_action_governs_form_submission() {
                 .take_activations()
                 .unwrap()
                 .iter()
-                .all(|a| !matches!(a, bmux_html::models::Activation::Submit { .. }))
+                .all(|a| !matches!(a, blib_html::models::Activation::Submit { .. }))
         );
         let allowed = run(&engine, &page("form-action https://elsewhere.test"));
         assert!(
@@ -335,7 +335,7 @@ fn form_action_governs_form_submission() {
                 .take_activations()
                 .unwrap()
                 .iter()
-                .any(|a| matches!(a, bmux_html::models::Activation::Submit { .. }))
+                .any(|a| matches!(a, blib_html::models::Activation::Submit { .. }))
         );
     }
 }
@@ -396,8 +396,8 @@ fn run_response(
     engine: &HtmlEngine,
     source: &str,
     headers: &[(&str, &str)],
-) -> bmux_html::Document {
-    let response = bmux_html::DocumentResponse::new(
+) -> blib_html::Document {
+    let response = blib_html::DocumentResponse::new(
         200,
         headers
             .iter()

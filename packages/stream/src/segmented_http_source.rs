@@ -17,13 +17,13 @@ use std::{
 
 use bytes::Bytes;
 use futures::{Stream, StreamExt as _};
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     AsyncSource, ByteChunk, Data, Emitter, ErrorKind, FormatInfo, PipelineError, Pull, Result,
     SeekTarget, SourceCaps,
     models::{ByteFormat, Epoch, Format, NodeDescriptor, PortKind},
     segment::source_descriptor,
 };
-use moosicbox_stream_utils_models::{Segment, SegmentedStream};
+use blib_stream_models::{Segment, SegmentedStream};
 
 use crate::{
     http_fetcher::{DefaultHttpFetcher, HttpFetcher},

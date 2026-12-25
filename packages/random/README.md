@@ -42,7 +42,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_random = "0.1.4"
+blib_random = "0.1.4"
 ```
 
 ## Usage
@@ -55,12 +55,12 @@ weaker generator; discard the buffer on error.
 
 ```toml
 [dependencies]
-switchy_random = { version = "0.4.0", default-features = false, features = ["rand"] }
+blib_random = { version = "0.4.0", default-features = false, features = ["rand"] }
 ```
 
 ```rust
 let mut bytes = [0_u8; 21];
-switchy_random::secure_fill_bytes(&mut bytes)?;
+blib_random::secure_fill_bytes(&mut bytes)?;
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
@@ -72,12 +72,12 @@ consumers requiring security must disable it across their dependency graph,
 since Cargo unifies features. Ordinary `Rng` APIs remain unchanged and are not
 cryptographically secure. Through the `switchy` facade, enable `random-rand` for
 production and `random-simulator` for simulation, then call
-`switchy::random::secure_fill_bytes`.
+`blib::random::secure_fill_bytes`.
 
 ### Basic Random Generation
 
 ```rust
-use switchy_random::{Rng, GenericRng};
+use blib_random::{Rng, GenericRng};
 
 fn main() {
     // Create a new random number generator
@@ -102,7 +102,7 @@ fn main() {
 ### Seeded Random Generation
 
 ```rust
-use switchy_random::Rng;
+use blib_random::Rng;
 
 fn main() {
     // Create generator with specific seed for reproducible results
@@ -123,7 +123,7 @@ fn main() {
 ### Distribution Sampling
 
 ```rust
-use switchy_random::Rng;
+use blib_random::Rng;
 
 fn main() {
     let rng = Rng::new();
@@ -153,7 +153,7 @@ fn main() {
 ### Non-Uniform Distributions
 
 ```rust
-use switchy_random::{Rng, non_uniform_distribute_f64, non_uniform_distribute_i32};
+use blib_random::{Rng, non_uniform_distribute_f64, non_uniform_distribute_i32};
 
 fn main() {
     let rng = Rng::new();
@@ -175,7 +175,7 @@ fn main() {
 ### Custom Range Generation with Distribution
 
 ```rust
-use switchy_random::Rng;
+use blib_random::Rng;
 
 fn main() {
     let rng = Rng::new();
@@ -195,7 +195,7 @@ fn main() {
 When the `simulator` feature is enabled, you can inspect and control thread-local deterministic seeding:
 
 ```rust
-use switchy_random::simulator;
+use blib_random::simulator;
 
 fn main() {
     let initial = simulator::initial_seed();
@@ -235,9 +235,9 @@ Both features are enabled by default:
 The library provides basic error handling for random number generation failures:
 
 - `fill`: Will panic if the underlying RNG fails to fill
-- `try_fill`: Returns `Result<(), switchy_random::Error>` (never an error for the seeded backends)
+- `try_fill`: Returns `Result<(), blib_random::Error>` (never an error for the seeded backends)
 - `fill_bytes`: Part of the `GenericRng` trait, delegates to underlying RNG
-- `try_fill_bytes`: Returns `Result<(), switchy_random::Error>` from the underlying RNG
+- `try_fill_bytes`: Returns `Result<(), blib_random::Error>` from the underlying RNG
 
 ## Performance
 

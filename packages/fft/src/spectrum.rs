@@ -27,7 +27,7 @@ pub fn powers(bins: &[Complex]) -> Vec<f64> {
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_fft::{Complex, RealFft, Window, spectrum};
+/// use blib_fft::{Complex, RealFft, Window, spectrum};
 ///
 /// let len = 64;
 /// let mut signal: Vec<f64> = (0..len)
@@ -39,7 +39,7 @@ pub fn powers(bins: &[Complex]) -> Vec<f64> {
 /// fft.forward(&signal, &mut bins)?;
 /// let amplitudes = spectrum::amplitudes(&bins, signal.len(), Window::Hann);
 /// assert!((amplitudes[8] - 0.25).abs() < 1e-12);
-/// # Ok::<(), moosicbox_fft::FftError>(())
+/// # Ok::<(), blib_fft::FftError>(())
 /// ```
 #[must_use]
 pub fn amplitudes(bins: &[Complex], len: usize, window: Window) -> Vec<f64> {

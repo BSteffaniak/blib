@@ -3,7 +3,7 @@
 use std::{any::Any, fmt, sync::Arc};
 
 use bytes::Bytes;
-use moosicbox_audio_pipeline_models::{Epoch, Format, MediaPos, PortKind, TrackTag};
+use blib_audio_pipeline_models::{Epoch, Format, MediaPos, PortKind, TrackTag};
 
 use crate::buffer::AudioBlock;
 

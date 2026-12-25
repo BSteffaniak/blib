@@ -5,16 +5,16 @@ description = "Generic log runtime paths and initialization"
 edition     = { workspace = true }
 keywords    = ["log", "logging", "tracing"]
 license     = { workspace = true }
-name        = "moosicbox_log_runtime"
+name        = "blib_log_runtime"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
 
 [dependencies]
-switchy_error_derive = { workspace = true }
-switchy_fs           = { workspace = true, features = ["native-directories"] }
-switchy_log          = { workspace = true, optional = true, features = ["fmt"] }
-switchy_time         = { workspace = true, optional = true }
+blib_error_derive = { workspace = true }
+blib_fs           = { workspace = true, features = ["native-directories"] }
+blib_log          = { workspace = true, optional = true, features = ["fmt"] }
+blib_time         = { workspace = true, optional = true }
 
 tracing-log        = { workspace = true, optional = true }
 tracing-subscriber = { workspace = true, optional = true }
@@ -26,12 +26,12 @@ tracing  = { workspace = true }
 [features]
 default = []
 fail-on-warnings = [
-    "switchy_error_derive/fail-on-warnings",
-    "switchy_fs/fail-on-warnings",
-    "switchy_log?/fail-on-warnings",
-    "switchy_time?/fail-on-warnings",
+    "blib_error_derive/fail-on-warnings",
+    "blib_fs/fail-on-warnings",
+    "blib_log?/fail-on-warnings",
+    "blib_time?/fail-on-warnings",
 ]
-simulator = ["switchy_fs/simulator", "switchy_time?/simulator"]
+simulator = ["blib_fs/simulator", "blib_time?/simulator"]
 
 env-filter = ["init"]
 file = ["init"]
@@ -48,11 +48,11 @@ layer-ext = ["init", "tracing-subscriber/registry"]
 log-compat = ["init"]
 
 # The bounded background writer and daily files, without any subscriber.
-writer = ["dep:switchy_time"]
+writer = ["dep:blib_time"]
 
-# `switchy_init`: the same sinks and directives through switchy_log instead of tracing.
-switchy-log = ["dep:switchy_log", "writer"]
+# `switchy_init`: the same sinks and directives through blib_log instead of tracing.
+switchy-log = ["dep:blib_log", "writer"]
 # With `switchy-log`: the log crate's records reach the sinks.
-log-bridge = ["switchy-log", "switchy_log/log"]
+log-bridge = ["switchy-log", "blib_log/log"]
 # With `switchy-log`: the tracing crate's events and spans reach the sinks.
-tracing-bridge = ["switchy-log", "switchy_log/tracing"]
+tracing-bridge = ["switchy-log", "blib_log/tracing"]

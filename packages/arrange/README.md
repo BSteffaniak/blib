@@ -70,7 +70,7 @@ cluster pipeline and the zone pipeline behind `arrange` implement.
 
 ## Performance
 
-`cargo bench -p bmux_arrange --bench arrange` arranges a random DAG (2000
+`cargo bench -p blib_arrange --bench arrange` arranges a random DAG (2000
 items, 4000 links, mostly short links with some long ones), a bdag-like
 graph (1500 items in 6 locations × 10 groups, links mostly inside a group)
 and 50 one-item additions through an `Arranger`. Times per call, before and

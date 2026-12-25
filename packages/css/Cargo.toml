@@ -5,7 +5,7 @@ description = "Owned CSS engine for BMUX: syntax, selectors, cascade and compute
 edition     = { workspace = true }
 keywords    = ["bmux", "css", "selectors", "cascade", "style"]
 license     = { workspace = true }
-name        = "bmux_css"
+name        = "blib_css"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }

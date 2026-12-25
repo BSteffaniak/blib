@@ -1,10 +1,10 @@
-//! Font selection for `<text>`: a resolver trait and a `bmux_fonts` database adapter.
+//! Font selection for `<text>`: a resolver trait and a `blib_fonts` database adapter.
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use bmux_fonts::system::FaceId;
-pub use bmux_fonts::system::{Family, FontDatabase, FontQuery, Style};
+use blib_fonts::system::FaceId;
+pub use blib_fonts::system::{Family, FontDatabase, FontQuery, Style};
 
 /// SFNT data and a collection index.
 #[derive(Debug, Clone)]
@@ -37,7 +37,7 @@ struct Inner {
     loaded: BTreeMap<FaceId, FontData>,
 }
 
-/// A [`FontResolver`] over a `bmux_fonts` [`FontDatabase`], caching loaded face data.
+/// A [`FontResolver`] over a `blib_fonts` [`FontDatabase`], caching loaded face data.
 pub struct FontDb {
     // Text conversion runs on one thread at a time per tree; the lock only serializes the
     // database's lazy indexing and caches. simulation-safe: no switch points inside.
@@ -67,8 +67,8 @@ impl FontDb {
     #[must_use]
     pub fn diagram() -> Self {
         let mut db = FontDatabase::new();
-        db.load_font_data(bmux_fonts::DIAGRAM_FONT.to_vec());
-        let family = vec![bmux_fonts::DIAGRAM_FONT_FAMILY.to_owned()];
+        db.load_font_data(blib_fonts::DIAGRAM_FONT.to_vec());
+        let family = vec![blib_fonts::DIAGRAM_FONT_FAMILY.to_owned()];
         for generic in [
             Family::Serif,
             Family::SansSerif,

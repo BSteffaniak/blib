@@ -1,5 +1,5 @@
-use hyperchad_template::container;
-use hyperchad_transformer_models::*;
+use blib_ui_template::container;
+use blib_ui_transformer_models::*;
 
 #[test]
 fn test_bare_identifier_enum_attributes() {
@@ -301,7 +301,7 @@ fn test_image_enum_attributes() {
         image fit="cover" { }
     };
     assert_eq!(containers.len(), 1);
-    if let hyperchad_transformer::Element::Image { fit, .. } = &containers[0].element {
+    if let blib_ui_transformer::Element::Image { fit, .. } = &containers[0].element {
         assert_eq!(fit, &Some(ImageFit::Cover));
     } else {
         panic!("Expected Image element");
@@ -311,7 +311,7 @@ fn test_image_enum_attributes() {
         image fit="contain" { }
     };
     assert_eq!(containers.len(), 1);
-    if let hyperchad_transformer::Element::Image { fit, .. } = &containers[0].element {
+    if let blib_ui_transformer::Element::Image { fit, .. } = &containers[0].element {
         assert_eq!(fit, &Some(ImageFit::Contain));
     } else {
         panic!("Expected Image element");
@@ -321,7 +321,7 @@ fn test_image_enum_attributes() {
         image fit="fill" { }
     };
     assert_eq!(containers.len(), 1);
-    if let hyperchad_transformer::Element::Image { fit, .. } = &containers[0].element {
+    if let blib_ui_transformer::Element::Image { fit, .. } = &containers[0].element {
         assert_eq!(fit, &Some(ImageFit::Fill));
     } else {
         panic!("Expected Image element");
@@ -332,7 +332,7 @@ fn test_image_enum_attributes() {
         image loading="lazy" { }
     };
     assert_eq!(containers.len(), 1);
-    if let hyperchad_transformer::Element::Image { loading, .. } = &containers[0].element {
+    if let blib_ui_transformer::Element::Image { loading, .. } = &containers[0].element {
         assert_eq!(loading, &Some(ImageLoading::Lazy));
     } else {
         panic!("Expected Image element");
@@ -342,7 +342,7 @@ fn test_image_enum_attributes() {
         image loading="eager" { }
     };
     assert_eq!(containers.len(), 1);
-    if let hyperchad_transformer::Element::Image { loading, .. } = &containers[0].element {
+    if let blib_ui_transformer::Element::Image { loading, .. } = &containers[0].element {
         assert_eq!(loading, &Some(ImageLoading::Eager));
     } else {
         panic!("Expected Image element");
@@ -356,7 +356,7 @@ fn test_anchor_enum_attributes() {
         anchor target="_blank" { "Link opens in new tab" }
     };
     assert_eq!(containers.len(), 1);
-    if let hyperchad_transformer::Element::Anchor { target, .. } = &containers[0].element {
+    if let blib_ui_transformer::Element::Anchor { target, .. } = &containers[0].element {
         assert_eq!(target, &Some(LinkTarget::Blank));
     } else {
         panic!("Expected Anchor element");
@@ -366,7 +366,7 @@ fn test_anchor_enum_attributes() {
         anchor target="_self" { "Link opens in same tab" }
     };
     assert_eq!(containers.len(), 1);
-    if let hyperchad_transformer::Element::Anchor { target, .. } = &containers[0].element {
+    if let blib_ui_transformer::Element::Anchor { target, .. } = &containers[0].element {
         assert_eq!(target, &Some(LinkTarget::SelfTarget));
     } else {
         panic!("Expected Anchor element");
@@ -376,7 +376,7 @@ fn test_anchor_enum_attributes() {
         anchor target="_parent" { "Link opens in parent frame" }
     };
     assert_eq!(containers.len(), 1);
-    if let hyperchad_transformer::Element::Anchor { target, .. } = &containers[0].element {
+    if let blib_ui_transformer::Element::Anchor { target, .. } = &containers[0].element {
         assert_eq!(target, &Some(LinkTarget::Parent));
     } else {
         panic!("Expected Anchor element");
@@ -386,7 +386,7 @@ fn test_anchor_enum_attributes() {
         anchor target="_top" { "Link opens in top frame" }
     };
     assert_eq!(containers.len(), 1);
-    if let hyperchad_transformer::Element::Anchor { target, .. } = &containers[0].element {
+    if let blib_ui_transformer::Element::Anchor { target, .. } = &containers[0].element {
         assert_eq!(target, &Some(LinkTarget::Top));
     } else {
         panic!("Expected Anchor element");

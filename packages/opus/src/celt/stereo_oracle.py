@@ -104,7 +104,7 @@ destroy = function("opus_decoder_destroy", None, c.c_void_p)
 # The frozen corpus uses the non-RES24 CMake archive, not the RES24 research .so.
 archive = (
     root
-    / "target/debug/build/moosicbox_opus_native_libopus-149a3fe3b4ebb7e6/out/lib64/libopus.a"
+    / "target/debug/build/blib_opus_libopus-149a3fe3b4ebb7e6/out/lib64/libopus.a"
 )
 assert (
     hashlib.sha256(archive.read_bytes()).hexdigest()

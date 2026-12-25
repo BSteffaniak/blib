@@ -1,4 +1,4 @@
-//! A peer-to-peer backend over [`switchy_network`], the deterministic
+//! A peer-to-peer backend over [`blib_network_sim`], the deterministic
 //! simulated network of switchy simulations.
 //!
 //! Each [`SimEndpoint`] is bound to a network node (named by a string) and
@@ -64,9 +64,9 @@
 //!
 //! # Faults
 //!
-//! A crashed node ([`switchy_network::node_down`]) closes its endpoint and
+//! A crashed node ([`blib_network_sim::node_down`]) closes its endpoint and
 //! its connections; its peers see their connections [`CloseReason::Reset`]
-//! (the network says the peer's incarnation changed, as `switchy_tcp`'s
+//! (the network says the peer's incarnation changed, as `blib_tcp`'s
 //! simulator does). A peer that just goes silent times out after the idle
 //! timeout ([`CloseReason::TimedOut`]).
 //!
@@ -92,8 +92,8 @@ use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_async::io::{AsyncRead, AsyncWrite, ReadBuf};
-use switchy_network::Instant;
+use blib_async::io::{AsyncRead, AsyncWrite, ReadBuf};
+use blib_network_sim::Instant;
 
 pub use conn::{
     DEFAULT_IDLE_TIMEOUT, DEFAULT_MAX_STREAMS, DEFAULT_WINDOW, MAX_DATAGRAM, PATH_ALIVE,
@@ -201,7 +201,7 @@ impl SimEndpointConfig {
 pub enum BindError {
     /// The network refused the node.
     #[error(transparent)]
-    Network(#[from] switchy_network::Error),
+    Network(#[from] blib_network_sim::Error),
 }
 
 struct RelayLink {
@@ -247,7 +247,7 @@ struct State {
 }
 
 struct Shared {
-    net: switchy_network::Endpoint,
+    net: blib_network_sim::Endpoint,
     state: Mutex<State>,
 }
 
@@ -340,7 +340,7 @@ fn incoming_addr(path: Option<&PathKey>, peer: Option<PeerId>) -> IncomingAddr {
 
 fn random_bytes() -> [u8; 32] {
     let mut bytes = [0; 32];
-    switchy_random::rng().fill(&mut bytes[..]);
+    blib_random::rng().fill(&mut bytes[..]);
     bytes
 }
 
@@ -427,7 +427,7 @@ impl State {
 
     fn new_cid(&self) -> u64 {
         loop {
-            let cid = switchy_random::rng().next_u64();
+            let cid = blib_random::rng().next_u64();
             if !self.conns.contains_key(&cid) && !self.draining.contains_key(&cid) {
                 return cid;
             }
@@ -506,8 +506,8 @@ impl State {
         for conn in self.conns.values_mut() {
             if !conn.is_closed()
                 && let Some((node, incarnation)) = &conn.peer_node
-                && (!switchy_network::is_up(node)
-                    || switchy_network::incarnation(node) != *incarnation)
+                && (!blib_network_sim::is_up(node)
+                    || blib_network_sim::incarnation(node) != *incarnation)
             {
                 let error = (conn.phase != Phase::Established).then(|| {
                     ConnectError::handshake("the peer's node went down", Some(CloseReason::Reset))
@@ -849,7 +849,7 @@ impl State {
     }
 
     /// The node went down: everything ends, silently.
-    fn crash(&mut self, error: &switchy_network::Error) {
+    fn crash(&mut self, error: &blib_network_sim::Error) {
         if self.closed {
             return;
         }
@@ -915,7 +915,7 @@ impl SimEndpoint {
     ///
     /// * Outside an async runtime (it spawns the endpoint's task)
     pub fn bind(config: SimEndpointConfig) -> Result<Self, BindError> {
-        let net = switchy_network::Endpoint::bind(config.node.clone())?;
+        let net = blib_network_sim::Endpoint::bind(config.node.clone())?;
         let id = config.endpoint.secret.public();
         let events = Recorder::default();
         let observer = events.observer();
@@ -959,7 +959,7 @@ impl SimEndpoint {
             net,
             state: Mutex::new(state),
         });
-        switchy_async::task::spawn(drive(Arc::clone(&shared)));
+        blib_async::task::spawn(drive(Arc::clone(&shared)));
         log::debug!("bound endpoint {} on node {}", id.fmt_short(), config.node);
         Ok(Self {
             handle: Arc::new(EndpointHandle {
@@ -1001,7 +1001,7 @@ async fn drive(shared: Arc<Shared>) {
                     state.on_datagram(datagram.from, &datagram.payload, Instant::now());
                 });
             }
-            Err(switchy_network::Error::Timeout) => {}
+            Err(blib_network_sim::Error::Timeout) => {}
             Err(e) => {
                 shared.with(|state| state.crash(&e));
                 break;
@@ -1134,7 +1134,7 @@ impl Endpoint for SimEndpoint {
             details.insert("node".into(), state.node.as_str().into());
             details.insert(
                 "incarnation".into(),
-                switchy_network::incarnation(&state.node).into(),
+                blib_network_sim::incarnation(&state.node).into(),
             );
             details.insert("connections".into(), count(state.conns.len()));
             details.insert("draining".into(), count(state.draining.len()));
@@ -1778,7 +1778,7 @@ impl Future for Clock {
     type Output = ();
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
-        let _ = switchy_time::simulator::next_step();
+        let _ = blib_time::simulator::next_step();
         cx.waker().wake_by_ref();
         Poll::Pending
     }
@@ -1786,7 +1786,7 @@ impl Future for Clock {
 
 /// Run `f`'s future to completion in a fresh simulation run seeded with `seed`.
 ///
-/// The run gets a new [`switchy_simulation::Context`] (so a fresh network,
+/// The run gets a new [`blib_sim_context::Context`] (so a fresh network,
 /// clock and random streams), a new simulator runtime, and a clock that moves
 /// one millisecond each time the runtime polls it.
 ///
@@ -1798,14 +1798,14 @@ where
     Fut: Future + 'static,
     Fut::Output: 'static,
 {
-    switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
-        switchy_simulation::begin_run();
-        switchy_time::simulator::set_step_multiplier(1);
-        let _ = switchy_time::simulator::set_step(0);
-        switchy_network::reset();
-        let runtime = switchy_async::runtime::Runtime::new();
+    blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
+        blib_sim_context::begin_run();
+        blib_time::simulator::set_step_multiplier(1);
+        let _ = blib_time::simulator::set_step(0);
+        blib_network_sim::reset();
+        let runtime = blib_async::runtime::Runtime::new();
         let output = runtime.block_on(async move {
-            let clock = switchy_async::task::spawn(Clock);
+            let clock = blib_async::task::spawn(Clock);
             let output = f().await;
             clock.abort();
             output

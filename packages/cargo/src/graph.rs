@@ -50,7 +50,7 @@ pub struct Graph {
 
 impl Graph {
     /// The patterns forbidden in this build: the shared ones and `extra`, except
-    /// `switchy_uuid`'s generators if it is built with its `simulator` feature, which draws
+    /// `blib_uuid`'s generators if it is built with its `simulator` feature, which draws
     /// from the run's seed (without it they read the operating system's entropy).
     #[must_use]
     pub fn forbidden(&self, extra: &[String]) -> Vec<String> {
@@ -58,10 +58,10 @@ impl Graph {
         let external = self.external.iter().map(|k| (&k.name, &k.features));
         let seeded_ids = local
             .chain(external)
-            .any(|(name, features)| name == "switchy_uuid" && features.contains("simulator"));
+            .any(|(name, features)| name == "blib_uuid" && features.contains("simulator"));
         crate::scan::FORBIDDEN
             .iter()
-            .filter(|pattern| !(seeded_ids && pattern.starts_with("switchy_uuid::")))
+            .filter(|pattern| !(seeded_ids && pattern.starts_with("blib_uuid::")))
             .map(ToString::to_string)
             .chain(extra.iter().cloned())
             .collect()
@@ -176,7 +176,7 @@ mod forbidden_tests {
     fn graph(features: &[&str]) -> Graph {
         Graph {
             local: vec![LocalCrate {
-                name: "switchy_uuid".to_string(),
+                name: "blib_uuid".to_string(),
                 dir: PathBuf::new(),
                 metadata: serde_json::Value::Null,
                 features: features
@@ -191,7 +191,7 @@ mod forbidden_tests {
     #[test]
     fn new_ids_are_forbidden_unless_the_runs_seed_makes_them() {
         let extra = ["mine".to_string()];
-        let new_v4 = "switchy_uuid::Uuid::new_v4".to_string();
+        let new_v4 = "blib_uuid::Uuid::new_v4".to_string();
         let native = graph(&["native"]).forbidden(&extra);
         assert!(native.contains(&new_v4) && native.contains(&extra[0]));
         let seeded = graph(&["native", "simulator"]).forbidden(&extra);

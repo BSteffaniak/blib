@@ -30,10 +30,10 @@ use std::{
 use ::duckdb::{Connection, types::Value};
 use async_trait::async_trait;
 use std::fmt::Write as _;
-use switchy_async::runtime::Handle;
-use switchy_async::sync::Mutex;
-use switchy_async::sync::OwnedMutexGuard;
-use switchy_async::task::JoinError;
+use blib_async::runtime::Handle;
+use blib_async::sync::Mutex;
+use blib_async::sync::OwnedMutexGuard;
+use blib_async::task::JoinError;
 use thiserror::Error;
 
 #[cfg(feature = "raw-sql")]
@@ -4573,7 +4573,7 @@ mod tests {
     use crate::DatabaseValue;
     use crate::query::{FilterableQuery, where_eq};
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
+    use blib_async::sync::Mutex;
 
     #[cfg(feature = "schema")]
     #[test]
@@ -4672,7 +4672,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn select_binds_sort_values_after_filters_in_database_and_transaction() {
         let db = create_test_db();
         for (name, value) in [("first", 1), ("second", 2)] {
@@ -4691,7 +4691,7 @@ mod tests {
     }
 
     #[cfg(not(feature = "raw-sql"))]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn select_rejects_fragment_names_in_database_and_transaction() {
         let db = create_test_db();
         assert!(
@@ -4738,7 +4738,7 @@ mod tests {
         db.close().await.unwrap();
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_basic_transaction_commit() {
         let db = create_test_db();
 
@@ -4777,7 +4777,7 @@ mod tests {
         assert_eq!(rows[0].get("value"), Some(DatabaseValue::Int32(42)));
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_basic_transaction_rollback() {
         let db = create_test_db();
 
@@ -4809,7 +4809,7 @@ mod tests {
         assert_eq!(rows.len(), 0, "Rolled back data should not be visible");
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_nested_transaction_rejected() {
         let db = create_test_db();
 
@@ -4828,7 +4828,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_exec_raw() {
         let db = create_test_db();
 
@@ -4849,7 +4849,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_exec_raw_params() {
         let db = create_test_db();
 
@@ -4876,7 +4876,7 @@ mod tests {
         assert_eq!(rows[0].get("value"), Some(DatabaseValue::Int32(200)));
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_savepoint() {
         let db = create_test_db();
 
@@ -4896,7 +4896,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_transaction_isolation() {
         // DuckDB uses a single shared connection wrapped in Arc<Mutex>, so
         // true isolation between connections is not testable with in-memory.
@@ -4939,7 +4939,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_query_builder_select() {
         let db = create_test_db();
 
@@ -4971,7 +4971,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_query_builder_update() {
         let db = create_test_db();
 
@@ -4992,7 +4992,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_query_builder_delete() {
         let db = create_test_db();
 
@@ -5025,7 +5025,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_query_builder_upsert() {
         let db = create_test_db();
 
@@ -5061,7 +5061,7 @@ mod tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_schema_table_exists() {
         let db = create_test_db();
 
@@ -5076,7 +5076,7 @@ mod tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_schema_list_tables() {
         let db = create_test_db();
 
@@ -5088,7 +5088,7 @@ mod tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_schema_column_exists() {
         let db = create_test_db();
 
@@ -5099,7 +5099,7 @@ mod tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_schema_get_table_columns() {
         let db = create_test_db();
 
@@ -5113,7 +5113,7 @@ mod tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_schema_get_table_info() {
         let db = create_test_db();
 
@@ -5133,7 +5133,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_schema_create_and_drop_table() {
         let db = create_test_db();
 
@@ -5151,7 +5151,7 @@ mod tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_schema_list_tables_empty_after_drop() {
         let conn =
             Connection::open_in_memory().expect("Failed to create in-memory DuckDB database");

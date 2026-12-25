@@ -5,10 +5,10 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
-use bmux_web_fetch::csp::Violation;
-use bmux_web_fetch::host::BlobEntry;
-use bmux_web_fetch::loopback::LoopbackNetwork;
-use bmux_web_fetch::{BlockingFetcher, FetchClient, FetchConfig, FetchHost, Url};
+use blib_web_fetch::csp::Violation;
+use blib_web_fetch::host::BlobEntry;
+use blib_web_fetch::loopback::LoopbackNetwork;
+use blib_web_fetch::{BlockingFetcher, FetchClient, FetchConfig, FetchHost, Url};
 
 /// A host with a settable clock, a blob store and a violation log.
 #[derive(Debug, Default)]

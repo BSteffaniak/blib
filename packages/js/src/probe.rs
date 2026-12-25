@@ -2,7 +2,7 @@
 //!
 //! A host-installed hook hears when each phase of running scripts starts and ends, so a
 //! benchmark can attribute deterministic counts (instructions, cycles) to compiling, decoding
-//! cached code and running it, as `bmux_layout::probe` does for layout and paint. Nothing
+//! cached code and running it, as `blib_layout::probe` does for layout and paint. Nothing
 //! listens unless a benchmark installs a hook ([`install`]); a boundary then costs one
 //! atomic load.
 

@@ -5,7 +5,7 @@ description = "Switchy Time package"
 edition     = { workspace = true }
 keywords    = ["time"]
 license     = { workspace = true }
-name        = "switchy_time"
+name        = "blib_time"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,8 +17,8 @@ examples = true
 group = "switchy"
 
 [dependencies]
-switchy_random     = { workspace = true, optional = true, features = ["rand"] }
-switchy_simulation = { workspace = true, optional = true }
+blib_random     = { workspace = true, optional = true, features = ["rand"] }
+blib_sim_context = { workspace = true, optional = true }
 
 chrono = { workspace = true, optional = true }
 log    = { workspace = true, optional = true }
@@ -31,14 +31,14 @@ test-log    = { workspace = true }
 default = ["log", "random", "simulator", "std"]
 
 fail-on-warnings = [
-    "switchy_random?/fail-on-warnings",
-    "switchy_simulation?/fail-on-warnings",
+    "blib_random?/fail-on-warnings",
+    "blib_sim_context?/fail-on-warnings",
 ]
 
 chrono = ["dep:chrono"]
-log    = ["dep:log", "switchy_random?/log"]
-# Draw the simulated clock's random parameters from the run's `switchy_random` generator,
+log    = ["dep:log", "blib_random?/log"]
+# Draw the simulated clock's random parameters from the run's `blib_random` generator,
 # keeping the sequences of earlier releases. Without it the simulator needs no `rand`.
-random    = ["dep:switchy_random", "simulator", "switchy_random?/simulator"]
-simulator = ["dep:switchy_simulation", "switchy_random?/simulator"]
+random    = ["dep:blib_random", "simulator", "blib_random?/simulator"]
+simulator = ["dep:blib_sim_context", "blib_random?/simulator"]
 std       = []

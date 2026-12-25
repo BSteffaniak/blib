@@ -9,10 +9,10 @@
 //! - [`Path2D`]: path objects, including SVG path data and `addPath`.
 //! - [`CanvasGradient`] / [`CanvasPattern`] / [`Style`]: fill and stroke styles.
 //! - [`Image`] / [`ImageData`]: image sources and unpremultiplied pixel data.
-//! - [`Font`], [`FontProvider`], [`TextMetrics`]: fonts through `bmux_css` (the `font`
-//!   shorthand) and `bmux_fonts` (faces, shaping, outlines).
+//! - [`Font`], [`FontProvider`], [`TextMetrics`]: fonts through `blib_css` (the `font`
+//!   shorthand) and `blib_fonts` (faces, shaping, outlines).
 //!
-//! Geometry is rasterized by `bmux_raster::path` (anti-aliased scanline coverage, the
+//! Geometry is rasterized by `blib_raster::path` (anti-aliased scanline coverage, the
 //! stroker and the compositing operators).
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]

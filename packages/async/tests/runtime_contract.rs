@@ -7,7 +7,7 @@
 //! The simulator keeps its own contracts (its runtime steps a simulated clock and runs tasks
 //! on simulated workers); these run against the real-time backends.
 // Tests on a runtime of the backend's own: the injected backend has none (its tests are in
-// `switchy_async_injected_tests`).
+// `blib_async_injected_tests`).
 #![cfg(not(switchy_injected))]
 #![cfg(all(
     not(feature = "simulator"),
@@ -29,21 +29,21 @@ use std::{
     time::Duration,
 };
 
-use switchy_async::{
+use blib_async::{
     Builder,
     sync::{Notify, Semaphore, oneshot, watch},
     task,
     time::{self, Instant},
 };
 
-fn current_thread() -> switchy_async::runtime::Runtime {
+fn current_thread() -> blib_async::runtime::Runtime {
     Builder::new().build().unwrap()
 }
 
 #[cfg(feature = "rt-multi-thread")]
-fn multi_thread(workers: usize) -> switchy_async::runtime::Runtime {
+fn multi_thread(workers: usize) -> blib_async::runtime::Runtime {
     let mut builder = Builder::new();
-    builder.flavor(switchy_async::RuntimeFlavor::MultiThread);
+    builder.flavor(blib_async::RuntimeFlavor::MultiThread);
     builder.worker_threads(workers);
     builder.build().unwrap()
 }
@@ -242,7 +242,7 @@ fn semaphore_hands_permits_out_in_request_order() {
 
 #[test]
 fn bounded_channel_applies_backpressure_and_drains_before_closing() {
-    use switchy_async::sync::mpsc::bounded;
+    use blib_async::sync::mpsc::bounded;
 
     let runtime = current_thread();
     runtime.block_on(async {
@@ -332,7 +332,7 @@ fn select_picks_the_ready_branch_and_skips_disabled_ones() {
     runtime.block_on(async {
         let (_keep, pending) = oneshot::channel::<u8>();
         let enabled = false;
-        let value = switchy_async::select! {
+        let value = blib_async::select! {
             Ok(v) = pending => v,
             v = async { 2 }, if enabled => v,
             v = async { 3 } => v,
@@ -371,7 +371,7 @@ fn block_in_place_lets_the_worker_drive_a_nested_block_on() {
     runtime.block_on(async {
         let value = task::spawn(async {
             task::block_in_place(|| {
-                switchy_async::runtime::Handle::current()
+                blib_async::runtime::Handle::current()
                     .block_on(async { task::spawn(async { 9 }).await.unwrap() })
             })
         })
@@ -400,8 +400,8 @@ fn every_handle_of_a_runtime_has_its_id() {
         let id = runtime.handle().id();
         assert_ne!(current_thread().handle().id(), id);
         let seen = runtime.block_on(async {
-            let current = switchy_async::runtime::Handle::current().id();
-            let spawned = task::spawn(async { switchy_async::runtime::Handle::current().id() })
+            let current = blib_async::runtime::Handle::current().id();
+            let spawned = task::spawn(async { blib_async::runtime::Handle::current().id() })
                 .await
                 .unwrap();
             (current, spawned)

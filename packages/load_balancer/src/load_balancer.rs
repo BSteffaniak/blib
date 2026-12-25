@@ -17,24 +17,24 @@ use pingora_proxy::{ProxyHttp, Session};
 /// HTTP port for the load balancer.
 ///
 /// Defaults to 6188, can be overridden via the `PORT` environment variable.
-pub static PORT: LazyLock<u16> = LazyLock::new(|| switchy_env::var_parse_or("PORT", 6188));
+pub static PORT: LazyLock<u16> = LazyLock::new(|| blib_env::var_parse_or("PORT", 6188));
 
 /// HTTPS/TLS port for the load balancer.
 ///
 /// Defaults to 6189, can be overridden via the `SSL_PORT` environment variable.
-pub static SSL_PORT: LazyLock<u16> = LazyLock::new(|| switchy_env::var_parse_or("SSL_PORT", 6189));
+pub static SSL_PORT: LazyLock<u16> = LazyLock::new(|| blib_env::var_parse_or("SSL_PORT", 6189));
 
 /// Path to the TLS certificate file.
 ///
 /// Defaults to `/etc/pingora/ssl/tls.crt`, can be overridden via the `SSL_CRT_PATH` environment variable.
 pub static SSL_CRT_PATH: LazyLock<String> =
-    LazyLock::new(|| switchy_env::var_or("SSL_CRT_PATH", "/etc/pingora/ssl/tls.crt"));
+    LazyLock::new(|| blib_env::var_or("SSL_CRT_PATH", "/etc/pingora/ssl/tls.crt"));
 
 /// Path to the TLS private key file.
 ///
 /// Defaults to `/etc/pingora/ssl/tls.key`, can be overridden via the `SSL_KEY_PATH` environment variable.
 pub static SSL_KEY_PATH: LazyLock<String> =
-    LazyLock::new(|| switchy_env::var_or("SSL_KEY_PATH", "/etc/pingora/ssl/tls.key"));
+    LazyLock::new(|| blib_env::var_or("SSL_KEY_PATH", "/etc/pingora/ssl/tls.key"));
 
 static SNI: LazyLock<String> = LazyLock::new(|| format!("127.0.0.1:{}", *SSL_PORT));
 
@@ -58,7 +58,7 @@ impl Router {
     /// ```rust,no_run
     /// use std::collections::BTreeMap;
     /// use std::sync::Arc;
-    /// use moosicbox_load_balancer::Router;
+    /// use blib_load_balancer::Router;
     /// use pingora_load_balancing::LoadBalancer;
     ///
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {

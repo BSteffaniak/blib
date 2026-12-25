@@ -48,9 +48,9 @@
 
 use std::time::Duration;
 
-use switchy_async::{Error, runtime::Runtime, task, time};
-use switchy_random::{rng, simulator::initial_seed};
-use switchy_time::now;
+use blib_async::{Error, runtime::Runtime, task, time};
+use blib_random::{rng, simulator::initial_seed};
+use blib_time::now;
 
 /// Entry point for the async simulated example.
 ///
@@ -178,7 +178,7 @@ fn drive_simulation(runtime: &Runtime) -> Result<(), Error> {
             }
             runtime.tick();
         }
-        let _ = switchy_time::simulator::next_step();
+        let _ = blib_time::simulator::next_step();
     }
     if runtime.try_finish() {
         Ok(())

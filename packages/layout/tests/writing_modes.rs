@@ -36,14 +36,14 @@ fn vertical_text_wraps_at_the_block_height() {
     );
     assert_xywh(doc.xywh(0), (0.0, 0.0, 20.0, 30.0));
     let vertical = doc.tree.fragments().any(
-        |(_, f)| matches!(&f.fragment.kind, bmux_layout::fragment::FragmentKind::Text(t) if t.vertical),
+        |(_, f)| matches!(&f.fragment.kind, blib_layout::fragment::FragmentKind::Text(t) if t.vertical),
     );
     assert!(vertical);
 }
 
 fn has_text(doc: &common::Doc, vertical: bool) -> bool {
     doc.tree.fragments().any(
-        |(_, f)| matches!(&f.fragment.kind, bmux_layout::fragment::FragmentKind::Text(t) if t.vertical == vertical),
+        |(_, f)| matches!(&f.fragment.kind, blib_layout::fragment::FragmentKind::Text(t) if t.vertical == vertical),
     )
 }
 

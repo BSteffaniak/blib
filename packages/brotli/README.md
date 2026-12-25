@@ -18,7 +18,7 @@ dependencies.
 
 ```rust
 // The empty stream.
-assert_eq!(switchy_brotli::decompress(&[0x06], 1024).unwrap(), b"");
+assert_eq!(blib_brotli::decompress(&[0x06], 1024).unwrap(), b"");
 ```
 
 ## Spec data
@@ -31,7 +31,7 @@ CRC-32 the RFC gives for it. `committed_tables_are_current` fails if the committ
 files drift; regenerate them with
 
 ```sh
-cargo test -p switchy_brotli --test generate -- --ignored
+cargo test -p blib_brotli --test generate -- --ignored
 ```
 
 ## Conformance
@@ -51,14 +51,14 @@ cargo test -p switchy_brotli --test generate -- --ignored
   24, decoded whole and streamed; 5,250 corruptions (bit flips, byte changes,
   truncations, insertions), each decoded whole and one byte at a time, never panic,
   agree with each other, and agree with the reference decoder (both reject, or both
-  accept with the same output; switchy_brotli additionally rejects trailing data the
+  accept with the same output; blib_brotli additionally rejects trailing data the
   reference ignores); random byte strings never panic.
 - Unit tests cover the transforms, prefix code construction and the window.
 
 ## Performance
 
 Release build, one core, against the `brotli` crate's decoder (a port of Google's C
-decoder), best of 25 runs on a shared machine: switchy_brotli decodes at 65-85% of
+decoder), best of 25 runs on a shared machine: blib_brotli decodes at 65-85% of
 its speed (alice29.txt at quality 5: 246 vs 391 MB/s; 8 MB of Rust source at quality
 5: 462 vs 622 MB/s). Streaming in 16 KiB pushes costs little extra.
 
@@ -66,5 +66,5 @@ its speed (alice29.txt at quality 5: 246 vs 391 MB/s; 8 MB of Rust source at qua
 
 ```toml
 [dependencies]
-switchy_brotli = "0.6.0"
+blib_brotli = "0.6.0"
 ```

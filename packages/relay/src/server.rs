@@ -43,7 +43,7 @@ impl Relay {
             certificate,
         };
         log::info!(
-            "switchy_relay: serving {} (http {:?}, https {:?}, quic {:?}, metrics {:?})",
+            "blib_relay: serving {} (http {:?}, https {:?}, quic {:?}, metrics {:?})",
             handle.url().unwrap_or("no relay"),
             handle.http_addr(),
             handle.https_addr(),
@@ -194,7 +194,7 @@ impl RelayHandle {
             .await
             .map_err(|error| Error::Server(error.to_string()))?;
         log::info!(
-            "switchy_relay: stopped {}",
+            "blib_relay: stopped {}",
             url.as_deref().unwrap_or("the relay")
         );
         Ok(())

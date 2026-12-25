@@ -5,7 +5,7 @@
 `owned::Executor` builds on `owned::block_on`. Spawn local tasks before driving a root; there is no ambient spawner or background thread. For example:
 
 ```rust
-use switchy_async::owned::Executor;
+use blib_async::owned::Executor;
 let mut runtime = Executor::default();
 let task = runtime.spawn(async { 17 });
 assert_eq!(runtime.run_until(task), Ok(17));
@@ -23,21 +23,21 @@ Used the isolated baseline workspace described below. Copied `src/owned.rs`, `sr
 set -e
 cd /tmp/switchy-async-owned-source
 export CARGO_HOME=/tmp/switchy-owned-cargo CARGO_TARGET_DIR=/tmp/switchy-async-owned-verification
-cargo fmt -p switchy_async -- --check
+cargo fmt -p blib_async -- --check
 for f in owned-driver owned-driver,tokio owned-driver,simulator; do
-  cargo test --offline --locked -p switchy_async --no-default-features --features "$f" --test owned_scheduler_contract --test root_driver_contract
+  cargo test --offline --locked -p blib_async --no-default-features --features "$f" --test owned_scheduler_contract --test root_driver_contract
 done
 for i in 1 2 3; do
-  cargo test --offline --locked -p switchy_async --no-default-features --features owned-driver --test owned_scheduler_contract -- deterministic_ready_trace --exact
+  cargo test --offline --locked -p blib_async --no-default-features --features owned-driver --test owned_scheduler_contract -- deterministic_ready_trace --exact
 done
-cargo clippy --offline --locked -p switchy_async --no-default-features --features owned-driver,tokio --lib --test owned_scheduler_contract -- -D warnings
+cargo clippy --offline --locked -p blib_async --no-default-features --features owned-driver,tokio --lib --test owned_scheduler_contract -- -D warnings
 ```
 
 Final log `/tmp/switchy-owned-sched-shutdown.log`: pass (scheduler/root: 2/1, 3/2, 4/2; three fresh-process exact tests; fmt and strict Clippy). Simulator-only configuration still warns about unused `spurious_point`/`SpuriousPoint`. Initial validation timed out on the shared Cargo cache lock; used a private local registry cache copy plus the locked bmux checkout/DB, no fetch or lockfile change. Initial lint findings (mutex guard scope and test documentation) and an unused test import were corrected. No global build/test or consumer suite ran.
 
 Still gated: production consumer parity, spawning from a running task, multi-thread scheduling, cross-thread handle control, shutdown concurrent with polling, native IO/timer registration, broad seed/fault and performance coverage. The task slice does not replace Tokio or simulator runtime entry.
 
-`owned-driver` exposes `switchy_async::owned::block_on(future)`. With default features disabled it needs neither async backend. Use it for a single root whose wake source makes progress independently of the calling thread. No existing builder, macro, task, blocking bridge or backend selection calls it. No workspace manifest or lockfile integration is needed.
+`owned-driver` exposes `blib_async::owned::block_on(future)`. With default features disabled it needs neither async backend. Use it for a single root whose wake source makes progress independently of the calling thread. No existing builder, macro, task, blocking bridge or backend selection calls it. No workspace manifest or lockfile integration is needed.
 
 ## Contract boundary
 
@@ -62,7 +62,7 @@ All passing cargo commands below ran inside `nix develop --offline --no-write-lo
 
 ```sh
 for b in tokio simulator; do
-  cargo test --locked --offline -p switchy_async --no-default-features --features "$b,macros,sync,time,io" --test application_runtime_contracts --test join_set_contract --test select_contract || exit
+  cargo test --locked --offline -p blib_async --no-default-features --features "$b,macros,sync,time,io" --test application_runtime_contracts --test join_set_contract --test select_contract || exit
 done
 ```
 
@@ -82,16 +82,16 @@ Inside the same flake environment:
 set -e
 cd /tmp/switchy-async-owned-source
 export CARGO_TARGET_DIR=/tmp/switchy-async-owned-verification
-cargo fmt -p switchy_async -- --check
-cargo test --locked --offline -p switchy_async --no-default-features --features owned-driver --test root_driver_contract
+cargo fmt -p blib_async -- --check
+cargo test --locked --offline -p blib_async --no-default-features --features owned-driver --test root_driver_contract
 for b in tokio simulator; do
-  cargo test --locked --offline -p switchy_async --no-default-features --features "owned-driver,$b,macros,sync,time,io" --test application_runtime_contracts --test join_set_contract --test select_contract --test root_driver_contract
+  cargo test --locked --offline -p blib_async --no-default-features --features "owned-driver,$b,macros,sync,time,io" --test application_runtime_contracts --test join_set_contract --test select_contract --test root_driver_contract
 done
 for f in owned-driver owned-driver,tokio,io; do
-  cargo clippy --offline --locked -p switchy_async --no-default-features --features "$f" --lib --test root_driver_contract -- -D warnings
+  cargo clippy --offline --locked -p blib_async --no-default-features --features "$f" --lib --test root_driver_contract -- -D warnings
 done
 for extra in "" ,owned-driver; do
-  cargo test --locked --offline -p switchy_async --no-default-features --features "thread-simulator,sync,util$extra" --test select_contract --test sync_determinism
+  cargo test --locked --offline -p blib_async --no-default-features --features "thread-simulator,sync,util$extra" --test select_contract --test sync_determinism
 done
 ```
 

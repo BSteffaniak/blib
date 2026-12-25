@@ -7,11 +7,11 @@ use std::{
     time::Duration,
 };
 
-use switchy_fs::{
+use blib_fs::{
     simulator::{Filesystem, OpClass, OperationHook, set_operation_hook, with_filesystem},
     sync::{Dir, OpenOptions, metadata, read_dir_sorted, remove_file, rename, write},
 };
-use switchy_simulation::{Context, with_context};
+use blib_sim_context::{Context, with_context};
 
 /// Run `work` in a fresh simulation run with its own filesystem.
 fn simulate<T>(work: impl FnOnce(&Arc<Filesystem>) -> T) -> T {

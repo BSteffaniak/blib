@@ -13,7 +13,7 @@
 //! # Example
 //!
 //! ```rust
-//! use simvar_utils::{worker_thread_id, run_until_simulation_cancelled};
+//! use blib_sim_utils::{worker_thread_id, run_until_simulation_cancelled};
 //!
 //! // Get unique thread ID
 //! let thread_id = worker_thread_id();
@@ -43,7 +43,7 @@ use std::{
     sync::{LazyLock, RwLock, atomic::AtomicU64},
 };
 
-use switchy::unsync::util::CancellationToken;
+use blib::unsync::util::CancellationToken;
 
 static WORKER_THREAD_ID_COUNTER: LazyLock<AtomicU64> = LazyLock::new(|| AtomicU64::new(1));
 
@@ -152,7 +152,7 @@ pub fn cancel_global_simulation() {
 /// # Examples
 ///
 /// ```rust
-/// use simvar_utils::{reset_global_simulator_cancellation_token, reset_simulator_cancellation_token, run_until_simulation_cancelled};
+/// use blib_sim_utils::{reset_global_simulator_cancellation_token, reset_simulator_cancellation_token, run_until_simulation_cancelled};
 ///
 /// # async fn example() {
 /// reset_global_simulator_cancellation_token();
@@ -174,7 +174,7 @@ where
     let global_token = GLOBAL_SIMULATOR_CANCELLATION_TOKEN.read().unwrap().clone();
     let local_token = SIMULATOR_CANCELLATION_TOKEN.with_borrow(|x| x.read().unwrap().clone());
 
-    switchy::unsync::select! {
+    blib::unsync::select! {
         resp = fut => Some(resp),
         () = global_token.cancelled() => None,
         () = local_token.cancelled() => None,
@@ -314,7 +314,7 @@ mod tests {
         assert!(!is_global_simulator_cancelled());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[serial]
     async fn test_run_until_simulation_cancelled_completes_normally() {
         // Reset all states
@@ -325,7 +325,7 @@ mod tests {
         assert_eq!(result, Some(42));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[serial]
     async fn test_run_until_simulation_cancelled_with_local_cancellation() {
         // Reset all states
@@ -348,7 +348,7 @@ mod tests {
         assert_eq!(result, None);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[serial]
     async fn test_run_until_simulation_cancelled_with_global_cancellation() {
         // Reset all states
@@ -470,7 +470,7 @@ mod tests {
         assert!(is_global_simulator_cancelled());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[serial]
     async fn test_run_until_simulation_cancelled_with_concurrent_cancellation() {
         // Reset all states
@@ -488,12 +488,12 @@ mod tests {
         };
 
         // Spawn the cancellation in a way that happens after work starts
-        let result = switchy::unsync::select! {
+        let result = blib::unsync::select! {
             result = run_until_simulation_cancelled(work_task) => result,
             () = async {
                 // Wait until work has started
                 while !work_started.load(Ordering::SeqCst) {
-                    switchy::unsync::task::yield_now().await;
+                    blib::unsync::task::yield_now().await;
                 }
                 // Now cancel
                 cancel_simulation();

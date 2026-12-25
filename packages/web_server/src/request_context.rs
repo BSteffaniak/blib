@@ -12,7 +12,7 @@
 //! # Example
 //!
 //! ```rust
-//! use switchy_web_server::request_context::RequestContext;
+//! use blib_web_server::request_context::RequestContext;
 //! use std::collections::BTreeMap;
 //!
 //! let mut params = BTreeMap::new();

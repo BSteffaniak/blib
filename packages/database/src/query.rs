@@ -9,7 +9,7 @@
 //! The query builders use a fluent API that mirrors SQL syntax:
 //!
 //! ```rust,ignore
-//! use switchy_database::{Database, DatabaseError};
+//! use blib_database::{Database, DatabaseError};
 //!
 //! # async fn example(db: &dyn Database) -> Result<(), DatabaseError> {
 //! // SELECT - methods like where_eq require importing FilterableQuery trait
@@ -28,7 +28,7 @@
 //!
 //! // UPDATE with values
 //! let updated = db.update("users")
-//!     .value("last_login", switchy_database::DatabaseValue::Now)
+//!     .value("last_login", blib_database::DatabaseValue::Now)
 //!     .execute(db)
 //!     .await?;
 //!
@@ -56,7 +56,7 @@
 //! The query builder supports INNER and LEFT JOINs:
 //!
 //! ```rust,ignore
-//! use switchy_database::{Database, DatabaseError};
+//! use blib_database::{Database, DatabaseError};
 //!
 //! # async fn example(db: &dyn Database) -> Result<(), DatabaseError> {
 //! let results = db.select("orders")
@@ -255,23 +255,23 @@ pub struct Join<'a> {
     not(feature = "raw-sql"),
     doc = r#"
 ```compile_fail
-use switchy_database::query::JoinCondition;
+use blib_database::query::JoinCondition;
 let _ = JoinCondition::Raw("1 = 1".to_owned());
 ```
 ```compile_fail
-use switchy_database::query::join;
+use blib_database::query::join;
 let _ = join("items", "1 = 1");
 ```
 ```compile_fail
-use switchy_database::query::select;
+use blib_database::query::select;
 let _ = select("items").join("other", "1 = 1");
 ```
 ```compile_fail
-use switchy_database::query::left_join;
+use blib_database::query::left_join;
 let _ = left_join("items", "1 = 1");
 ```
 ```compile_fail
-use switchy_database::query::select;
+use blib_database::query::select;
 let _ = select("items").left_join("other", "1 = 1");
 ```
 "#
@@ -1613,7 +1613,7 @@ impl Expression for NotIn<'_> {
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_database::query::{sort, identifier, SortDirection};
+/// use blib_database::query::{sort, identifier, SortDirection};
 ///
 /// // Sort by name ascending
 /// let sort_asc = sort(identifier("name"), SortDirection::Asc);
@@ -1637,8 +1637,8 @@ where
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_database::query::where_eq;
-/// use switchy_database::DatabaseValue;
+/// use blib_database::query::where_eq;
+/// use blib_database::DatabaseValue;
 ///
 /// // Compare column to value
 /// let filter = where_eq("user_id", DatabaseValue::Int64(123));
@@ -1743,7 +1743,7 @@ pub fn where_or(conditions: Vec<Box<dyn BooleanExpression>>) -> Or {
 /// # Examples
 ///
 /// ```
-/// use switchy_database::query::{join, qualified_column};
+/// use blib_database::query::{join, qualified_column};
 ///
 /// let join_clause = join("orders", (
 ///     qualified_column("orders", "user_id"),
@@ -1766,7 +1766,7 @@ pub fn join(table_name: &str, on: impl Into<JoinCondition>) -> Join<'_> {
 /// # Examples
 ///
 /// ```
-/// use switchy_database::query::{left_join, qualified_column};
+/// use blib_database::query::{left_join, qualified_column};
 ///
 /// let join_clause = left_join("orders", (
 ///     qualified_column("orders", "user_id"),
@@ -1815,8 +1815,8 @@ impl Expression for Coalesce {
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_database::query::{coalesce, identifier};
-/// use switchy_database::DatabaseValue;
+/// use blib_database::query::{coalesce, identifier};
+/// use blib_database::DatabaseValue;
 ///
 /// // Returns first non-NULL value from list
 /// let expr = coalesce(vec![
@@ -1878,8 +1878,8 @@ where
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_database::query::where_in;
-/// use switchy_database::DatabaseValue;
+/// use blib_database::query::where_in;
+/// use blib_database::DatabaseValue;
 ///
 /// let filter = where_in("status", vec![
 ///     DatabaseValue::String("active".to_string()),
@@ -1903,8 +1903,8 @@ where
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_database::query::where_not_in;
-/// use switchy_database::DatabaseValue;
+/// use blib_database::query::where_not_in;
+/// use blib_database::DatabaseValue;
 ///
 /// let filter = where_not_in("status", vec![
 ///     DatabaseValue::String("archived".to_string()),
@@ -1928,8 +1928,8 @@ where
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_database::{boxed, query::{where_eq, where_gt}};
-/// use switchy_database::DatabaseValue;
+/// use blib_database::{boxed, query::{where_eq, where_gt}};
+/// use blib_database::DatabaseValue;
 ///
 /// // Create a vec of boxed expressions
 /// let conditions = boxed![
@@ -2224,7 +2224,7 @@ impl Expression for SelectQuery<'_> {
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_database::query::select;
+/// use blib_database::query::select;
 ///
 /// let query = select("users")
 ///     .columns(&["id", "name"])
@@ -2312,7 +2312,7 @@ impl<'a> SelectQuery<'a> {
     /// Append a typed expression with an exact, quoted output name.
     ///
     /// ```
-    /// use switchy_database::query::{select, identifier, count_all, byte_length};
+    /// use blib_database::query::{select, identifier, count_all, byte_length};
     /// let inventory = select("events")
     ///     .project(identifier("kind"))
     ///     .project_as(count_all(), "event_count")

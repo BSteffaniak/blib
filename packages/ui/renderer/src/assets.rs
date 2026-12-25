@@ -10,7 +10,7 @@
 //! ```rust
 //! # #[cfg(feature = "assets")]
 //! # {
-//! use hyperchad_renderer::assets::{StaticAssetRoute, AssetPathTarget};
+//! use blib_ui_renderer::assets::{StaticAssetRoute, AssetPathTarget};
 //! use std::path::PathBuf;
 //!
 //! # fn example() -> Result<(), std::io::Error> {

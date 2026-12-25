@@ -9,7 +9,7 @@ mod perf;
 mod screenshot;
 
 use driver::Driver;
-use hyperchad_actions::logic::Value;
+use blib_ui_actions::logic::Value;
 
 #[test]
 fn authored_view_background_survives_projection_and_emits_opaque_paint() {
@@ -27,7 +27,7 @@ fn authored_view_background_survives_projection_and_emits_opaque_paint() {
             _ => {}
         }
     }
-    let red = hyperchad_color::Color::from_hex("#702020");
+    let red = blib_ui_color::Color::from_hex("#702020");
     let mut view = fixture::view();
     view.background = Some(red);
     let mut driver = Driver::new(view);
@@ -49,7 +49,7 @@ fn alternate_authored_background_changes_visible_tessellated_color() {
     fn visible_color(alternate: bool) -> Color32 {
         let mut view = fixture::view();
         if alternate {
-            fixture::set_background(&mut view, hyperchad_color::Color::from_hex("#702020"));
+            fixture::set_background(&mut view, blib_ui_color::Color::from_hex("#702020"));
         }
         let mut driver = Driver::new(view);
         driver.settle();
@@ -145,13 +145,13 @@ fn production_html_labels_emit_visible_nontransparent_text_meshes() {
 #[test]
 fn production_interaction_geometry_actions_values_and_navigation() {
     let (sent, received) = std::sync::mpsc::channel();
-    let router = hyperchad_router::Router::new().with_route(
+    let router = blib_ui_router::Router::new().with_route(
         fixture::NEXT_ROUTE,
-        move |request: hyperchad_router::RouteRequest| {
+        move |request: blib_ui_router::RouteRequest| {
             let sent = sent.clone();
             async move {
                 sent.send(request.path.clone()).expect("test receiver live");
-                hyperchad_renderer::View::default()
+                blib_ui_renderer::View::default()
             }
         },
     );
@@ -263,7 +263,7 @@ fn production_interaction_geometry_actions_values_and_navigation() {
 #[test]
 fn fixture_has_unique_numeric_identity_and_zero_diagnostics() {
     fn collect(
-        node: &hyperchad_transformer::Container,
+        node: &blib_ui_transformer::Container,
         ids: &mut std::collections::BTreeSet<usize>,
     ) {
         assert!(
@@ -292,7 +292,7 @@ fn deterministic_geometry_and_time_across_fresh_contexts() {
 
 #[test]
 fn capture_timeout_is_observable_without_sleeping() {
-    use hyperchad_renderer_egui::feedback::{CaptureOptions, FeedbackApp};
+    use blib_ui_egui::feedback::{CaptureOptions, FeedbackApp};
     let mut driver = Driver::new(fixture::view());
     driver.app = FeedbackApp::new(fixture::view(), driver::FixtureCalc::default()).with_capture(
         CaptureOptions {

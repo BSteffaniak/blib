@@ -4,15 +4,15 @@
 
 //! Copy a database's tables, indexes and rows to another database.
 //!
-//! [`DatabaseCloner`] reads the source through `switchy_database`'s schema
+//! [`DatabaseCloner`] reads the source through `blib_database`'s schema
 //! introspection, creates the same tables on the destination with its
 //! portable schema builders, and streams each table's rows across, so the
 //! two databases can use different backends (for example `SQLite` to
 //! `PostgreSQL`) as long as the column types and values carry over.
 //!
 //! ```rust,no_run
-//! use switchy_database::Database;
-//! use switchy_database_carbon_copy::{CopyError, DatabaseCloner};
+//! use blib_database::Database;
+//! use blib_database_carbon_copy::{CopyError, DatabaseCloner};
 //!
 //! # async fn example(source: &dyn Database, destination: &dyn Database) -> Result<(), CopyError> {
 //! let report = DatabaseCloner::new()
@@ -47,7 +47,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use futures::StreamExt as _;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseError,
     query::SortDirection,
     schema::{Column, ColumnInfo, IndexInfo, TableInfo},

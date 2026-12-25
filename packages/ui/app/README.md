@@ -50,16 +50,16 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_app = { path = "../hyperchad/app" }
-hyperchad_template = { path = "../hyperchad/template" }
+blib_ui_app = { path = "../hyperchad/app" }
+blib_ui_template = { path = "../hyperchad/template" }
 
 # Or customize features (logic and assets are enabled by default)
-hyperchad_app = {
+blib_ui_app = {
     path = "../hyperchad/app",
     default-features = false,
     features = ["egui", "logic"]
 }
-hyperchad_template = { path = "../hyperchad/template" }
+blib_ui_template = { path = "../hyperchad/template" }
 ```
 
 ## Usage
@@ -67,10 +67,10 @@ hyperchad_template = { path = "../hyperchad/template" }
 ### Basic Application Setup
 
 ```rust
-use hyperchad_app::{AppBuilder, Error};
-use hyperchad_router::Router;
-use hyperchad_renderer::{Color, Content};
-use hyperchad_template::container;
+use blib_ui_app::{AppBuilder, Error};
+use blib_ui_router::Router;
+use blib_ui_renderer::{Color, Content};
+use blib_ui_template::container;
 
 // Create router
 let router = Router::new()
@@ -123,7 +123,7 @@ target natively draws it (a browser's blue underlined links, egui's list
 bullets). To get one look on every renderer, declare it once:
 
 ```rust
-use hyperchad::renderer::{ElementDefaults, ElementKind};
+use blib_ui::renderer::{ElementDefaults, ElementKind};
 
 let app = AppBuilder::new()
     .with_router(router)
@@ -148,7 +148,7 @@ apply them to the tree they lay out and draw.
 Note: Action handling requires the `logic` feature (enabled by default).
 
 ```rust
-use hyperchad_actions::logic::Value;
+use blib_ui_actions::logic::Value;
 
 let app = AppBuilder::new()
     .with_router(router)
@@ -173,7 +173,7 @@ let app = AppBuilder::new()
 Note: Static asset routes require the `assets` feature (enabled by default).
 
 ```rust
-use hyperchad_renderer::assets::{StaticAssetRoute, AssetPathTarget};
+use blib_ui_renderer::assets::{StaticAssetRoute, AssetPathTarget};
 use bytes::Bytes;
 
 let app = AppBuilder::new()
@@ -214,7 +214,7 @@ my-app dynamic-routes
 ### Runtime Management
 
 ```rust
-use switchy::unsync::runtime::Handle;
+use blib::unsync::runtime::Handle;
 
 // Use custom runtime handle
 let runtime_handle = Handle::current();
@@ -228,7 +228,7 @@ let app = AppBuilder::new()
 ### Error Handling
 
 ```rust
-use hyperchad_app::{Error, BuilderError};
+use blib_ui_app::{Error, BuilderError};
 
 match AppBuilder::new().build_default() {
     Ok(app) => {
@@ -336,20 +336,20 @@ The following features are enabled by default:
 
 ### Core Dependencies
 
-- **hyperchad_router**: Application routing system
-- **hyperchad_renderer**: Rendering abstraction layer
-- **hyperchad_actions**: Interactive action system
+- **blib_ui_router**: Application routing system
+- **blib_ui_renderer**: Rendering abstraction layer
+- **blib_ui_actions**: Interactive action system
 - **switchy**: Async runtime abstraction with Tokio support
-- **switchy_env**: Environment variable utilities
-- **moosicbox_env_utils**: MoosicBox environment utilities
-- **moosicbox_assert**: Assertion utilities
+- **blib_env**: Environment variable utilities
+- **blib_env_utils**: MoosicBox environment utilities
+- **blib_assert**: Assertion utilities
 
 ### Optional Renderer Dependencies
 
-- **hyperchad_renderer_egui**: Egui rendering backend (optional)
-- **hyperchad_renderer_fltk**: FLTK rendering backend (optional)
-- **hyperchad_renderer_html**: HTML rendering backend (optional)
-- **hyperchad_renderer_vanilla_js**: Vanilla JS rendering backend (optional)
+- **blib_ui_egui**: Egui rendering backend (optional)
+- **blib_ui_fltk**: FLTK rendering backend (optional)
+- **blib_ui_html**: HTML rendering backend (optional)
+- **blib_ui_vanilla_js**: Vanilla JS rendering backend (optional)
 
 ### Utility Dependencies
 

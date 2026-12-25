@@ -1,10 +1,10 @@
-# moosicbox_ogg_opus
+# blib_ogg_opus
 
 Dependency-free, pure Rust Ogg Opus container framing. No audio decoder,
 encoder, Symphonia, or application dependency is included.
 
 ```rust
-use moosicbox_ogg_opus::{OpusHead, OpusTags, OggOpusWriter, OggOpusReader};
+use blib_ogg_opus::{OpusHead, OpusTags, OggOpusWriter, OggOpusReader};
 use std::io::Cursor;
 
 let head = OpusHead::new(1, 120, 48_000)?;

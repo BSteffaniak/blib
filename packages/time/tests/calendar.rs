@@ -13,7 +13,7 @@
 
 use std::time::{Duration, UNIX_EPOCH};
 
-use switchy_time::calendar::{Date, UtcDateTime};
+use blib_time::calendar::{Date, UtcDateTime};
 
 fn rows(fixture: &str) -> impl Iterator<Item = Vec<&str>> {
     fixture.lines().map(|line| line.split('\t').collect())

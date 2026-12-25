@@ -25,7 +25,7 @@ use ratatui::{
     style::Style,
     widgets::{Block, Gauge, Paragraph},
 };
-use simvar_observer::{RunKind, SimEvent, SimObserver};
+use blib_sim_observer::{RunKind, SimEvent, SimObserver};
 
 /// One worker's current run, as the display shows it.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -317,7 +317,7 @@ fn render(state: &State, frame: &mut Frame) {
 
 #[cfg(test)]
 mod tests {
-    use simvar_observer::RunId;
+    use blib_sim_observer::RunId;
 
     use super::*;
 

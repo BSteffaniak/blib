@@ -7,7 +7,7 @@
 //! Outside a simulation run, the simulator starts from the real environment variables and
 //! adds simulator-specific defaults for common configuration values.
 //!
-//! Inside a run ([`switchy_simulation::in_run`]) the environment is sealed: each run gets its
+//! Inside a run ([`blib_sim_context::in_run`]) the environment is sealed: each run gets its
 //! own, holding only the host's `SIMULATOR_*` variables, those the simulation passes through
 //! ([`pass_through`]), and the defaults, unless the run chose its variables with [`isolate`].
 //! A run then reads the same environment wherever it executes, and runs never see each
@@ -18,7 +18,7 @@
 //! ```rust
 //! # #[cfg(feature = "simulator")]
 //! # {
-//! use switchy_env::simulator::{set_var, var, reset};
+//! use blib_env::simulator::{set_var, var, reset};
 //!
 //! // Set a test variable
 //! set_var("DATABASE_URL", "sqlite::memory:");
@@ -235,15 +235,15 @@ struct Sealed(Arc<SimulatorEnv>);
 /// one, else the run's sealed environment, and outside a run the process-wide simulated
 /// environment.
 fn provider() -> Arc<SimulatorEnv> {
-    let isolated = switchy_simulation::state_with(|| Isolated(RwLock::new(None)))
+    let isolated = blib_sim_context::state_with(|| Isolated(RwLock::new(None)))
         .0
         .read()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
         .clone();
     isolated.unwrap_or_else(|| {
-        if switchy_simulation::in_run() {
+        if blib_sim_context::in_run() {
             Arc::clone(
-                &switchy_simulation::state_with(|| {
+                &blib_sim_context::state_with(|| {
                     Sealed(Arc::new(SimulatorEnv::from_base(sealed_vars)))
                 })
                 .0,
@@ -254,7 +254,7 @@ fn provider() -> Arc<SimulatorEnv> {
     })
 }
 
-/// Give the current simulation run (its `switchy_simulation` context) an environment of its
+/// Give the current simulation run (its `blib_sim_context` context) an environment of its
 /// own, holding exactly `vars`.
 ///
 /// Every read and write on threads of that run then sees only
@@ -265,7 +265,7 @@ pub fn isolate(vars: impl IntoIterator<Item = (String, String)>) {
         vars: Arc::new(RwLock::new(vars.into_iter().collect())),
         base: BTreeMap::new,
     };
-    *switchy_simulation::state_with(|| Isolated(RwLock::new(None)))
+    *blib_sim_context::state_with(|| Isolated(RwLock::new(None)))
         .0
         .write()
         .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(Arc::new(env));
@@ -274,7 +274,7 @@ pub fn isolate(vars: impl IntoIterator<Item = (String, String)>) {
 /// Whether the current simulation run has an environment of its own (see [`isolate`]).
 #[must_use]
 pub fn is_isolated() -> bool {
-    switchy_simulation::state_with(|| Isolated(RwLock::new(None)))
+    blib_sim_context::state_with(|| Isolated(RwLock::new(None)))
         .0
         .read()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -925,9 +925,9 @@ mod tests {
 
     #[test_log::test]
     fn isolated_runs_see_only_their_own_variables() {
-        let first = switchy_simulation::Context::new(1);
-        let second = switchy_simulation::Context::new(2);
-        switchy_simulation::with_context(Arc::clone(&first), || {
+        let first = blib_sim_context::Context::new(1);
+        let second = blib_sim_context::Context::new(2);
+        blib_sim_context::with_context(Arc::clone(&first), || {
             assert!(!is_isolated());
             isolate([("SHELL".to_string(), "/bin/sim".to_string())]);
             assert!(is_isolated());
@@ -937,11 +937,11 @@ mod tests {
             assert_eq!(var_os("ONLY_FIRST"), Some("1".into()));
             assert_eq!(vars().len(), 2);
         });
-        switchy_simulation::with_context(second, || {
+        blib_sim_context::with_context(second, || {
             assert!(!is_isolated());
             assert!(var("ONLY_FIRST").is_err());
         });
-        switchy_simulation::with_context(first, || {
+        blib_sim_context::with_context(first, || {
             assert_eq!(var("ONLY_FIRST").unwrap(), "1");
         });
     }
@@ -956,9 +956,9 @@ mod tests {
             std::env::set_var("SIMULATOR_SEALED_KNOB", "knob");
         }
         pass_through(["SWITCHY_ENV_SEALED_PASSED"]);
-        let run = switchy_simulation::Context::new(1);
+        let run = blib_sim_context::Context::new(1);
         run.begin_run();
-        switchy_simulation::with_context(Arc::clone(&run), || {
+        blib_sim_context::with_context(Arc::clone(&run), || {
             assert!(
                 var("SWITCHY_ENV_SEALED_HOST").is_err(),
                 "a run cannot read the host"
@@ -975,9 +975,9 @@ mod tests {
             );
             set_var("SWITCHY_ENV_SEALED_WRITTEN", "run");
         });
-        let other = switchy_simulation::Context::new(2);
+        let other = blib_sim_context::Context::new(2);
         other.begin_run();
-        switchy_simulation::with_context(other, || {
+        blib_sim_context::with_context(other, || {
             assert!(
                 var("SWITCHY_ENV_SEALED_WRITTEN").is_err(),
                 "runs are separate"

@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use bmux_canvas::{Canvas2d, FillRule, Image, Matrix, Rgba, SmoothingQuality, Style};
-use bmux_cpu_dispatch::testing::for_each_tier;
+use blib_canvas::{Canvas2d, FillRule, Image, Matrix, Rgba, SmoothingQuality, Style};
+use blib_cpu_dispatch::testing::for_each_tier;
 
 const SIDE: u32 = 97;
 

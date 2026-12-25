@@ -4,10 +4,10 @@ use bmux_tui::{
     component::{Constraints, LogicalSize},
     geometry::Size,
 };
-use hyperchad_renderer_bmux::layout::{
+use blib_ui_bmux::layout::{
     CellRect, DefaultLeafMeasure, LayoutOptions, LeafMeasure, ScrollOffset, layout,
 };
-use hyperchad_transformer::{
+use blib_ui_transformer::{
     Container, Element, Flex, Number,
     models::{AlignItems, JustifyContent, LayoutDirection, LayoutOverflow},
 };
@@ -45,7 +45,7 @@ fn options(columns: u16, rows: u16) -> LayoutOptions {
 
 #[test]
 fn positioned_right_and_bottom_anchor_the_margin_box() {
-    use hyperchad_transformer::models::Position;
+    use blib_ui_transformer::models::Position;
     for position in [Position::Absolute, Position::Fixed] {
         let root = Container {
             width: Some(Number::IntegerPercent(100)),

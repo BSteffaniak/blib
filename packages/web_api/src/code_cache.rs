@@ -17,10 +17,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 /// Sources shorter than this are compiled every time by `QuickJS`.
 #[cfg(feature = "quickjs")]
 pub const MIN_CACHED_SOURCE: usize = 16 * 1024;
-/// Sources shorter than this are compiled every time by `bmux_js`: compiling costs some 300
+/// Sources shorter than this are compiled every time by `blib_js`: compiling costs some 300
 /// instructions a byte and a cache hit a few (hashing and comparing the source), so only the
 /// tiniest scripts are left out (an inline handler, a one-line bootstrap).
-#[cfg(feature = "bmux_js")]
+#[cfg(feature = "blib_js")]
 pub const MIN_CACHED_BMUX_JS_SOURCE: usize = 256;
 /// The most code (with what is kept with it) and source, in bytes, a cache keeps.
 pub const MAX_CACHE_BYTES: usize = 192 * 1024 * 1024;
@@ -31,7 +31,7 @@ struct Entry {
     used: u64,
     /// What the engine keeps with the bytes for later loads ([`CodeCache::keep`]). Declared
     /// after them, so it is dropped after them.
-    #[cfg(any(feature = "bmux_js", test))]
+    #[cfg(any(feature = "blib_js", test))]
     kept: Option<Box<dyn Kept>>,
     /// What the entry counts against the bound: its cost when last counted.
     counted: usize,
@@ -43,7 +43,7 @@ pub trait Kept: Send + Sync {
     /// The bytes it takes now.
     fn bytes(&self) -> usize;
     /// The part that stays when the rest does not fit in the bound.
-    #[cfg(any(feature = "bmux_js", test))]
+    #[cfg(any(feature = "blib_js", test))]
     fn trimmed(&self) -> Box<dyn Kept>;
 }
 
@@ -88,7 +88,7 @@ impl Inner {
     /// Counts the entry at `key` as it is now and keeps within the bound: what it keeps is
     /// trimmed when the entry alone would not fit (the entry goes when it still does not),
     /// then the least recently used entries go. Returns what to free outside the lock.
-    #[cfg(any(feature = "bmux_js", test))]
+    #[cfg(any(feature = "blib_js", test))]
     #[must_use]
     fn recount(&mut self, key: (u64, usize)) -> (Option<Box<dyn Kept>>, Vec<Entry>) {
         let limit = self.limit;
@@ -156,7 +156,7 @@ impl CodeCache {
 
     /// Keeps at most `limit` bytes from now on, evicting the least recently used entries
     /// over it now.
-    #[cfg(any(feature = "bmux_js", test))]
+    #[cfg(any(feature = "blib_js", test))]
     pub fn set_limit(&self, limit: usize) {
         let mut cache = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         cache.limit = limit;
@@ -166,7 +166,7 @@ impl CodeCache {
     }
 
     /// The most bytes the cache keeps.
-    #[cfg(any(feature = "bmux_js", test))]
+    #[cfg(any(feature = "blib_js", test))]
     pub fn limit(&self) -> usize {
         self.0.lock().unwrap_or_else(PoisonError::into_inner).limit
     }
@@ -245,7 +245,7 @@ impl CodeCache {
                 source,
                 bytecode,
                 used: clock,
-                #[cfg(any(feature = "bmux_js", test))]
+                #[cfg(any(feature = "blib_js", test))]
                 kept,
                 counted: cost,
             },
@@ -263,7 +263,7 @@ impl CodeCache {
     /// The latest code stored for the source whose cache copy `source` is (handed out by
     /// [`CodeCache::lookup_shared`]), found by that copy's address: `None` once the entry is
     /// gone or holds another copy.
-    #[cfg(any(feature = "bmux_js", test))]
+    #[cfg(any(feature = "blib_js", test))]
     pub fn latest_shared(&self, source: &Arc<str>) -> Option<Arc<[u8]>> {
         let cache = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         let entry = cache
@@ -279,7 +279,7 @@ impl CodeCache {
     /// Keeps `kept` with the entry whose copy of the source `source` is
     /// ([`CodeCache::lookup_shared`]) while that entry holds `bytecode` (the buffer it was made
     /// from), replacing what was kept, and counts it against the bound.
-    #[cfg(any(feature = "bmux_js", test))]
+    #[cfg(any(feature = "blib_js", test))]
     pub fn keep(&self, source: &Arc<str>, bytecode: &Arc<[u8]>, kept: Box<dyn Kept>) {
         let mut cache = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         let Some(key) = cache.by_source.get(&address(source)).copied() else {
@@ -301,7 +301,7 @@ impl CodeCache {
 
     /// Counts again what is kept with the entry whose copy of the source `source` is
     /// ([`Kept::bytes`] may have grown).
-    #[cfg(any(feature = "bmux_js", test))]
+    #[cfg(any(feature = "blib_js", test))]
     pub fn recount(&self, source: &Arc<str>) {
         let mut cache = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         let Some(key) = cache.by_source.get(&address(source)).copied() else {
@@ -314,7 +314,7 @@ impl CodeCache {
 
     /// The bytes the cache holds (code, sources and per-entry overhead, as its bound counts
     /// them).
-    #[cfg(any(feature = "bmux_js", test))]
+    #[cfg(any(feature = "blib_js", test))]
     pub fn bytes(&self) -> usize {
         self.0.lock().unwrap_or_else(PoisonError::into_inner).bytes
     }
@@ -332,7 +332,7 @@ const fn entry_cost(source: usize, bytecode: usize) -> usize {
     source + bytecode + ENTRY_OVERHEAD
 }
 
-#[cfg(any(feature = "bmux_js", test))]
+#[cfg(any(feature = "blib_js", test))]
 impl Entry {
     /// What the entry takes now.
     fn cost(&self) -> usize {

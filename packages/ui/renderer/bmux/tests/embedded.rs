@@ -11,9 +11,9 @@ use bmux_tui::{
     paint::{LocalRect, PaintCx},
 };
 use bmux_tui_runtime::PresentReport;
-use hyperchad_renderer::{Renderer, View};
-use hyperchad_renderer_bmux::{BmuxRenderer, presentation::EmbeddedSurface, renderer::BmuxConfig};
-use hyperchad_transformer::{Element, Input};
+use blib_ui_renderer::{Renderer, View};
+use blib_ui_bmux::{BmuxRenderer, presentation::EmbeddedSurface, renderer::BmuxConfig};
+use blib_ui_transformer::{Element, Input};
 
 fn paint(
     surface: &mut EmbeddedSurface,
@@ -139,7 +139,7 @@ async fn all_workflows_full_scene_keyboard_partial_edit_resize_images_canvas() {
         key(&mut surface, KeyCode::Char('y'));
         assert_eq!(
             surface.program.controls.value("search"),
-            Some(hyperchad_renderer_bmux::controls::ControlValue::Text(
+            Some(blib_ui_bmux::controls::ControlValue::Text(
                 "xy".into()
             ))
         );
@@ -178,8 +178,8 @@ async fn decoded_image_retains_alt_text_when_host_disables_graphics() {
         },
         vec![],
     );
-    image.width = Some(hyperchad_transformer::Number::Integer(256));
-    image.height = Some(hyperchad_transformer::Number::Integer(48));
+    image.width = Some(blib_ui_transformer::Number::Integer(256));
+    image.height = Some(blib_ui_transformer::Number::Integer(48));
     renderer
         .render(View::from(support::node(
             1,

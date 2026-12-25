@@ -1,10 +1,10 @@
-# switchy_error_derive
+# blib_error_derive
 
 `#[derive(Error)]` for error types: `Display` from a message declared on each variant (or on
 the struct), `std::error::Error` with its `source()`, and `From` conversions.
 
 ```rust
-use switchy_error_derive::Error;
+use blib_error_derive::Error;
 
 #[derive(Debug, Error)]
 pub enum LoadError {

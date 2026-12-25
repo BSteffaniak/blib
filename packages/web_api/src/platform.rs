@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use bmux_html_models::{
+use blib_html_models::{
     ConsoleLevel, DomEvent, EventDetail, Modifiers, NodeId, PointerButton, ResourceLimits,
 };
 
@@ -94,7 +94,7 @@ impl State {
         let Some(url) = self.document_url.borrow().clone() else {
             return self.host.resolve(href);
         };
-        switchy_url::Url::parse(&url)
+        blib_url::Url::parse(&url)
             .ok()
             .and_then(|base| base.join(href.trim()).ok())
             .map_or_else(|| self.host.resolve(href), |url| url.href().to_string())
@@ -148,7 +148,7 @@ fn stack_text<'js, R: JsRuntime<'js>>(rt: &R, value: &R::Value, text: String) ->
     text
 }
 
-/// The top frame lines of `stack`. V8-style stacks (`bmux_js`) start with the error's header
+/// The top frame lines of `stack`. V8-style stacks (`blib_js`) start with the error's header
 /// (`head`), which the caller prints already; stacks from the `quickjs` engine start with the frames.
 fn stack_frames<'a>(stack: &'a str, head: &str) -> Vec<&'a str> {
     let lines: Vec<&str> = stack.lines().collect();
@@ -1056,7 +1056,7 @@ impl<E: JsEngine> WebPlatform<E> {
             other => other.clone(),
         };
         let result = self.turn(|rt, state| {
-            let realm = if frame == bmux_html_models::FrameId::TOP {
+            let realm = if frame == blib_html_models::FrameId::TOP {
                 state.frame.realm
             } else {
                 match state.frame.frames.by_layout(frame) {
@@ -1103,7 +1103,7 @@ impl<E: JsEngine> WebPlatform<E> {
     /// * Scripts stopped (a bound was exceeded).
     pub fn navigate_frame(
         &mut self,
-        frame: bmux_html_models::FrameId,
+        frame: blib_html_models::FrameId,
         href: &str,
     ) -> Result<(), Stopped> {
         self.turn(|rt, state| {

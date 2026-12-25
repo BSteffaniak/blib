@@ -2,7 +2,7 @@
 toolchain = "free_disk_space"
 
 [[feature-validation.override]]
-dependency = "hyperchad_transformer"
+dependency = "blib_ui_transformer"
 feature    = "syntax-highlighting"
-reason     = "hyperchad_transformer's syntax-highlighting feature is not intended to be propagated"
+reason     = "blib_ui_transformer's syntax-highlighting feature is not intended to be propagated"
 type       = "allow-missing"

@@ -5,7 +5,7 @@ description = "MoosicBox arbitrary arb package"
 edition     = { workspace = true }
 keywords    = ["arb", "arbitrary", "testing"]
 license     = { workspace = true }
-name        = "moosicbox_arb"
+name        = "blib_arb"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

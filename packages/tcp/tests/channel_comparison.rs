@@ -1,6 +1,6 @@
-use switchy_async::sync::mpsc;
+use blib_async::sync::mpsc;
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn compare_channel_behavior() {
     println!("=== Testing Flume Channel ===");
     let (flume_tx, flume_rx) = flume::bounded::<i32>(16);

@@ -4,8 +4,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use hyperchad_transformer::Container;
-use hyperchad_transformer_models::Route;
+use blib_ui_transformer::Container;
+use blib_ui_transformer_models::Route;
 
 use super::{BmuxProgram, visit};
 use crate::{
@@ -424,9 +424,9 @@ mod tests {
         renderer::{BmuxConfig, HostResponse},
     };
     use bmux_tui::geometry::Size;
-    use hyperchad_renderer::View;
-    use hyperchad_transformer::{Container, Number};
-    use hyperchad_transformer_models::{
+    use blib_ui_renderer::View;
+    use blib_ui_transformer::{Container, Number};
+    use blib_ui_transformer_models::{
         LayoutDirection, LayoutOverflow, Route, Selector, SwapStrategy,
     };
     use std::{collections::BTreeMap, sync::Arc};
@@ -785,11 +785,11 @@ mod tests {
 
     #[test]
     fn revealed_actions_use_exact_candidate_geometry() {
-        use hyperchad_actions::{
+        use blib_ui_actions::{
             Action, ActionTrigger, ActionType,
             logic::{CalcValue, Value},
         };
-        use hyperchad_transformer_models::ElementTarget;
+        use blib_ui_transformer_models::ElementTarget;
         let mut program = program();
         let mut root = document();
         root.children[0].actions.push(Action {

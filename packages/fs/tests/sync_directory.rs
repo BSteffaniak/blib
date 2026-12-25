@@ -4,8 +4,8 @@
 #[test]
 fn sync_validates_directory_and_preserves_published_bytes() {
     use std::io::{ErrorKind, Write as _};
-    use switchy_fs::sync::{File, read, rename_file, sync_directory};
-    let root = switchy_fs::temp_dir::TempDir::new().unwrap();
+    use blib_fs::sync::{File, read, rename_file, sync_directory};
+    let root = blib_fs::temp_dir::TempDir::new().unwrap();
     let pending = root.path().join("pending");
     let state = root.path().join("state");
     let mut file = File::create(&pending).unwrap();

@@ -25,18 +25,18 @@
 //! * **the pool's settings**: how long a peer that refused the protocol is
 //!   remembered, who hears of refusals, and a hook on each dialed link;
 //! * **following links**: a task per link, dialed or accepted, that follows
-//!   it until it closes (with the `switchy_log` feature,
-//!   `NodeBuilder::link_log` (the `switchy_log` feature) logs its events), spawned by
-//!   [`NodeBuilder::spawner`] (`switchy_async`'s spawn by default).
+//!   it until it closes (with the `blib_log` feature,
+//!   `NodeBuilder::link_log` (the `blib_log` feature) logs its events), spawned by
+//!   [`NodeBuilder::spawner`] (`blib_async`'s spawn by default).
 //!
 //! Every piece stays reachable: [`Node::connector`], [`Node::pool`] and
 //! [`Node::homes`] are the ones it runs, so anything the builder does not
 //! cover is a call on them.
 //!
 //! ```no_run
-//! # async fn run(secret: switchy_p2p::SecretKey, peer: switchy_p2p::PeerAddr,
-//! #     backend: switchy_connect::P2pBackend<switchy_p2p::simulator::SimEndpoint>) {
-//! use switchy_connect::node::Node;
+//! # async fn run(secret: blib_p2p::SecretKey, peer: blib_p2p::PeerAddr,
+//! #     backend: blib_connect::P2pBackend<blib_p2p::simulator::SimEndpoint>) {
+//! use blib_connect::node::Node;
 //!
 //! let node = Node::builder(secret)
 //!     .protocol(b"chat/1")
@@ -61,7 +61,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_p2p::{ConnectError, Endpoint, PeerAddr, PeerId, SecretKey};
+use blib_p2p::{ConnectError, Endpoint, PeerAddr, PeerId, SecretKey};
 
 use crate::admission::{Admission, Admitted, PeerInfo, Refusal};
 use crate::backend::Backend;
@@ -115,9 +115,9 @@ impl Follower {
 }
 
 /// The spawner a node uses unless [`NodeBuilder::spawner`] names another:
-/// `switchy_async`'s, on the runtime the build selects.
+/// `blib_async`'s, on the runtime the build selects.
 pub(crate) fn default_spawner() -> Spawner {
-    Arc::new(|task: Task| drop(switchy_async::task::spawn(task)))
+    Arc::new(|task: Task| drop(blib_async::task::spawn(task)))
 }
 
 /// Builds a [`Node`] (see the [module documentation](self)). Links are
@@ -309,7 +309,7 @@ where
     ///   accept, say)
     #[cfg(feature = "iroh")]
     pub async fn bind_iroh_homes(self, homes: Homes) -> std::io::Result<Self> {
-        use switchy_p2p::iroh::{IrohConfig, IrohEndpoint, RelayMode};
+        use blib_p2p::iroh::{IrohConfig, IrohEndpoint, RelayMode};
 
         let secret = self.secret.clone();
         self.bind_homes(homes, |_, home| {
@@ -321,7 +321,7 @@ where
                 }
             };
             let config =
-                IrohConfig::new(switchy_p2p::EndpointConfig::new(secret.clone())).with_relay(relay);
+                IrohConfig::new(blib_p2p::EndpointConfig::new(secret.clone())).with_relay(relay);
             async move { IrohEndpoint::bind(&config).await }
         })
         .await
@@ -358,9 +358,9 @@ where
     /// sockets.
     ///
     /// ```no_run
-    /// # async fn run(secret: switchy_p2p::SecretKey) -> std::io::Result<()> {
-    /// use switchy_connect::node::Node;
-    /// use switchy_connect::relays::{RelayPolicy, Relays};
+    /// # async fn run(secret: blib_p2p::SecretKey) -> std::io::Result<()> {
+    /// use blib_connect::node::Node;
+    /// use blib_connect::relays::{RelayPolicy, Relays};
     ///
     /// let node = Node::builder(secret)
     ///     .protocol(b"chat/1")
@@ -378,11 +378,11 @@ where
     ///   accept, say)
     #[cfg(feature = "iroh")]
     pub async fn relays(self, relays: impl Into<crate::relays::Relays>) -> std::io::Result<Self> {
-        use switchy_p2p::iroh::IrohEndpoint;
+        use blib_p2p::iroh::IrohEndpoint;
 
         let secret = self.secret.clone();
         self.bind_relays(relays, |_, home| {
-            let config = home.iroh_config(switchy_p2p::EndpointConfig::new(secret.clone()));
+            let config = home.iroh_config(blib_p2p::EndpointConfig::new(secret.clone()));
             async move { IrohEndpoint::bind(&config).await }
         })
         .await
@@ -485,13 +485,13 @@ where
     /// Log every link's events as `log` says, until it closes
     /// ([`crate::logging::LinkLog::follow`], through
     /// [`Self::follow_links`]).
-    #[cfg(feature = "switchy_log")]
+    #[cfg(feature = "blib_log")]
     pub fn link_log(self, log: crate::logging::LinkLog) -> Self {
         self.follow_links(move |link| log.follow(link))
     }
 
     /// Spawn the tasks that follow links with `spawner` (a named task, one
-    /// in a scope the application tears down) instead of `switchy_async`'s
+    /// in a scope the application tears down) instead of `blib_async`'s
     /// spawn.
     pub fn spawner(mut self, spawner: impl Fn(Task) + Send + Sync + 'static) -> Self {
         self.spawner = Some(Arc::new(spawner));
@@ -563,7 +563,7 @@ where
     }
 
     /// The node, its connector accepting on every backend from now (so it
-    /// must be built inside a `switchy_async` runtime).
+    /// must be built inside a `blib_async` runtime).
     #[must_use]
     pub fn build(self) -> Node<K> {
         let policy = self.route_policy();
@@ -842,7 +842,7 @@ where
     pub async fn accept_stream(
         &self,
         link: &Link,
-    ) -> Option<(crate::resume::KindId, switchy_async::io::DuplexStream)> {
+    ) -> Option<(crate::resume::KindId, blib_async::io::DuplexStream)> {
         loop {
             let (kind, stream) = link.accept_resumable().await?;
             if let Some(serving) = &self.forwards.serving

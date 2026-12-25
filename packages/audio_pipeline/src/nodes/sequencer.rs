@@ -19,11 +19,11 @@
 
 use std::{collections::VecDeque, num::NonZeroU32, sync::Arc as StdArc, time::Duration};
 
-use moosicbox_audio_pipeline_models::{
+use blib_audio_pipeline_models::{
     CostUnit, Epoch, Format, MediaPos, NodeDescriptor, PipelineDescription, PipelineSnapshot,
     PortKind, QueueId, StreamSpec, TrackTag,
 };
-use switchy_thread::sync::{Arc, Mutex, PoisonError, mpsc};
+use blib_thread::sync::{Arc, Mutex, PoisonError, mpsc};
 
 use crate::{
     Data, Emitter, ErrorKind, FormatInfo, Item, Negotiated, PipelineBuilder, PipelineError,
@@ -289,7 +289,7 @@ impl SequencerHandle {
         self.lock().active_feed = handle;
     }
 
-    fn lock(&self) -> switchy_thread::sync::MutexGuard<'_, Control> {
+    fn lock(&self) -> blib_thread::sync::MutexGuard<'_, Control> {
         self.control.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
@@ -339,7 +339,7 @@ impl Ahead {
         let (sender, opened) = mpsc::sync_channel(1);
         let open = StdArc::clone(&track.open);
         let start = track.start;
-        let spawned = switchy_thread::thread::Builder::new()
+        let spawned = blib_thread::thread::Builder::new()
             .name(format!("sequencer: open track {} ahead", track.tag.0))
             .spawn(move || {
                 // Dropped with the sequencer's interest in it: the feed stops.

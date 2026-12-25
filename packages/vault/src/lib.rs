@@ -5,7 +5,7 @@
 //! more SSH public-key recipients via `age`, so any holder of a matching
 //! SSH private key can recover the data key and decrypt the body.
 //!
-//! See [`sshenv_vault_models`] for the on-disk byte layout.
+//! See [`blib_vault_models`] for the on-disk byte layout.
 
 #![allow(clippy::multiple_crate_versions)]
 
@@ -33,7 +33,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, anyhow};
-use sshenv_vault_models::{
+use blib_vault_models::{
     DATA_KEY_LEN, PAYLOAD_AAD, PROFILE_ENTRY_MISSING_WARNING, ProfileEntry,
     ProfileFactorRequirement, ProfileMap, ProfilePolicy, ProfilePolicyCheck, ProfilePolicyFinding,
     ProfilePolicyFindingCode, ProfilePolicyPreset, ProfilePolicyRepairAction,
@@ -45,7 +45,7 @@ use sshenv_vault_models::{
 use zeroize::Zeroizing;
 
 pub use locked::{LockedBytes, LockedSecret};
-pub use sshenv_vault_models as models;
+pub use blib_vault_models as models;
 
 #[cfg(any(
     feature = "passphrase-factor",
@@ -931,8 +931,8 @@ impl Vault {
             return Err(VaultModelsError::MissingProfile(profile.to_string()).into());
         }
         let mut policy = self.profiles.profile_policy(profile).cloned().unwrap_or(
-            sshenv_vault_models::ProfilePolicy {
-                preset: sshenv_vault_models::ProfilePolicyPreset::Standard,
+            blib_vault_models::ProfilePolicy {
+                preset: blib_vault_models::ProfilePolicyPreset::Standard,
                 required_factors: Vec::new(),
                 factor_metadata: Vec::new(),
             },
@@ -1016,8 +1016,8 @@ impl Vault {
             return Err(VaultModelsError::MissingProfile(profile.to_string()).into());
         }
         let mut policy = self.profiles.profile_policy(profile).cloned().unwrap_or(
-            sshenv_vault_models::ProfilePolicy {
-                preset: sshenv_vault_models::ProfilePolicyPreset::Standard,
+            blib_vault_models::ProfilePolicy {
+                preset: blib_vault_models::ProfilePolicyPreset::Standard,
                 required_factors: Vec::new(),
                 factor_metadata: Vec::new(),
             },
@@ -1058,7 +1058,7 @@ impl Vault {
             .policy_metadata
             .get_or_insert_with(|| policy_metadata_from_recipients(&self.recipients));
         let (factor, factor_key) = passphrase::create_factor(passphrase)?;
-        metadata.policies.push(sshenv_vault_models::UnlockPolicyV2 {
+        metadata.policies.push(blib_vault_models::UnlockPolicyV2 {
             id: "ssh+passphrase".to_string(),
             threshold: None,
             factors: vec![factor],
@@ -1150,7 +1150,7 @@ impl Vault {
         let metadata = self
             .policy_metadata
             .get_or_insert_with(|| policy_metadata_from_recipients(&self.recipients));
-        metadata.policies.push(sshenv_vault_models::UnlockPolicyV2 {
+        metadata.policies.push(blib_vault_models::UnlockPolicyV2 {
             id: "ssh+device-seal".to_string(),
             threshold: None,
             factors: vec![factor],
@@ -1207,7 +1207,7 @@ impl Vault {
     #[cfg(feature = "remote-factor")]
     pub fn enable_remote_command_factor(
         &mut self,
-        remote_metadata: sshenv_vault_models::RemoteFactorMetadataV2,
+        remote_metadata: blib_vault_models::RemoteFactorMetadataV2,
         request: &remote::RemoteFactorRequest,
     ) -> Result<()> {
         if self.header.version != VERSION_V2 {
@@ -1245,10 +1245,10 @@ impl Vault {
                 .iter()
                 .any(|factor| factor.kind == UnlockFactorKindV2::RemoteKms)
         });
-        metadata.policies.push(sshenv_vault_models::UnlockPolicyV2 {
+        metadata.policies.push(blib_vault_models::UnlockPolicyV2 {
             id: format!("ssh+{factor_id}"),
             threshold: None,
-            factors: vec![sshenv_vault_models::UnlockFactorV2 {
+            factors: vec![blib_vault_models::UnlockFactorV2 {
                 id: factor_id,
                 kind: UnlockFactorKindV2::RemoteKms,
                 recipient_fingerprint: None,
@@ -2246,7 +2246,7 @@ fn decrypt_profile_entry(
 }
 
 fn profile_factor_keys_for_policy_with(
-    policy: &sshenv_vault_models::ProfilePolicy,
+    policy: &blib_vault_models::ProfilePolicy,
     passphrase: Option<&str>,
     derive: &mut impl FnMut(&UnlockFactorV2) -> Result<Zeroizing<[u8; DATA_KEY_LEN]>>,
 ) -> Result<Vec<PayloadKeyFactor>> {
@@ -2496,7 +2496,7 @@ fn payload_key_factors_for_metadata_with(
 
 #[cfg(feature = "passphrase-factor")]
 fn passphrase_factor_key(
-    factor: &sshenv_vault_models::UnlockFactorV2,
+    factor: &blib_vault_models::UnlockFactorV2,
     passphrase: Option<&str>,
 ) -> Result<Zeroizing<[u8; DATA_KEY_LEN]>> {
     let Some(passphrase) = passphrase else {
@@ -2507,7 +2507,7 @@ fn passphrase_factor_key(
 
 #[cfg(not(feature = "passphrase-factor"))]
 fn passphrase_factor_key(
-    _factor: &sshenv_vault_models::UnlockFactorV2,
+    _factor: &blib_vault_models::UnlockFactorV2,
     _passphrase: Option<&str>,
 ) -> Result<Zeroizing<[u8; DATA_KEY_LEN]>> {
     Err(anyhow!(
@@ -2517,14 +2517,14 @@ fn passphrase_factor_key(
 
 #[cfg(feature = "device-seal")]
 fn device_seal_factor_key(
-    factor: &sshenv_vault_models::UnlockFactorV2,
+    factor: &blib_vault_models::UnlockFactorV2,
 ) -> Result<Zeroizing<[u8; DATA_KEY_LEN]>> {
     device::derive_factor_from_metadata(factor)
 }
 
 #[cfg(not(feature = "device-seal"))]
 fn device_seal_factor_key(
-    _factor: &sshenv_vault_models::UnlockFactorV2,
+    _factor: &blib_vault_models::UnlockFactorV2,
 ) -> Result<Zeroizing<[u8; DATA_KEY_LEN]>> {
     Err(anyhow!(
         "vault requires a device-seal factor, but this sshenv build was compiled without device-seal support"
@@ -2534,7 +2534,7 @@ fn device_seal_factor_key(
 #[cfg(feature = "remote-factor")]
 fn remote_factor_key(
     metadata: &VaultPolicyMetadataV2,
-    factor: &sshenv_vault_models::UnlockFactorV2,
+    factor: &blib_vault_models::UnlockFactorV2,
     vault_generation: Option<u64>,
 ) -> Result<Zeroizing<[u8; DATA_KEY_LEN]>> {
     let metadata_id = factor
@@ -2589,7 +2589,7 @@ fn remote_factor_key(
 #[cfg(not(feature = "remote-factor"))]
 fn remote_factor_key(
     _metadata: &VaultPolicyMetadataV2,
-    _factor: &sshenv_vault_models::UnlockFactorV2,
+    _factor: &blib_vault_models::UnlockFactorV2,
     _vault_generation: Option<u64>,
 ) -> Result<Zeroizing<[u8; DATA_KEY_LEN]>> {
     Err(anyhow!(
@@ -2890,7 +2890,7 @@ pub fn default_vault_path() -> PathBuf {
     if let Ok(p) = std::env::var("SSHENV_VAULT") {
         return PathBuf::from(p);
     }
-    switchy_fs::directories::home_dir().map_or_else(
+    blib_fs::directories::home_dir().map_or_else(
         || PathBuf::from(".sshenv/vault"),
         |h| h.join(".sshenv").join("vault"),
     )
@@ -2902,7 +2902,7 @@ mod simulator_tests;
 #[cfg(all(test, not(feature = "simulator")))]
 mod tests {
     use super::*;
-    use sshenv_vault_models::MAGIC;
+    use blib_vault_models::MAGIC;
 
     fn ed25519() -> ssh_key::PrivateKey {
         ssh_key::PrivateKey::random(&mut ssh_key::rand_core::OsRng, ssh_key::Algorithm::Ed25519)
@@ -3555,11 +3555,11 @@ mod tests {
             .as_mut()
             .expect("metadata")
             .recovery_share_sets
-            .push(sshenv_vault_models::RecoveryShareSetMetadataV2 {
+            .push(blib_vault_models::RecoveryShareSetMetadataV2 {
                 id: "team".to_string(),
                 label: None,
                 threshold: 1,
-                shares: vec![sshenv_vault_models::RecoveryShareMetadataV2 {
+                shares: vec![blib_vault_models::RecoveryShareMetadataV2 {
                     id: "alice".to_string(),
                     label: None,
                     holder: Some("Alice".to_string()),
@@ -3641,7 +3641,7 @@ mod tests {
                 ProfilePolicy {
                     preset: ProfilePolicyPreset::Standard,
                     required_factors: Vec::new(),
-                    factor_metadata: vec![sshenv_vault_models::UnlockFactorV2 {
+                    factor_metadata: vec![blib_vault_models::UnlockFactorV2 {
                         id: "hardware:test".to_string(),
                         kind: UnlockFactorKindV2::HardwareRecipient,
                         recipient_fingerprint: None,
@@ -3972,8 +3972,8 @@ mod tests {
         v.profiles
             .set_profile_policy(
                 "p",
-                sshenv_vault_models::ProfilePolicy {
-                    preset: sshenv_vault_models::ProfilePolicyPreset::Standard,
+                blib_vault_models::ProfilePolicy {
+                    preset: blib_vault_models::ProfilePolicyPreset::Standard,
                     required_factors: vec![ProfileFactorRequirement::Passphrase],
                     factor_metadata: Vec::new(),
                 },

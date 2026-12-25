@@ -17,7 +17,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_env_utils = "0.1.4"
+blib_env_utils = "0.1.4"
 ```
 
 ## Usage
@@ -25,7 +25,7 @@ moosicbox_env_utils = "0.1.4"
 ### Basic Compile-Time Environment Variable Extraction
 
 ```rust
-use moosicbox_env_utils::{env_usize, default_env_usize, option_env_usize};
+use blib_env_utils::{env_usize, default_env_usize, option_env_usize};
 
 // Extract required environment variable at compile time
 const SERVER_PORT: usize = env_usize!("PORT");
@@ -50,7 +50,7 @@ fn main() {
 ### Different Integer Types
 
 ```rust
-use moosicbox_env_utils::{default_env_usize, default_env_u64, default_env_u32, default_env_u16};
+use blib_env_utils::{default_env_usize, default_env_u64, default_env_u32, default_env_u16};
 
 // Extract environment variables with different unsigned integer types
 const MAX_BUFFER_SIZE: usize = default_env_usize!("BUFFER_SIZE", 8192);
@@ -69,7 +69,7 @@ fn main() {
 ### Signed Integer Support
 
 ```rust
-use moosicbox_env_utils::{
+use blib_env_utils::{
     option_env_u64, option_env_u32, option_env_u16,
     option_env_isize, option_env_i64, option_env_i32, option_env_i16, option_env_i8
 };
@@ -103,7 +103,7 @@ fn main() {
 ### String Environment Variables
 
 ```rust
-use moosicbox_env_utils::default_env;
+use blib_env_utils::default_env;
 
 // Get string environment variable with default at compile time
 const APP_NAME: &str = default_env!("APP_NAME", "MoosicBox");
@@ -117,7 +117,7 @@ fn main() {
 ### Const Integer Parsing
 
 ```rust
-use moosicbox_env_utils::{parse_usize, parse_isize};
+use blib_env_utils::{parse_usize, parse_isize};
 
 const fn compile_time_parsing() -> usize {
     // These functions work at compile time

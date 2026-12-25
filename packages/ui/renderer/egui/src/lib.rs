@@ -1,7 +1,7 @@
 //! Egui-based renderer for `HyperChad` applications.
 //!
 //! This crate provides desktop rendering capabilities for `HyperChad` using the egui framework.
-//! It implements the `hyperchad_renderer::Renderer` trait to render `HyperChad` UI elements
+//! It implements the `blib_ui_renderer::Renderer` trait to render `HyperChad` UI elements
 //! as native desktop applications through egui's immediate mode GUI system.
 //!
 //! # Features
@@ -21,15 +21,15 @@
 //! # Example
 //!
 //! Open a native window. Actions and resizes arrive on the receivers;
-//! `hyperchad_app`'s `AppBuilder::build_default_egui` wires all of this for you,
-//! and `hyperchad_app::renderer::egui::EguiCalculator` is a ready-made calculator.
+//! `blib_ui_app`'s `AppBuilder::build_default_egui` wires all of this for you,
+//! and `blib_ui_app::renderer::egui::EguiCalculator` is a ready-made calculator.
 //!
 //! ```rust,no_run
 //! use std::sync::Arc;
 //!
-//! use hyperchad_renderer::{Renderer as _, ToRenderRunner as _};
-//! use hyperchad_renderer_egui::{EguiRenderer, layout::EguiCalc};
-//! use hyperchad_router::{ClientInfo, Router};
+//! use blib_ui_renderer::{Renderer as _, ToRenderRunner as _};
+//! use blib_ui_egui::{EguiRenderer, layout::EguiCalc};
+//! use blib_ui_router::{ClientInfo, Router};
 //!
 //! type BoxError = Box<dyn std::error::Error + Send>;
 //!
@@ -37,7 +37,7 @@
 //!     router: Router,
 //!     calculator: C,
 //! ) -> Result<(), BoxError> {
-//!     let runtime = switchy_async::Builder::new()
+//!     let runtime = blib_async::Builder::new()
 //!         .build()
 //!         .map_err(|error| Box::new(error) as BoxError)?;
 //!     let (action_tx, _action_rx) = flume::unbounded();
@@ -99,7 +99,7 @@ mod keyboard;
 
 /// The toolkit-neutral native runtime: document, events, actions, geometry,
 /// routing and command transport.
-pub use hyperchad_renderer_native::{action_runtime, document, events, geometry, routing, runtime};
+pub use blib_ui_native::{action_runtime, document, events, geometry, routing, runtime};
 
 /// UI-owned document frame core and canonical native renderer.
 pub mod backend;

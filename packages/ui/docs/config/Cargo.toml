@@ -5,18 +5,18 @@ description = "Types and trait for TOML configuration documentation schemas"
 edition     = { workspace = true }
 keywords    = ["config", "documentation", "hyperchad", "schema"]
 license     = { workspace = true }
-name        = "hyperchad_docs_config"
+name        = "blib_docs_config"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
 
 [features]
-fail-on-warnings = ["hyperchad_docs_config_derive/fail-on-warnings"]
+fail-on-warnings = ["blib_docs_config_derive/fail-on-warnings"]
 
 [dependencies]
 
 [dev-dependencies]
-hyperchad_docs_config_derive = { workspace = true }
+blib_docs_config_derive = { workspace = true }
 serde                        = { workspace = true, features = ["derive", "std"] }
 serde_json                   = { workspace = true, features = ["std"] }
 toml                         = { workspace = true, features = ["display"] }

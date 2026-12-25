@@ -1,12 +1,12 @@
 use std::collections::BTreeMap;
 
-use hyperchad_renderer::HtmlTagRenderer;
-use hyperchad_renderer_html::{DefaultHtmlTagRenderer, html::elements_to_html};
-use hyperchad_template::container;
-use hyperchad_transformer::{Number, OverrideCondition, OverrideItem, ResponsiveTrigger};
+use blib_ui_renderer::HtmlTagRenderer;
+use blib_ui_html::{DefaultHtmlTagRenderer, html::elements_to_html};
+use blib_ui_template::container;
+use blib_ui_transformer::{Number, OverrideCondition, OverrideItem, ResponsiveTrigger};
 
 #[cfg(feature = "logic")]
-use hyperchad_template::{AlignItems, LayoutDirection, TextAlign, if_responsive};
+use blib_ui_template::{AlignItems, LayoutDirection, TextAlign, if_responsive};
 
 #[test]
 #[cfg(feature = "logic")]
@@ -365,7 +365,7 @@ fn test_responsive_overrides_render_media_query_css() {
 #[test]
 #[cfg(feature = "logic")]
 fn test_ui_state_conditions_alone_and_with_a_breakpoint() {
-    use hyperchad_template::if_ui_state;
+    use blib_ui_template::if_ui_state;
 
     let containers = container! {
         div
@@ -406,8 +406,8 @@ fn test_ui_state_conditions_alone_and_with_a_breakpoint() {
 #[test]
 #[cfg(feature = "logic")]
 fn test_responsive_colors() {
-    use hyperchad_color::Color;
-    use hyperchad_template::if_ui_state;
+    use blib_ui_color::Color;
+    use blib_ui_template::if_ui_state;
 
     let containers = container! {
         div
@@ -436,7 +436,7 @@ fn test_responsive_colors() {
 #[test]
 #[cfg(feature = "logic")]
 fn test_conditions_from_helpers_and_variables_are_conditions() {
-    use hyperchad_template::{Responsive, if_ui_state};
+    use blib_ui_template::{Responsive, if_ui_state};
 
     fn when_collapsed() -> Responsive {
         if_ui_state("sidebar", "collapsed")

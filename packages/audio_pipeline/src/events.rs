@@ -11,8 +11,8 @@ use std::{
     time::Instant,
 };
 
-use moosicbox_audio_pipeline_models::{EventRecord, PipelineEvent};
-use switchy_thread::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use blib_audio_pipeline_models::{EventRecord, PipelineEvent};
+use blib_thread::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 use crate::sync::{register, wake_all};
 
@@ -55,7 +55,7 @@ impl EventBus {
             }),
             published: Condvar::new(),
             capacity: capacity.max(1),
-            started: switchy_time::instant_now(),
+            started: blib_time::instant_now(),
         }
     }
 
@@ -203,7 +203,7 @@ impl EventStream {
 
 #[cfg(test)]
 mod tests {
-    use moosicbox_audio_pipeline_models::PipelineState;
+    use blib_audio_pipeline_models::PipelineState;
 
     use super::*;
 

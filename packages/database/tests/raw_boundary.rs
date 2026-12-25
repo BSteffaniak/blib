@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", not(feature = "raw-sql")))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database,
     query::{FilterableQuery, identifier},
     rusqlite::RusqliteDatabase,
@@ -15,7 +15,7 @@ async fn identifier_expression_is_not_sql() {
             "CREATE TABLE items (\"name OR 1=1 --\" INTEGER); INSERT INTO items VALUES (7);",
         )
         .unwrap();
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(connection))]);
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(connection))]);
     let rows = db
         .select("items")
         .where_eq(identifier("name OR 1=1 --"), 7)

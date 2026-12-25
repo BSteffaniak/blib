@@ -1,4 +1,4 @@
-# bmux_html_parser
+# blib_html_parser
 
 An owned, dependency-free WHATWG HTML parser: encoding sniffing and decoding, the tokenizer,
 the tree builder, fragment parsing and the HTML serialization algorithm, written against the
@@ -6,8 +6,8 @@ HTML Living Standard (December 2026 edition, including processing instructions i
 `select` parser changes that removed the "in select" insertion modes).
 
 It is the parser for the owned web engine (`docs/engine-plan.md` in trowser): it builds
-through a [`TreeSink`] so it can target `bmux_dom` and the `bmux_html` simulator. It is not
-yet wired into `bmux_html`.
+through a [`TreeSink`] so it can target `blib_dom` and the `blib_html` simulator. It is not
+yet wired into `blib_html`.
 
 ## Pipeline
 
@@ -22,8 +22,8 @@ yet wired into `bmux_html`.
 ## Usage
 
 ```rust
-use bmux_html_parser::{Dom, ParseOpts, ParseStatus, Parser, QualName, parse_fragment};
-use bmux_html_parser::serialize::{SerializeOpts, serialize_children};
+use blib_html_parser::{Dom, ParseOpts, ParseStatus, Parser, QualName, parse_fragment};
+use blib_html_parser::serialize::{SerializeOpts, serialize_children};
 
 // Stream bytes in any pieces.
 let mut parser = Parser::new(Dom::new(), ParseOpts::default());
@@ -75,7 +75,7 @@ Plus API tests (`tests/api.rs`) for byte streaming, UTF-16, prescan / late `<met
 and reparse, script pauses with `document.write`, fragments, serialization escaping, round trips
 and error positions, and unit tests in each module.
 
-Run them with `cargo test -p bmux_html_parser`.
+Run them with `cargo test -p blib_html_parser`.
 
 ## Performance
 
@@ -93,7 +93,7 @@ comments, scripts), release build, one core of a shared developer machine:
 | Tree builder with a links-only sink | ~65–95 MiB/s |
 | Full parse to `Dom` from bytes (sniff, decode, tokenize, build) | ~27–35 MiB/s |
 
-Reproduce with `cargo test --release -p bmux_html_parser --test bench -- --ignored --nocapture`.
+Reproduce with `cargo test --release -p blib_html_parser --test bench -- --ignored --nocapture`.
 
 ## Fuzzing
 
@@ -122,7 +122,7 @@ parsing them at once: `cargo +nightly fuzz run --fuzz-dir fuzz html_parser`.
 Then regenerate the committed tables:
 
 ```text
-cargo test -p bmux_html_parser --test generate -- --ignored
+cargo test -p blib_html_parser --test generate -- --ignored
 ```
 
 which rewrites `src/tokenizer/entities.rs` and `src/encoding/tables.rs`.

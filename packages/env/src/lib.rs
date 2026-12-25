@@ -15,7 +15,7 @@
 //! ```rust
 //! # #[cfg(feature = "std")]
 //! # {
-//! use switchy_env::{var, var_parse};
+//! use blib_env::{var, var_parse};
 //!
 //! # unsafe { std::env::set_var("PORT", "8080"); }
 //! // Get a variable as a string
@@ -29,7 +29,7 @@
 //! With the `simulator` feature, configure variables for testing:
 //!
 //! ```rust,ignore
-//! use switchy_env::{set_var, var, reset};
+//! use blib_env::{set_var, var, reset};
 //!
 //! // Set a test variable
 //! set_var("DATABASE_URL", "sqlite::memory:");
@@ -46,7 +46,7 @@
 //! Implement the [`EnvProvider`] trait to create custom environment variable sources:
 //!
 //! ```rust
-//! use switchy_env::{EnvProvider, EnvError, Result};
+//! use blib_env::{EnvProvider, EnvError, Result};
 //! use std::collections::BTreeMap;
 //!
 //! struct CustomEnv;
@@ -115,7 +115,7 @@ pub type Result<T> = std::result::Result<T, EnvError>;
 /// Implementing a custom provider:
 ///
 /// ```rust
-/// use switchy_env::{EnvProvider, EnvError, Result};
+/// use blib_env::{EnvProvider, EnvError, Result};
 /// use std::collections::BTreeMap;
 ///
 /// struct CustomEnv {

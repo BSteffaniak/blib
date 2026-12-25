@@ -1,12 +1,12 @@
 //! Deterministic UUID generation for testing and simulation.
 //!
 //! This module provides UUID v4 generation from the current simulation run's
-//! `switchy_uuid` RNG stream (see [`switchy_simulation::stream`]). The stream is derived from
+//! `blib_uuid` RNG stream (see [`blib_sim_context::stream`]). The stream is derived from
 //! the run's seed (`SIMULATOR_SEED`, or whatever seed the harness gives the run), so:
 //!
 //! * the same run seed yields the same UUID sequence,
 //! * every run restarts the sequence (setting the seed or clearing the context resets it),
-//! * parallel runs, each with its own [`switchy_simulation::Context`], never share or perturb
+//! * parallel runs, each with its own [`blib_sim_context::Context`], never share or perturb
 //!   each other's sequences, and
 //! * drawing UUIDs never shifts the draws of other simulators (time, random, threads).
 //!
@@ -18,7 +18,7 @@ use std::sync::PoisonError;
 use crate::Uuid;
 
 /// The name of the run's RNG stream UUIDs are drawn from.
-pub const STREAM: &str = "switchy_uuid";
+pub const STREAM: &str = "blib_uuid";
 
 /// Generates a deterministic UUID v4 for simulation purposes.
 ///
@@ -31,13 +31,13 @@ pub const STREAM: &str = "switchy_uuid";
 /// # Examples
 ///
 /// ```
-/// let uuid = switchy_uuid::simulator::new_v4();
+/// let uuid = blib_uuid::simulator::new_v4();
 /// assert_eq!(uuid.get_version_num(), 4);
 /// ```
 #[must_use]
 pub fn new_v4() -> Uuid {
     let mut bytes = [0u8; 16];
-    switchy_simulation::stream(STREAM)
+    blib_sim_context::stream(STREAM)
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .fill_bytes(&mut bytes);
@@ -53,7 +53,7 @@ pub fn new_v4() -> Uuid {
 /// # Examples
 ///
 /// ```
-/// let uuid_string = switchy_uuid::simulator::new_v4_string();
+/// let uuid_string = blib_uuid::simulator::new_v4_string();
 /// assert_eq!(uuid_string.len(), 36);
 /// assert!(uuid_string.chars().filter(|c| *c == '-').count() == 4);
 /// ```
@@ -68,7 +68,7 @@ mod tests {
 
     use std::sync::Arc;
 
-    use switchy_simulation::{Context, with_context};
+    use blib_sim_context::{Context, with_context};
 
     fn draw(context: &Arc<Context>, count: usize) -> Vec<Uuid> {
         with_context(Arc::clone(context), || {
@@ -318,7 +318,7 @@ mod tests {
                     let uuids_clone = Arc::clone(&all_uuids);
                     let context = Arc::clone(&context);
                     s.spawn(move || {
-                        switchy_simulation::set_current(Some(context));
+                        blib_sim_context::set_current(Some(context));
                         for _ in 0..uuids_per_thread {
                             let uuid = new_v4();
                             let was_inserted = uuids_clone.lock().unwrap().insert(uuid);

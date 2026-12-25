@@ -1,5 +1,5 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue as V,
     query::{FilterableQuery, SortDirection, bounded_text, identifier},
     rusqlite::RusqliteDatabase,
@@ -20,7 +20,7 @@ fn column(name: &str, data_type: DataType) -> Column {
 
 #[tokio::test]
 async fn bounded_projection_and_prepare_only_planner_validation() {
-    let db = RusqliteDatabase::new(vec![std::sync::Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![std::sync::Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     db.create_table("records")
@@ -165,7 +165,7 @@ async fn bounded_projection_and_prepare_only_planner_validation() {
         .where_eq("run_id", "")
         .where_gt("dispatch_identity", "")
         .filter(Box::new(
-            switchy_database::query::schema_predicate(&receipt_predicate).unwrap(),
+            blib_database::query::schema_predicate(&receipt_predicate).unwrap(),
         ))
         .limit(1);
     db.validate_select(&query).await.unwrap();
@@ -239,14 +239,14 @@ async fn bounded_projection_and_prepare_only_planner_validation() {
         .unwrap();
     db.insert("records")
         .value("revision", 2)
-        .value("payload", switchy_database::query::zero_blob(2_000_000))
+        .value("payload", blib_database::query::zero_blob(2_000_000))
         .or_ignore()
         .execute_count(&db)
         .await
         .unwrap();
     db.insert("records")
         .value("revision", 2)
-        .value("payload", switchy_database::query::cast_blob("pending"))
+        .value("payload", blib_database::query::cast_blob("pending"))
         .or_ignore()
         .execute_count(&db)
         .await
@@ -282,7 +282,7 @@ async fn bounded_projection_and_prepare_only_planner_validation() {
             .is_err()
     );
     tx.rollback().await.unwrap();
-    switchy_database::schema::create_trigger("temp_guard", "records")
+    blib_database::schema::create_trigger("temp_guard", "records")
         .temporary(true)
         .before_insert()
         .raise_abort("temporary")
@@ -302,7 +302,7 @@ async fn bounded_projection_and_prepare_only_planner_validation() {
     assert_eq!(
         db.exec_update_count(&db.update("records").value(
             "revision",
-            switchy_database::query::add(identifier("revision"), 2)
+            blib_database::query::add(identifier("revision"), 2)
         ))
         .await
         .unwrap(),
@@ -323,7 +323,7 @@ async fn bounded_projection_and_prepare_only_planner_validation() {
         .await
         .unwrap();
     db.insert("blob_fixture")
-        .value("revision", switchy_database::query::cast_blob("\u{0001}"))
+        .value("revision", blib_database::query::cast_blob("\u{0001}"))
         .or_ignore()
         .execute_count(&db)
         .await
@@ -331,11 +331,11 @@ async fn bounded_projection_and_prepare_only_planner_validation() {
     let row = db
         .select("blob_fixture")
         .project_as(
-            switchy_database::query::storage_type(identifier("revision")),
+            blib_database::query::storage_type(identifier("revision")),
             "storage",
         )
         .project_as(
-            switchy_database::query::cast_text(identifier("revision")),
+            blib_database::query::cast_text(identifier("revision")),
             "bytes",
         )
         .execute(&db)

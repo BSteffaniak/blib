@@ -4,8 +4,8 @@
 
 #![cfg(feature = "native")]
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{PagePolicy, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{PagePolicy, Viewport};
 
 fn computed(source: &str, id: &str, property: &str) -> Option<String> {
     let document = HtmlEngine::native()
@@ -120,11 +120,11 @@ fn inline_font_sizes_beat_the_user_agent_sheet() {
     );
 }
 
-#[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+#[cfg(any(feature = "blib_js", feature = "quickjs"))]
 mod scripted {
     use super::*;
 
-    fn load(source: &str) -> bmux_html::Document {
+    fn load(source: &str) -> blib_html::Document {
         let document = HtmlEngine::native()
             .load(source, None, PagePolicy::default())
             .unwrap();

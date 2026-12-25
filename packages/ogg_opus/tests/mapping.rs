@@ -1,4 +1,4 @@
-use moosicbox_ogg_opus::OpusHead;
+use blib_ogg_opus::OpusHead;
 
 #[test]
 fn canonical_family1_all_channel_counts() {

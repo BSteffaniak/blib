@@ -5,7 +5,7 @@ description = "A public relay for links to apps on machines that dial it, from y
 edition     = { workspace = true }
 keywords    = ["networking", "p2p", "relay", "share", "tunnel"]
 license     = { workspace = true }
-name        = "switchy_share_relay"
+name        = "blib_share_relay"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -30,24 +30,24 @@ name              = "relay"
 required-features = ["server"]
 
 [dependencies]
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "io",
     "macros",
     "sync",
     "time",
 ] }
-switchy_connect = { workspace = true, features = ["publish"] }
-switchy_p2p = { workspace = true }
+blib_connect = { workspace = true, features = ["publish"] }
+blib_p2p = { workspace = true }
 
 log = { workspace = true }
 
 # The public front (`front` feature).
 httparse       = { workspace = true, optional = true, features = ["std"] }
-switchy_rustls = { workspace = true, optional = true }
+blib_rustls = { workspace = true, optional = true }
 
 # The `switchy-share-relay` binary (`bin` feature).
 clap = { workspace = true, optional = true }
-switchy_tcp = { workspace = true, optional = true, features = ["tokio"] }
+blib_tcp = { workspace = true, optional = true, features = ["tokio"] }
 tokio = { workspace = true, optional = true, features = [
     "macros",
     "rt-multi-thread",
@@ -62,16 +62,16 @@ tracing-subscriber = { workspace = true, optional = true, features = [
 async-trait = { workspace = true }
 pretty_assertions = { workspace = true }
 rcgen = { workspace = true }
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "io",
     "macros",
     "net",
     "tokio",
 ] }
-switchy_connect = { workspace = true, features = ["publish", "tcp"] }
-switchy_p2p = { workspace = true, features = ["iroh", "test-utils"] }
-switchy_rustls = { workspace = true, features = ["tokio"] }
-switchy_tcp = { workspace = true, features = ["tokio"] }
+blib_connect = { workspace = true, features = ["publish", "tcp"] }
+blib_p2p = { workspace = true, features = ["iroh", "test-utils"] }
+blib_rustls = { workspace = true, features = ["tokio"] }
+blib_tcp = { workspace = true, features = ["tokio"] }
 tokio = { workspace = true, features = [
     "io-util",
     "macros",
@@ -84,19 +84,19 @@ tokio = { workspace = true, features = [
 default = []
 
 fail-on-warnings = [
-    "switchy_async/fail-on-warnings",
-    "switchy_connect/fail-on-warnings",
-    "switchy_p2p/fail-on-warnings",
-    "switchy_rustls?/fail-on-warnings",
-    "switchy_tcp?/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_connect/fail-on-warnings",
+    "blib_p2p/fail-on-warnings",
+    "blib_rustls?/fail-on-warnings",
+    "blib_tcp?/fail-on-warnings",
 ]
 
-# The public HTTP(S) front (`switchy_share_relay::front`): visitors routed
+# The public HTTP(S) front (`blib_share_relay::front`): visitors routed
 # by host name to slugs, with the application's pages, screening and
 # response wrapping.
-front = ["dep:httparse", "dep:switchy_rustls"]
+front = ["dep:httparse", "dep:blib_rustls"]
 
-# A whole relay (`switchy_share_relay::server`): hosts accepted on an
+# A whole relay (`blib_share_relay::server`): hosts accepted on an
 # endpoint, visitors on a listener, a blocklist file kept current.
 server = ["front"]
 
@@ -104,12 +104,12 @@ server = ["front"]
 # port, on Tokio.
 bin = [
     "dep:clap",
-    "dep:switchy_tcp",
+    "dep:blib_tcp",
     "dep:tokio",
     "dep:tracing-subscriber",
     "server",
-    "switchy_async/tokio",
-    "switchy_connect/tcp",
-    "switchy_p2p/iroh",
-    "switchy_rustls?/tokio",
+    "blib_async/tokio",
+    "blib_connect/tcp",
+    "blib_p2p/iroh",
+    "blib_rustls?/tokio",
 ]

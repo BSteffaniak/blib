@@ -1,17 +1,17 @@
-//! A page's decoded script code stays with its bytes in the process's code cache (`bmux_js`):
+//! A page's decoded script code stays with its bytes in the process's code cache (`blib_js`):
 //! documents opened one after another run it without decoding it again, it counts against the
 //! cache's bound at about what it takes, and it goes with its entry. One test, alone in its
 //! process: the cache, its bound and the heap counters are the process's.
 
-#![cfg(all(feature = "bmux_js", feature = "native"))]
+#![cfg(all(feature = "blib_js", feature = "native"))]
 
 use std::fmt::Write as _;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use bmux_bench::allocations::live_bytes;
-use bmux_html::HtmlEngine;
-use bmux_html::models::{PagePolicy, Viewport};
-use bmux_web_api::bmux_js::{code_cache_bytes, code_cache_limit, set_code_cache_limit};
+use blib_html::HtmlEngine;
+use blib_html::models::{PagePolicy, Viewport};
+use blib_web_api::blib_js::{code_cache_bytes, code_cache_limit, set_code_cache_limit};
 
 #[global_allocator]
 static ALLOCATOR: bmux_bench::allocations::CountingAllocator =
@@ -69,7 +69,7 @@ fn turn(source: &str, version: usize) -> (usize, usize) {
 
 #[test]
 fn documents_one_after_another_run_the_kept_code_until_it_is_evicted() {
-    bmux_web_api::probe::install(count);
+    blib_web_api::probe::install(count);
     let first = page(1);
     // The process's first documents compile the script, then load it (its names' atoms settle
     // once documents start from the prelude's image).

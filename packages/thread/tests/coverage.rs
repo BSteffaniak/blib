@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use switchy_thread::{
+use blib_thread::{
     simulator::{self, Config, Coverage, WaitKey},
     sync::{
         Arc, Condvar, Mutex, RwLock,

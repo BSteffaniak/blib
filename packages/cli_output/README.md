@@ -1,4 +1,4 @@
-# bmux_cli_output
+# blib_cli_output
 
 Shared CLI output formatting helpers for bmux.
 
@@ -25,7 +25,7 @@ use it without pulling in the rest of the CLI.
 ## Usage
 
 ```rust
-use bmux_cli_output::{Table, TableColumn, TableAlign};
+use blib_cli_output::{Table, TableColumn, TableAlign};
 
 let table = Table::new(
     vec![

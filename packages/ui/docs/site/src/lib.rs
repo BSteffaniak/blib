@@ -5,7 +5,7 @@
 //! Reusable `HyperChad` documentation site framework.
 //!
 //! ```no_run
-//! use hyperchad_docs_site::{DocPage, DocsSection, DocsSite};
+//! use blib_docs_site::{DocPage, DocsSection, DocsSite};
 //!
 //! fn generated_reference() -> String {
 //!     "# Reference".to_string()

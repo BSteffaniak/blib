@@ -14,10 +14,10 @@
 //!   cover fails the check until it is audited.
 //!
 //! The configuration (shared forbidden patterns and the audit list) is the simulation
-//! workspace's `determinism.toml`. The `switchy_cargo` binary runs the check:
+//! workspace's `determinism.toml`. The `blib_cargo` binary runs the check:
 //!
 //! ```text
-//! switchy_cargo --manifest-path simulation/Cargo.toml --package my-simulation
+//! blib_cargo --manifest-path simulation/Cargo.toml --package my-simulation
 //! ```
 //!
 //! With `--status` it reports instead how much of a product workspace its simulations cover

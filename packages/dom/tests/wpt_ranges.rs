@@ -6,11 +6,11 @@ mod support {
     pub mod wpt;
 }
 
-use bmux_dom::range::BoundaryHow;
-use bmux_dom::{BoundaryPoint, DomError};
+use blib_dom::range::BoundaryHow;
+use blib_dom::{BoundaryPoint, DomError};
 use support::wpt::{body, by_id, el, page, text};
 
-fn bp(node: bmux_dom::NodeId, offset: usize) -> BoundaryPoint {
+fn bp(node: blib_dom::NodeId, offset: usize) -> BoundaryPoint {
     BoundaryPoint::new(node, offset)
 }
 

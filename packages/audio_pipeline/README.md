@@ -13,13 +13,13 @@ running inline taps. See `spec/audio-pipeline/` for the full design and roadmap.
 
 ```toml
 [dependencies]
-moosicbox_audio_pipeline = "0.1.0"
+blib_audio_pipeline = "0.1.0"
 ```
 
 ## Usage
 
 ```rust
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     Chain,
     models::{ChannelLayout, PortKind, SampleFormat, StreamSpec},
     nodes::{CaptureSink, Gain, Signal, ToneSource},
@@ -35,7 +35,7 @@ chain.push(gain);
 
 let (sink, captured) = CaptureSink::new(PortKind::Pcm);
 let summary = chain.into_segment(sink)?.run_to_end()?;
-# Ok::<(), moosicbox_audio_pipeline::PipelineError>(())
+# Ok::<(), blib_audio_pipeline::PipelineError>(())
 ```
 
 ## Pipelines across threads
@@ -48,7 +48,7 @@ queue. Formats are negotiated end to end; a node that needs another rate or layo
 converter inserted automatically.
 
 ```rust,no_run
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     PipelineBuilder,
     models::{ChannelLayout, SampleFormat, StreamSpec},
     nodes::{ClockedSink, Signal, ToneSource},
@@ -72,7 +72,7 @@ let handle = PipelineBuilder::new(tone)
 handle.blocking().seek(Duration::from_secs(5))?;
 handle.pause();
 handle.resume();
-# Ok::<(), moosicbox_audio_pipeline::PipelineError>(())
+# Ok::<(), blib_audio_pipeline::PipelineError>(())
 ```
 
 ## Playback building blocks

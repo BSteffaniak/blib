@@ -15,7 +15,7 @@ use bmux_tui::{
     terminal_io::{TerminalGuard, terminal_size},
 };
 use bmux_tui_runtime::{ManagedTerminalInput, Runtime, RuntimeError};
-use hyperchad_renderer::RenderRunner;
+use blib_ui_renderer::RenderRunner;
 
 use crate::{
     program::{BmuxProgram, Message},
@@ -671,9 +671,9 @@ mod tests {
         use bmux_tui_runtime::{
             LatestSendOutcome, PresentReport, Presenter, ResetReason, RuntimeConfig, RuntimeHandle,
         };
-        use hyperchad_actions::{Action, ActionTrigger, ActionType};
-        use hyperchad_renderer::View;
-        use hyperchad_transformer::{
+        use blib_ui_actions::{Action, ActionTrigger, ActionType};
+        use blib_ui_renderer::View;
+        use blib_ui_transformer::{
             Container, Number,
             models::{LayoutDirection, LayoutOverflow},
         };

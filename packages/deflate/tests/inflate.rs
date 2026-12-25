@@ -5,7 +5,7 @@
 
 use std::io::Write as _;
 
-use switchy_deflate::{Decoder, Error, Format, StreamInflater, gunzip, inflate, zlib_decompress};
+use blib_deflate::{Decoder, Error, Format, StreamInflater, gunzip, inflate, zlib_decompress};
 
 const LIMIT: u64 = 64 << 20;
 
@@ -157,11 +157,11 @@ fn gzip_header_with_every_optional_field() {
     header.extend_from_slice(b"name.txt\0");
     header.extend_from_slice(b"a comment\0");
     #[allow(clippy::cast_possible_truncation)]
-    let header_crc = switchy_deflate::crc32(&header) as u16;
+    let header_crc = blib_deflate::crc32(&header) as u16;
     header.extend_from_slice(&header_crc.to_le_bytes());
     let mut file = header;
     file.extend_from_slice(&raw);
-    file.extend_from_slice(&switchy_deflate::crc32(body).to_le_bytes());
+    file.extend_from_slice(&blib_deflate::crc32(body).to_le_bytes());
     #[allow(clippy::cast_possible_truncation)]
     file.extend_from_slice(&(body.len() as u32).to_le_bytes());
     for split in [1, 5, 1000] {

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use bmux_css::properties::keywords::{Overflow, Position};
+use blib_css::properties::keywords::{Overflow, Position};
 
 use super::{Engine, Hoisted, Input, Sizing, apply_ratio};
 use crate::boxtree::{BoxId, BoxKind};
@@ -319,12 +319,12 @@ impl OofAxis {
 
 /// `justify-self` / `align-self` of an absolutely positioned box (`auto` is `normal`).
 const fn oof_align(
-    alignment: bmux_css::properties::values::Alignment,
+    alignment: blib_css::properties::values::Alignment,
     flip: bool,
     inline: bool,
     cb_rtl: bool,
 ) -> (OofAlign, Option<bool>) {
-    use bmux_css::properties::values::AlignKeyword as K;
+    use blib_css::properties::values::AlignKeyword as K;
     let align = match alignment.keyword {
         K::Auto | K::Normal | K::Legacy => OofAlign::Normal,
         K::Stretch => OofAlign::Stretch,

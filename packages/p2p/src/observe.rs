@@ -11,7 +11,7 @@
 //! report, a relay's region, a path's MTU) is in its [`Details`].
 //!
 //! Events are numbered per observer and stamped with the wall clock and the
-//! time since the observer started, both from `switchy_time`, so simulated
+//! time since the observer started, both from `blib_time`, so simulated
 //! runs stay deterministic. Observing never slows the observed: a backend
 //! records into a ring, and a reader that falls behind is told how many
 //! events it missed ([`Missed`]) instead of holding the backend up.
@@ -24,7 +24,7 @@ use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime};
 
-use switchy_async::sync::Notify;
+use blib_async::sync::Notify;
 
 use crate::addr::{AddrHint, IncomingAddr, PeerAddr};
 use crate::error::{CloseReason, ConnectError};
@@ -138,7 +138,7 @@ struct Shared<E> {
     state: Mutex<State<E>>,
     notify: Notify,
     capacity: usize,
-    started: switchy_time::Instant,
+    started: blib_time::Instant,
 }
 
 impl<E> Shared<E> {
@@ -188,7 +188,7 @@ impl<E: Clone + Send + 'static> Recorder<E> {
                 }),
                 notify: Notify::new(),
                 capacity: capacity.max(1),
-                started: switchy_time::Instant::now(),
+                started: blib_time::Instant::now(),
             }),
         }
     }
@@ -203,7 +203,7 @@ impl<E: Clone + Send + 'static> Recorder<E> {
             }
             let observed = Observed {
                 seq: state.next_seq,
-                at: switchy_time::now(),
+                at: blib_time::now(),
                 uptime: self.shared.started.elapsed(),
                 event,
             };
@@ -619,18 +619,18 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn readers_wait_for_events_and_end_when_closed() {
         let recorder = Recorder::new(8);
         let mut events = recorder.observer().subscribe();
-        let reader = switchy_async::task::spawn(async move {
+        let reader = blib_async::task::spawn(async move {
             let mut got = Vec::new();
             while let Some(next) = events.next().await {
                 got.push(next.map(|observed| observed.event));
             }
             got
         });
-        switchy_async::task::yield_now().await;
+        blib_async::task::yield_now().await;
         recorder.record(1);
         recorder.record(2);
         recorder.close();

@@ -5,16 +5,16 @@ mod common;
 use chrono::NaiveDateTime;
 use common::datetime_tests::DateTimeTestSuite;
 use std::sync::Arc;
-use switchy_database::{Database, DatabaseValue};
+use blib_database::{Database, DatabaseValue};
 
 // ===== DUCKDB BACKEND TESTS =====
 #[cfg(feature = "duckdb")]
 mod duckdb_datetime_tests {
     use super::*;
     use ::duckdb::Connection;
-    use moosicbox_json_utils::database::ToValue as _;
-    use switchy_async::sync::Mutex;
-    use switchy_database::duckdb::DuckDbDatabase;
+    use blib_json::database::ToValue as _;
+    use blib_async::sync::Mutex;
+    use blib_database::duckdb::DuckDbDatabase;
 
     struct DuckDbDateTimeTests;
 
@@ -183,103 +183,103 @@ mod duckdb_datetime_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_now_insert() {
         let suite = DuckDbDateTimeTests;
         suite.test_now_insert("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_now_plus_days() {
         let suite = DuckDbDateTimeTests;
         suite.test_now_plus_days("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_now_minus_days() {
         let suite = DuckDbDateTimeTests;
         suite.test_now_minus_days("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_now_plus_hours_minutes_seconds() {
         let suite = DuckDbDateTimeTests;
         suite.test_now_plus_hours_minutes_seconds("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_now_plus_complex_interval() {
         let suite = DuckDbDateTimeTests;
         suite.test_now_plus_complex_interval("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_zero_interval_returns_now() {
         let suite = DuckDbDateTimeTests;
         suite.test_zero_interval_returns_now("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_mixed_parameters() {
         let suite = DuckDbDateTimeTests;
         suite.test_mixed_parameters("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_duration_conversion() {
         let suite = DuckDbDateTimeTests;
         suite.test_duration_conversion("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_update_with_now() {
         let suite = DuckDbDateTimeTests;
         suite.test_update_with_now("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_multiple_now_consistency() {
         let suite = DuckDbDateTimeTests;
         suite.test_multiple_now_consistency("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_now_in_where_clause() {
         let suite = DuckDbDateTimeTests;
         suite.test_now_in_where_clause("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_now_plus_minutes_normalization() {
         let suite = DuckDbDateTimeTests;
         suite.test_now_plus_minutes_normalization("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_now_consistency_in_transaction() {
         let suite = DuckDbDateTimeTests;
         suite.test_now_consistency_in_transaction("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_now_plus_interval() {
         let suite = DuckDbDateTimeTests;
         suite.test_now_plus_interval("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_now_minus_interval() {
         let suite = DuckDbDateTimeTests;
         suite.test_now_minus_interval("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_complex_interval_operations() {
         let suite = DuckDbDateTimeTests;
         suite.test_complex_interval_operations("duckdb").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator, real_time))]
+    #[test_log::test(blib_async::test(no_simulator, real_time))]
     async fn test_duckdb_mixed_now_operations() {
         let suite = DuckDbDateTimeTests;
         suite.test_mixed_now_operations("duckdb").await;
@@ -290,10 +290,10 @@ mod duckdb_datetime_tests {
 #[cfg(feature = "sqlite-rusqlite")]
 mod rusqlite_datetime_tests {
     use super::*;
-    use moosicbox_json_utils::database::ToValue as _;
+    use blib_json::database::ToValue as _;
     use rusqlite::Connection;
-    use switchy_async::sync::Mutex;
-    use switchy_database::rusqlite::RusqliteDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::rusqlite::RusqliteDatabase;
 
     struct RusqliteDateTimeTests;
 
@@ -494,103 +494,103 @@ mod rusqlite_datetime_tests {
     }
 
     // Test implementations
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_now_insert() {
         let suite = RusqliteDateTimeTests;
         suite.test_now_insert("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_now_in_where_clause() {
         let suite = RusqliteDateTimeTests;
         suite.test_now_in_where_clause("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_now_plus_days() {
         let suite = RusqliteDateTimeTests;
         suite.test_now_plus_days("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_now_minus_days() {
         let suite = RusqliteDateTimeTests;
         suite.test_now_minus_days("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_now_plus_hours_minutes_seconds() {
         let suite = RusqliteDateTimeTests;
         suite.test_now_plus_hours_minutes_seconds("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_now_plus_minutes_normalization() {
         let suite = RusqliteDateTimeTests;
         suite.test_now_plus_minutes_normalization("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_now_plus_complex_interval() {
         let suite = RusqliteDateTimeTests;
         suite.test_now_plus_complex_interval("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_zero_interval_returns_now() {
         let suite = RusqliteDateTimeTests;
         suite.test_zero_interval_returns_now("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_mixed_parameters() {
         let suite = RusqliteDateTimeTests;
         suite.test_mixed_parameters("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_now_consistency_in_transaction() {
         let suite = RusqliteDateTimeTests;
         suite.test_now_consistency_in_transaction("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_duration_conversion() {
         let suite = RusqliteDateTimeTests;
         suite.test_duration_conversion("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_now_plus_interval() {
         let suite = RusqliteDateTimeTests;
         suite.test_now_plus_interval("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_now_minus_interval() {
         let suite = RusqliteDateTimeTests;
         suite.test_now_minus_interval("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_complex_interval_operations() {
         let suite = RusqliteDateTimeTests;
         suite.test_complex_interval_operations("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_update_with_now() {
         let suite = RusqliteDateTimeTests;
         suite.test_update_with_now("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_multiple_now_consistency() {
         let suite = RusqliteDateTimeTests;
         suite.test_multiple_now_consistency("rusqlite").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rusqlite_mixed_now_operations() {
         let suite = RusqliteDateTimeTests;
         suite.test_mixed_now_operations("rusqlite").await;
@@ -601,9 +601,9 @@ mod rusqlite_datetime_tests {
 #[cfg(feature = "sqlite-sqlx")]
 mod sqlite_sqlx_datetime_tests {
     use super::*;
-    use moosicbox_json_utils::database::ToValue as _;
-    use switchy_async::sync::Mutex;
-    use switchy_database::sqlx::sqlite::SqliteSqlxDatabase;
+    use blib_json::database::ToValue as _;
+    use blib_async::sync::Mutex;
+    use blib_database::sqlx::sqlite::SqliteSqlxDatabase;
 
     use sqlx::sqlite::SqlitePoolOptions;
     struct SqliteSqlxDateTimeTests;
@@ -789,43 +789,43 @@ mod sqlite_sqlx_datetime_tests {
     }
 
     // Test implementations for SQLite SQLX
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_now_insert() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_now_insert("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_now_plus_days() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_now_plus_days("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_now_plus_complex_interval() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_now_plus_complex_interval("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_mixed_parameters() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_mixed_parameters("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_now_in_where_clause() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_now_in_where_clause("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_now_minus_days() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_now_minus_days("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_now_plus_hours_minutes_seconds() {
         let suite = SqliteSqlxDateTimeTests;
         suite
@@ -833,7 +833,7 @@ mod sqlite_sqlx_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_now_plus_minutes_normalization() {
         let suite = SqliteSqlxDateTimeTests;
         suite
@@ -841,13 +841,13 @@ mod sqlite_sqlx_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_zero_interval_returns_now() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_zero_interval_returns_now("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_now_consistency_in_transaction() {
         let suite = SqliteSqlxDateTimeTests;
         suite
@@ -855,43 +855,43 @@ mod sqlite_sqlx_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_duration_conversion() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_duration_conversion("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_now_plus_interval() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_now_plus_interval("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_now_minus_interval() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_now_minus_interval("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_complex_interval_operations() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_complex_interval_operations("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_update_with_now() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_update_with_now("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_multiple_now_consistency() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_multiple_now_consistency("sqlx_sqlite").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_sqlite_sqlx_mixed_now_operations() {
         let suite = SqliteSqlxDateTimeTests;
         suite.test_mixed_now_operations("sqlx_sqlite").await;
@@ -902,11 +902,11 @@ mod sqlite_sqlx_datetime_tests {
 #[cfg(feature = "postgres-sqlx")]
 mod postgres_sqlx_datetime_tests {
     use super::*;
-    use moosicbox_json_utils::database::ToValue as _;
+    use blib_json::database::ToValue as _;
     use sqlx::PgPool;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::sqlx::postgres::PostgresSqlxDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::sqlx::postgres::PostgresSqlxDatabase;
 
     struct PostgresSqlxDateTimeTests;
 
@@ -1080,31 +1080,31 @@ mod postgres_sqlx_datetime_tests {
     }
 
     // Test implementations for PostgreSQL SQLX
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_now_insert() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_now_insert("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_now_in_where_clause() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_now_in_where_clause("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_now_plus_days() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_now_plus_days("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_now_minus_days() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_now_minus_days("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_now_plus_hours_minutes_seconds() {
         let suite = PostgresSqlxDateTimeTests;
         suite
@@ -1112,7 +1112,7 @@ mod postgres_sqlx_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_now_plus_minutes_normalization() {
         let suite = PostgresSqlxDateTimeTests;
         suite
@@ -1120,25 +1120,25 @@ mod postgres_sqlx_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_now_plus_complex_interval() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_now_plus_complex_interval("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_zero_interval_returns_now() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_zero_interval_returns_now("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_mixed_parameters() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_mixed_parameters("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_now_consistency_in_transaction() {
         let suite = PostgresSqlxDateTimeTests;
         suite
@@ -1146,25 +1146,25 @@ mod postgres_sqlx_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_duration_conversion() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_duration_conversion("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_now_plus_interval() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_now_plus_interval("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_now_minus_interval() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_now_minus_interval("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_complex_interval_operations() {
         let suite = PostgresSqlxDateTimeTests;
         suite
@@ -1172,19 +1172,19 @@ mod postgres_sqlx_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_update_with_now() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_update_with_now("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_multiple_now_consistency() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_multiple_now_consistency("postgres_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_sqlx_mixed_now_operations() {
         let suite = PostgresSqlxDateTimeTests;
         suite.test_mixed_now_operations("postgres_sqlx").await;
@@ -1195,11 +1195,11 @@ mod postgres_sqlx_datetime_tests {
 #[cfg(feature = "mysql-sqlx")]
 mod mysql_sqlx_datetime_tests {
     use super::*;
-    use moosicbox_json_utils::database::ToValue as _;
+    use blib_json::database::ToValue as _;
     use sqlx::MySqlPool;
     use std::sync::Arc;
-    use switchy_async::sync::Mutex;
-    use switchy_database::sqlx::mysql::MySqlSqlxDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::sqlx::mysql::MySqlSqlxDatabase;
 
     struct MySqlSqlxDateTimeTests;
 
@@ -1373,31 +1373,31 @@ mod mysql_sqlx_datetime_tests {
     }
 
     // Test implementations for MySQL SQLX
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_now_insert() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_now_insert("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_now_in_where_clause() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_now_in_where_clause("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_now_plus_days() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_now_plus_days("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_now_minus_days() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_now_minus_days("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_now_plus_hours_minutes_seconds() {
         let suite = MySqlSqlxDateTimeTests;
         suite
@@ -1405,7 +1405,7 @@ mod mysql_sqlx_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_now_plus_minutes_normalization() {
         let suite = MySqlSqlxDateTimeTests;
         suite
@@ -1413,25 +1413,25 @@ mod mysql_sqlx_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_now_plus_complex_interval() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_now_plus_complex_interval("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_zero_interval_returns_now() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_zero_interval_returns_now("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_mixed_parameters() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_mixed_parameters("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_now_consistency_in_transaction() {
         let suite = MySqlSqlxDateTimeTests;
         suite
@@ -1439,43 +1439,43 @@ mod mysql_sqlx_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_duration_conversion() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_duration_conversion("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_now_plus_interval() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_now_plus_interval("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_now_minus_interval() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_now_minus_interval("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_complex_interval_operations() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_complex_interval_operations("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_update_with_now() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_update_with_now("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_multiple_now_consistency() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_multiple_now_consistency("mysql_sqlx").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_mysql_sqlx_mixed_now_operations() {
         let suite = MySqlSqlxDateTimeTests;
         suite.test_mixed_now_operations("mysql_sqlx").await;
@@ -1486,8 +1486,8 @@ mod mysql_sqlx_datetime_tests {
 #[cfg(feature = "postgres-raw")]
 mod postgres_raw_datetime_tests {
     use super::*;
-    use moosicbox_json_utils::database::ToValue as _;
-    use switchy_database::postgres::postgres::PostgresDatabase;
+    use blib_json::database::ToValue as _;
+    use blib_database::postgres::postgres::PostgresDatabase;
 
     struct PostgresRawDateTimeTests;
 
@@ -1681,31 +1681,31 @@ mod postgres_raw_datetime_tests {
     }
 
     // Test implementations for PostgreSQL Raw
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_now_insert() {
         let suite = PostgresRawDateTimeTests;
         suite.test_now_insert("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_now_in_where_clause() {
         let suite = PostgresRawDateTimeTests;
         suite.test_now_in_where_clause("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_now_plus_days() {
         let suite = PostgresRawDateTimeTests;
         suite.test_now_plus_days("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_now_minus_days() {
         let suite = PostgresRawDateTimeTests;
         suite.test_now_minus_days("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_now_plus_hours_minutes_seconds() {
         let suite = PostgresRawDateTimeTests;
         suite
@@ -1713,7 +1713,7 @@ mod postgres_raw_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_now_plus_minutes_normalization() {
         let suite = PostgresRawDateTimeTests;
         suite
@@ -1721,25 +1721,25 @@ mod postgres_raw_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_now_plus_complex_interval() {
         let suite = PostgresRawDateTimeTests;
         suite.test_now_plus_complex_interval("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_zero_interval_returns_now() {
         let suite = PostgresRawDateTimeTests;
         suite.test_zero_interval_returns_now("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_mixed_parameters() {
         let suite = PostgresRawDateTimeTests;
         suite.test_mixed_parameters("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_now_consistency_in_transaction() {
         let suite = PostgresRawDateTimeTests;
         suite
@@ -1747,43 +1747,43 @@ mod postgres_raw_datetime_tests {
             .await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_duration_conversion() {
         let suite = PostgresRawDateTimeTests;
         suite.test_duration_conversion("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_now_plus_interval() {
         let suite = PostgresRawDateTimeTests;
         suite.test_now_plus_interval("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_now_minus_interval() {
         let suite = PostgresRawDateTimeTests;
         suite.test_now_minus_interval("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_complex_interval_operations() {
         let suite = PostgresRawDateTimeTests;
         suite.test_complex_interval_operations("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_update_with_now() {
         let suite = PostgresRawDateTimeTests;
         suite.test_update_with_now("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_multiple_now_consistency() {
         let suite = PostgresRawDateTimeTests;
         suite.test_multiple_now_consistency("postgres_raw").await;
     }
 
-    #[test_log::test(switchy_async::test(no_simulator))]
+    #[test_log::test(blib_async::test(no_simulator))]
     async fn test_postgres_raw_mixed_now_operations() {
         let suite = PostgresRawDateTimeTests;
         suite.test_mixed_now_operations("postgres_raw").await;
@@ -1793,8 +1793,8 @@ mod postgres_raw_datetime_tests {
 #[cfg(feature = "turso")]
 mod turso_datetime_tests {
     use super::*;
-    use moosicbox_json_utils::database::ToValue as _;
-    use switchy_database::turso::TursoDatabase;
+    use blib_json::database::ToValue as _;
+    use blib_database::turso::TursoDatabase;
 
     struct TursoDateTimeTests;
 
@@ -1968,103 +1968,103 @@ mod turso_datetime_tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_now_insert() {
         let suite = TursoDateTimeTests;
         suite.test_now_insert("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_now_in_where_clause() {
         let suite = TursoDateTimeTests;
         suite.test_now_in_where_clause("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_now_plus_days() {
         let suite = TursoDateTimeTests;
         suite.test_now_plus_days("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_now_minus_days() {
         let suite = TursoDateTimeTests;
         suite.test_now_minus_days("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_now_plus_hours_minutes_seconds() {
         let suite = TursoDateTimeTests;
         suite.test_now_plus_hours_minutes_seconds("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_now_plus_minutes_normalization() {
         let suite = TursoDateTimeTests;
         suite.test_now_plus_minutes_normalization("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_now_plus_complex_interval() {
         let suite = TursoDateTimeTests;
         suite.test_now_plus_complex_interval("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_zero_interval_returns_now() {
         let suite = TursoDateTimeTests;
         suite.test_zero_interval_returns_now("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_mixed_parameters() {
         let suite = TursoDateTimeTests;
         suite.test_mixed_parameters("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_now_consistency_in_transaction() {
         let suite = TursoDateTimeTests;
         suite.test_now_consistency_in_transaction("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_duration_conversion() {
         let suite = TursoDateTimeTests;
         suite.test_duration_conversion("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_now_plus_interval() {
         let suite = TursoDateTimeTests;
         suite.test_now_plus_interval("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_now_minus_interval() {
         let suite = TursoDateTimeTests;
         suite.test_now_minus_interval("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_complex_interval_operations() {
         let suite = TursoDateTimeTests;
         suite.test_complex_interval_operations("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_update_with_now() {
         let suite = TursoDateTimeTests;
         suite.test_update_with_now("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_multiple_now_consistency() {
         let suite = TursoDateTimeTests;
         suite.test_multiple_now_consistency("turso").await;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_turso_mixed_now_operations() {
         let suite = TursoDateTimeTests;
         suite.test_mixed_now_operations("turso").await;

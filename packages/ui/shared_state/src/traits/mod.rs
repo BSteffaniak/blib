@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use async_trait::async_trait;
 use flume::Receiver;
-use hyperchad_shared_state_models::{
+use blib_ui_shared_state_models::{
     ChannelId, CommandEnvelope, CommandId, EventEnvelope, IdempotencyKey, PayloadBlob, Revision,
     SnapshotEnvelope,
 };

@@ -131,7 +131,7 @@ impl FromStr for X25519Identity {
 pub struct Recipient(protocol::Recipient);
 
 impl Recipient {
-    /// Parse an SSH public key line only (what `switchy_age::wrap` accepts).
+    /// Parse an SSH public key line only (what `blib_age::wrap` accepts).
     ///
     /// # Errors
     /// [`KeyError`] for malformed or unsupported keys, and RSA moduli outside 2048..=4096 bits.
@@ -167,7 +167,7 @@ impl FromStr for Recipient {
 pub struct Identity(protocol::Identity);
 
 impl Identity {
-    /// Parse an SSH private key only (what `switchy_age::unwrap` accepts).
+    /// Parse an SSH private key only (what `blib_age::unwrap` accepts).
     ///
     /// # Errors
     /// [`KeyError`]; passphrase-protected keys give [`KeyError::Encrypted`].

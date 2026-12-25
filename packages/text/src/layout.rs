@@ -8,7 +8,7 @@
 
 use core::ops::Range;
 
-use bmux_cell_geometry::grapheme_width;
+use blib_cell_geometry::grapheme_width;
 
 use crate::bidi::{BidiParagraphs, Direction, line_levels, reorder_visual};
 use crate::case::{CaseLanguage, TextTransform, apply_text_transform};

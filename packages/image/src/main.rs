@@ -1,7 +1,7 @@
 //! Image resizing command-line tool.
 //!
 //! This binary provides a command-line interface for resizing images using
-//! the `moosicbox_image` library. It supports various encodings and quality settings.
+//! the `blib_image` library. It supports various encodings and quality settings.
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
@@ -14,7 +14,7 @@ use std::{
 };
 
 use clap::Parser;
-use moosicbox_image::{Encoding, image};
+use blib_image::{Encoding, image};
 use thiserror::Error;
 
 #[derive(Parser, Debug)]
@@ -39,7 +39,7 @@ struct Args {
     quality: u8,
 }
 
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() {
     let args = Args::parse();
 
@@ -175,7 +175,7 @@ async fn try_resize_local_file(
 fn save_bytes_to_file(bytes: &[u8], path: &Path, start: Option<u64>) -> Result<(), std::io::Error> {
     std::fs::create_dir_all(path.parent().expect("No parent directory"))?;
 
-    let file = switchy_fs::sync::OpenOptions::new()
+    let file = blib_fs::sync::OpenOptions::new()
         .create(true)
         .write(true)
         .truncate(start.is_none_or(|start| start == 0))

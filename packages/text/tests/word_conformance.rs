@@ -2,7 +2,7 @@
 
 mod support;
 
-use bmux_text::word::word_boundaries;
+use blib_text::word::word_boundaries;
 
 #[test]
 fn word_break_test_txt() {

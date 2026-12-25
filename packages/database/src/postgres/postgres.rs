@@ -16,7 +16,7 @@ use postgres_protocol::types::{
     bool_from_sql, float4_from_sql, float8_from_sql, int2_from_sql, int4_from_sql, int8_from_sql,
     text_from_sql,
 };
-use switchy_async::sync::Mutex;
+use blib_async::sync::Mutex;
 use thiserror::Error;
 use tokio::pin;
 use tokio_postgres::{Client, Row, RowStream, types::IsNull};
@@ -441,7 +441,7 @@ impl<T: Expression + ?Sized> ToSql for T {
     doc = r"
 Legacy SQL-fragment bulk helpers are unavailable without `raw-sql`.
 ```compile_fail
-use switchy_database::postgres::postgres::update_multi;
+use blib_database::postgres::postgres::update_multi;
 ```
 "
 )]
@@ -456,7 +456,7 @@ impl PostgresDatabase {
     ///
     /// ```rust,ignore
     /// use deadpool_postgres::{Pool, Config};
-    /// use switchy_database::postgres::postgres::PostgresDatabase;
+    /// use blib_database::postgres::postgres::PostgresDatabase;
     ///
     /// # async fn example() -> Result<(), Box<dyn std::error::Error>> {
     /// let config = Config::new();
@@ -2050,7 +2050,7 @@ async fn postgres_exec_create_table(
         }
     }
 
-    moosicbox_assert::assert!(!first);
+    blib_assert::assert!(!first);
 
     if let Some(primary_key) = &statement.primary_key {
         query.push_str(", PRIMARY KEY (");
@@ -3837,7 +3837,7 @@ impl tokio_postgres::types::ToSql for PgDatabaseValue {
                 )
                 .into());
             }
-            DatabaseValue::Now => switchy_time::datetime_utc_now()
+            DatabaseValue::Now => blib_time::datetime_utc_now()
                 .naive_utc()
                 .to_sql(ty, out)?,
             DatabaseValue::DateTime(value) => value.to_sql(ty, out)?,
@@ -4022,7 +4022,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_table_exists() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4049,7 +4049,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_list_tables() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4108,7 +4108,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_column_metadata() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4159,7 +4159,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_constraints() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4209,7 +4209,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_type_mapping() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4270,7 +4270,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_default_values() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4322,7 +4322,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_transaction_isolation() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4373,7 +4373,7 @@ mod tests {
             .unwrap();
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_savepoint_basic() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4396,7 +4396,7 @@ mod tests {
         tx.commit().await.unwrap();
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_savepoint_rollback() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4419,7 +4419,7 @@ mod tests {
         tx.commit().await.unwrap();
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_savepoint_double_release() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4452,7 +4452,7 @@ mod tests {
         tx.commit().await.unwrap();
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_savepoint_after_transaction_commit() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4477,7 +4477,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_savepoint_after_transaction_rollback() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4502,7 +4502,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_savepoint_invalid_name() {
         let Some(url) = get_postgres_test_url() else {
             return;

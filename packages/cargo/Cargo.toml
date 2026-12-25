@@ -5,7 +5,7 @@ description = "Checks that everything a switchy simulation links runs determinis
 edition     = { workspace = true }
 keywords    = ["determinism", "simulation", "switchy"]
 license     = { workspace = true }
-name        = "switchy_cargo"
+name        = "blib_cargo"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

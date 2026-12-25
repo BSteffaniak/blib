@@ -3,7 +3,7 @@
     "python3",
     "packages/opus_native/src/silk/stage_oracle.py",
     "--build",
-    "target/debug/build/moosicbox_opus_native_libopus-f3d2ff998a04d366/out/build",
+    "target/debug/build/blib_opus_libopus-f3d2ff998a04d366/out/build",
     "--rate",
     "12000",
     "--channels",

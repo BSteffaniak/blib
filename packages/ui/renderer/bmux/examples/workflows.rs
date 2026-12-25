@@ -1,9 +1,9 @@
-//! Run with `cargo run -p hyperchad_renderer_bmux --example workflows -- dashboard`.
+//! Run with `cargo run -p blib_ui_bmux --example workflows -- dashboard`.
 //! The host callback authorizes only the fixture's exact in-memory artwork identity.
 mod support;
 
-use hyperchad_renderer::{Renderer, ToRenderRunner, View};
-use hyperchad_renderer_bmux::{BmuxRenderer, renderer::BmuxConfig};
+use blib_ui_renderer::{Renderer, ToRenderRunner, View};
+use blib_ui_bmux::{BmuxRenderer, renderer::BmuxConfig};
 use support::Workflow;
 
 fn main() -> Result<(), Box<dyn std::error::Error + Send>> {
@@ -26,7 +26,7 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send>> {
     config.host.request = Some(std::sync::Arc::new(|request| {
         Box::pin(async move {
             match request {
-                hyperchad_renderer_bmux::renderer::HostRequest::Resource { source, max_bytes }
+                blib_ui_bmux::renderer::HostRequest::Resource { source, max_bytes }
                     if source == "memory:demo-cover" =>
                 {
                     let mut png = std::io::Cursor::new(Vec::new());
@@ -41,7 +41,7 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send>> {
                             std::io::Error::other("fixture exceeds host byte budget").into()
                         );
                     }
-                    Ok(hyperchad_renderer_bmux::renderer::HostResponse::Bytes(
+                    Ok(blib_ui_bmux::renderer::HostResponse::Bytes(
                         bytes,
                     ))
                 }
@@ -68,8 +68,8 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send>> {
             root.children.push(support::node(
                 201,
                 "smoke-secret",
-                hyperchad_transformer::Element::Input {
-                    input: hyperchad_transformer::Input::Password {
+                blib_ui_transformer::Element::Input {
+                    input: blib_ui_transformer::Input::Password {
                         value: Some("NEVER_PAINT_PASSWORD_7e9a".into()),
                         placeholder: None,
                     },
@@ -137,7 +137,7 @@ fn main() -> Result<(), Box<dyn std::error::Error + Send>> {
     });
     // Handle::current is observed while deliberately entered into this runtime.
     let enter = runtime.enter();
-    let handle = hyperchad_renderer::Handle::current();
+    let handle = blib_ui_renderer::Handle::current();
     drop(enter);
     let mut runner = renderer.to_runner(handle)?;
     let result = runner.run();

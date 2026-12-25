@@ -107,7 +107,7 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! use switchy_database::{Database, query::FilterableQuery, oracle::OracleDatabase};
+//! use blib_database::{Database, query::FilterableQuery, oracle::OracleDatabase};
 //!
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! let db = OracleDatabase::builder("db.example")

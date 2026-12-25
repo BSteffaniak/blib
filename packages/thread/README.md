@@ -13,7 +13,7 @@ simulator backend.
 The simulator also provides:
 
 - **Simulated time**: `sleep`, `recv_timeout` and `wait_timeout` use the run's
-  `switchy_time` clock, which jumps to the earliest deadline when every thread
+  `blib_time` clock, which jumps to the earliest deadline when every thread
   is waiting.
 - **Deadlock detection**: when every thread is blocked, the run fails with the
   state of every thread.
@@ -47,20 +47,20 @@ The simulator also provides:
   conflicting operations it made, by code location. See
   [Interleaving coverage](#interleaving-coverage).
 
-It depends only on `switchy_simulation` and `switchy_time`, neither of which has
+It depends only on `blib_sim_context` and `blib_time`, neither of which has
 external dependencies in simulator builds.
 
 ## Installation
 
 ```toml
 [dependencies]
-switchy_thread = { version = "0.5.0", default-features = false, features = ["simulator"] }
+blib_thread = { version = "0.5.0", default-features = false, features = ["simulator"] }
 ```
 
 ## Usage
 
 ```rust
-use switchy_thread::{simulator, sync::{Arc, Mutex}, thread};
+use blib_thread::{simulator, sync::{Arc, Mutex}, thread};
 
 let outcome = simulator::run(42, || {
     let log = Arc::new(Mutex::new(Vec::new()));
@@ -133,7 +133,7 @@ it added:
 
 ```rust
 use std::collections::BTreeSet;
-use switchy_thread::simulator::{self, Config};
+use blib_thread::simulator::{self, Config};
 
 let mut seen = BTreeSet::new();
 for seed in 0..4 {

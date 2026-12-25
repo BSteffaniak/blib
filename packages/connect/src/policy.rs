@@ -10,7 +10,7 @@ use std::fmt;
 use std::sync::Arc;
 use std::time::Duration;
 
-use switchy_p2p::{RouteInfo, RouteKind};
+use blib_p2p::{RouteInfo, RouteKind};
 
 use crate::observe::CriterionScore;
 
@@ -148,7 +148,7 @@ pub struct RoutePolicy {
 /// ```
 /// use std::time::Duration;
 ///
-/// use switchy_connect::{MeterSettings, RoutePolicy};
+/// use blib_connect::{MeterSettings, RoutePolicy};
 ///
 /// let policy = RoutePolicy {
 ///     interval: Duration::from_millis(250),
@@ -512,7 +512,7 @@ impl RoutePolicy {
 /// ```
 /// use std::time::Duration;
 ///
-/// use switchy_connect::policy::{RoutePolicy, RoutePolicyOverrides};
+/// use blib_connect::policy::{RoutePolicy, RoutePolicyOverrides};
 ///
 /// let overrides = RoutePolicyOverrides {
 ///     interval: Some(Duration::from_millis(250)),
@@ -693,7 +693,7 @@ impl RoutePolicyOverrides {
 mod tests {
     use std::time::Duration;
 
-    use switchy_p2p::{RouteInfo, RouteKind};
+    use blib_p2p::{RouteInfo, RouteKind};
 
     use super::*;
 
@@ -706,7 +706,7 @@ mod tests {
                 rtt: rtt_ms.map(Duration::from_millis),
                 selected: true,
                 stats: None,
-                details: switchy_p2p::Details::new(),
+                details: blib_p2p::Details::new(),
             },
             throughput: None,
             throttled: false,

@@ -5,7 +5,7 @@ description = "HyperChad color package"
 edition     = { workspace = true }
 keywords    = ["color", "gui", "web"]
 license     = { workspace = true }
-name        = "hyperchad_color"
+name        = "blib_ui_color"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,7 +17,7 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-moosicbox_assert = { workspace = true, optional = true }
+blib_assert = { workspace = true, optional = true }
 
 color-hex = { workspace = true }
 egui      = { workspace = true, optional = true }
@@ -33,10 +33,10 @@ test-log          = { workspace = true }
 [features]
 default = ["arb", "egui", "std"]
 
-fail-on-warnings = ["moosicbox_assert?/fail-on-warnings"]
+fail-on-warnings = ["blib_assert?/fail-on-warnings"]
 
 # Builds against `std`. Without it the crate only needs `core` and `alloc`.
-std = ["dep:moosicbox_assert", "serde?/std", "thiserror/std"]
+std = ["dep:blib_assert", "serde?/std", "thiserror/std"]
 
 egui = ["dep:egui", "std"]
 

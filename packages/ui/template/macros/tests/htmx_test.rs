@@ -1,4 +1,4 @@
-use hyperchad_template_macros::container;
+use blib_ui_template_macros::container;
 
 #[test]
 fn test_htmx_get_route() {
@@ -15,7 +15,7 @@ fn test_htmx_get_route() {
     assert!(container.route.is_some());
     if let Some(route) = &container.route {
         match route {
-            hyperchad_transformer_models::Route::Get {
+            blib_ui_transformer_models::Route::Get {
                 route,
                 trigger,
                 target: _,
@@ -44,7 +44,7 @@ fn test_htmx_post_route_with_swap() {
     assert!(container.route.is_some());
     if let Some(route) = &container.route {
         match route {
-            hyperchad_transformer_models::Route::Post {
+            blib_ui_transformer_models::Route::Post {
                 route,
                 trigger,
                 target,
@@ -52,10 +52,10 @@ fn test_htmx_post_route_with_swap() {
             } => {
                 assert_eq!(route, "/submit");
                 assert_eq!(*trigger, None);
-                assert_eq!(*target, hyperchad_transformer_models::Selector::SelfTarget);
+                assert_eq!(*target, blib_ui_transformer_models::Selector::SelfTarget);
                 assert_eq!(
                     *strategy,
-                    hyperchad_transformer_models::SwapStrategy::Children
+                    blib_ui_transformer_models::SwapStrategy::Children
                 );
             }
             _ => panic!("Expected Route::Post variant"),
@@ -78,7 +78,7 @@ fn test_htmx_delete_route_with_id_target() {
     assert!(container.route.is_some());
     if let Some(route) = &container.route {
         match route {
-            hyperchad_transformer_models::Route::Delete {
+            blib_ui_transformer_models::Route::Delete {
                 route,
                 trigger,
                 target,
@@ -88,11 +88,11 @@ fn test_htmx_delete_route_with_id_target() {
                 assert_eq!(*trigger, None);
                 assert_eq!(
                     *target,
-                    hyperchad_transformer_models::Selector::Id("item-list".to_string())
+                    blib_ui_transformer_models::Selector::Id("item-list".to_string())
                 );
                 assert_eq!(
                     *strategy,
-                    hyperchad_transformer_models::SwapStrategy::Delete
+                    blib_ui_transformer_models::SwapStrategy::Delete
                 );
             }
             _ => panic!("Expected Route::Delete variant"),
@@ -118,7 +118,7 @@ fn test_htmx_expression_route() {
     assert!(container.route.is_some());
     if let Some(route) = &container.route {
         match route {
-            hyperchad_transformer_models::Route::Get {
+            blib_ui_transformer_models::Route::Get {
                 route,
                 trigger,
                 target: _,
@@ -152,7 +152,7 @@ fn test_mixed_attributes() {
     assert!(container.route.is_some());
     if let Some(route) = &container.route {
         match route {
-            hyperchad_transformer_models::Route::Post {
+            blib_ui_transformer_models::Route::Post {
                 route,
                 trigger,
                 target,
@@ -160,8 +160,8 @@ fn test_mixed_attributes() {
             } => {
                 assert_eq!(route, "/submit");
                 assert_eq!(trigger.as_deref(), Some("submit"));
-                assert_eq!(*target, hyperchad_transformer_models::Selector::SelfTarget);
-                assert_eq!(*strategy, hyperchad_transformer_models::SwapStrategy::This);
+                assert_eq!(*target, blib_ui_transformer_models::Selector::SelfTarget);
+                assert_eq!(*strategy, blib_ui_transformer_models::SwapStrategy::This);
             }
             _ => panic!("Expected Route::Post variant"),
         }
@@ -185,10 +185,10 @@ fn test_htmx_unquoted_swap_literals() {
 
     if let Some(route) = &container.route {
         match route {
-            hyperchad_transformer_models::Route::Post { strategy, .. } => {
+            blib_ui_transformer_models::Route::Post { strategy, .. } => {
                 assert_eq!(
                     *strategy,
-                    hyperchad_transformer_models::SwapStrategy::Children
+                    blib_ui_transformer_models::SwapStrategy::Children
                 );
             }
             _ => panic!("Expected Route::Post variant"),
@@ -212,20 +212,20 @@ fn test_htmx_unquoted_swap_all_values() {
     assert_eq!(containers.len(), 8);
 
     let expected_strategies = [
-        hyperchad_transformer_models::SwapStrategy::This,
-        hyperchad_transformer_models::SwapStrategy::Children,
-        hyperchad_transformer_models::SwapStrategy::BeforeBegin,
-        hyperchad_transformer_models::SwapStrategy::AfterBegin,
-        hyperchad_transformer_models::SwapStrategy::BeforeEnd,
-        hyperchad_transformer_models::SwapStrategy::AfterEnd,
-        hyperchad_transformer_models::SwapStrategy::Delete,
-        hyperchad_transformer_models::SwapStrategy::None,
+        blib_ui_transformer_models::SwapStrategy::This,
+        blib_ui_transformer_models::SwapStrategy::Children,
+        blib_ui_transformer_models::SwapStrategy::BeforeBegin,
+        blib_ui_transformer_models::SwapStrategy::AfterBegin,
+        blib_ui_transformer_models::SwapStrategy::BeforeEnd,
+        blib_ui_transformer_models::SwapStrategy::AfterEnd,
+        blib_ui_transformer_models::SwapStrategy::Delete,
+        blib_ui_transformer_models::SwapStrategy::None,
     ];
 
     for (i, container) in containers.iter().enumerate() {
         if let Some(route) = &container.route {
             match route {
-                hyperchad_transformer_models::Route::Get { strategy, .. } => {
+                blib_ui_transformer_models::Route::Get { strategy, .. } => {
                     assert_eq!(*strategy, expected_strategies[i]);
                 }
                 _ => panic!("Expected Route::Get variant"),

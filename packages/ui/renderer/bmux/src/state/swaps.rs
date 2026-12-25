@@ -131,7 +131,7 @@ fn delete_strategy_works_with_empty_response_and_safe_root() {
 fn none_ignores_primary_but_applies_fragments_deletes_and_response_metadata() {
     let mut state = ViewState::from_root(tree(vec![node("a"), node("b")])).unwrap();
     let response = ResponseMetadata {
-        cookies: vec![hyperchad_renderer::ResponseCookie::secure(
+        cookies: vec![blib_ui_renderer::ResponseCookie::secure(
             "session", "value",
         )],
         ..ResponseMetadata::default()
@@ -139,7 +139,7 @@ fn none_ignores_primary_but_applies_fragments_deletes_and_response_metadata() {
     let view = View {
         primary: Some(tree(vec![node("duplicate"), node("duplicate")])),
         primary_is_fragment: false,
-        fragments: vec![hyperchad_renderer::ReplaceContainer {
+        fragments: vec![blib_ui_renderer::ReplaceContainer {
             selector: Selector::Id("a".into()),
             container: node("updated"),
         }],
@@ -160,7 +160,7 @@ fn duplicate_insertion_is_atomic_after_successful_fragment() {
     let mut state = ViewState::from_root(root.clone()).unwrap();
     let view = View {
         primary: Some(node("a")),
-        fragments: vec![hyperchad_renderer::ReplaceContainer {
+        fragments: vec![blib_ui_renderer::ReplaceContainer {
             selector: Selector::Id("b".into()),
             container: node("updated"),
         }],

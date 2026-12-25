@@ -13,13 +13,13 @@
 //! * shadow roots, slots and the flat tree ([`shadow`]); ranges and the selection
 //!   ([`range`]); `NodeIterator` / `TreeWalker` ([`traversal`]);
 //! * focus ([`focus`]) and form control state ([`forms`]);
-//! * the bridge to `bmux_css` (selector matching, element state, restyle invalidation and
+//! * the bridge to `blib_css` (selector matching, element state, restyle invalidation and
 //!   dirty bits) ([`style`], [`query`]);
-//! * building from `bmux_html_parser` and HTML serialization ([`parse`]).
+//! * building from `blib_html_parser` and HTML serialization ([`parse`]).
 //!
 //! ```
-//! use bmux_dom::Dom;
-//! use bmux_html_parser::ParseOpts;
+//! use blib_dom::Dom;
+//! use blib_html_parser::ParseOpts;
 //!
 //! let mut dom = Dom::parse_html(b"<ul><li>One<li>Two</ul>", ParseOpts::default());
 //! let doc = dom.document();

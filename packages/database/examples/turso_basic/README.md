@@ -1,6 +1,6 @@
 # Turso Database - Basic Usage Example
 
-This example demonstrates the fundamental operations of the Turso Database backend for MoosicBox's `switchy_database` abstraction layer.
+This example demonstrates the fundamental operations of the Turso Database backend for MoosicBox's `blib_database` abstraction layer.
 
 ## What This Example Demonstrates
 

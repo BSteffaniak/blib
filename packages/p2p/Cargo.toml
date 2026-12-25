@@ -5,7 +5,7 @@ description = "Peer-to-peer connections between identities, with a deterministic
 edition     = { workspace = true }
 keywords    = ["communication", "networking", "p2p", "peer-to-peer"]
 license     = { workspace = true }
-name        = "switchy_p2p"
+name        = "blib_p2p"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,21 +17,21 @@ examples = false
 group = "switchy"
 
 [dependencies]
-# `native` is only the floor: switchy_async runs on the simulator or Tokio
+# `native` is only the floor: blib_async runs on the simulator or Tokio
 # instead whenever anything in the build enables them (`simulator` and
 # `iroh` here do), so the core never needs Tokio.
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "io",
     "native",
     "sync",
     "time",
 ] }
-switchy_random = { workspace = true, features = ["rand"] }
+blib_random = { workspace = true, features = ["rand"] }
 
 # Simulator
-switchy_network    = { workspace = true, optional = true }
-switchy_simulation = { workspace = true, optional = true }
-switchy_time       = { workspace = true, features = ["std"] }
+blib_network_sim    = { workspace = true, optional = true }
+blib_sim_context = { workspace = true, optional = true }
+blib_time       = { workspace = true, features = ["std"] }
 
 async-trait   = { workspace = true }
 ed25519-dalek = { workspace = true, features = ["fast", "zeroize"] }
@@ -50,61 +50,61 @@ iroh = { workspace = true, optional = true, features = [
     "tls-ring",
     "unstable-net-report",
 ] }
-switchy_log = { workspace = true, optional = true }
+blib_log = { workspace = true, optional = true }
 # Local relay servers for tests (`iroh-test-relay`).
 iroh-relay = { workspace = true, optional = true, features = ["server"] }
 
 [features]
-# Never `simulator`: it makes switchy_random's secure bytes (every key and
+# Never `simulator`: it makes blib_random's secure bytes (every key and
 # nonce in the build) come from the simulation's seeded generator.
 default = []
 
 fail-on-warnings = [
-    "switchy_async/fail-on-warnings",
-    "switchy_log?/fail-on-warnings",
-    "switchy_network?/fail-on-warnings",
-    "switchy_random/fail-on-warnings",
-    "switchy_simulation?/fail-on-warnings",
-    "switchy_time/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_log?/fail-on-warnings",
+    "blib_network_sim?/fail-on-warnings",
+    "blib_random/fail-on-warnings",
+    "blib_sim_context?/fail-on-warnings",
+    "blib_time/fail-on-warnings",
 ]
 
-# The iroh peer-to-peer backend (`switchy_p2p::iroh`). Iroh runs on Tokio,
+# The iroh peer-to-peer backend (`blib_p2p::iroh`). Iroh runs on Tokio,
 # never in a simulation.
-# (`select!` over iroh's watchers needs switchy_async's macros.)
+# (`select!` over iroh's watchers needs blib_async's macros.)
 iroh = [
     "dep:bytes",
     "dep:futures-core",
     "dep:iroh",
-    "dep:switchy_log",
-    "switchy_async/macros",
-    "switchy_async/tokio",
+    "dep:blib_log",
+    "blib_async/macros",
+    "blib_async/tokio",
 ]
 
 # `Serialize`/`Deserialize` for `PeerId` and `SecretKey` (in iroh's formats),
 # and for addresses, routes, errors and observed events.
 serde = ["dep:serde", "ed25519-dalek/serde"]
 
-# The simulated backend, over switchy_network. For tests and simulations
-# only: it switches switchy_random to the simulation's generator for the
+# The simulated backend, over blib_network_sim. For tests and simulations
+# only: it switches blib_random to the simulation's generator for the
 # whole build.
 simulator = [
-    "dep:switchy_network",
-    "dep:switchy_simulation",
-    "switchy_async/simulator",
-    "switchy_random/simulator",
-    "switchy_time/simulator",
+    "dep:blib_network_sim",
+    "dep:blib_sim_context",
+    "blib_async/simulator",
+    "blib_random/simulator",
+    "blib_time/simulator",
 ]
 
-# `switchy_p2p::conformance`, the test suite every backend passes, and (with
+# `blib_p2p::conformance`, the test suite every backend passes, and (with
 # `iroh`) local iroh endpoint pairs for tests.
 test-utils = []
 
-# Local iroh relay servers for tests (`switchy_p2p::iroh::test_utils::local_relay`).
+# Local iroh relay servers for tests (`blib_p2p::iroh::test_utils::local_relay`).
 iroh-test-relay = ["dep:iroh-relay", "iroh", "test-utils"]
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }
 serde_json        = { workspace = true, features = ["std"] }
-switchy_async     = { workspace = true, features = ["macros", "tokio"] }
+blib_async     = { workspace = true, features = ["macros", "tokio"] }
 test-log          = { workspace = true }
 tokio             = { workspace = true, features = ["macros", "rt-multi-thread"] }

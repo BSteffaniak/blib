@@ -3,8 +3,8 @@
 
 #![cfg(feature = "native")]
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{
+use blib_html::HtmlEngine;
+use blib_html::models::{
     CellPixels, ColorScheme, LayoutSnapshot, LineStyle, PagePolicy, Rgba, RuleAxis, TextRunKind,
     Viewport,
 };
@@ -348,7 +348,7 @@ fn checked_selectors_follow_clicks_on_labels() {
         let snapshot = document.layout(viewport);
         let point = find(&snapshot, text).unwrap().origin;
         document
-            .dispatch(bmux_html::models::InputEvent::Click { point })
+            .dispatch(blib_html::models::InputEvent::Click { point })
             .unwrap();
         document.layout(viewport)
     };
@@ -371,7 +371,7 @@ fn rows(snapshot: &LayoutSnapshot) -> Vec<String> {
             let col = run.origin.col + cluster.offset;
             // Painting leaves out what the run's clip cuts.
             if run.clip.is_some_and(|clip| {
-                !clip.contains(bmux_html::models::CellPoint::new(col, run.origin.row))
+                !clip.contains(blib_html::models::CellPoint::new(col, run.origin.row))
             }) {
                 continue;
             }

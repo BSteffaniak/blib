@@ -7,8 +7,8 @@ use std::num::NonZeroUsize;
 use std::sync::{Arc, Mutex};
 
 use flume::{Receiver, Sender};
-use hyperchad_renderer::View;
-use hyperchad_renderer::canvas::CanvasUpdate;
+use blib_ui_renderer::View;
+use blib_ui_renderer::canvas::CanvasUpdate;
 
 use crate::document::{
     Document, DocumentError, ElementStamp, MutationSummary, RequestTicket, ViewOrigin,
@@ -243,7 +243,7 @@ impl DocumentInbox {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyperchad_transformer::Container;
+    use blib_ui_transformer::Container;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     fn no_canvas(_: &Document, _: CanvasCommand) -> Result<ElementStamp, String> {
@@ -265,7 +265,7 @@ mod tests {
 
     fn prepared_route() -> (crate::routing::Routing, crate::routing::PreparedCompletion) {
         use crate::routing::{RequestContext, Routing};
-        use hyperchad_transformer::models::{Selector, SwapStrategy};
+        use blib_ui_transformer::models::{Selector, SwapStrategy};
         use std::future::Future;
         use std::task::{Context, Waker};
 
@@ -293,7 +293,7 @@ mod tests {
                 .unwrap(),
             )
             .unwrap();
-        let router = hyperchad_router::Router::new()
+        let router = blib_ui_router::Router::new()
             .with_route("/runtime-boundary", |_| async { View::default() });
         let mut work = std::pin::pin!(worker.run(router));
         let mut context = Context::from_waker(Waker::noop());
@@ -581,8 +581,8 @@ mod tests {
                 view: View::default(),
                 origin: ViewOrigin::Element {
                     source: old,
-                    target: hyperchad_transformer::models::Selector::SelfTarget,
-                    strategy: hyperchad_transformer::models::SwapStrategy::None,
+                    target: blib_ui_transformer::models::Selector::SelfTarget,
+                    strategy: blib_ui_transformer::models::SwapStrategy::None,
                 },
             })
             .unwrap();

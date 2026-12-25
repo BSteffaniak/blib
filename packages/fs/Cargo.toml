@@ -5,7 +5,7 @@ description = "Switchy File-system package"
 edition     = { workspace = true }
 keywords    = ["time"]
 license     = { workspace = true }
-name        = "switchy_fs"
+name        = "blib_fs"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,19 +17,19 @@ examples = true
 group = "switchy"
 
 [dependencies]
-switchy_async = { workspace = true, optional = true, features = [
+blib_async = { workspace = true, optional = true, features = [
     "io",
     "rt-multi-thread",
     "sync",
 ] }
-switchy_simulation = { workspace = true, optional = true }
-switchy_time = { workspace = true, optional = true }
+blib_sim_context = { workspace = true, optional = true }
+blib_time = { workspace = true, optional = true }
 
 scoped-tls = { workspace = true, optional = true }
 tokio      = { workspace = true, optional = true }
 
 # Unpredictable temporary names come from operating-system entropy.
-switchy_random = { workspace = true, optional = true, default-features = false }
+blib_random = { workspace = true, optional = true, default-features = false }
 
 [target.'cfg(unix)'.dependencies]
 libc = { workspace = true, optional = true }
@@ -47,9 +47,9 @@ windows-sys = { workspace = true, optional = true, features = [
 
 [dev-dependencies]
 pretty_assertions  = { workspace = true }
-switchy_async      = { workspace = true, features = ["macros"] }
-switchy_simulation = { workspace = true }
-switchy_time       = { workspace = true, features = ["simulator"] }
+blib_async      = { workspace = true, features = ["macros"] }
+blib_sim_context = { workspace = true }
+blib_time       = { workspace = true, features = ["simulator"] }
 test-log           = { workspace = true }
 tokio              = { workspace = true, features = ["macros", "rt"] }
 
@@ -60,34 +60,34 @@ rustix = { workspace = true, features = ["fs", "process", "std"] }
 default = ["async", "simulator", "std", "sync", "tokio"]
 
 fail-on-warnings = [
-    "switchy_async?/fail-on-warnings",
-    "switchy_random?/fail-on-warnings",
-    "switchy_simulation?/fail-on-warnings",
-    "switchy_time?/fail-on-warnings",
+    "blib_async?/fail-on-warnings",
+    "blib_random?/fail-on-warnings",
+    "blib_sim_context?/fail-on-warnings",
+    "blib_time?/fail-on-warnings",
 ]
 
 native-directories = ["dep:libc", "dep:windows-sys"]
 simulator = [
     "dep:rustix",
-    "dep:switchy_simulation",
-    "dep:switchy_time",
-    "switchy_async?/simulator",
-    "switchy_random?/simulator",
-    "switchy_time/simulator",
+    "dep:blib_sim_context",
+    "dep:blib_time",
+    "blib_async?/simulator",
+    "blib_random?/simulator",
+    "blib_time/simulator",
     "sync",
 ]
 simulator-real-fs = [
     "dep:scoped-tls",
-    "dep:switchy_async",
+    "dep:blib_async",
     "std",
-    "switchy_async/rt-multi-thread",
+    "blib_async/rt-multi-thread",
     "tokio",
 ]
 std = [
     "dep:rustix",
-    "dep:switchy_random",
+    "dep:blib_random",
     "native-directories",
-    "switchy_time?/std",
+    "blib_time?/std",
     "sync",
 ]
 tokio = [
@@ -95,9 +95,9 @@ tokio = [
     "dep:rustix",
     "dep:tokio",
     "native-directories",
-    "switchy_async?/fs",
-    "switchy_async?/tokio",
+    "blib_async?/fs",
+    "blib_async?/tokio",
 ]
 
-async = ["dep:switchy_async", "switchy_async/io"]
-sync  = ["switchy_async?/sync"]
+async = ["dep:blib_async", "blib_async/io"]
+sync  = ["blib_async?/sync"]

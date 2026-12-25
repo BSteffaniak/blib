@@ -3,12 +3,12 @@
 //! `content-visibility: auto` contents off it. Every query over the whole document must
 //! still answer as it does on the same page laid out whole.
 
-#![cfg(all(feature = "native", any(feature = "bmux_js", feature = "quickjs")))]
+#![cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
 
 use std::fmt::Write as _;
 
-use bmux_html::models::{CellPixels, CellRect, PagePolicy, Viewport};
-use bmux_html::{Document, HtmlEngine, PrintSetup, SnapshotOffsets, SnapshotRequest};
+use blib_html::models::{CellPixels, CellRect, PagePolicy, Viewport};
+use blib_html::{Document, HtmlEngine, PrintSetup, SnapshotOffsets, SnapshotRequest};
 
 const VIEWPORT: Viewport = Viewport::new(60, 20);
 
@@ -263,13 +263,13 @@ fn finding_in_the_text_that_may_match_finds_what_the_whole_document_does() {
         "e",
         "zzz",
     ] {
-        let expected = bmux_html::snapshot::find(&whole, query);
+        let expected = blib_html::snapshot::find(&whole, query);
         let part = document
             .snapshot(SnapshotRequest::containing(query, SnapshotOffsets::Origin))
             .unwrap()
             .unwrap();
         assert_eq!(
-            bmux_html::snapshot::find(&part, query),
+            blib_html::snapshot::find(&part, query),
             expected,
             "{query:?}"
         );

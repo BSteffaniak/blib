@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseError,
     rusqlite::{RusqliteDatabase, TransactionMode},
     schema::{Column, DataType},
@@ -9,7 +9,7 @@ use switchy_database::{
 
 #[tokio::test]
 async fn leased_transaction_is_not_reused_and_drop_rolls_back() {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     db.create_table("items")

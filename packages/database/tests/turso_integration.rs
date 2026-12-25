@@ -3,12 +3,12 @@
 
 use std::sync::Arc;
 
-use switchy_database::{Database, DatabaseValue, schema::DataType};
+use blib_database::{Database, DatabaseValue, schema::DataType};
 
 #[cfg(feature = "turso")]
 macro_rules! generate_tests {
     () => {
-        #[test_log::test(switchy_async::test(no_simulator))]
+        #[test_log::test(blib_async::test(no_simulator))]
         async fn test_insert() {
             let db = setup_db().await;
             let db = &**db;
@@ -27,7 +27,7 @@ macro_rules! generate_tests {
             assert_eq!(rows[0].get("name").unwrap().as_str().unwrap(), "Alice");
         }
 
-        #[test_log::test(switchy_async::test(no_simulator))]
+        #[test_log::test(blib_async::test(no_simulator))]
         async fn test_update() {
             let db = setup_db().await;
             let db = &**db;
@@ -58,7 +58,7 @@ macro_rules! generate_tests {
             );
         }
 
-        #[test_log::test(switchy_async::test(no_simulator))]
+        #[test_log::test(blib_async::test(no_simulator))]
         async fn test_delete() {
             let db = setup_db().await;
             let db = &**db;
@@ -82,7 +82,7 @@ macro_rules! generate_tests {
             assert_eq!(rows.len(), 0);
         }
 
-        #[test_log::test(switchy_async::test(no_simulator, real_time))]
+        #[test_log::test(blib_async::test(no_simulator, real_time))]
         async fn test_transaction_commit() {
             let db = setup_db().await;
             let db = &**db;
@@ -107,7 +107,7 @@ macro_rules! generate_tests {
             );
         }
 
-        #[test_log::test(switchy_async::test(no_simulator, real_time))]
+        #[test_log::test(blib_async::test(no_simulator, real_time))]
         async fn test_transaction_rollback() {
             let db = setup_db().await;
             let db = &**db;
@@ -128,7 +128,7 @@ macro_rules! generate_tests {
             assert_eq!(rows.len(), 0);
         }
 
-        #[test_log::test(switchy_async::test(no_simulator))]
+        #[test_log::test(blib_async::test(no_simulator))]
         async fn test_table_exists() {
             let db = setup_db().await;
             let db = &**db;
@@ -140,7 +140,7 @@ macro_rules! generate_tests {
             assert!(!not_exists, "nonexistent_table should not exist");
         }
 
-        #[test_log::test(switchy_async::test(no_simulator))]
+        #[test_log::test(blib_async::test(no_simulator))]
         async fn test_get_table_columns() {
             let db = setup_db().await;
             let db = &**db;
@@ -154,7 +154,7 @@ macro_rules! generate_tests {
             assert_eq!(columns[1].data_type, DataType::Text);
         }
 
-        #[test_log::test(switchy_async::test(no_simulator))]
+        #[test_log::test(blib_async::test(no_simulator))]
         async fn test_complex_queries() {
             let db = setup_db().await;
             let db = &**db;
@@ -190,7 +190,7 @@ macro_rules! generate_tests {
             assert_eq!(rows.len(), 2);
         }
 
-        #[test_log::test(switchy_async::test(no_simulator))]
+        #[test_log::test(blib_async::test(no_simulator))]
         async fn test_parameterized_query() {
             let db = setup_db().await;
             let db = &**db;
@@ -227,7 +227,7 @@ mod turso {
     use super::*;
 
     async fn setup_db() -> Arc<Box<dyn Database>> {
-        let db = switchy_database_connection::init_turso_local(None)
+        let db = blib_database_connection::init_turso_local(None)
             .await
             .unwrap();
         let db = Arc::new(db);

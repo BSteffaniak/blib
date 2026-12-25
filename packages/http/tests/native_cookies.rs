@@ -16,8 +16,8 @@ use std::{
     thread,
 };
 
-use switchy_http::native::Client;
-use switchy_http_wire::{Limits, Parsed, parse_request};
+use blib_http::native::Client;
+use blib_http_wire::{Limits, Parsed, parse_request};
 
 type Seen = Arc<Mutex<Vec<(String, Option<String>)>>>;
 

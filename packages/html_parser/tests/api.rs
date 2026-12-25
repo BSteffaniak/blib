@@ -1,9 +1,9 @@
 //! Behaviour of the public API: streaming, encodings, script pauses, fragments and
 //! serialization.
 
-use bmux_html_parser::encoding::{Confidence, Encoding};
-use bmux_html_parser::serialize::{SerializeOpts, serialize_children, serialize_node_outer};
-use bmux_html_parser::{
+use blib_html_parser::encoding::{Confidence, Encoding};
+use blib_html_parser::serialize::{SerializeOpts, serialize_children, serialize_node_outer};
+use blib_html_parser::{
     Dom, MAX_DEPTH, NodeData, ParseOpts, ParseStatus, Parser, QualName, QuirksMode, TokenizerOpts,
     TreeBuilderOpts, parse_document, parse_document_str, parse_fragment,
 };
@@ -12,7 +12,7 @@ fn inner(dom: &Dom) -> String {
     serialize_children(dom, dom.root(), SerializeOpts::default())
 }
 
-fn finish(parser: &mut Parser<Dom>, mut status: ParseStatus<bmux_html_parser::NodeId>) {
+fn finish(parser: &mut Parser<Dom>, mut status: ParseStatus<blib_html_parser::NodeId>) {
     loop {
         status = match status {
             ParseStatus::Script(_) => parser.resume(),
@@ -258,7 +258,7 @@ fn fuzz_entry_point_survives_garbage() {
         b"<select><option><optgroup><hr><select><input><keygen>",
     ];
     for input in inputs {
-        let _ = bmux_html_parser::fuzz_parse(input);
+        let _ = blib_html_parser::fuzz_parse(input);
     }
 }
 

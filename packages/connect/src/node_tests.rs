@@ -8,9 +8,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use pretty_assertions::assert_eq;
-use switchy_async::time::timeout;
-use switchy_p2p::simulator::{SimRelay, relay_url, simulate};
-use switchy_p2p::{Endpoint as _, Incoming as _, PeerAddr, SecretKey};
+use blib_async::time::timeout;
+use blib_p2p::simulator::{SimRelay, relay_url, simulate};
+use blib_p2p::{Endpoint as _, Incoming as _, PeerAddr, SecretKey};
 
 use crate::admission::{Admitted, PeerInfo, Refusal};
 use crate::backend::Channel;
@@ -24,7 +24,7 @@ use crate::pool::{DialRefusal, PoolError};
 #[cfg(feature = "resume")]
 use crate::resume::{DEFAULT_KIND, ResumeConfig, ResumeOverrides};
 #[cfg(feature = "resume")]
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 /// A node for `secret` homed as `homes` says, one simulated endpoint per
 /// home on node `{prefix}-{index}`, serving [`PROTOCOL`], made by
@@ -72,7 +72,7 @@ fn nodes_link_through_every_home_and_survive_a_relay_dying() {
             SimRelay::spawn("relay-one", None).expect("spawn relay one"),
             SimRelay::spawn("relay-two", None).expect("spawn relay two"),
         ];
-        switchy_network::partition(["a-0", "a-1"], ["b-0", "b-1"]);
+        blib_network_sim::partition(["a-0", "a-1"], ["b-0", "b-1"]);
         let (a_followed, b_followed) =
             (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
         let a = node(
@@ -118,7 +118,7 @@ fn nodes_link_through_every_home_and_survive_a_relay_dying() {
         } else {
             ("relay-two", "one")
         };
-        switchy_network::node_down(relay);
+        blib_network_sim::node_down(relay);
         until(
             "the link moves to the surviving home",
             Duration::from_secs(90),
@@ -150,7 +150,7 @@ fn resumable_streams_carry_on_when_a_relay_dies() {
             SimRelay::spawn("relay-one", None).expect("spawn relay one"),
             SimRelay::spawn("relay-two", None).expect("spawn relay two"),
         ];
-        switchy_network::partition(["a-0", "a-1"], ["b-0", "b-1"]);
+        blib_network_sim::partition(["a-0", "a-1"], ["b-0", "b-1"]);
         let resume = |builder: NodeBuilder| {
             builder
                 .resume(ResumeConfig::default())
@@ -174,7 +174,7 @@ fn resumable_streams_carry_on_when_a_relay_dies() {
         .await;
 
         // The accepting side takes streams while it waits for one.
-        let serving = switchy_async::task::spawn({
+        let serving = blib_async::task::spawn({
             let accepted = accepted.clone();
             async move { accepted.accept_resumable().await }
         });
@@ -196,7 +196,7 @@ fn resumable_streams_carry_on_when_a_relay_dies() {
         } else {
             "relay-two"
         };
-        switchy_network::node_down(relay);
+        blib_network_sim::node_down(relay);
         stream.write_all(b"and after").await.expect("write after");
         stream.shutdown().await.expect("finish");
         let mut rest = Vec::new();
@@ -227,7 +227,7 @@ fn an_admission_refuses_a_peer() {
         let refusals = Arc::new(std::sync::Mutex::new(Vec::new()));
         let heard = Arc::clone(&refusals);
         let a = node("a", SecretKey::generate(), homes(), move |builder| {
-            builder.fallback(move |peer: &switchy_p2p::PeerId, refusal: &DialRefusal| {
+            builder.fallback(move |peer: &blib_p2p::PeerId, refusal: &DialRefusal| {
                 heard.lock().unwrap().push((*peer, refusal.clone()));
             })
         })
@@ -262,7 +262,7 @@ fn concurrent_connects_share_one_dial() {
         let dials: Vec<_> = (0..3)
             .map(|_| {
                 let (a, peer) = (Arc::clone(&a), peer.clone());
-                switchy_async::task::spawn(async move { a.connect(peer).await })
+                blib_async::task::spawn(async move { a.connect(peer).await })
             })
             .collect();
         let mut links = Vec::new();
@@ -316,7 +316,7 @@ fn a_node_accepts_the_channels_a_listener_hands_it() {
             .backend(backend)
             .build();
         let listening = feed.clone();
-        drop(switchy_async::task::spawn(async move {
+        drop(blib_async::task::spawn(async move {
             while let Some(incoming) = endpoint.accept().await {
                 if let Ok(connection) = incoming.accept().await {
                     let channel = Channel::Session(Box::new(P2pSession::new(connection)));

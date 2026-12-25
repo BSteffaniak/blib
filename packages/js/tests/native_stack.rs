@@ -1,7 +1,7 @@
 //! Input that nests far deeper than the native stack throws instead of overflowing it, which
-//! would abort the process (`bmux_js::stack`).
+//! would abort the process (`blib_js::stack`).
 
-use bmux_js::{Runtime, RuntimeOptions};
+use blib_js::{Runtime, RuntimeOptions};
 
 /// The stack of the thread the scripts run on, which the engine is told about.
 const STACK: usize = 16 * 1024 * 1024;
@@ -153,7 +153,7 @@ fn outcomes(
     std::thread::Builder::new()
         .stack_size(STACK)
         .spawn(move || {
-            bmux_js::stack::set_thread_stack(STACK);
+            blib_js::stack::set_thread_stack(STACK);
             let mut rt = Runtime::new(RuntimeOptions::default());
             rt.eval_script("var R = (s, n) => s.repeat(n);", "setup.js")
                 .expect("setup");

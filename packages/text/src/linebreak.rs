@@ -1,7 +1,7 @@
 //! Line breaking: the Unicode Line Breaking Algorithm (UAX #14, Unicode 18.0.0) with the
 //! tailorings CSS Text 3 defines for `line-break`, `word-break`, `overflow-wrap` and `hyphens`.
 
-use bmux_unicode_segmentation::grapheme_indices;
+use blib_unicode_segmentation::grapheme_indices;
 
 use crate::props::{
     GeneralCategory, LineBreak, emoji_properties, general_category, is_east_asian, line_break,

@@ -67,10 +67,10 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_actions = { path = "../hyperchad/actions" }
+blib_ui_actions = { path = "../hyperchad/actions" }
 
 # Enable additional features (default includes handler, logic, serde, and arb)
-hyperchad_actions = {
+blib_ui_actions = {
     path = "../hyperchad/actions",
     features = ["handler", "logic", "serde", "arb"]
 }
@@ -81,7 +81,7 @@ hyperchad_actions = {
 ### Basic Actions
 
 ```rust
-use hyperchad_actions::{Action, ActionTrigger, ActionType, ElementTarget};
+use blib_ui_actions::{Action, ActionTrigger, ActionType, ElementTarget};
 
 // Simple click action to hide element
 let action = Action {
@@ -99,8 +99,8 @@ let show_action = Action {
 ### Element Targeting
 
 ```rust
-use hyperchad_actions::{ActionType, ElementTarget};
-use hyperchad_transformer_models::Visibility;
+use blib_ui_actions::{ActionType, ElementTarget};
+use blib_ui_transformer_models::Visibility;
 
 // Target by string ID
 let hide_modal = ActionType::hide_by_id("modal");
@@ -200,7 +200,7 @@ let navigate = ActionType::Navigate {
 ### Conditional Logic (with `logic` feature)
 
 ```rust
-use hyperchad_actions::logic::{If, Value, Condition, get_visibility_by_id, visible};
+use blib_ui_actions::logic::{If, Value, Condition, get_visibility_by_id, visible};
 
 // Conditional action based on element state
 let conditional = ActionType::Logic(If {
@@ -219,7 +219,7 @@ let toggle = ActionType::toggle_visibility_by_id("sidebar");
 ### Value Calculations (with `logic` feature)
 
 ```rust
-use hyperchad_actions::logic::{get_mouse_x_self, get_width_px_self};
+use blib_ui_actions::logic::{get_mouse_x_self, get_width_px_self};
 
 // Calculate values from element properties
 let mouse_x = get_mouse_x_self(); // Mouse X relative to element
@@ -258,7 +258,7 @@ let clamped = mouse_x.clamp(0.0, 100.0);
 ## Feature Flags
 
 - **`std`**: Builds against the standard library. Without it the crate is `no_std` and only needs `alloc`; `handler` and `arb` turn `std` on
-- **`handler`**: Enable action handler implementation (includes `logic` feature, requires `hyperchad_color`)
+- **`handler`**: Enable action handler implementation (includes `logic` feature, requires `blib_ui_color`)
 - **`logic`**: Enable conditional logic, parameterized actions, and value calculations
 - **`serde`**: Enable serialization/deserialization support
 - **`arb`**: Enable arbitrary data generation for property-based testing
@@ -268,11 +268,11 @@ let clamped = mouse_x.clamp(0.0, 100.0);
 
 ## Dependencies
 
-- **hyperchad_transformer_models**: Core UI model types (Visibility, etc.)
-- **hyperchad_color**: Color parsing and manipulation (optional, with `handler` feature)
-- **moosicbox_assert**: Assertion utilities used by action and logic internals
-- **switchy_time**: Cross-platform timing utilities
-- **moosicbox_arb**: Arbitrary data generation (optional, with `arb` feature)
+- **blib_ui_transformer_models**: Core UI model types (Visibility, etc.)
+- **blib_ui_color**: Color parsing and manipulation (optional, with `handler` feature)
+- **blib_assert**: Assertion utilities used by action and logic internals
+- **blib_time**: Cross-platform timing utilities
+- **blib_arb**: Arbitrary data generation (optional, with `arb` feature)
 - **proptest**: Property-based testing support (optional, with `arb` feature)
 - **serde**: Serialization/deserialization (optional, with `serde` feature)
 - **serde_json**: JSON serialization/deserialization backend (optional, with `serde` feature)
@@ -285,7 +285,7 @@ let clamped = mouse_x.clamp(0.0, 100.0);
 The package includes a Domain-Specific Language (DSL) module for representing Rust-like syntax in action definitions. This is primarily for internal use and advanced integration scenarios:
 
 ```rust
-use hyperchad_actions::dsl::{Expression, Statement, Literal};
+use blib_ui_actions::dsl::{Expression, Statement, Literal};
 
 // DSL expressions for representing complex action logic
 // Note: This is an advanced feature still under development
@@ -296,7 +296,7 @@ use hyperchad_actions::dsl::{Expression, Statement, Literal};
 The `handler` feature provides a complete action execution system with style management, timing controls, and element queries:
 
 ```rust
-use hyperchad_actions::handler::{
+use blib_ui_actions::handler::{
     ActionHandler, StyleManager, ElementFinder, ActionContext
 };
 

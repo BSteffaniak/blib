@@ -5,8 +5,8 @@
 
 use std::ops::Range;
 
-use bmux_raster::path::composite::{clip_row, composite_row};
-use bmux_raster::path::{BlendMode, Mask, Pixmap, round_positive};
+use blib_raster::path::composite::{clip_row, composite_row};
+use blib_raster::path::{BlendMode, Mask, Pixmap, round_positive};
 
 /// A `globalCompositeOperation` value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -256,7 +256,7 @@ pub fn quantize(p: [f32; 4]) -> [u8; 4] {
     ]
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// [`quantize`] a row.
     fn quantize_row(row: &[[f32; 4]], out: &mut [[u8; 4]]) {

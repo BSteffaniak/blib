@@ -16,12 +16,12 @@
 //!
 //! The following steps describe a basic usage of openport:
 //!
-//! 1.  Call `openport::pick_unused_port` and pass a range of ports you want to find a free port in
-//! 2.  Enable the `rand` feature and call `openport::pick_random_unused_port` to find a random open
+//! 1.  Call `blib_openport::pick_unused_port` and pass a range of ports you want to find a free port in
+//! 2.  Enable the `rand` feature and call `blib_openport::pick_random_unused_port` to find a random open
 //!     port within the range `15000..16000`
-//! 3.  Call `openport::is_free` to check if a specific port is open on both TCP and UDP
-//! 4.  Call `openport::is_free_tcp` to check if a specific port is open on TCP
-//! 5.  Call `openport::is_free_udp` to check if a specific port is open on UDP
+//! 3.  Call `blib_openport::is_free` to check if a specific port is open on both TCP and UDP
+//! 4.  Call `blib_openport::is_free_tcp` to check if a specific port is open on TCP
+//! 5.  Call `blib_openport::is_free_udp` to check if a specific port is open on UDP
 
 use std::{
     net::{Ipv4Addr, Ipv6Addr, SocketAddrV4, SocketAddrV6, TcpListener, ToSocketAddrs, UdpSocket},
@@ -44,7 +44,7 @@ pub type Port = u16;
 /// ```rust
 /// # #[cfg(feature = "reservation")]
 /// # {
-/// use openport::PortReservation;
+/// use blib_openport::PortReservation;
 ///
 /// let reservation = PortReservation::new(15000..16000);
 /// let port = reservation.reserve_port().expect("No ports available");
@@ -135,7 +135,7 @@ fn ask_free_tcp_port() -> Option<Port> {
 /// ```rust
 /// # #[cfg(feature = "rand")]
 /// # {
-/// use openport::pick_random_unused_port;
+/// use blib_openport::pick_random_unused_port;
 /// let port: u16 = pick_random_unused_port().expect("No ports free");
 /// # }
 /// ```
@@ -144,7 +144,7 @@ fn ask_free_tcp_port() -> Option<Port> {
 pub fn pick_random_unused_port() -> Option<Port> {
     // Try random port first
     for _ in 0..10 {
-        let port = switchy_random::rng().gen_range(15000..25000);
+        let port = blib_random::rng().gen_range(15000..25000);
         if is_free(port) {
             return Some(port);
         }
@@ -228,7 +228,7 @@ impl PortRange for RangeInclusive<u16> {
 /// # Examples
 ///
 /// ```rust
-/// use openport::pick_unused_port;
+/// use blib_openport::pick_unused_port;
 /// let port: u16 = pick_unused_port(15000..16000).expect("No ports free");
 /// ```
 pub fn pick_unused_port(range: impl PortRange) -> Option<Port> {

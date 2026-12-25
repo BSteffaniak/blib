@@ -1,2 +1,2 @@
 [machete]
-ignored = ["switchy_time", "tokio"]
+ignored = ["blib_time", "tokio"]

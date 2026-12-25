@@ -1,4 +1,4 @@
-//! Links over real backends in one simulation: the `switchy_p2p` simulator
+//! Links over real backends in one simulation: the `blib_p2p` simulator
 //! endpoint (through [`P2pBackend`]), TCP pipes upgraded by
 //! [`crate::upgrade`], and both at once.
 
@@ -6,10 +6,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use pretty_assertions::assert_eq;
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
-use switchy_async::time::{Instant, sleep, timeout};
-use switchy_p2p::simulator::{SimEndpoint, SimEndpointConfig, SimRelay, simulate};
-use switchy_p2p::{Endpoint as _, EndpointConfig, RouteKind, SecretKey};
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use blib_async::time::{Instant, sleep, timeout};
+use blib_p2p::simulator::{SimEndpoint, SimEndpointConfig, SimRelay, simulate};
+use blib_p2p::{Endpoint as _, EndpointConfig, RouteKind, SecretKey};
 
 use crate::backend::Backend;
 use crate::link::{Connector, ConnectorConfig, Link, LinkRoute};
@@ -34,7 +34,7 @@ pub fn connector(
     )
 }
 
-/// A simulated `switchy_p2p` endpoint on `node`, registered with `relay`.
+/// A simulated `blib_p2p` endpoint on `node`, registered with `relay`.
 pub async fn sim_endpoint(node: &str, secret: &SecretKey, relay: Option<&str>) -> SimEndpoint {
     let endpoint = EndpointConfig::new(secret.clone()).with_protocols(vec![PROTOCOL.to_vec()]);
     let mut config = SimEndpointConfig::new(node, endpoint).with_datagrams(true);
@@ -158,13 +158,13 @@ impl OpenStream {
             sent: already,
         } = self;
         let total = already + more;
-        let writer = switchy_async::task::spawn(async move {
+        let writer = blib_async::task::spawn(async move {
             send.write_all(&data(already..total))
                 .await
                 .expect("write the rest");
             send.finish().expect("finish");
         });
-        let peer = switchy_async::task::spawn(async move {
+        let peer = blib_async::task::spawn(async move {
             let mut rest = Vec::new();
             peer_recv
                 .read_to_end(&mut rest)
@@ -189,7 +189,7 @@ impl OpenStream {
 fn a_p2p_link_moves_from_the_relay_to_direct_and_keeps_its_stream() {
     simulate(31, || async {
         let _relay = SimRelay::spawn("relay", None).expect("spawn the relay");
-        switchy_network::partition(["a"], ["b"]);
+        blib_network_sim::partition(["a"], ["b"]);
         let (a_secret, b_secret) = (SecretKey::generate(), SecretKey::generate());
         let a_endpoint = sim_endpoint("a", &a_secret, Some("relay")).await;
         let b_endpoint = sim_endpoint("b", &b_secret, Some("relay")).await;
@@ -215,7 +215,7 @@ fn a_p2p_link_moves_from_the_relay_to_direct_and_keeps_its_stream() {
         round_trip(&accepted, &link, b"and back").await;
 
         let stream = OpenStream::open(&link, &accepted, 64 * 1024).await;
-        switchy_network::heal();
+        blib_network_sim::heal();
         until(
             "the link reports a direct route",
             Duration::from_secs(10),
@@ -250,19 +250,19 @@ struct StallFirst {
 }
 
 struct StallIncoming {
-    inner: switchy_p2p::simulator::SimIncoming,
+    inner: blib_p2p::simulator::SimIncoming,
     stall: bool,
 }
 
 #[async_trait::async_trait]
-impl switchy_p2p::Incoming for StallIncoming {
-    type Connection = switchy_p2p::simulator::SimConnection;
+impl blib_p2p::Incoming for StallIncoming {
+    type Connection = blib_p2p::simulator::SimConnection;
 
-    fn remote(&self) -> switchy_p2p::IncomingAddr {
+    fn remote(&self) -> blib_p2p::IncomingAddr {
         self.inner.remote()
     }
 
-    async fn accept(self) -> Result<Self::Connection, switchy_p2p::ConnectError> {
+    async fn accept(self) -> Result<Self::Connection, blib_p2p::ConnectError> {
         if self.stall {
             std::future::pending::<()>().await;
         }
@@ -283,23 +283,23 @@ impl switchy_p2p::Incoming for StallIncoming {
 }
 
 #[async_trait::async_trait]
-impl switchy_p2p::Endpoint for StallFirst {
-    type Connection = switchy_p2p::simulator::SimConnection;
+impl blib_p2p::Endpoint for StallFirst {
+    type Connection = blib_p2p::simulator::SimConnection;
     type Incoming = StallIncoming;
 
-    fn id(&self) -> switchy_p2p::PeerId {
+    fn id(&self) -> blib_p2p::PeerId {
         self.inner.id()
     }
 
-    fn addr(&self) -> switchy_p2p::PeerAddr {
+    fn addr(&self) -> blib_p2p::PeerAddr {
         self.inner.addr()
     }
 
-    fn status(&self) -> switchy_p2p::EndpointStatus {
+    fn status(&self) -> blib_p2p::EndpointStatus {
         self.inner.status()
     }
 
-    fn observer(&self) -> switchy_p2p::Observer<switchy_p2p::EndpointEvent> {
+    fn observer(&self) -> blib_p2p::Observer<blib_p2p::EndpointEvent> {
         self.inner.observer()
     }
 
@@ -313,11 +313,11 @@ impl switchy_p2p::Endpoint for StallFirst {
 
     async fn connect_with(
         &self,
-        addr: &switchy_p2p::PeerAddr,
+        addr: &blib_p2p::PeerAddr,
         protocol: &[u8],
-        limits: &switchy_p2p::TransportLimits,
-        options: switchy_p2p::DialOptions,
-    ) -> Result<Self::Connection, switchy_p2p::ConnectError> {
+        limits: &blib_p2p::TransportLimits,
+        options: blib_p2p::DialOptions,
+    ) -> Result<Self::Connection, blib_p2p::ConnectError> {
         self.inner
             .connect_with(addr, protocol, limits, options)
             .await
@@ -365,7 +365,7 @@ fn a_stalled_inbound_handshake_holds_up_nobody_else() {
         // The first peer's handshake stalls on the host...
         let stalled = {
             let (silent, host_addr) = (silent.clone(), host_addr.clone());
-            switchy_async::task::spawn(async move { silent.connect(&host_addr, PROTOCOL).await })
+            blib_async::task::spawn(async move { silent.connect(&host_addr, PROTOCOL).await })
         };
         sleep(Duration::from_secs(1)).await;
         // ...and another still links within a second.
@@ -417,7 +417,7 @@ fn a_busy_backend_records_why_it_refused() {
         // The first peer's handshake stalls, holding the only slot...
         let stalled = {
             let (silent, host_addr) = (silent.clone(), host_addr.clone());
-            switchy_async::task::spawn(async move { silent.connect(&host_addr, PROTOCOL).await })
+            blib_async::task::spawn(async move { silent.connect(&host_addr, PROTOCOL).await })
         };
         sleep(Duration::from_secs(1)).await;
         // ...so the next is refused.
@@ -429,7 +429,7 @@ fn a_busy_backend_records_why_it_refused() {
             .history()
             .into_iter()
             .filter_map(|record| match record.event {
-                switchy_p2p::EndpointEvent::IncomingRefused { reason, .. } => Some(reason),
+                blib_p2p::EndpointEvent::IncomingRefused { reason, .. } => Some(reason),
                 _ => None,
             })
             .collect();
@@ -446,8 +446,8 @@ pub mod tcp {
     use std::net::SocketAddr;
 
     use async_trait::async_trait;
-    use switchy_network::LinkPolicy;
-    use switchy_p2p::{AddrHint, ConnectError, PeerAddr, TransportLimits};
+    use blib_network_sim::LinkPolicy;
+    use blib_p2p::{AddrHint, ConnectError, PeerAddr, TransportLimits};
 
     use pretty_assertions::assert_eq;
 
@@ -469,7 +469,7 @@ pub mod tcp {
     impl NodeTcp {
         pub async fn bind(node: &str) -> Arc<dyn Backend> {
             let addr: SocketAddr = "127.0.0.1:0".parse().expect("an address");
-            let inner = switchy_network::in_node(node, TcpBackend::bind(addr))
+            let inner = blib_network_sim::in_node(node, TcpBackend::bind(addr))
                 .await
                 .expect("bind TCP");
             Arc::new(Self {
@@ -497,7 +497,7 @@ pub mod tcp {
             self.inner.reachability(addr)
         }
 
-        fn observer(&self) -> Option<switchy_p2p::Observer<switchy_p2p::EndpointEvent>> {
+        fn observer(&self) -> Option<blib_p2p::Observer<blib_p2p::EndpointEvent>> {
             self.inner.observer()
         }
 
@@ -512,7 +512,7 @@ pub mod tcp {
             limits: &TransportLimits,
             context: &crate::DialContext,
         ) -> Result<Channel, ConnectError> {
-            switchy_network::in_node(
+            blib_network_sim::in_node(
                 self.node.clone(),
                 self.inner.dial(addr, protocol, limits, context),
             )
@@ -555,9 +555,9 @@ pub mod tcp {
             // Several streams at once, each echoed on its own.
             let echo = {
                 let accepted = accepted.clone();
-                switchy_async::task::spawn(async move {
+                blib_async::task::spawn(async move {
                     while let Ok((mut send, mut recv)) = accepted.accept_bi().await {
-                        switchy_async::task::spawn(async move {
+                        blib_async::task::spawn(async move {
                             let mut message = Vec::new();
                             recv.read_to_end(&mut message).await.expect("read");
                             send.write_all(&message).await.expect("echo");
@@ -569,7 +569,7 @@ pub mod tcp {
             let tasks: Vec<_> = (0..16_usize)
                 .map(|i| {
                     let link = link.clone();
-                    switchy_async::task::spawn(async move {
+                    blib_async::task::spawn(async move {
                         let message = data(i..i + 1000 * i);
                         let (mut send, mut recv) = link.open_bi().await.expect("open");
                         send.write_all(&message).await.expect("write");
@@ -607,7 +607,7 @@ pub mod tcp {
             assert!(
                 matches!(
                     reason,
-                    switchy_p2p::CloseReason::ApplicationClosed { code: 7, .. }
+                    blib_p2p::CloseReason::ApplicationClosed { code: 7, .. }
                 ),
                 "{reason:?}"
             );
@@ -703,7 +703,7 @@ pub mod tcp {
             let _ = switches(&link);
 
             let stream = OpenStream::open(&link, &accepted, 32 * 1024).await;
-            switchy_network::set_link_policy_symmetric(
+            blib_network_sim::set_link_policy_symmetric(
                 "a-tcp",
                 "b-tcp",
                 LinkPolicy::reliable()
@@ -745,7 +745,7 @@ pub mod tcp {
 
             // Streams on a route that dies die with it; the link itself
             // stays up and carries new streams on the remaining route.
-            switchy_network::partition(["a-tcp"], ["b-tcp"]);
+            blib_network_sim::partition(["a-tcp"], ["b-tcp"]);
             until(
                 "the link fails over to p2p",
                 Duration::from_secs(90),
@@ -759,7 +759,7 @@ pub mod tcp {
             );
             round_trip(&link, &accepted, b"over p2p").await;
             let stream = OpenStream::open(&accepted, &link, 4096).await;
-            switchy_network::heal();
+            blib_network_sim::heal();
             stream.finish(64 * 1024).await;
         });
     }
@@ -776,18 +776,18 @@ pub mod tcp {
             let (link, accepted) = connect(&a, &b).await;
             on_tcp_with_p2p_standing_by(&link, &accepted).await;
             // p2p's handshakes take longer, so its redial answers after tcp's.
-            switchy_network::set_link_policy_symmetric(
+            blib_network_sim::set_link_policy_symmetric(
                 "a",
                 "b",
                 LinkPolicy::reliable()
                     .with_latency(Duration::from_millis(100), Duration::from_millis(100)),
             );
-            switchy_network::partition(["a", "a-tcp"], ["b", "b-tcp"]);
+            blib_network_sim::partition(["a", "a-tcp"], ["b", "b-tcp"]);
             until("both routes are lost", Duration::from_secs(120), || {
                 link.routes().is_empty()
             })
             .await;
-            switchy_network::heal();
+            blib_network_sim::heal();
             until("the link is back", Duration::from_secs(30), || {
                 link.routes().iter().any(|route| route.current)
             })

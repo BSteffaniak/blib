@@ -12,7 +12,7 @@
 //!
 //! ```sh
 //! SWITCHY_UNICODE_NORMALIZATION_UCD_DIR=/path/to/dir \
-//!     cargo test -p switchy_unicode_normalization --test generate_tables -- --ignored
+//!     cargo test -p blib_unicode_normalization --test generate_tables -- --ignored
 //! ```
 //!
 //! Besides emitting the tables, the generator checks the invariants the runtime relies on

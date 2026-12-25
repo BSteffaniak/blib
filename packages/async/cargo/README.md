@@ -59,16 +59,16 @@ cargo build --release
 
 ```bash
 # Check the crate in CARGO_MANIFEST_DIR
-CARGO_MANIFEST_DIR=/path/to/crate switchy_async_cargo
+CARGO_MANIFEST_DIR=/path/to/crate blib_async_cargo
 
 # Check a specific crate, leaving out `#[cfg(test)]` code
-switchy_async_cargo --root /path/to/crate --skip-tests
+blib_async_cargo --root /path/to/crate --skip-tests
 ```
 
 ### Library
 
 ```rust
-let findings = switchy_async_cargo::uncovered(std::path::Path::new("path/to/crate"));
+let findings = blib_async_cargo::uncovered(std::path::Path::new("path/to/crate"));
 for finding in findings.iter().filter(|finding| !finding.cfg_test) {
     eprintln!("{finding}");
 }

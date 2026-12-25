@@ -1,6 +1,6 @@
 //! Instances and the adapters they offer.
 
-use bmux_render_policy::{AdapterInfo, AdapterKind, GraphicsApi};
+use blib_render_policy::{AdapterInfo, AdapterKind, GraphicsApi};
 use std::sync::{Mutex, PoisonError};
 use wgpu::{Backend, Backends, DeviceType};
 
@@ -72,7 +72,7 @@ pub fn adapters_of(
     first: usize,
 ) -> Vec<(AdapterInfo, wgpu::Adapter)> {
     // Native backends enumerate synchronously, so this never really waits.
-    switchy_async::owned::block_on(instance.enumerate_adapters(backends))
+    blib_async::owned::block_on(instance.enumerate_adapters(backends))
         .into_iter()
         .enumerate()
         .map(|(offset, adapter)| (describe(first + offset, adapter.get_info()), adapter))

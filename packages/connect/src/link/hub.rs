@@ -23,9 +23,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime};
 
-use switchy_async::time::Instant;
-use switchy_p2p::{AddrHint, ConnectError, PeerAddr, Recorder, RouteKind};
-use switchy_time::now;
+use blib_async::time::Instant;
+use blib_p2p::{AddrHint, ConnectError, PeerAddr, Recorder, RouteKind};
+use blib_time::now;
 
 use super::stream::ByteTotals;
 use crate::backend::Backend;
@@ -206,7 +206,7 @@ impl Hub {
     }
 
     /// The connector's own recent events (not its backends'), oldest first.
-    pub fn own_history(&self) -> Vec<switchy_p2p::Observed<ConnectorEvent>> {
+    pub fn own_history(&self) -> Vec<blib_p2p::Observed<ConnectorEvent>> {
         self.own.observer().history()
     }
 
@@ -621,7 +621,7 @@ impl Drop for Attempt {
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
-    use switchy_p2p::{CloseReason, RouteInfo, SecretKey};
+    use blib_p2p::{CloseReason, RouteInfo, SecretKey};
 
     use super::*;
     use crate::observe::Security;
@@ -841,7 +841,7 @@ mod tests {
                 rtt: None,
                 selected: true,
                 stats: None,
-                details: switchy_p2p::Details::new(),
+                details: blib_p2p::Details::new(),
             },
             security: Security::Native { description: None },
             elapsed: Duration::ZERO,

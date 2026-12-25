@@ -5,9 +5,9 @@
 //! mismatching subtrees are replaced by the new parse's nodes, and the scratch document is
 //! freed. Unchanged nodes keep their ids, styles and layout caches.
 
-use bmux_dom::{Dom as Arena, NodeData, NodeId as Id};
-use bmux_html_parser::ParseOpts;
-use bmux_html_parser::encoding::Encoding;
+use blib_dom::{Dom as Arena, NodeData, NodeId as Id};
+use blib_html_parser::ParseOpts;
+use blib_html_parser::encoding::Encoding;
 
 /// Replace the main document's content with a parse of `source`.
 pub fn replace(dom: &mut Arena, source: &str) {

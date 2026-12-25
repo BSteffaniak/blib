@@ -134,7 +134,7 @@ mod tests {
 
     impl ScratchDir {
         fn new(test: &str) -> Self {
-            let dir = bmux_test_tmp::root()
+            let dir = blib_test_tmp::root()
                 .join(format!("bmux-wire-fixture-{test}-{}", std::process::id()));
             let _ = fs::remove_dir_all(&dir);
             Self(dir)

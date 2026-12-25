@@ -615,7 +615,7 @@ const fn edge_mode(mode: u8, mb_x: usize, mb_y: usize) -> u8 {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     fn reconstruct(
         work: &mut [u8; WORK_SIZE],

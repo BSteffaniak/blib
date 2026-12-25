@@ -19,8 +19,8 @@ fn program() -> BmuxProgram {
 fn cover(key: &str, source: &str, size: i64) -> Container {
     Container {
         str_id: Some(key.into()),
-        width: Some(hyperchad_transformer::Number::Integer(size)),
-        height: Some(hyperchad_transformer::Number::Integer(size)),
+        width: Some(blib_ui_transformer::Number::Integer(size)),
+        height: Some(blib_ui_transformer::Number::Integer(size)),
         element: Element::Image {
             source: Some(source.into()),
             alt: Some(format!("{key} art")),

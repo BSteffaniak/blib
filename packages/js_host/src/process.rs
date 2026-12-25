@@ -2,9 +2,9 @@
 
 use std::rc::Rc;
 
-use bmux_js::host::Rooted;
-use bmux_js::value::{PropertyKey, Termination, Throw};
-use bmux_js::{Gc, JsResult, Runtime, Value};
+use blib_js::host::Rooted;
+use blib_js::value::{PropertyKey, Termination, Throw};
+use blib_js::{Gc, JsResult, Runtime, Value};
 
 use crate::host::{HostOptions, State};
 use crate::system::Stream;
@@ -122,7 +122,7 @@ pub fn install(rt: &mut Runtime, state: &Rc<State>, options: &HostOptions) -> Ro
         exiting.exit(code);
         Err(Throw::Terminate(Termination::Interrupted))
     });
-    let tag = Value::Symbol(bmux_js::atoms::symbols::TO_STRING_TAG);
+    let tag = Value::Symbol(blib_js::atoms::symbols::TO_STRING_TAG);
     let name = rt.string_value("process");
     let _ = rt.define_hidden(&Value::Object(process), &tag, name);
     rt.set_global("process", Value::Object(process));

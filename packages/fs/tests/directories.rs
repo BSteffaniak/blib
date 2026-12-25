@@ -1,6 +1,6 @@
 #![cfg(any(feature = "native-directories", feature = "simulator"))]
 
-use switchy_fs::directories;
+use blib_fs::directories;
 
 #[cfg(not(feature = "simulator"))]
 #[test]
@@ -64,7 +64,7 @@ mod simulation {
         sync::Arc,
         task::{Context, Poll, Waker},
     };
-    use switchy_fs::{
+    use blib_fs::{
         directories::DirectoryLocations,
         simulator::{Filesystem, scope_filesystem, with_filesystem},
     };
@@ -96,9 +96,9 @@ mod simulation {
                     })
                 });
                 assert!(result.is_err());
-                switchy_fs::simulator::reset_fs();
+                blib_fs::simulator::reset_fs();
                 assert_eq!(directories::home_dir(), Some("/outer".into()));
-                assert!(!switchy_fs::exists("/outer"));
+                assert!(!blib_fs::exists("/outer"));
                 std::thread::spawn(|| assert_eq!(directories::home_dir(), None))
                     .join()
                     .unwrap();
@@ -143,7 +143,7 @@ mod simulation {
     #[test]
     fn real_io_scope_does_not_expose_host_directories() {
         with_filesystem(&filesystem("/simulated"), || {
-            switchy_fs::simulator::with_real_fs(|| {
+            blib_fs::simulator::with_real_fs(|| {
                 assert_eq!(directories::home_dir(), Some("/simulated".into()));
             });
         });

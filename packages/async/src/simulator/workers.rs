@@ -23,7 +23,7 @@
 
 use std::{any::Any, cell::Cell, collections::VecDeque, sync::Arc};
 
-use switchy_thread::sync::{Condvar, Mutex, MutexGuard, PoisonError};
+use blib_thread::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 
 use super::runtime::{Runtime, Task};
 
@@ -46,10 +46,10 @@ pub(super) fn in_step() -> bool {
 /// * If `SIMULATOR_ASYNC_WORKERS` is neither a number nor `swarm`
 pub(super) fn run_workers() -> usize {
     struct RunWorkers(usize);
-    switchy_simulation::state_with(|| {
+    blib_sim_context::state_with(|| {
         let count = match std::env::var("SIMULATOR_ASYNC_WORKERS").as_deref() {
             Ok("swarm") => {
-                let stream = switchy_simulation::stream("switchy_async::workers");
+                let stream = blib_sim_context::stream("blib_async::workers");
                 let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
                 if rng.below(4) == 0 {
                     1
@@ -139,7 +139,7 @@ impl Pool {
         while state.workers < batch.len() {
             state.workers += 1;
             let (pool, runtime) = (Arc::clone(self), runtime.clone());
-            switchy_thread::thread::Builder::new()
+            blib_thread::thread::Builder::new()
                 .name(format!("async-worker-{}", state.workers))
                 .group(runtime.thread_group())
                 .daemon(true)
@@ -194,7 +194,7 @@ impl Pool {
                 runtime.process_on_this_thread(task);
             }));
             if let Err(payload) = outcome {
-                if payload.is::<switchy_thread::simulator::Killed>() {
+                if payload.is::<blib_thread::simulator::Killed>() {
                     std::panic::resume_unwind(payload);
                 }
                 self.lock().panic.get_or_insert(payload);

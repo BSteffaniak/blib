@@ -1,13 +1,13 @@
-//! The `Dom` seam over `bmux_dom::Dom`.
+//! The `Dom` seam over `blib_dom::Dom`.
 //!
-//! The facade's `NodeId(u64)` is `bmux_dom::NodeId::to_bits()`, so ids are never reused within
+//! The facade's `NodeId(u64)` is `blib_dom::NodeId::to_bits()`, so ids are never reused within
 //! a document (generations make a freed slot's next id differ).
 
 use crate::models::{ErrorKind, HtmlError, NodeId};
 use crate::seams::{Dom, HTML_NAMESPACE, NodeKind};
-use bmux_dom::{Dom as Arena, DomError, NodeData, NodeId as Id};
+use blib_dom::{Dom as Arena, DomError, NodeData, NodeId as Id};
 
-/// The native engine's document behind the `bmux_html::Dom` seam.
+/// The native engine's document behind the `blib_html::Dom` seam.
 #[derive(Debug, Default)]
 pub struct NativeDom {
     /// The arena; its main document is the page.
@@ -215,13 +215,13 @@ impl Dom for NativeDom {
 
     fn attach_shadow(&mut self, host: NodeId, open: bool) -> Result<NodeId, HtmlError> {
         let id = self.require(host)?;
-        let init = bmux_dom::AttachShadowInit {
+        let init = blib_dom::AttachShadowInit {
             mode: if open {
-                bmux_dom::ShadowRootMode::Open
+                blib_dom::ShadowRootMode::Open
             } else {
-                bmux_dom::ShadowRootMode::Closed
+                blib_dom::ShadowRootMode::Closed
             },
-            ..bmux_dom::AttachShadowInit::default()
+            ..blib_dom::AttachShadowInit::default()
         };
         self.dom
             .attach_shadow(id, init)

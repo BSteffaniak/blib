@@ -11,8 +11,8 @@
 use std::io::{self, Read, Seek, SeekFrom};
 
 use bytes::Bytes;
-use moosicbox_audio_pipeline_models::{Epoch, Format};
-use switchy_thread::sync::Arc;
+use blib_audio_pipeline_models::{Epoch, Format};
+use blib_thread::sync::Arc;
 
 use crate::{
     error::{ErrorKind, PipelineError, Result},
@@ -227,8 +227,8 @@ impl Seek for BlockingByteReader {
 
 #[cfg(test)]
 mod tests {
-    use moosicbox_audio_pipeline_models::{ByteFormat, CostUnit, QueueId};
-    use switchy_thread::sync::Mutex;
+    use blib_audio_pipeline_models::{ByteFormat, CostUnit, QueueId};
+    use blib_thread::sync::Mutex;
 
     use super::*;
     use crate::item::{ByteChunk, FormatInfo};

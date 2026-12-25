@@ -5,7 +5,7 @@ description = "WHATWG HTML parser (encoding sniffing, tokenizer, tree builder, s
 edition     = { workspace = true }
 keywords    = ["bmux", "html", "parser", "whatwg"]
 license     = { workspace = true }
-name        = "bmux_html_parser"
+name        = "blib_html_parser"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }

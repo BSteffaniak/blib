@@ -1,8 +1,8 @@
 //! Dump GSUB / GPOS scripts, features and lookups of a font.
 
-use bmux_fonts::Face;
-use bmux_fonts::Tag;
-use bmux_fonts::tables::layout::LayoutTable;
+use blib_fonts::Face;
+use blib_fonts::Tag;
+use blib_fonts::tables::layout::LayoutTable;
 
 fn main() {
     let path = std::env::args().nth(1).expect("font path");

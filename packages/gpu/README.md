@@ -1,4 +1,4 @@
-# bmux_gpu
+# blib_gpu
 
 GPU devices for BMUX's renderers, with no product concepts: which adapter to
 use, one device several renderers share, reading results back, keeping compiled
@@ -11,7 +11,7 @@ through the separate `bmux-gpu-probe` executable.
 
 - `enumerate` lists every adapter: the primary APIs (Vulkan, Metal, Direct3D 12)
   first, then OpenGL.
-- `GpuContext::create` picks an adapter with `bmux_render_policy::choose`, tries
+- `GpuContext::create` picks an adapter with `blib_render_policy::choose`, tries
   the next one when a device cannot be made, and returns the device, the queue,
   what was granted and one line to log (`GpuContext::summary`).
 - `SharedGpu` owns the process's context: one device for every renderer, retried
@@ -23,7 +23,7 @@ through the separate `bmux-gpu-probe` executable.
 - `check_device` draws and computes a known pattern and compares it with the CPU.
 
 `WGPU_BACKEND` limits which APIs are used at all. The variables that choose an
-adapter are read by `bmux_render_policy`.
+adapter are read by `blib_render_policy`.
 
 The tests run on whatever adapters exist and require a software one (lavapipe,
 WARP). `BMUX_GPU_TESTS=off` skips them on a machine without.

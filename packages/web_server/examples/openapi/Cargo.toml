@@ -3,7 +3,7 @@ authors     = { workspace = true }
 description = "Switchy Web Server OpenAPI example"
 edition     = { workspace = true }
 license     = { workspace = true }
-name        = "switchy_web_server_example_openapi"
+name        = "blib_web_server_example_openapi"
 publish     = false
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -15,14 +15,14 @@ tests = false
 group = "switchy"
 
 [dependencies]
-moosicbox_log_runtime = { workspace = true, features = [
+blib_log_runtime = { workspace = true, features = [
     "env-filter",
     "file",
     "layer-ext",
     "log-compat",
 ] }
-switchy_async = { workspace = true, features = ["macros", "tokio"] }
-switchy_web_server = { workspace = true, features = [
+blib_async = { workspace = true, features = ["macros", "tokio"] }
+blib_web_server = { workspace = true, features = [
     "actix",
     "cors",
     "openapi-all",
@@ -32,7 +32,7 @@ switchy_web_server = { workspace = true, features = [
 default = []
 
 fail-on-warnings = [
-    "moosicbox_log_runtime/fail-on-warnings",
-    "switchy_async/fail-on-warnings",
-    "switchy_web_server/fail-on-warnings",
+    "blib_log_runtime/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_web_server/fail-on-warnings",
 ]

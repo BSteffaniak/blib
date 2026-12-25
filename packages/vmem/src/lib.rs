@@ -12,14 +12,14 @@
 //! 32-bit offset from the base is a pointer), arenas, large growable buffers and ring buffers.
 //!
 //! ```
-//! use bmux_vmem::{Reservation, ReservationOptions};
+//! use blib_vmem::{Reservation, ReservationOptions};
 //!
 //! let options = ReservationOptions::new(1 << 30).granule(256 * 1024);
 //! let mut cage = Reservation::with_options(&options)?;
 //! cage.commit(0, 512 * 1024)?;
 //! cage.slice_mut(0, 4).unwrap().copy_from_slice(b"heap");
 //! cage.decommit(0, 512 * 1024)?;
-//! # Ok::<(), bmux_vmem::Error>(())
+//! # Ok::<(), blib_vmem::Error>(())
 //! ```
 //!
 //! # Performance model

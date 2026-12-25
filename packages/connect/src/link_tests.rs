@@ -5,12 +5,12 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use switchy_async::io::{AsyncReadExt, AsyncWriteExt};
-use switchy_async::task::spawn;
-use switchy_async::time::{Instant, sleep, timeout};
-use switchy_p2p::{CloseReason, RouteKind, SecretKey};
+use blib_async::io::{AsyncReadExt, AsyncWriteExt};
+use blib_async::task::spawn;
+use blib_async::time::{Instant, sleep, timeout};
+use blib_p2p::{CloseReason, RouteKind, SecretKey};
 
-use switchy_p2p::TransportLimits;
+use blib_p2p::TransportLimits;
 
 use crate::backend::{Backend, Channel};
 use crate::link::{
@@ -160,7 +160,7 @@ fn latency_only() -> RoutePolicy {
     }
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn connect_and_round_trip_both_ways() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -178,7 +178,7 @@ async fn connect_and_round_trip_both_ways() {
     assert!(link.routes()[0].current);
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn connecting_with_no_reachable_backend_fails() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -209,7 +209,7 @@ async fn connecting_with_no_reachable_backend_fails() {
     assert!(error.is_no_application_protocol(), "{error:?}");
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn the_acceptor_gets_one_link_for_two_channels() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -234,7 +234,7 @@ async fn the_acceptor_gets_one_link_for_two_channels() {
     round_trip(&link, &accepted, b"still one link").await;
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_better_route_takes_over_after_settling() {
     let _clock = Clock::drive();
     let policy = RoutePolicy::default();
@@ -280,7 +280,7 @@ async fn a_better_route_takes_over_after_settling() {
     );
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn short_blips_do_not_cause_a_switch() {
     let _clock = Clock::drive();
     let policy = latency_only();
@@ -315,7 +315,7 @@ async fn short_blips_do_not_cause_a_switch() {
     assert_eq!(switched.1, "two");
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn an_open_stream_finishes_on_its_route_across_a_switch() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -400,7 +400,7 @@ async fn an_open_stream_finishes_on_its_route_across_a_switch() {
     round_trip(&link, &accepted, b"after drain").await;
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_throttled_route_is_abandoned() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -455,7 +455,7 @@ async fn a_throttled_route_is_abandoned() {
     reader.abort();
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn losing_the_current_route_fails_over_at_once() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -489,7 +489,7 @@ async fn losing_the_current_route_fails_over_at_once() {
     round_trip(&accepted, &link, b"and back via two").await;
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_lost_link_redials() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -507,7 +507,7 @@ async fn a_lost_link_redials() {
     round_trip(&link, &accepted, b"back").await;
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn the_link_closes_when_nothing_comes_back() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -543,7 +543,7 @@ async fn the_link_closes_when_nothing_comes_back() {
         .expect("the acceptor gives up too");
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn closing_a_link_closes_the_peer_side() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -566,7 +566,7 @@ async fn closing_a_link_closes_the_peer_side() {
     assert_eq!(link.closed().await, CloseReason::LocallyClosed);
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn prefer_outranks_direct_when_weighted_so() {
     let _clock = Clock::drive();
     let policy = RoutePolicy {
@@ -628,7 +628,7 @@ async fn prefer_outranks_direct_when_weighted_so() {
     assert_eq!(current_backend(&link).as_deref(), Some("direct"));
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn datagrams_go_on_the_current_route() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -678,7 +678,7 @@ async fn datagrams_go_on_the_current_route() {
     assert_eq!(two.datagrams_sent(1), 1);
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn the_connector_reports_every_backend_and_closes_everything() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -699,7 +699,7 @@ async fn the_connector_reports_every_backend_and_closes_everything() {
     assert!(a.connector.accept().await.is_none());
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn links_report_their_ids_and_why_they_closed() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -717,7 +717,7 @@ async fn links_report_their_ids_and_why_they_closed() {
     assert_eq!(second.close_reason(), None);
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn links_use_their_own_protocol_names_and_raw_ones_pass_through() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -782,7 +782,7 @@ async fn links_use_their_own_protocol_names_and_raw_ones_pass_through() {
     assert_eq!(link.protocol(), b"test/2");
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn new_links_beyond_the_backlog_are_refused_as_busy() {
     let _clock = Clock::drive();
     let (a, b) = pair(

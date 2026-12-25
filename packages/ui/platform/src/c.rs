@@ -15,7 +15,7 @@ pub fn attach(dispatch: Dispatch) {
             CString::new(method),
             CString::new(payload),
         ) else {
-            log::error!("hyperchad_platform: {plugin}.{method} has a NUL byte");
+            log::error!("blib_ui_platform: {plugin}.{method} has a NUL byte");
             return;
         };
         // SAFETY: `dispatch` takes NUL-terminated strings it doesn't keep past
@@ -61,7 +61,7 @@ macro_rules! export_c_bridge {
         ///
         /// # Safety
         ///
-        /// As `hyperchad_platform::c::emit`.
+        /// As `blib_ui_platform::c::emit`.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn hyperchad_plugins_emit(
             plugin: *const ::std::ffi::c_char,

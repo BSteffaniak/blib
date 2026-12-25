@@ -1,7 +1,7 @@
 //! Copy this file alone into the pinned shipping checkout's clipboard examples.
 //! Uses only the public API shared by shipping and candidate, plus `std`: the
 //! checkouts depend on different image crates, so PNG handling is local.
-use bmux_clipboard::{ClipboardPayload, copy_png_image, copy_text, read_payload};
+use blib_clipboard::{ClipboardPayload, copy_png_image, copy_text, read_payload};
 use std::io::{Read, Write};
 use std::process::ExitCode;
 

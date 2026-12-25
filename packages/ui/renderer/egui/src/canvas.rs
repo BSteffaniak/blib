@@ -25,9 +25,9 @@
 use std::collections::BTreeMap;
 
 use eframe::egui::{self, Color32, Pos2, Rect, TextureHandle, TextureOptions};
-use hyperchad_renderer::canvas::{CanvasAction, Pos};
-pub use hyperchad_renderer_native::runtime::CanvasCommand;
-use hyperchad_transformer::{Container, Element};
+use blib_ui_renderer::canvas::{CanvasAction, Pos};
+pub use blib_ui_native::runtime::CanvasCommand;
+use blib_ui_transformer::{Container, Element};
 
 use crate::{
     backend::NodeOutput,
@@ -466,9 +466,9 @@ fn composite(pixel: &mut [u8], color: Option<[u8; 4]>, coverage: f64) {
 mod tests {
     use super::*;
     use crate::document::ViewOrigin;
-    use hyperchad_color::Color;
-    use hyperchad_renderer::View;
-    use hyperchad_renderer::canvas::CanvasUpdate;
+    use blib_ui_color::Color;
+    use blib_ui_renderer::View;
+    use blib_ui_renderer::canvas::CanvasUpdate;
 
     fn command(id: &str) -> crate::runtime::DocumentCommand {
         crate::runtime::DocumentCommand::Apply {
@@ -488,17 +488,17 @@ mod tests {
             primary: Some(Container {
                 id,
                 str_id: Some("drawing".into()),
-                element: hyperchad_transformer::Element::Canvas,
+                element: blib_ui_transformer::Element::Canvas,
                 ..Container::default()
             }),
             ..View::default()
         }
     }
 
-    fn clear_canvas() -> hyperchad_renderer::canvas::CanvasUpdate {
-        hyperchad_renderer::canvas::CanvasUpdate {
+    fn clear_canvas() -> blib_ui_renderer::canvas::CanvasUpdate {
+        blib_ui_renderer::canvas::CanvasUpdate {
             target: "drawing".into(),
-            canvas_actions: vec![hyperchad_renderer::canvas::CanvasAction::Clear],
+            canvas_actions: vec![blib_ui_renderer::canvas::CanvasAction::Clear],
         }
     }
 

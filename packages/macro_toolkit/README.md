@@ -1,4 +1,4 @@
-# switchy_macro_toolkit
+# blib_macro_toolkit
 
 Token trees, parsing helpers and code templates for procedural macros, built on `proc_macro`
 alone (no `syn`, `quote` or `proc-macro2`).
@@ -13,7 +13,7 @@ alone (no `syn`, `quote` or `proc-macro2`).
 - `testing`: comparing expansions with expected-expansion fixture files.
 
 ```rust
-use switchy_macro_toolkit::{Ident, Span, tokens};
+use blib_macro_toolkit::{Ident, Span, tokens};
 
 let name = Ident::new("Config", Span::call_site());
 let code = tokens!("impl #name {}", name);

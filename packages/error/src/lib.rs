@@ -1033,7 +1033,7 @@ impl fmt::Write for Indented<'_, '_> {
 ///
 /// ```
 /// let name = "pane";
-/// let error = bmux_error::err!("unknown target {name}");
+/// let error = blib_error::err!("unknown target {name}");
 /// assert_eq!(error.to_string(), "unknown target pane");
 /// ```
 #[macro_export]

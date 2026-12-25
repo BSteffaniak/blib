@@ -6,7 +6,7 @@ A comprehensive schema migration system for the Switchy database ecosystem, prov
 
 - **Three Discovery Methods**: Embedded (compile-time), Directory (runtime), and Code (programmatic)
 - **Lifetime-Aware Architecture**: Support for both owned (`'static`) and borrowed (`'a`) data patterns
-- **Type-Safe Query Builders**: Integration with `switchy_database` query builders via the `Executable` trait
+- **Type-Safe Query Builders**: Integration with `blib_database` query builders via the `Executable` trait
 - **Migration Runner**: Robust execution engine with rollback capabilities
 - **State Tracking**: Comprehensive migration status tracking with failure recovery
 - **CLI Tool**: Full-featured command-line interface for migration management
@@ -66,8 +66,8 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_schema = { version = "0.1.0", features = ["all-discovery"] }
-switchy_database = { version = "0.1.4", features = ["schema"] }
+blib_schema = { version = "0.1.0", features = ["all-discovery"] }
+blib_database = { version = "0.1.4", features = ["schema"] }
 ```
 
 ### Basic Usage (Static Migrations)
@@ -75,8 +75,8 @@ switchy_database = { version = "0.1.4", features = ["schema"] }
 Most migrations use the `'static` lifetime and own their data:
 
 ```rust
-use switchy_schema::migration::{Migration, MigrationSource};
-use switchy_database::Database;
+use blib_schema::migration::{Migration, MigrationSource};
+use blib_database::Database;
 use async_trait::async_trait;
 
 struct MyMigration {
@@ -90,7 +90,7 @@ impl Migration<'static> for MyMigration {
         &self.id
     }
 
-    async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
         db.exec_raw(&self.sql).await?;
         Ok(())
     }
@@ -107,8 +107,8 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_schema = { version = "0.1.0", features = ["auto-reverse"] }
-switchy_database = { version = "0.1.4", features = ["schema", "auto-reverse"] }
+blib_schema = { version = "0.1.0", features = ["auto-reverse"] }
+blib_database = { version = "0.1.4", features = ["schema", "auto-reverse"] }
 ```
 
 ### Usage
@@ -116,8 +116,8 @@ switchy_database = { version = "0.1.4", features = ["schema", "auto-reverse"] }
 Use `ReversibleCodeMigration` to automatically generate DOWN migrations:
 
 ```rust
-use switchy_schema::discovery::code::ReversibleCodeMigration;
-use switchy_database::schema::{create_table, Column, DataType};
+use blib_schema::discovery::code::ReversibleCodeMigration;
+use blib_database::schema::{create_table, Column, DataType};
 
 let create = create_table("users")
     .column(Column {
@@ -394,8 +394,8 @@ switchy-migrate migrate --force
 The `MigrationRunner` provides programmatic migration execution:
 
 ```rust
-use switchy_schema::runner::MigrationRunner;
-use switchy_database::Database;
+use blib_schema::runner::MigrationRunner;
+use blib_database::Database;
 
 let runner = MigrationRunner::new(Box::new(source))
     .with_table_name("__switchy_migrations");
@@ -439,7 +439,7 @@ println!("Total: {}, New: {}, Failed: {}, InProgress: {}",
 Embed migration files directly into your binary:
 
 ```rust
-use switchy_schema::discovery::embedded::EmbeddedMigrationSource;
+use blib_schema::discovery::embedded::EmbeddedMigrationSource;
 use include_dir::{include_dir, Dir};
 
 static MIGRATIONS_DIR: Dir<'static> = include_dir!("$CARGO_MANIFEST_DIR/migrations");
@@ -464,7 +464,7 @@ migrations/
 Load migrations from the filesystem at runtime:
 
 ```rust
-use switchy_schema::discovery::directory::DirectoryMigrationSource;
+use blib_schema::discovery::directory::DirectoryMigrationSource;
 use std::path::PathBuf;
 
 let source = DirectoryMigrationSource::from_path(PathBuf::from("./migrations"));
@@ -476,8 +476,8 @@ let migrations = source.migrations().await?;
 Define migrations programmatically using raw SQL or query builders:
 
 ```rust
-use switchy_schema::discovery::code::{CodeMigration, CodeMigrationSource};
-use switchy_database::schema::{create_table, Column, DataType};
+use blib_schema::discovery::code::{CodeMigration, CodeMigrationSource};
+use blib_database::schema::{create_table, Column, DataType};
 
 // Raw SQL migration
 let sql_migration = CodeMigration::new(
@@ -534,7 +534,7 @@ let owned_migration = CodeMigration::new(
 **Use for:** Advanced scenarios with borrowed data
 
 ```rust
-use switchy_database::schema::{create_table, Column, DataType};
+use blib_database::schema::{create_table, Column, DataType};
 
 fn create_table_migration<'a>(table_name: &'a str) -> CodeMigration<'a> {
     let stmt = create_table(table_name)
@@ -605,7 +605,7 @@ The system creates a `__switchy_migrations` table to track migration state:
 The package provides comprehensive error handling with recovery capabilities:
 
 ```rust
-use switchy_schema::{Result, MigrationError};
+use blib_schema::{Result, MigrationError};
 
 // Handle different error types
 match runner.run(db).await {
@@ -643,13 +643,13 @@ The package supports optional features for different capabilities:
 
 ```toml
 [dependencies]
-switchy_schema = { version = "0.1.0", features = ["embedded", "directory", "code"] }
+blib_schema = { version = "0.1.0", features = ["embedded", "directory", "code"] }
 
 # Or use all discovery methods
-switchy_schema = { version = "0.1.0", features = ["all-discovery"] }
+blib_schema = { version = "0.1.0", features = ["all-discovery"] }
 
 # Minimal (just core traits)
-switchy_schema = { version = "0.1.0", default-features = false }
+blib_schema = { version = "0.1.0", default-features = false }
 ```
 
 Available features:
@@ -853,14 +853,14 @@ cargo run
 ### Integration Example
 
 ```rust
-use switchy_schema::{
+use blib_schema::{
     runner::MigrationRunner,
     discovery::directory::DirectoryMigrationSource,
 };
-use switchy_database::Database;
+use blib_database::Database;
 use std::path::PathBuf;
 
-async fn run_migrations(db: &dyn Database) -> switchy_schema::Result<()> {
+async fn run_migrations(db: &dyn Database) -> blib_schema::Result<()> {
     let source = DirectoryMigrationSource::from_path(PathBuf::from("./migrations"));
     let runner = MigrationRunner::new(Box::new(source))
         .with_table_name("__switchy_migrations");

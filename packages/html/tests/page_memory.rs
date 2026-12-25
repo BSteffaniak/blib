@@ -5,12 +5,12 @@
 //!
 //! Each page runs in its own child process, so the resident set is its own.
 
-#![cfg(all(feature = "native", any(feature = "bmux_js", feature = "quickjs")))]
+#![cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
 
 use std::time::{Duration, Instant};
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{PagePolicy, ResourceLimits, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{PagePolicy, ResourceLimits, Viewport};
 
 const MIB: u64 = 1 << 20;
 /// The page memory bound of every page (the script heap keeps its larger default).

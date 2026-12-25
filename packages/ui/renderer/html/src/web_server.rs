@@ -19,18 +19,18 @@ use std::{
 use async_trait::async_trait;
 use bytes::Bytes;
 use flume::Receiver;
-use hyperchad_renderer::{Color, Content, HtmlTagRenderer, RendererEvent};
-use hyperchad_router::{ClientInfo, ClientOs, RequestInfo, RouteRequest, Router};
-use hyperchad_transformer::ResponsiveTrigger;
-use switchy::http::models::Method;
-use switchy_http_models::StatusCode;
+use blib_ui_renderer::{Color, Content, HtmlTagRenderer, RendererEvent};
+use blib_ui_router::{ClientInfo, ClientOs, RequestInfo, RouteRequest, Router};
+use blib_ui_transformer::ResponsiveTrigger;
+use blib::http::models::Method;
+use blib_http_models::StatusCode;
 
 use crate::{
     HtmlApp, HtmlRenderer,
     html::{container_element_to_html, container_to_html},
 };
 
-pub use hyperchad_renderer_html_web_server::*;
+pub use blib_ui_html_web_server::*;
 
 /// Converts a hyperchad router to a web server-compatible HTML renderer.
 ///
@@ -39,16 +39,16 @@ pub use hyperchad_renderer_html_web_server::*;
 #[must_use]
 pub fn router_to_web_server<T: HtmlTagRenderer + Clone + Send + Sync + 'static>(
     tag_renderer: T,
-    value: hyperchad_router::Router,
+    value: blib_ui_router::Router,
 ) -> HtmlRenderer<
-    hyperchad_renderer_html_web_server::WebServerApp<
+    blib_ui_html_web_server::WebServerApp<
         PreparedRequest,
         HtmlWebServerResponseProcessor<T>,
     >,
 > {
     let (publisher, event_rx) = crate::extend::HtmlRendererEventPub::new();
 
-    HtmlRenderer::new(hyperchad_renderer_html_web_server::WebServerApp::new(
+    HtmlRenderer::new(blib_ui_html_web_server::WebServerApp::new(
         HtmlWebServerResponseProcessor::new(tag_renderer, value),
         event_rx,
     ))
@@ -119,7 +119,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
             .add_responsive_trigger(name, trigger);
     }
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         self.processor.tag_renderer.set_element_defaults(defaults);
     }
 
@@ -175,7 +175,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[cfg(feature = "assets")]
     fn with_static_asset_routes(
         mut self,
-        paths: impl Into<Vec<hyperchad_renderer::assets::StaticAssetRoute>>,
+        paths: impl Into<Vec<blib_ui_renderer::assets::StaticAssetRoute>>,
     ) -> Self {
         self.static_asset_routes = paths.into();
         self
@@ -184,14 +184,14 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[cfg(feature = "assets")]
     fn static_asset_routes(
         &self,
-    ) -> impl Iterator<Item = &hyperchad_renderer::assets::StaticAssetRoute> {
+    ) -> impl Iterator<Item = &blib_ui_renderer::assets::StaticAssetRoute> {
         self.static_asset_routes.iter()
     }
 
     #[cfg(feature = "assets")]
     fn with_asset_not_found_behavior(
         mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) -> Self {
         self.asset_not_found_behavior = behavior;
         self
@@ -200,7 +200,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[cfg(feature = "assets")]
     fn set_asset_not_found_behavior(
         &mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) {
         self.asset_not_found_behavior = behavior;
     }
@@ -245,7 +245,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     }
 }
 
-fn response_cookie(cookie: &hyperchad_renderer::ResponseCookie) -> String {
+fn response_cookie(cookie: &blib_ui_renderer::ResponseCookie) -> String {
     let mut value = format!("{}={}; Path={}", cookie.name, cookie.value, cookie.path);
     if let Some(max_age_seconds) = cookie.max_age_seconds {
         use std::fmt::Write as _;
@@ -258,9 +258,9 @@ fn response_cookie(cookie: &hyperchad_renderer::ResponseCookie) -> String {
         value.push_str("; Secure");
     }
     value.push_str(match cookie.same_site {
-        hyperchad_renderer::SameSite::Strict => "; SameSite=Strict",
-        hyperchad_renderer::SameSite::Lax => "; SameSite=Lax",
-        hyperchad_renderer::SameSite::None => "; SameSite=None",
+        blib_ui_renderer::SameSite::Strict => "; SameSite=Strict",
+        blib_ui_renderer::SameSite::Lax => "; SameSite=Lax",
+        blib_ui_renderer::SameSite::None => "; SameSite=None",
     });
     value
 }
@@ -282,7 +282,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> WebServerResponseProcessor<Prepar
         &self,
         req: HttpRequest,
         body: Option<Arc<Bytes>>,
-    ) -> Result<PreparedRequest, hyperchad_renderer_html_web_server::WebServerError> {
+    ) -> Result<PreparedRequest, blib_ui_html_web_server::WebServerError> {
         // For now, create a basic implementation
         // In a full implementation, this would parse the request properly
         let path = req.path().to_string();
@@ -317,9 +317,9 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> WebServerResponseProcessor<Prepar
     async fn to_response(
         &self,
         req: PreparedRequest,
-    ) -> Result<HttpResponse, hyperchad_renderer_html_web_server::WebServerError> {
+    ) -> Result<HttpResponse, blib_ui_html_web_server::WebServerError> {
         let content = self.router.navigate(req.req.clone()).await.map_err(|e| {
-            hyperchad_renderer_html_web_server::WebServerError::Http {
+            blib_ui_html_web_server::WebServerError::Http {
                 status_code: StatusCode::InternalServerError,
                 source: Box::new(e),
             }
@@ -328,22 +328,22 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> WebServerResponseProcessor<Prepar
         match content {
             Some(content) => {
                 let response_metadata = match &content {
-                    hyperchad_renderer::Content::View(view) => view.response.clone(),
-                    hyperchad_renderer::Content::Raw { .. } => {
-                        hyperchad_renderer::ResponseMetadata::default()
+                    blib_ui_renderer::Content::View(view) => view.response.clone(),
+                    blib_ui_renderer::Content::Raw { .. } => {
+                        blib_ui_renderer::ResponseMetadata::default()
                     }
                     #[cfg(feature = "json")]
-                    hyperchad_renderer::Content::Json(_) => {
-                        hyperchad_renderer::ResponseMetadata::default()
+                    blib_ui_renderer::Content::Json(_) => {
+                        blib_ui_renderer::ResponseMetadata::default()
                     }
                 };
-                let has_fragments = matches!(&content, hyperchad_renderer::Content::View(v) if !v.fragments.is_empty());
-                let title = if let hyperchad_renderer::Content::View(view) = &content {
+                let has_fragments = matches!(&content, blib_ui_renderer::Content::View(v) if !v.fragments.is_empty());
+                let title = if let blib_ui_renderer::Content::View(view) = &content {
                     view.title.clone()
                 } else {
                     None
                 };
-                let delete_selectors = if let hyperchad_renderer::Content::View(v) = &content {
+                let delete_selectors = if let blib_ui_renderer::Content::View(v) = &content {
                     if v.delete_selectors.is_empty() {
                         None
                     } else {
@@ -360,10 +360,10 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> WebServerResponseProcessor<Prepar
                 };
 
                 match content {
-                    hyperchad_renderer::Content::View(view) => {
+                    blib_ui_renderer::Content::View(view) => {
                         let full = req.full;
                         let (body, _content_type) = self
-                            .to_body(hyperchad_renderer::Content::View(view), req)
+                            .to_body(blib_ui_renderer::Content::View(view), req)
                             .await?;
                         let navigation = response_metadata.navigation.as_ref();
                         let mut response = HttpResponse::new(if full && navigation.is_some() {
@@ -408,14 +408,14 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> WebServerResponseProcessor<Prepar
 
                         Ok(response)
                     }
-                    hyperchad_renderer::Content::Raw {
+                    blib_ui_renderer::Content::Raw {
                         data,
                         content_type: _,
                     } => Ok(HttpResponse::new(StatusCode::Ok).with_body(data.to_vec())),
                     #[cfg(feature = "json")]
-                    hyperchad_renderer::Content::Json(json) => {
+                    blib_ui_renderer::Content::Json(json) => {
                         let (body, _content_type) = self
-                            .to_body(hyperchad_renderer::Content::Json(json), req)
+                            .to_body(blib_ui_renderer::Content::Json(json), req)
                             .await?;
                         Ok(HttpResponse::new(StatusCode::Ok).with_body(body.to_vec()))
                     }
@@ -429,18 +429,18 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> WebServerResponseProcessor<Prepar
         &self,
         content: Content,
         req: PreparedRequest,
-    ) -> Result<(Bytes, String), hyperchad_renderer_html_web_server::WebServerError> {
+    ) -> Result<(Bytes, String), blib_ui_html_web_server::WebServerError> {
         static HEADERS: LazyLock<BTreeMap<String, String>> = LazyLock::new(BTreeMap::new);
 
         Ok(match content {
-            hyperchad_renderer::Content::View(view) => {
+            blib_ui_renderer::Content::View(view) => {
                 let mut parts = Vec::new();
 
                 // Render primary content
                 if let Some(primary) = &view.primary {
                     let html =
                         container_element_to_html(primary, &self.tag_renderer).map_err(|e| {
-                            hyperchad_renderer_html_web_server::WebServerError::Http {
+                            blib_ui_html_web_server::WebServerError::Http {
                                 status_code: StatusCode::InternalServerError,
                                 source: Box::new(e),
                             }
@@ -480,7 +480,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> WebServerResponseProcessor<Prepar
                     ));
 
                     let html = container_to_html(&fragment.container, &self.tag_renderer).map_err(
-                        |e| hyperchad_renderer_html_web_server::WebServerError::Http {
+                        |e| blib_ui_html_web_server::WebServerError::Http {
                             status_code: StatusCode::InternalServerError,
                             source: Box::new(e),
                         },
@@ -504,10 +504,10 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> WebServerResponseProcessor<Prepar
                 (body, content_type)
             }
             #[cfg(feature = "json")]
-            hyperchad_renderer::Content::Json(x) => {
+            blib_ui_renderer::Content::Json(x) => {
                 let content = serde_json::to_string(&x)
                     .map_err(
-                        |e| hyperchad_renderer_html_web_server::WebServerError::Http {
+                        |e| blib_ui_html_web_server::WebServerError::Http {
                             status_code: StatusCode::InternalServerError,
                             source: Box::new(e),
                         },
@@ -520,7 +520,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> WebServerResponseProcessor<Prepar
 
                 (content, content_type)
             }
-            hyperchad_renderer::Content::Raw { data, content_type } => (data, content_type),
+            blib_ui_renderer::Content::Raw { data, content_type } => (data, content_type),
         })
     }
 }

@@ -1,8 +1,8 @@
 #![cfg(feature = "switchy-log")]
 
-use moosicbox_log_runtime::LogRuntimePaths;
-use moosicbox_log_runtime::sinks::{FileMode, FileSinkConfig};
-use moosicbox_log_runtime::switchy_init::{InitConfig, init};
+use blib_log_runtime::LogRuntimePaths;
+use blib_log_runtime::sinks::{FileMode, FileSinkConfig};
+use blib_log_runtime::switchy_init::{InitConfig, init};
 use std::fs;
 
 // Separate test executable: initialization installs a process-global subscriber. The same
@@ -24,9 +24,9 @@ fn exact_sink_appends_formatted_filtered_records() {
         mode: FileMode::Exact("trace.log"),
     });
     let handle = init(cfg).unwrap();
-    switchy_log::info!(target: "contract", "first");
-    switchy_log::debug!(target: "contract", "not written");
-    switchy_log::info!(target: "contract", n = 2, "second");
+    blib_log::info!(target: "contract", "first");
+    blib_log::debug!(target: "contract", "not written");
+    blib_log::info!(target: "contract", n = 2, "second");
     drop(handle);
     let contents = fs::read_to_string(path).unwrap();
     let mut lines = contents.lines();

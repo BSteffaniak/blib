@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     query::{FilterableQuery, Sort, SortDirection, byte_length, identifier},
     rusqlite::RusqliteDatabase,
@@ -10,7 +10,7 @@ use switchy_database::{
 
 #[tokio::test]
 async fn text_byte_length_preserves_utf8_nul_and_null() {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     db.create_table("payloads")
@@ -75,7 +75,7 @@ async fn text_byte_length_preserves_utf8_nul_and_null() {
     for first_only in [false, true] {
         let query = db.select("payloads").where_gte("bytes", 0).sorts(vec![
             Sort {
-                expression: Box::new(switchy_database::query::where_eq(
+                expression: Box::new(blib_database::query::where_eq(
                     identifier("bytes"),
                     byte_length(DatabaseValue::String("🦀".into())),
                 )),
@@ -98,7 +98,7 @@ async fn text_byte_length_preserves_utf8_nul_and_null() {
     for first_only in [false, true] {
         let query = tx.select("payloads").where_gte("bytes", 0).sorts(vec![
             Sort {
-                expression: Box::new(switchy_database::query::where_eq(
+                expression: Box::new(blib_database::query::where_eq(
                     identifier("bytes"),
                     byte_length(DatabaseValue::String("🦀".into())),
                 )),

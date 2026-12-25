@@ -5,7 +5,7 @@ description = "Switchy HTTP Networking package"
 edition     = { workspace = true }
 keywords    = ["http", "network", "networking"]
 license     = { workspace = true }
-name        = "switchy_http"
+name        = "blib_http"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,25 +17,25 @@ examples = true
 group = "switchy"
 
 [dependencies]
-switchy_brotli      = { workspace = true, optional = true }
-switchy_deflate     = { workspace = true, optional = true }
-switchy_http_cache  = { workspace = true, optional = true }
-switchy_http_cookie = { workspace = true, optional = true, features = ["time"] }
-switchy_http_models = { workspace = true }
-switchy_http_wire   = { workspace = true, optional = true }
-switchy_log         = { workspace = true, optional = true }
-switchy_time        = { workspace = true, optional = true, features = ["std"] }
-switchy_url         = { workspace = true, optional = true }
-switchy_zstd        = { workspace = true, optional = true }
+blib_brotli      = { workspace = true, optional = true }
+blib_deflate     = { workspace = true, optional = true }
+blib_http_cache  = { workspace = true, optional = true }
+blib_http_cookie = { workspace = true, optional = true, features = ["time"] }
+blib_http_models = { workspace = true }
+blib_http_wire   = { workspace = true, optional = true }
+blib_log         = { workspace = true, optional = true }
+blib_time        = { workspace = true, optional = true, features = ["std"] }
+blib_url         = { workspace = true, optional = true }
+blib_zstd        = { workspace = true, optional = true }
 
 # blocking / native
 rustls                   = { workspace = true, optional = true }
 rustls-platform-verifier = { workspace = true, optional = true }
-switchy_rustls           = { workspace = true, optional = true }
-switchy_tcp              = { workspace = true, optional = true }
+blib_rustls           = { workspace = true, optional = true }
+blib_tcp              = { workspace = true, optional = true }
 
 # native
-switchy_async = { workspace = true, optional = true, features = ["io", "time"] }
+blib_async = { workspace = true, optional = true, features = ["io", "time"] }
 
 # reqwest
 reqwest = { workspace = true, optional = true }
@@ -57,13 +57,13 @@ thiserror   = { workspace = true, features = ["std"] }
 brotli = { workspace = true }
 flate2 = { workspace = true }
 futures-util = { workspace = true }
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "macros",
     "rt-multi-thread",
     "time",
     "tokio",
 ] }
-switchy_http_cache = { workspace = true }
+blib_http_cache = { workspace = true }
 test-log = { workspace = true }
 zstd = { workspace = true }
 
@@ -71,80 +71,80 @@ zstd = { workspace = true }
 default = ["json", "reqwest", "simulator", "stream"]
 
 fail-on-warnings = [
-    "switchy_async?/fail-on-warnings",
-    "switchy_brotli?/fail-on-warnings",
-    "switchy_deflate?/fail-on-warnings",
-    "switchy_http_cache?/fail-on-warnings",
-    "switchy_http_cookie?/fail-on-warnings",
-    "switchy_http_models/fail-on-warnings",
-    "switchy_http_wire?/fail-on-warnings",
-    "switchy_rustls?/fail-on-warnings",
-    "switchy_tcp?/fail-on-warnings",
-    "switchy_time?/fail-on-warnings",
-    "switchy_url?/fail-on-warnings",
-    "switchy_zstd?/fail-on-warnings",
+    "blib_async?/fail-on-warnings",
+    "blib_brotli?/fail-on-warnings",
+    "blib_deflate?/fail-on-warnings",
+    "blib_http_cache?/fail-on-warnings",
+    "blib_http_cookie?/fail-on-warnings",
+    "blib_http_models/fail-on-warnings",
+    "blib_http_wire?/fail-on-warnings",
+    "blib_rustls?/fail-on-warnings",
+    "blib_tcp?/fail-on-warnings",
+    "blib_time?/fail-on-warnings",
+    "blib_url?/fail-on-warnings",
+    "blib_zstd?/fail-on-warnings",
 ]
 
-# Blocking HTTP/1.1 client over std sockets and rustls (`switchy_http::blocking`).
+# Blocking HTTP/1.1 client over std sockets and rustls (`blib_http::blocking`).
 blocking = [
     "dep:rustls",
     "dep:rustls-platform-verifier",
-    "dep:switchy_http_wire",
+    "dep:blib_http_wire",
 ]
-# Async HTTP/1.1 client and WebSocket over rustls (`switchy_http::native`). Sockets come from
+# Async HTTP/1.1 client and WebSocket over rustls (`blib_http::native`). Sockets come from
 # `net-switchy` (default) or `net-tokio`.
 native = [
     "dep:rustls",
     "dep:rustls-platform-verifier",
-    "dep:switchy_async",
-    "dep:switchy_http_wire",
-    "dep:switchy_rustls",
-    "switchy_async?/native",
-    "switchy_rustls?/native",
+    "dep:blib_async",
+    "dep:blib_http_wire",
+    "dep:blib_rustls",
+    "blib_async?/native",
+    "blib_rustls?/native",
 ]
 # HTTP/2 for the async client: ALPN `h2` on TLS connections, multiplexed per origin.
-http2 = ["native", "switchy_http_wire/http2"]
+http2 = ["native", "blib_http_wire/http2"]
 # A cookie jar for the async client (`ClientBuilder::cookie_store`).
-cookies = ["dep:switchy_http_cookie", "dep:switchy_url", "native"]
+cookies = ["dep:blib_http_cookie", "dep:blib_url", "native"]
 # An HTTP cache (RFC 9111) for the async client (`ClientBuilder::cache`).
-cache = ["dep:switchy_http_cache", "dep:switchy_time", "native"]
+cache = ["dep:blib_http_cache", "dep:blib_time", "native"]
 # The Public Suffix List for the cookie jar (rejects `Domain=co.uk` and the like).
-cookies-psl = ["cookies", "switchy_http_cookie?/psl"]
-# Async HTTP/1.1 server with WebSocket upgrades (`switchy_http::server`).
-server = ["dep:switchy_log", "native", "switchy_async/macros"]
-# Sockets from switchy's own runtime (`switchy_async::net`, the native backend).
+cookies-psl = ["cookies", "blib_http_cookie?/psl"]
+# Async HTTP/1.1 server with WebSocket upgrades (`blib_http::server`).
+server = ["dep:blib_log", "native", "blib_async/macros"]
+# Sockets from switchy's own runtime (`blib_async::net`, the native backend).
 net-switchy = [
     "native",
-    "switchy_async/native",
-    "switchy_async/net",
-    "switchy_rustls/native",
+    "blib_async/native",
+    "blib_async/net",
+    "blib_rustls/native",
 ]
-# Simulated sockets from the switchy simulator (`switchy_tcp`'s simulator), for
+# Simulated sockets from the switchy simulator (`blib_tcp`'s simulator), for
 # deterministic tests of the async client and server. This selects the simulator backend
-# of `switchy_async` for the whole build, so build it in a cargo invocation of its own.
+# of `blib_async` for the whole build, so build it in a cargo invocation of its own.
 # Ignored when `net-switchy` or `net-tokio` is enabled too.
-net-simulator = ["dep:switchy_tcp", "native", "switchy_tcp/simulator"]
-# Sockets from Tokio (`switchy_tcp`), for programs still on the Tokio backend. Ignored when
+net-simulator = ["dep:blib_tcp", "native", "blib_tcp/simulator"]
+# Sockets from Tokio (`blib_tcp`), for programs still on the Tokio backend. Ignored when
 # `net-switchy` is enabled too.
 net-tokio = [
-    "dep:switchy_tcp",
+    "dep:blib_tcp",
     "native",
-    "switchy_rustls/tokio",
-    "switchy_tcp/tokio",
+    "blib_rustls/tokio",
+    "blib_tcp/tokio",
 ]
 
-reqwest   = ["dep:reqwest", "reqwest?/query", "switchy_http_models/reqwest"]
-simulator = ["switchy_deflate?/simulator", "switchy_time?/simulator"]
+reqwest   = ["dep:reqwest", "reqwest?/query", "blib_http_models/reqwest"]
+simulator = ["blib_deflate?/simulator", "blib_time?/simulator"]
 
 json   = ["dep:serde_json", "reqwest?/form", "reqwest?/json", "serde"]
 stream = ["dep:futures-core", "reqwest?/stream"]
 
 # Compression (decompression) features: reqwest's, and owned decoders for `native`
-# (`switchy_deflate` for gzip and deflate, `switchy_brotli` for br, `switchy_zstd` for
+# (`blib_deflate` for gzip and deflate, `blib_brotli` for br, `blib_zstd` for
 # zstd).
-brotli  = ["dep:switchy_brotli", "reqwest?/brotli"]
-deflate = ["dep:switchy_deflate", "reqwest?/deflate"]
-gzip    = ["dep:switchy_deflate", "reqwest?/gzip"]
-zstd    = ["dep:switchy_zstd", "reqwest?/zstd"]
+brotli  = ["dep:blib_brotli", "reqwest?/brotli"]
+deflate = ["dep:blib_deflate", "reqwest?/deflate"]
+gzip    = ["dep:blib_deflate", "reqwest?/gzip"]
+zstd    = ["dep:blib_zstd", "reqwest?/zstd"]
 
-serde = ["dep:serde", "switchy_http_cookie?/serde", "switchy_http_models/serde"]
+serde = ["dep:serde", "blib_http_cookie?/serde", "blib_http_models/serde"]

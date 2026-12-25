@@ -1,6 +1,6 @@
 # State Migration Test Example
 
-This example demonstrates how to use `switchy_schema` with the `verify_migrations_with_state` test utility to test migrations that need to preserve and validate data during schema changes.
+This example demonstrates how to use `blib_schema` with the `verify_migrations_with_state` test utility to test migrations that need to preserve and validate data during schema changes.
 
 ## What This Example Shows
 

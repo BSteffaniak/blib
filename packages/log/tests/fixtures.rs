@@ -1,20 +1,20 @@
-//! switchy_log against the output `tracing-subscriber` 0.3.23 gave for the same scenarios
+//! blib_log against the output `tracing-subscriber` 0.3.23 gave for the same scenarios
 //! (`fixtures/generate_from_tracing.rs` wrote `fixtures/*.txt` once, from tracing 0.1.44).
 //!
-//! The scenarios run three ways: through switchy_log's macros, through `tracing`'s macros
+//! The scenarios run three ways: through blib_log's macros, through `tracing`'s macros
 //! and the [`TracingBridge`], and (records of the `log` crate) through the [`LogBridge`].
 
 use std::io;
 use std::sync::{Arc, Mutex, Once};
 
-use switchy_log::LevelFilter;
-use switchy_log::filter::Filter;
-use switchy_log::fmt::{FmtLayer, FormatTime};
-use switchy_log::log_bridge::LogBridge;
-use switchy_log::registry::{Layer, Registry};
-use switchy_log::tracing_bridge::TracingBridge;
+use blib_log::LevelFilter;
+use blib_log::filter::Filter;
+use blib_log::fmt::{FmtLayer, FormatTime};
+use blib_log::log_bridge::LogBridge;
+use blib_log::registry::{Layer, Registry};
+use blib_log::tracing_bridge::TracingBridge;
 
-use switchy_log as api;
+use blib_log as api;
 
 #[path = "fixtures/log_scenarios.rs"]
 mod log_scenarios;
@@ -96,7 +96,7 @@ fn run(directives: &str, shape: Shape, sinks: &[Sink], scenario: impl FnOnce()) 
         .collect();
     // Both shapes give their sinks spans and records in the order listed.
     let (Shape::Listed | Shape::Layered) = shape;
-    switchy_log::with_default(Registry::new(Filter::new(directives), layers), scenario);
+    blib_log::with_default(Registry::new(Filter::new(directives), layers), scenario);
     buffers
 }
 
@@ -176,7 +176,7 @@ fn filtering_matches_the_fixture() {
         assert_eq!(*name, format!("{directives:?}"));
         let mut actual = String::new();
         for piece in directives.split(',').filter(|piece| !piece.is_empty()) {
-            match switchy_log::filter::Directive::parse(piece) {
+            match blib_log::filter::Directive::parse(piece) {
                 Ok(_) => actual.push_str(&format!("parse {piece:?} ok\n")),
                 Err(error) => actual.push_str(&format!("parse {piece:?} err {error}\n")),
             }
@@ -204,7 +204,7 @@ fn field_values_match_as_the_fixture_does() {
         assert_eq!(*name, format!("{directives:?}"));
         let mut actual = String::new();
         for piece in directives.split(',').filter(|piece| !piece.is_empty()) {
-            match switchy_log::filter::Directive::parse(piece) {
+            match blib_log::filter::Directive::parse(piece) {
                 Ok(_) => actual.push_str(&format!("parse {piece:?} ok\n")),
                 Err(error) => actual.push_str(&format!("parse {piece:?} err {error}\n")),
             }

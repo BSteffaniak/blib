@@ -1,6 +1,6 @@
 # Switchy Schema Test Utils
 
-Test utilities for `switchy_schema` that provide comprehensive migration testing capabilities.
+Test utilities for `blib_schema` that provide comprehensive migration testing capabilities.
 
 ## Overview
 
@@ -29,7 +29,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dev-dependencies]
-switchy_schema_test_utils = { workspace = true, features = ["sqlite"] }
+blib_schema_test_utils = { workspace = true, features = ["sqlite"] }
 ```
 
 ### Creating a Test Database
@@ -37,7 +37,7 @@ switchy_schema_test_utils = { workspace = true, features = ["sqlite"] }
 Use `create_empty_in_memory` to create an in-memory SQLite database for testing (requires `sqlite` feature):
 
 ```rust
-use switchy_schema_test_utils::create_empty_in_memory;
+use blib_schema_test_utils::create_empty_in_memory;
 
 #[tokio::test]
 async fn test_example() {
@@ -49,7 +49,7 @@ async fn test_example() {
 ### Basic Migration Testing
 
 ```rust
-use switchy_schema_test_utils::verify_migrations_full_cycle;
+use blib_schema_test_utils::verify_migrations_full_cycle;
 
 #[tokio::test]
 async fn test_migrations() {
@@ -62,7 +62,7 @@ async fn test_migrations() {
 ### State Preservation Testing
 
 ```rust
-use switchy_schema_test_utils::verify_migrations_with_state;
+use blib_schema_test_utils::verify_migrations_with_state;
 
 #[tokio::test]
 async fn test_migrations_with_data() {
@@ -83,8 +83,8 @@ async fn test_migrations_with_data() {
 ### Mutation Testing
 
 ```rust
-use switchy_schema_test_utils::verify_migrations_with_mutations;
-use switchy_schema_test_utils::mutations::MutationBuilder;
+use blib_schema_test_utils::verify_migrations_with_mutations;
+use blib_schema_test_utils::mutations::MutationBuilder;
 
 #[tokio::test]
 async fn test_migrations_comprehensive() {
@@ -104,7 +104,7 @@ async fn test_migrations_comprehensive() {
 ### Advanced: Migration Test Builder (requires `sqlite` feature)
 
 ```rust
-use switchy_schema_test_utils::MigrationTestBuilder;
+use blib_schema_test_utils::MigrationTestBuilder;
 
 #[tokio::test]
 async fn test_data_migration() {
@@ -135,7 +135,7 @@ async fn test_data_migration() {
 ### Schema and State Assertions (requires `sqlite` feature)
 
 ```rust
-use switchy_schema_test_utils::assertions::*;
+use blib_schema_test_utils::assertions::*;
 
 #[tokio::test]
 async fn test_migration_schema() {
@@ -160,7 +160,7 @@ async fn test_migration_schema() {
 ### Snapshot Testing (requires `snapshots` feature)
 
 ```rust
-use switchy_schema_test_utils::MigrationSnapshotTest;
+use blib_schema_test_utils::MigrationSnapshotTest;
 
 #[tokio::test]
 async fn test_migration_snapshots() {
@@ -185,4 +185,4 @@ async fn test_migration_snapshots() {
 
 ## Examples
 
-See the `examples/` directory in the parent `switchy_schema` package for complete working examples of each testing utility.
+See the `examples/` directory in the parent `blib_schema` package for complete working examples of each testing utility.

@@ -5,7 +5,7 @@ description = "MoosicBox json utilities package"
 edition     = { workspace = true }
 keywords    = ["database", "json", "tantivy", "util", "utility"]
 license     = { workspace = true }
-name        = "moosicbox_json_utils"
+name        = "blib_json"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -15,7 +15,7 @@ examples = true
 
 [dependencies]
 # database dependencies
-switchy_database = { workspace = true, optional = true }
+blib_database = { workspace = true, optional = true }
 
 # rusqlite dependencies
 rusqlite = { workspace = true, optional = true }
@@ -38,11 +38,11 @@ uuid     = { workspace = true, features = ["v4"] }
 [features]
 default = ["database", "rusqlite", "serde_json", "tantivy"]
 
-fail-on-warnings = ["switchy_database?/fail-on-warnings"]
+fail-on-warnings = ["blib_database?/fail-on-warnings"]
 
-database   = ["dep:async-trait", "dep:chrono", "dep:switchy_database"]
-decimal    = ["switchy_database?/decimal"]
+database   = ["dep:async-trait", "dep:chrono", "dep:blib_database"]
+decimal    = ["blib_database?/decimal"]
 rusqlite   = ["dep:rusqlite"]
 serde_json = ["dep:serde_json"]
 tantivy    = ["dep:tantivy"]
-uuid       = ["switchy_database?/uuid"]
+uuid       = ["blib_database?/uuid"]

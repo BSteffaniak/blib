@@ -32,22 +32,22 @@ Choose one dependency declaration and add it to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_js_bundler = { path = "../hyperchad/js_bundler" }
+blib_ui_js_bundler = { path = "../hyperchad/js_bundler" }
 ```
 
 ```toml
 [dependencies]
-hyperchad_js_bundler = { path = "../hyperchad/js_bundler", features = ["esbuild"] }
+blib_ui_js_bundler = { path = "../hyperchad/js_bundler", features = ["esbuild"] }
 ```
 
 ```toml
 [dependencies]
-hyperchad_js_bundler = { path = "../hyperchad/js_bundler", features = ["swc"] }
+blib_ui_js_bundler = { path = "../hyperchad/js_bundler", features = ["swc"] }
 ```
 
 ```toml
 [dependencies]
-hyperchad_js_bundler = { path = "../hyperchad/js_bundler", features = ["npm"] } # or "pnpm", "bun"
+blib_ui_js_bundler = { path = "../hyperchad/js_bundler", features = ["npm"] } # or "pnpm", "bun"
 ```
 
 **Note:** The default features include `all-web-toolchains`, `esbuild`, and `swc`.
@@ -59,7 +59,7 @@ hyperchad_js_bundler = { path = "../hyperchad/js_bundler", features = ["npm"] } 
 The package provides a unified `bundle` function that dispatches to the appropriate bundler:
 
 ```rust
-use hyperchad_js_bundler::bundle;
+use blib_ui_js_bundler::bundle;
 use std::path::Path;
 
 // Bundle JavaScript/TypeScript file
@@ -75,7 +75,7 @@ bundle(
 ESBuild bundles by executing the external esbuild binary via npm:
 
 ```rust
-use hyperchad_js_bundler::esbuild;
+use blib_ui_js_bundler::esbuild;
 use std::path::Path;
 
 // Bundle with ESBuild (runs npm install and esbuild binary)
@@ -90,7 +90,7 @@ esbuild::bundle(
 SWC provides full Rust-based bundling with minification support:
 
 ```rust
-use hyperchad_js_bundler::swc;
+use blib_ui_js_bundler::swc;
 use std::path::Path;
 
 // Bundle with SWC (minify: true)
@@ -114,7 +114,7 @@ The SWC bundler supports:
 Execute npm/pnpm/bun commands:
 
 ```rust
-use hyperchad_js_bundler::node::run_npm_command;
+use blib_ui_js_bundler::node::run_npm_command;
 use std::path::Path;
 
 // Run npm command (tries pnpm, bun, npm in order based on enabled features)
@@ -170,7 +170,7 @@ run_npm_command(
 Core dependencies (always included):
 
 - **log**: Logging facade
-- **switchy_env**: Environment variable utilities
+- **blib_env**: Environment variable utilities
 
 Feature-gated dependencies:
 

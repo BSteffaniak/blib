@@ -1,11 +1,11 @@
-use moosicbox_opus_native_libopus::safe::{Decoder, Encoder, OpusError};
-use moosicbox_opus_native_libopus::{OPUS_APPLICATION_AUDIO, OPUS_APPLICATION_VOIP};
+use blib_opus_libopus::safe::{Decoder, Encoder, OpusError};
+use blib_opus_libopus::{OPUS_APPLICATION_AUDIO, OPUS_APPLICATION_VOIP};
 use std::fs;
 #[path = "src/format.rs"]
 mod format;
 #[path = "src/frozen.rs"]
 mod frozen;
-use moosicbox_opus_native_libopus::ReferenceMode;
+use blib_opus_libopus::ReferenceMode;
 use std::path::{Path, PathBuf};
 
 fn main() {
@@ -826,7 +826,7 @@ fn write_inventory(base: &Path) {
         base.join("provenance.json"),
         r#"{
       "format_version":1,"reference_revision":"34bba701ae97c913de719b1f7c10686f62cddb15",
-      "generator":"moosicbox_opus_native_test_vectors/build.rs:v2",
+      "generator":"blib_opus_test_vectors/build.rs:v2",
       "fixed_point":true,"intrinsics":false,"float_api":false,
       "pcm_semantics":"raw_decoder_output","checksum_algorithm":"fnv1a64"
     }"#,

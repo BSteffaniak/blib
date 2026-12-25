@@ -13,27 +13,27 @@
 //!
 //! The core (identities, addresses, routes, errors, the endpoint contract
 //! and [`observe`]) needs no particular async runtime. It depends on
-//! `switchy_async` with its `native` backend only as the floor: a build
-//! where anything enables `switchy_async/tokio` or `switchy_async/simulator`
+//! `blib_async` with its `native` backend only as the floor: a build
+//! where anything enables `blib_async/tokio` or `blib_async/simulator`
 //! runs on that instead, so the consumer selects the runtime. The stream
-//! traits are `switchy_async::io`'s, whichever backend that is.
+//! traits are `blib_async::io`'s, whichever backend that is.
 //!
-//! * no backend feature: any runtime; `switchy_async`'s native one unless
+//! * no backend feature: any runtime; `blib_async`'s native one unless
 //!   the build selects Tokio or the simulator, or enables
-//!   `switchy_async/injected` (an image with no runtime of its own, running
+//!   `blib_async/injected` (an image with no runtime of its own, running
 //!   on the executor its host installs).
-//! * `iroh`: Tokio (the feature enables `switchy_async/tokio`).
-//! * `simulator`: the switchy simulator (enables `switchy_async/simulator`).
+//! * `iroh`: Tokio (the feature enables `blib_async/tokio`).
+//! * `simulator`: the switchy simulator (enables `blib_async/simulator`).
 //! * `test-utils`: the conformance suite runs on whichever runtime is
 //!   selected (for iroh, Tokio).
 //!
 //! # Features
 //!
 //! * `simulator`: `simulator`, a backend over the deterministic
-//!   simulated network of switchy simulations (`switchy_network`), with
+//!   simulated network of switchy simulations (`blib_network_sim`), with
 //!   relays, partitions, loss and crashes, for testing code built on this
 //!   contract. It is not a default feature, and production builds must not
-//!   enable it: it turns on `switchy_random/simulator`, which makes every
+//!   enable it: it turns on `blib_random/simulator`, which makes every
 //!   key and nonce in the build come from the simulation's seeded generator.
 //! * `serde`: `Serialize`/`Deserialize` for [`PeerId`] (text in
 //!   human-readable formats, 32 bytes otherwise, as iroh's keys) and
@@ -49,9 +49,9 @@
 //! ```rust
 //! # #[cfg(feature = "simulator")]
 //! # {
-//! use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
-//! use switchy_p2p::simulator::{SimEndpoint, SimEndpointConfig, simulate};
-//! use switchy_p2p::{
+//! use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+//! use blib_p2p::simulator::{SimEndpoint, SimEndpointConfig, simulate};
+//! use blib_p2p::{
 //!     Connection as _, Endpoint as _, EndpointConfig, Incoming as _, SecretKey, SendStream as _,
 //!     TransportLimits,
 //! };
@@ -66,7 +66,7 @@
 //!     let bob = SimEndpoint::bind(config("bob")).unwrap();
 //!     let bob_addr = bob.addr();
 //!
-//!     switchy_async::task::spawn(async move {
+//!     blib_async::task::spawn(async move {
 //!         let connection = bob.accept().await.unwrap().accept().await.unwrap();
 //!         let (mut send, mut recv) = connection.accept_bi().await.unwrap();
 //!         let mut message = vec![];

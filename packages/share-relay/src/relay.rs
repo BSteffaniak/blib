@@ -7,14 +7,14 @@ use std::net::IpAddr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use switchy_async::time::Instant;
-use switchy_connect::Session;
-use switchy_connect::backend::{BoxRecvStream, BoxSendStream};
-use switchy_connect::forward::{Forwarded, Refusal};
-use switchy_connect::node::{Spawner, Task};
-use switchy_connect::p2p::P2pSession;
-use switchy_connect::publish::{Answer, PublishConfig, Request, decode_secret};
-use switchy_p2p::{Endpoint, Incoming as _, IncomingAddr, PeerId, TransportLimits};
+use blib_async::time::Instant;
+use blib_connect::Session;
+use blib_connect::backend::{BoxRecvStream, BoxSendStream};
+use blib_connect::forward::{Forwarded, Refusal};
+use blib_connect::node::{Spawner, Task};
+use blib_connect::p2p::P2pSession;
+use blib_connect::publish::{Answer, PublishConfig, Request, decode_secret};
+use blib_p2p::{Endpoint, Incoming as _, IncomingAddr, PeerId, TransportLimits};
 
 use crate::links::PublicBase;
 
@@ -27,17 +27,17 @@ pub enum PublishRefusal {
     Blocked,
     /// The name is not one the slug scheme takes; `max` is its longest.
     InvalidName {
-        /// The longest name ([`switchy_connect::publish::SlugScheme::max_name`]).
+        /// The longest name ([`blib_connect::publish::SlugScheme::max_name`]).
         max: usize,
     },
     /// The secret is not `2 * SECRET_LEN` hex digits.
     InvalidSecret,
     /// The token length asked for is shorter than the scheme's, or makes a
     /// slug longer than one DNS label
-    /// ([`SlugScheme::valid_token_len`](switchy_connect::publish::SlugScheme::valid_token_len)).
+    /// ([`SlugScheme::valid_token_len`](blib_connect::publish::SlugScheme::valid_token_len)).
     InvalidTokenLen,
     /// Another host published this slug, with a long token (see
-    /// [Long tokens](switchy_connect::publish#long-tokens)): it stays theirs.
+    /// [Long tokens](blib_connect::publish#long-tokens)): it stays theirs.
     Taken,
     /// The host has published as many slugs as the relay allows
     /// ([`PublishConfig::max_per_host`]).
@@ -170,7 +170,7 @@ impl HostLimits {
 /// A host opens one stream (its control stream) and the relay opens the
 /// rest, so a host may have only a few open at once, and no
 /// unidirectional ones. Set them as the endpoint's
-/// [`EndpointConfig::limits`](switchy_p2p::EndpointConfig::limits).
+/// [`EndpointConfig::limits`](blib_p2p::EndpointConfig::limits).
 #[must_use]
 pub fn host_transport_limits() -> TransportLimits {
     TransportLimits {
@@ -281,7 +281,7 @@ impl ControlRate {
             }
             let missing = Self::WHOLE - self.micro_tokens;
             let wait = Duration::from_micros(missing.div_ceil(self.per_second));
-            switchy_async::time::sleep(wait).await;
+            blib_async::time::sleep(wait).await;
         }
     }
 }
@@ -513,7 +513,7 @@ impl ShareRelay {
             replaced.close(self.config.close_code, &self.config.close_reason);
         }
         let control =
-            switchy_async::time::timeout(self.limits.control_timeout, session.accept_bi()).await;
+            blib_async::time::timeout(self.limits.control_timeout, session.accept_bi()).await;
         if let Ok(Ok((mut send, mut recv))) = control {
             self.control(&session, &mut send, &mut recv).await;
         }
@@ -605,14 +605,14 @@ impl ShareRelay {
                     format!("open a forward stream: {reason}"),
                 )
             })?;
-            switchy_connect::forward::request(
-                switchy_async::io::join(recv, send),
+            blib_connect::forward::request(
+                blib_async::io::join(recv, send),
                 slug.as_bytes(),
                 &self.config.forward,
             )
             .await
         };
-        let opened = match switchy_async::time::timeout(self.config.open_timeout, asked).await {
+        let opened = match blib_async::time::timeout(self.config.open_timeout, asked).await {
             Ok(Ok(answer)) => answer,
             Ok(Err(error)) => Err(Refusal::Unavailable(format!(
                 "the host is offline ({error})"
@@ -631,9 +631,9 @@ impl ShareRelay {
     }
 }
 
-/// A spawner running tasks on `switchy_async`'s runtime.
+/// A spawner running tasks on `blib_async`'s runtime.
 pub fn default_spawner() -> Spawner {
-    Arc::new(|task: Task| drop(switchy_async::task::spawn(task)))
+    Arc::new(|task: Task| drop(blib_async::task::spawn(task)))
 }
 
 /// A host's connection counted against [`HostLimits`] until dropped.
@@ -665,7 +665,7 @@ impl Drop for HostSlot {
 
 /// Accept hosts on `endpoint` (bound for [`PublishConfig::protocol`], with
 /// [`host_transport_limits`]) until it closes, serving each on `relay` in a
-/// task `spawner` runs (the default spawns on `switchy_async`'s runtime).
+/// task `spawner` runs (the default spawns on `blib_async`'s runtime).
 ///
 /// A failed handshake ends that host's attempt, not the loop. Hosts past
 /// [`HostLimits::max_hosts`] (or [`HostLimits::max_hosts_per_ip`]) are
@@ -687,7 +687,7 @@ pub async fn accept_hosts<E: Endpoint>(
         spawner(Box::pin(async move {
             let _slot = slot;
             let handshake = relay.limits.handshake_timeout;
-            match switchy_async::time::timeout(handshake, incoming.accept()).await {
+            match blib_async::time::timeout(handshake, incoming.accept()).await {
                 Ok(Ok(connection)) => {
                     let session: Arc<dyn Session> = Arc::new(P2pSession::new(connection));
                     let host = session.peer();

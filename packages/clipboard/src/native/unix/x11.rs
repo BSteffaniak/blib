@@ -334,7 +334,7 @@ impl X {
         let accepted = match self.accept_selection(requestor, target, property, word(event, 16)) {
             Ok(()) => true,
             Err(error) => {
-                switchy_log::warn!(requestor, target, property, %error, "X11 selection request rejected");
+                blib_log::warn!(requestor, target, property, %error, "X11 selection request rejected");
                 false
             }
         };
@@ -432,7 +432,7 @@ impl X {
         self.sends.retain(|_, send| {
             let active = Instant::now() < send.expires && Instant::now() < send.deadline;
             if !active {
-                switchy_log::warn!(
+                blib_log::warn!(
                     sent = send.offset,
                     total = send.bytes.len(),
                     "X11 INCR deadline exceeded; no success terminator sent"
@@ -457,7 +457,7 @@ impl X {
                             }
                         }
                         Err(error) => {
-                            switchy_log::warn!(requestor=key.0, property=key.1, %error, "X11 INCR write failed");
+                            blib_log::warn!(requestor=key.0, property=key.1, %error, "X11 INCR write failed");
                         }
                     }
                 }

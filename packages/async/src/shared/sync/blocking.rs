@@ -1,6 +1,6 @@
 //! Waiting for one of the simulator's futures from synchronous code (the `blocking_*` methods).
 //!
-//! With `thread-simulator`, a simulated thread waits on `switchy_thread`'s scheduler, so the
+//! With `thread-simulator`, a simulated thread waits on `blib_thread`'s scheduler, so the
 //! other simulated threads (and the executor) keep running and a deadlock is reported instead of
 //! hanging. Any other thread parks until the future's waker is woken.
 
@@ -14,7 +14,7 @@ use std::{
     task::{Context, Poll, Wake, Waker},
 };
 
-/// What a blocked simulated thread waits for, as `switchy_thread` reports it.
+/// What a blocked simulated thread waits for, as `blib_thread` reports it.
 #[derive(Debug, Clone, Copy)]
 pub enum Wait {
     /// A lock or permit.
@@ -28,9 +28,9 @@ struct Signal {
     woken: AtomicBool,
     /// The OS thread to unpark, when the waiting thread is not a simulated one.
     thread: Option<std::thread::Thread>,
-    /// The `switchy_thread` wait key of a simulated thread.
+    /// The `blib_thread` wait key of a simulated thread.
     #[cfg(feature = "thread-simulator")]
-    key: Option<switchy_thread::simulator::WaitKey>,
+    key: Option<blib_thread::simulator::WaitKey>,
 }
 
 impl Wake for Signal {
@@ -42,7 +42,7 @@ impl Wake for Signal {
         self.woken.store(true, Ordering::SeqCst);
         #[cfg(feature = "thread-simulator")]
         if let Some(key) = self.key
-            && let Some(scheduler) = switchy_thread::simulator::try_scheduler()
+            && let Some(scheduler) = blib_thread::simulator::try_scheduler()
         {
             scheduler.wake_all(key);
         }
@@ -59,10 +59,10 @@ pub fn block_on<F: Future>(wait: Wait, future: F) -> F::Output {
     let mut future = pin!(future);
 
     #[cfg(feature = "thread-simulator")]
-    if let Some(scheduler) = switchy_thread::simulator::try_scheduler() {
-        use switchy_thread::simulator::{Op, WaitKey};
+    if let Some(scheduler) = blib_thread::simulator::try_scheduler() {
+        use blib_thread::simulator::{Op, WaitKey};
 
-        let id = switchy_thread::simulator::new_key();
+        let id = blib_thread::simulator::new_key();
         let (op, key) = match wait {
             Wait::Lock => (Op::Lock, WaitKey::Lock(id)),
             Wait::Recv => (Op::Recv, WaitKey::Recv(id)),

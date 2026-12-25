@@ -1,13 +1,13 @@
 //! The `switchy-http` transport against a scripted HTTP/1.1 server on a real loopback
-//! socket: fetch's own redirect handling and cookie jar run over `switchy_http`.
+//! socket: fetch's own redirect handling and cookie jar run over `blib_http`.
 //!
 //! ```sh
-//! cargo test -p bmux_web_fetch --features switchy-http --test switchy_loopback
+//! cargo test -p blib_web_fetch --features switchy-http --test switchy_loopback
 //! ```
 //!
 //! It runs on switchy's native runtime, which its sockets need: with
 //! `switchy-http-simulator` too (as with `--all-features`) the simulator is the build's
-//! default backend, and `switchy_http` keeps the transport's deadlines and tasks on the
+//! default backend, and `blib_http` keeps the transport's deadlines and tasks on the
 //! sockets' runtime.
 #![cfg(feature = "switchy-http")]
 
@@ -15,8 +15,8 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::sync::Arc;
 
-use bmux_web_fetch::switchy_transport::SwitchyTransport;
-use bmux_web_fetch::{
+use blib_web_fetch::switchy_transport::SwitchyTransport;
+use blib_web_fetch::{
     CredentialsMode, FetchClient, FetchConfig, Fetcher, Request, StaticHost, Url,
 };
 
@@ -51,7 +51,7 @@ fn fetch_over_switchy_http() {
         }
         heads
     });
-    let jar = bmux_web_fetch::cookies::shared_jar();
+    let jar = blib_web_fetch::cookies::shared_jar();
     let fetcher = Fetcher::new(
         SwitchyTransport::new().unwrap(),
         Arc::new(StaticHost::default()),
@@ -65,7 +65,7 @@ fn fetch_over_switchy_http() {
     let request = Request::new(url)
         .with_credentials(CredentialsMode::Include)
         .with_client(client);
-    let runtime = switchy_async::native::runtime::Runtime::new();
+    let runtime = blib_async::native::runtime::Runtime::new();
     let (response, body) = runtime
         .handle()
         .block_on(fetcher.fetch_bytes(request))

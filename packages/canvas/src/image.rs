@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use bmux_raster::path::composite::{premultiply, unpremultiply};
+use blib_raster::path::composite::{premultiply, unpremultiply};
 
 use crate::error::CanvasError;
 
@@ -134,7 +134,7 @@ impl Image {
     /// [`CanvasError::InvalidState`] when the data cannot be decoded within the size bounds.
     pub fn decode(bytes: &[u8]) -> Result<Self, CanvasError> {
         let raster =
-            bmux_raster::decode(bytes, MAX_IMAGE_SIDE, MAX_IMAGE_SIDE, MAX_IMAGE_PIXELS * 4)
+            blib_raster::decode(bytes, MAX_IMAGE_SIDE, MAX_IMAGE_SIDE, MAX_IMAGE_PIXELS * 4)
                 .map_err(|_| CanvasError::InvalidState)?;
         Self::from_straight(raster.width, raster.height, &raster.rgba)
             .map_err(|_| CanvasError::InvalidState)

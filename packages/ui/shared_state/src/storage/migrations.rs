@@ -1,8 +1,8 @@
-use switchy_database::{
+use blib_database::{
     Database,
     schema::{Column, DataType, create_index, create_table, drop_index, drop_table},
 };
-use switchy_schema::{discovery::code::CodeMigrationSource, runner::MigrationRunner};
+use blib_schema::{discovery::code::CodeMigrationSource, runner::MigrationRunner};
 
 use crate::SharedStateError;
 
@@ -11,7 +11,7 @@ use crate::SharedStateError;
 pub fn shared_state_migrations() -> CodeMigrationSource<'static> {
     let mut source = CodeMigrationSource::new();
 
-    source.add_migration(switchy_schema::discovery::code::CodeMigration::new(
+    source.add_migration(blib_schema::discovery::code::CodeMigration::new(
         "001_create_shared_state_channels".to_string(),
         Box::new(
             create_table("shared_state_channels")
@@ -43,7 +43,7 @@ pub fn shared_state_migrations() -> CodeMigrationSource<'static> {
         )),
     ));
 
-    source.add_migration(switchy_schema::discovery::code::CodeMigration::new(
+    source.add_migration(blib_schema::discovery::code::CodeMigration::new(
         "002_create_shared_state_events".to_string(),
         Box::new(
             create_table("shared_state_events")
@@ -135,7 +135,7 @@ pub fn shared_state_migrations() -> CodeMigrationSource<'static> {
         Some(Box::new(drop_table("shared_state_events").if_exists(true))),
     ));
 
-    source.add_migration(switchy_schema::discovery::code::CodeMigration::new(
+    source.add_migration(blib_schema::discovery::code::CodeMigration::new(
         "003_create_shared_state_events_indexes".to_string(),
         Box::new(
             create_index("idx_shared_state_events_channel_revision")
@@ -152,7 +152,7 @@ pub fn shared_state_migrations() -> CodeMigrationSource<'static> {
         )),
     ));
 
-    source.add_migration(switchy_schema::discovery::code::CodeMigration::new(
+    source.add_migration(blib_schema::discovery::code::CodeMigration::new(
         "004_create_shared_state_snapshots".to_string(),
         Box::new(
             create_table("shared_state_snapshots")
@@ -204,7 +204,7 @@ pub fn shared_state_migrations() -> CodeMigrationSource<'static> {
         )),
     ));
 
-    source.add_migration(switchy_schema::discovery::code::CodeMigration::new(
+    source.add_migration(blib_schema::discovery::code::CodeMigration::new(
         "005_create_shared_state_commands".to_string(),
         Box::new(
             create_table("shared_state_commands")
@@ -334,7 +334,7 @@ pub fn shared_state_migrations() -> CodeMigrationSource<'static> {
         )),
     ));
 
-    source.add_migration(switchy_schema::discovery::code::CodeMigration::new(
+    source.add_migration(blib_schema::discovery::code::CodeMigration::new(
         "006_create_shared_state_commands_indexes".to_string(),
         Box::new(
             create_index("idx_shared_state_commands_channel_idempotency")

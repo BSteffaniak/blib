@@ -16,4 +16,4 @@ export IPHONEOS_DEPLOYMENT_TARGET=13.0
 
 cd "$workspace"
 CARGO_TARGET_DIR="$workspace/target/flutter" \
-    cargo build -p hyperchad_mobile_example --features flutter --target "$target"
+    cargo build -p blib_ui_mobile_example --features flutter --target "$target"

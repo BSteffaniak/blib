@@ -5,7 +5,7 @@ description = "Standalone streaming Ogg Opus container reader and writer"
 edition     = { workspace = true }
 keywords    = ["audio", "ogg", "opus", "streaming"]
 license     = { workspace = true }
-name        = "moosicbox_ogg_opus"
+name        = "blib_ogg_opus"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

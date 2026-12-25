@@ -9,7 +9,7 @@
 //!
 //! Our parser should reject these because the suffix is not hex-valid.
 
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 fn main() {
     // This should fail because 'u' in the suffix "u32" is not a hex digit

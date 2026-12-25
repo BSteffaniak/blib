@@ -7,7 +7,7 @@
 //! cluster boundaries that minimises, in order, the number of clusters not covered by a
 //! dictionary word and the number of segments.
 
-use bmux_unicode_segmentation::grapheme_indices;
+use blib_unicode_segmentation::grapheme_indices;
 
 /// A built-in word list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

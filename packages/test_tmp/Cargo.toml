@@ -5,7 +5,7 @@ description = "Where bmux tests put their temporary directories: BMUX_TEST_TMP_R
 edition     = { workspace = true }
 keywords    = ["bmux", "testing"]
 license     = { workspace = true }
-name        = "bmux_test_tmp"
+name        = "blib_test_tmp"
 publish     = false
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -25,7 +25,7 @@ windows-sys = { workspace = true, features = [
 default          = []
 fail-on-warnings = []
 
-# What simulations run of this crate (see switchy_cargo; `cargo sim NAME --check`).
+# What simulations run of this crate (see blib_cargo; `cargo sim NAME --check`).
 [package.metadata.switchy.simulation]
 reason = "Temporary directories for native tests: a simulated test host is given its data directory."
 runs   = false

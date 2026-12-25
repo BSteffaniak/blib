@@ -17,7 +17,7 @@
 //! real, replayable paths from an initial state ([`Trace::verify`], [`replay`]).
 //!
 //! Exploration is deterministic. Random walks draw their seeds from the simulation run's
-//! `simvar_explore` stream ([`switchy_simulation::stream`]), so a run reproduces from
+//! `blib_sim_explore` stream ([`blib_sim_context::stream`]), so a run reproduces from
 //! `SIMULATOR_SEED` like any other simvar simulation, and each walk also reproduces from its
 //! own seed ([`Checker::replay_walk`], `SIMULATOR_EXPLORE_WALK_SEED`).
 //!
@@ -27,7 +27,7 @@
 //! raising their own, so both can enter. Breadth-first search finds the shortest way there:
 //!
 //! ```rust
-//! use simvar_explore::{Checker, Model, Outcome, Properties};
+//! use blib_sim_explore::{Checker, Model, Outcome, Properties};
 //!
 //! #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 //! enum Pc { Idle, Checked, Critical }
@@ -78,7 +78,7 @@
 //! # From a simulation binary
 //!
 //! ```rust,no_run
-//! # use simvar_explore::{Checker, Model};
+//! # use blib_sim_explore::{Checker, Model};
 //! # struct Cluster;
 //! # impl Model for Cluster {
 //! #     type State = u8;

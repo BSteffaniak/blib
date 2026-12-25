@@ -16,7 +16,7 @@
 //! * Demonstrates path definition using the `path!` macro
 //! * Includes example endpoint with parameters and response documentation
 
-use switchy_web_server::{HttpResponse, Scope, path, utoipa};
+use blib_web_server::{HttpResponse, Scope, path, utoipa};
 use utoipa::{OpenApi as _, openapi::OpenApi};
 
 /// Entry point for the `OpenAPI` example web server.
@@ -32,30 +32,30 @@ use utoipa::{OpenApi as _, openapi::OpenApi};
 /// # Panics
 ///
 /// * Panics if the global `OPENAPI` `RwLock` is poisoned (another thread panicked while holding the lock)
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let paths =
-        moosicbox_log_runtime::resolve_paths(&moosicbox_log_runtime::LogRuntimePathsConfig {
+        blib_log_runtime::resolve_paths(&blib_log_runtime::LogRuntimePathsConfig {
             app_name: "moosicbox",
             state_dir_env: "MOOSICBOX_STATE_DIR",
             log_dir_env: "MOOSICBOX_LOG_DIR",
         });
-    let mut log_config = moosicbox_log_runtime::init::InitConfig::new(&paths);
-    log_config.source_mode = moosicbox_log_runtime::init::SourceMode::Both;
-    moosicbox_log_runtime::init::init(log_config)?;
+    let mut log_config = blib_log_runtime::init::InitConfig::new(&paths);
+    log_config.source_mode = blib_log_runtime::init::SourceMode::Both;
+    blib_log_runtime::init::init(log_config)?;
 
-    let cors = switchy_web_server::cors::Cors::default()
+    let cors = blib_web_server::cors::Cors::default()
         .allow_any_origin()
         .allow_any_method()
         .allow_any_header()
         .expose_any_header();
 
-    *switchy_web_server::openapi::OPENAPI.write().unwrap() = Some(init());
+    *blib_web_server::openapi::OPENAPI.write().unwrap() = Some(init());
 
     let server =
-        switchy_web_server::WebServerBuilder::new()
+        blib_web_server::WebServerBuilder::new()
             .with_cors(cors)
-            .with_scope(switchy_web_server::openapi::bind_services(Scope::new(
+            .with_scope(blib_web_server::openapi::bind_services(Scope::new(
                 "/openapi",
             )))
             // The order matters here. Make sure to add the root scope last

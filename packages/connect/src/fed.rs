@@ -14,10 +14,10 @@
 //! address, and its events and relays are in the connector's reports.
 //!
 //! ```no_run
-//! # fn run(endpoint: impl switchy_p2p::Endpoint, session: Box<dyn switchy_connect::Session>) {
+//! # fn run(endpoint: impl blib_p2p::Endpoint, session: Box<dyn blib_connect::Session>) {
 //! use std::sync::Arc;
-//! use switchy_connect::Channel;
-//! use switchy_connect::fed::FedBackend;
+//! use blib_connect::Channel;
+//! use blib_connect::fed::FedBackend;
 //!
 //! let (backend, feed) = FedBackend::over("relays", endpoint);
 //! // ... a connector over `Arc::new(backend)` ...
@@ -32,7 +32,7 @@ use std::io;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use switchy_p2p::{
+use blib_p2p::{
     AddrHint, ConnectError, Detail, Details, Endpoint, EndpointEvent, Observer, PeerAddr,
     TransportLimits,
 };

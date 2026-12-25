@@ -11,12 +11,12 @@
 //! One-shot:
 //!
 //! ```
-//! let digest = switchy_digest::sha256(b"abc");
+//! let digest = blib_digest::sha256(b"abc");
 //! assert_eq!(
-//!     switchy_digest::hex(&digest),
+//!     blib_digest::hex(&digest),
 //!     "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
 //! );
-//! assert_eq!(switchy_digest::sha256_hex(b"abc"), switchy_digest::hex(&digest));
+//! assert_eq!(blib_digest::sha256_hex(b"abc"), blib_digest::hex(&digest));
 //! ```
 //!
 //! Streaming, including from any reader through `std::io::Write` (with the `std` feature):
@@ -24,12 +24,12 @@
 //! ```
 //! # #[cfg(feature = "std")]
 //! # {
-//! use switchy_digest::Sha256;
+//! use blib_digest::Sha256;
 //!
 //! let mut hasher = Sha256::new();
 //! hasher.update(b"a");
 //! std::io::copy(&mut &b"bc"[..], &mut hasher).unwrap();
-//! assert_eq!(hasher.finalize(), switchy_digest::sha256(b"abc"));
+//! assert_eq!(hasher.finalize(), blib_digest::sha256(b"abc"));
 //! # }
 //! ```
 //!

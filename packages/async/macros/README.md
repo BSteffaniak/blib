@@ -34,13 +34,13 @@ The MoosicBox Async Macros package provides:
 
 #### Test Macros
 
-- **`#[test]`**: External test macro for `switchy_async` tests with optional `real_time`, `real_fs`, `no_simulator` parameters
-- **`#[unsync_test]`**: Test macro for `switchy::unsync` with optional `real_time`, `real_fs`, `no_simulator` parameters
+- **`#[test]`**: External test macro for `blib_async` tests with optional `real_time`, `real_fs`, `no_simulator` parameters
+- **`#[unsync_test]`**: Test macro for `blib::unsync` with optional `real_time`, `real_fs`, `no_simulator` parameters
 - **`#[tokio_test_wrapper]`**: Tokio-compatible test wrapper (always available)
 
 #### Main Macros
 
-- **`#[main]`**: Main function macro for `switchy_async` runtime
+- **`#[main]`**: Main function macro for `blib_async` runtime
 
 ### AST Transformation
 
@@ -56,16 +56,16 @@ Add this to your `Cargo.toml`:
 ```toml
 [dependencies]
 # With default features (includes simulator for IDE support)
-switchy_async_macros = { path = "../async/macros" }
+blib_async_macros = { path = "../async/macros" }
 
 # Production usage: disable default features to exclude simulator
-switchy_async_macros = {
+blib_async_macros = {
     path = "../async/macros",
     default-features = false
 }
 
 # Explicitly enable simulator for testing
-switchy_async_macros = {
+blib_async_macros = {
     path = "../async/macros",
     default-features = false,
     features = ["simulator"]
@@ -77,7 +77,7 @@ switchy_async_macros = {
 ### Function-Level Macro
 
 ```rust
-use switchy_async_macros::inject_yields;
+use blib_async_macros::inject_yields;
 
 // Original function
 #[inject_yields]
@@ -89,8 +89,8 @@ async fn my_async_function() -> i32 {
 
 // With simulator feature enabled, transforms to:
 // async fn my_async_function() -> i32 {
-//     let result1 = ::switchy_async::task::yield_after(some_async_operation()).await;
-//     let result2 = ::switchy_async::task::yield_after(another_async_operation()).await;
+//     let result1 = ::blib_async::task::yield_after(some_async_operation()).await;
+//     let result2 = ::blib_async::task::yield_after(another_async_operation()).await;
 //     result1 + result2
 // }
 ```
@@ -98,7 +98,7 @@ async fn my_async_function() -> i32 {
 ### Impl Block Macro
 
 ```rust
-use switchy_async_macros::inject_yields;
+use blib_async_macros::inject_yields;
 
 #[inject_yields]
 impl MyStruct {
@@ -120,7 +120,7 @@ impl MyStruct {
 ### Module-Level Macro
 
 ```rust
-use switchy_async_macros::inject_yields_mod;
+use blib_async_macros::inject_yields_mod;
 
 // Transform an entire module, its child module files included
 inject_yields_mod! {
@@ -168,14 +168,14 @@ let result = async_call().await;
 **After (with simulator feature):**
 
 ```rust
-let result = ::switchy_async::task::yield_after(async_call()).await;
+let result = ::blib_async::task::yield_after(async_call()).await;
 ```
 
 `yield_after` awaits its future, then yields with the run's probability (with probability 0
 it is ready at once and polls no yield). It is a plain call, so the rewrite fits wherever the
 `.await` did (`?`, method chains, `match` scrutinees, `let ... else`, `while let` heads) and
-keeps temporaries and drop order. The path names `switchy_async`, which a crate using these
-macros depends on directly (as `switchy::unsync::main` and `unsync_test` name `switchy`). A value held across the yield must be `Send` for a `Send` future, as across any
+keeps temporaries and drop order. The path names `blib_async`, which a crate using these
+macros depends on directly (as `blib::unsync::main` and `unsync_test` name `switchy`). A value held across the yield must be `Send` for a `Send` future, as across any
 other `.await`.
 
 ### Supported Constructs
@@ -198,7 +198,7 @@ other `.await`.
 ```rust
 #[cfg(test)]
 mod tests {
-    use switchy_async_macros::inject_yields;
+    use blib_async_macros::inject_yields;
 
     #[inject_yields]
     async fn test_function() {
@@ -224,11 +224,11 @@ pub async fn library_function() -> Result<Data, Error> {
 ### Async Main Functions
 
 ```rust
-use switchy_async_macros::main;
+use blib_async_macros::main;
 
 #[main]
 async fn main() {
-    // Async main using switchy_async runtime
+    // Async main using blib_async runtime
     println!("Hello from async main!");
 }
 

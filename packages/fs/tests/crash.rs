@@ -6,7 +6,7 @@ use std::{
     sync::Arc,
 };
 
-use switchy_fs::{
+use blib_fs::{
     simulator::{
         CrashPolicy, DirectoryOpLoss, Fault, FaultPlan, FileDataLoss, Filesystem, OpClass,
         Probability, sync, with_filesystem,
@@ -20,7 +20,7 @@ fn create_new() -> OpenOptions {
 
 /// Run `work` in a fresh namespace with a fixed simulation seed.
 fn scenario(seed: u64, work: impl FnOnce(&Arc<Filesystem>)) {
-    switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
+    blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
         let filesystem = Arc::new(Filesystem::new());
         work(&filesystem);
     });
@@ -93,8 +93,8 @@ fn unlink_and_rename_need_directory_sync() {
         fs.crash(&CrashPolicy::drop_all_pending());
         in_fs(fs, || {
             assert_eq!(sync::read("/a").unwrap(), b"a");
-            assert!(!switchy_fs::simulator::exists("/b"));
-            assert!(!switchy_fs::simulator::exists("/c"));
+            assert!(!blib_fs::simulator::exists("/b"));
+            assert!(!blib_fs::simulator::exists("/c"));
         });
     });
 }
@@ -107,7 +107,7 @@ fn unsynchronized_unlink_is_undone() {
             sync::File::open("/keep").unwrap().sync_all().unwrap();
             sync::sync_directory("/").unwrap();
             sync::remove_file("/keep").unwrap();
-            assert!(!switchy_fs::simulator::exists("/keep"));
+            assert!(!blib_fs::simulator::exists("/keep"));
         });
         fs.crash(&CrashPolicy::drop_all_pending());
         in_fs(fs, || assert_eq!(sync::read("/keep").unwrap(), b"kept"));
@@ -120,17 +120,17 @@ fn publish_with_noclobber_is_atomic_and_durable() {
         in_fs(fs, || {
             sync::create_dir("/state").unwrap();
             sync::sync_directory("/").unwrap();
-            switchy_fs::sync::publish_file_noclobber("/state/.tmp", "/state/snapshot", b"v1")
+            blib_fs::sync::publish_file_noclobber("/state/.tmp", "/state/snapshot", b"v1")
                 .unwrap();
             let error =
-                switchy_fs::sync::publish_file_noclobber("/state/.tmp2", "/state/snapshot", b"v2")
+                blib_fs::sync::publish_file_noclobber("/state/.tmp2", "/state/snapshot", b"v2")
                     .unwrap_err();
             assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
         });
         fs.crash(&CrashPolicy::power_loss());
         in_fs(fs, || {
             assert_eq!(sync::read("/state/snapshot").unwrap(), b"v1");
-            assert!(!switchy_fs::simulator::exists("/state/.tmp"));
+            assert!(!blib_fs::simulator::exists("/state/.tmp"));
         });
     });
 }
@@ -150,8 +150,8 @@ fn rename_is_atomic_across_crashes() {
             });
             fs.crash(&CrashPolicy::power_loss());
             in_fs(fs, || {
-                let in_a = switchy_fs::simulator::exists("/a/f");
-                let in_b = switchy_fs::simulator::exists("/b/f");
+                let in_a = blib_fs::simulator::exists("/a/f");
+                let in_b = blib_fs::simulator::exists("/b/f");
                 assert!(in_a ^ in_b, "seed {seed}: exactly one name survives");
                 let path = if in_a { "/a/f" } else { "/b/f" };
                 assert_eq!(sync::read(path).unwrap(), b"payload");
@@ -307,7 +307,7 @@ fn injected_faults_fail_once() {
                 Some(rustix::io::Errno::IO.raw_os_error())
             );
             let _ = error;
-            assert!(!switchy_fs::simulator::exists("/f"));
+            assert!(!blib_fs::simulator::exists("/f"));
             let mut file = sync::File::open_with("/f", &create_new()).unwrap();
             fs.inject_fault(OpClass::Write, Fault::NoSpace);
             assert_eq!(
@@ -421,14 +421,14 @@ fn simulated_credentials_drive_permission_checks() {
     in_fs(&fs, || {
         assert_eq!(sync::current_uid().unwrap(), 1000);
         sync::write("/mine", b"").unwrap();
-        sync::set_permissions("/mine", switchy_fs::Permissions::from_mode(0o600)).unwrap();
+        sync::set_permissions("/mine", blib_fs::Permissions::from_mode(0o600)).unwrap();
         fs.set_credentials(2000, 2000);
         assert_eq!(
             sync::File::open("/mine").unwrap_err().kind(),
             std::io::ErrorKind::PermissionDenied
         );
         assert_eq!(
-            sync::set_permissions("/mine", switchy_fs::Permissions::from_mode(0o777))
+            sync::set_permissions("/mine", blib_fs::Permissions::from_mode(0o777))
                 .unwrap_err()
                 .kind(),
             std::io::ErrorKind::PermissionDenied
@@ -445,5 +445,5 @@ fn reset_invalidates_handles() {
     let mut file = in_fs(&fs, || sync::File::open_with("/f", &create_new()).unwrap());
     fs.reset();
     assert!(file.write_all(b"x").is_err());
-    in_fs(&fs, || assert!(!switchy_fs::simulator::exists("/f")));
+    in_fs(&fs, || assert!(!blib_fs::simulator::exists("/f")));
 }

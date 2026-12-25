@@ -4,8 +4,8 @@ mod support;
 
 use bmux_keyboard::{KeyCode, KeyStroke};
 use bmux_tui::{event::Event, geometry::Size};
-use hyperchad_renderer::View;
-use hyperchad_renderer_bmux::{
+use blib_ui_renderer::View;
+use blib_ui_bmux::{
     controls::{ControlEvent, ControlValue, Controls},
     layout::{LayoutOptions, layout},
     state::ViewState,

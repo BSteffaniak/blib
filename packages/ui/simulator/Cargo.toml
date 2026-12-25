@@ -5,7 +5,7 @@ description = "MoosicBox HyperChad Simulator package"
 edition     = { workspace = true }
 keywords    = ["hyperchad", "simulation", "testing"]
 license     = { workspace = true }
-name        = "hyperchad_simulator"
+name        = "blib_ui_simulator"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,9 +17,9 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_test_utils         = { workspace = true, optional = true }
-simvar                       = { workspace = true }
-switchy_web_server_simulator = { workspace = true }
+blib_ui_test_utils         = { workspace = true, optional = true }
+blib_sim                       = { workspace = true }
+blib_web_server_simulator = { workspace = true }
 
 log        = { workspace = true }
 serde      = { workspace = true, features = ["std"] }
@@ -28,16 +28,16 @@ thiserror  = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
 env_logger    = { workspace = true }
-switchy_async = { workspace = true, features = ["macros", "tokio"] }
+blib_async = { workspace = true, features = ["macros", "tokio"] }
 test-log      = { workspace = true }
 
 [features]
 default = []
 
 fail-on-warnings = [
-    "hyperchad_test_utils?/fail-on-warnings",
-    "simvar/fail-on-warnings",
-    "switchy_web_server_simulator/fail-on-warnings",
+    "blib_ui_test_utils?/fail-on-warnings",
+    "blib_sim/fail-on-warnings",
+    "blib_web_server_simulator/fail-on-warnings",
 ]
 
 # Renderer simulation features
@@ -46,4 +46,4 @@ renderer-html       = []
 renderer-vanilla-js = []
 
 # Test utilities
-test-utils = ["dep:hyperchad_test_utils"]
+test-utils = ["dep:blib_ui_test_utils"]

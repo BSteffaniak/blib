@@ -9,13 +9,13 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use pretty_assertions::assert_eq;
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
-use switchy_p2p::iroh::{IrohConfig, IrohEndpoint, RelayMode};
-use switchy_p2p::{
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use blib_p2p::iroh::{IrohConfig, IrohEndpoint, RelayMode};
+use blib_p2p::{
     Connection as _, Endpoint as _, EndpointConfig, Incoming as _, PeerAddr, PeerId, SecretKey,
     SendStream as _, TransportLimits,
 };
-use switchy_relay::{Access, AccessPolicy, Client, Decision, Relay, RelayConfig, RelayHandle};
+use blib_relay::{Access, AccessPolicy, Client, Decision, Relay, RelayConfig, RelayHandle};
 
 const ALPN: &[u8] = b"switchy-relay-test/1";
 
@@ -136,7 +136,7 @@ async fn the_health_endpoints_answer() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_tls_relay_serves_https_with_its_self_signed_certificate() {
     use iroh::endpoint::presets;
-    use switchy_relay::iroh_relay::tls::CaTlsConfig;
+    use blib_relay::iroh_relay::tls::CaTlsConfig;
 
     let relay = Relay::local_tls().await.unwrap();
     let url = relay.url().unwrap().to_owned();
@@ -273,9 +273,9 @@ async fn a_relay_without_relaying_needs_quic_address_discovery() {
     let error = Relay::spawn(RelayConfig::local().with_relay(false))
         .await
         .unwrap_err();
-    assert!(matches!(error, switchy_relay::Error::Config(_)), "{error}");
+    assert!(matches!(error, blib_relay::Error::Config(_)), "{error}");
     let error = Relay::spawn(RelayConfig::local().with_quic_addr_discovery(true))
         .await
         .unwrap_err();
-    assert!(matches!(error, switchy_relay::Error::Config(_)), "{error}");
+    assert!(matches!(error, blib_relay::Error::Config(_)), "{error}");
 }

@@ -1,5 +1,5 @@
 // Tests on a runtime of the backend's own: the injected backend has none (its tests are in
-// `switchy_async_injected_tests`).
+// `blib_async_injected_tests`).
 #![cfg(not(switchy_injected))]
 #![cfg(all(feature = "_any_backend", feature = "macros", feature = "sync"))]
 
@@ -7,16 +7,16 @@ use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
 };
-use switchy_async::sync::Barrier;
+use blib_async::sync::Barrier;
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_barrier_basic_functionality() {
     let barrier = Arc::new(Barrier::new(3));
     let mut handles = vec![];
 
     for i in 0..3 {
         let b = barrier.clone();
-        handles.push(switchy_async::task::spawn(async move {
+        handles.push(blib_async::task::spawn(async move {
             let result = b.wait().await;
             (i, result.is_leader())
         }));
@@ -36,14 +36,14 @@ async fn test_barrier_basic_functionality() {
     assert_eq!(results.len(), 3);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_barrier_reusability() {
     let barrier = Arc::new(Barrier::new(2));
 
     // First cycle
     let b1 = barrier.clone();
     let b2 = barrier.clone();
-    let (r1, r2) = switchy_async::join!(
+    let (r1, r2) = blib_async::join!(
         async move { b1.wait().await },
         async move { b2.wait().await }
     );
@@ -53,7 +53,7 @@ async fn test_barrier_reusability() {
     // Second cycle
     let b1 = barrier.clone();
     let b2 = barrier.clone();
-    let (r3, r4) = switchy_async::join!(
+    let (r3, r4) = blib_async::join!(
         async move { b1.wait().await },
         async move { b2.wait().await }
     );
@@ -63,7 +63,7 @@ async fn test_barrier_reusability() {
     // Third cycle
     let b1 = barrier.clone();
     let b2 = barrier.clone();
-    let (r5, r6) = switchy_async::join!(
+    let (r5, r6) = blib_async::join!(
         async move { b1.wait().await },
         async move { b2.wait().await }
     );
@@ -71,14 +71,14 @@ async fn test_barrier_reusability() {
     assert_ne!(r5.is_leader(), r6.is_leader());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_barrier_single_task() {
     let barrier = Barrier::new(1);
     let result = barrier.wait().await;
     assert!(result.is_leader());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_barrier_large_group() {
     let n = 10;
     let barrier = Arc::new(Barrier::new(n));
@@ -86,7 +86,7 @@ async fn test_barrier_large_group() {
 
     for i in 0..n {
         let b = barrier.clone();
-        handles.push(switchy_async::task::spawn(async move {
+        handles.push(blib_async::task::spawn(async move {
             let result = b.wait().await;
             (i, result.is_leader())
         }));
@@ -106,7 +106,7 @@ async fn test_barrier_large_group() {
     assert_eq!(results.len(), n);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_barrier_synchronization() {
     let barrier = Arc::new(Barrier::new(3));
     let counter = Arc::new(AtomicUsize::new(0));
@@ -115,7 +115,7 @@ async fn test_barrier_synchronization() {
     for i in 0..3 {
         let b = barrier.clone();
         let c = counter.clone();
-        handles.push(switchy_async::task::spawn(async move {
+        handles.push(blib_async::task::spawn(async move {
             // Phase 1: Do work before barrier
             let before = c.fetch_add(1, Ordering::SeqCst);
 
@@ -157,16 +157,16 @@ async fn test_barrier_synchronization() {
     assert_eq!(leader_count, 1);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_barrier_with_async_work() {
     let barrier = Arc::new(Barrier::new(2));
     let results = Arc::new(std::sync::Mutex::new(Vec::new()));
 
     let b1 = barrier.clone();
     let r1 = results.clone();
-    let task1 = switchy_async::task::spawn(async move {
+    let task1 = blib_async::task::spawn(async move {
         // Simulate async work
-        switchy_async::task::yield_now().await;
+        blib_async::task::yield_now().await;
         r1.lock().unwrap().push("task1_before".to_string());
 
         let result = b1.wait().await;
@@ -177,9 +177,9 @@ async fn test_barrier_with_async_work() {
 
     let b2 = barrier.clone();
     let r2 = results.clone();
-    let task2 = switchy_async::task::spawn(async move {
+    let task2 = blib_async::task::spawn(async move {
         // Simulate async work
-        switchy_async::task::yield_now().await;
+        blib_async::task::yield_now().await;
         r2.lock().unwrap().push("task2_before".to_string());
 
         let result = b2.wait().await;
@@ -213,7 +213,7 @@ async fn test_barrier_with_async_work() {
     assert_eq!(after_count, 2);
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_barrier_multiple_cycles() {
     let barrier = Arc::new(Barrier::new(3));
     let cycle_results = Arc::new(std::sync::Mutex::new(Vec::new()));
@@ -226,7 +226,7 @@ async fn test_barrier_multiple_cycles() {
             let b = barrier.clone();
             let results = cycle_results.clone();
 
-            handles.push(switchy_async::task::spawn(async move {
+            handles.push(blib_async::task::spawn(async move {
                 let result = b.wait().await;
 
                 results
@@ -262,7 +262,7 @@ async fn test_barrier_multiple_cycles() {
     }
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_barrier_stress() {
     // Test with a larger number of tasks
     let n = 20;
@@ -271,10 +271,10 @@ async fn test_barrier_stress() {
 
     for i in 0..n {
         let b = barrier.clone();
-        handles.push(switchy_async::task::spawn(async move {
+        handles.push(blib_async::task::spawn(async move {
             // Add some randomness with yields
             for _ in 0..i % 3 {
-                switchy_async::task::yield_now().await;
+                blib_async::task::yield_now().await;
             }
 
             let result = b.wait().await;

@@ -13,11 +13,11 @@
 
 extern crate proc_macro;
 
-use switchy_macro_toolkit::item::{
+use blib_macro_toolkit::item::{
     Attribute, Data, DeriveInput, Fields, Meta, NestedMeta, Visibility, type_ident,
     type_path_last_segment,
 };
-use switchy_macro_toolkit::{Error, Result, Span, TokenStream, TokenTree, separated, tokens};
+use blib_macro_toolkit::{Error, Result, Span, TokenStream, TokenTree, separated, tokens};
 
 #[derive(Default)]
 struct NestedDocConfig {
@@ -119,7 +119,7 @@ fn extract_config_doc_values(attrs: &[Attribute<'_>]) -> Option<Vec<String>> {
             return None;
         }
         // Every entry must be a literal; the strings among them are the values.
-        let literals = switchy_macro_toolkit::split_commas(list.stream.trees())
+        let literals = blib_macro_toolkit::split_commas(list.stream.trees())
             .into_iter()
             .map(|literal| match literal {
                 [TokenTree::Literal(literal)] => Some(literal.str_value()),
@@ -436,10 +436,10 @@ fn field_nested(nested: NestedDocConfig, ty: &[TokenTree]) -> Result<TokenStream
         }
         let key_placeholder = nested.map_key.unwrap_or_else(|| "<key>".to_string());
         return Ok(tokens!(
-            "Some(bmux_config_doc::NestedFieldDoc::Map {
+            "Some(blib_config_doc::NestedFieldDoc::Map {
                 key_placeholder: #key_placeholder,
-                value_fields: <#value_ty as bmux_config_doc::ConfigDocSchema>::field_docs(),
-                value_defaults: <#value_ty as bmux_config_doc::ConfigDocSchema>::default_values(),
+                value_fields: <#value_ty as blib_config_doc::ConfigDocSchema>::field_docs(),
+                value_defaults: <#value_ty as blib_config_doc::ConfigDocSchema>::default_values(),
             })",
             key_placeholder,
             value_ty,
@@ -454,10 +454,10 @@ fn field_nested(nested: NestedDocConfig, ty: &[TokenTree]) -> Result<TokenStream
         }
         let index_placeholder = nested.list_index.unwrap_or_else(|| "<index>".to_string());
         return Ok(tokens!(
-            "Some(bmux_config_doc::NestedFieldDoc::List {
+            "Some(blib_config_doc::NestedFieldDoc::List {
                 index_placeholder: #index_placeholder,
-                item_fields: <#item_ty as bmux_config_doc::ConfigDocSchema>::field_docs(),
-                item_defaults: <#item_ty as bmux_config_doc::ConfigDocSchema>::default_values(),
+                item_fields: <#item_ty as blib_config_doc::ConfigDocSchema>::field_docs(),
+                item_defaults: <#item_ty as blib_config_doc::ConfigDocSchema>::default_values(),
             })",
             index_placeholder,
             item_ty,
@@ -471,9 +471,9 @@ fn field_nested(nested: NestedDocConfig, ty: &[TokenTree]) -> Result<TokenStream
     }
     let nested_ty = option_inner_type(ty).unwrap_or(ty);
     Ok(tokens!(
-        "Some(bmux_config_doc::NestedFieldDoc::Inline {
-            fields: <#nested_ty as bmux_config_doc::ConfigDocSchema>::field_docs(),
-            defaults: <#nested_ty as bmux_config_doc::ConfigDocSchema>::default_values(),
+        "Some(blib_config_doc::NestedFieldDoc::Inline {
+            fields: <#nested_ty as blib_config_doc::ConfigDocSchema>::field_docs(),
+            defaults: <#nested_ty as blib_config_doc::ConfigDocSchema>::default_values(),
         })",
         nested_ty,
     ))
@@ -482,15 +482,15 @@ fn field_nested(nested: NestedDocConfig, ty: &[TokenTree]) -> Result<TokenStream
 /// The `default_values()` statement serializing one field's default.
 fn default_value_entry(
     field_name: &str,
-    field_ident: &switchy_macro_toolkit::Ident,
+    field_ident: &blib_macro_toolkit::Ident,
 ) -> TokenStream {
     tokens!(
         r#"m.insert(
             #field_name.to_string(),
-            bmux_toml::to_value(&d.#field_ident)
+            blib_toml::to_value(&d.#field_ident)
                 .map(|v| {
                     if v.is_table() || v.is_array() {
-                        bmux_toml::to_string_pretty(&v)
+                        blib_toml::to_string_pretty(&v)
                             .unwrap_or_default()
                             .trim()
                             .to_string()
@@ -568,7 +568,7 @@ fn expand_config_doc(input: &DeriveInput<'_>) -> Result<TokenStream> {
         let nested_expr = field_nested(nested, field.ty)?;
 
         field_doc_entries.push(tokens!(
-            "bmux_config_doc::FieldDoc {
+            "blib_config_doc::FieldDoc {
                 toml_key: #field_name,
                 type_display: #type_display,
                 description: #doc_comment,
@@ -587,7 +587,7 @@ fn expand_config_doc(input: &DeriveInput<'_>) -> Result<TokenStream> {
 
     let field_doc_entries = separated(&field_doc_entries, ',');
     Ok(tokens!(
-        "impl bmux_config_doc::ConfigDocSchema for #name {
+        "impl blib_config_doc::ConfigDocSchema for #name {
             fn section_name() -> &'static str {
                 #section
             }
@@ -596,7 +596,7 @@ fn expand_config_doc(input: &DeriveInput<'_>) -> Result<TokenStream> {
                 #struct_doc
             }
 
-            fn field_docs() -> ::std::vec::Vec<bmux_config_doc::FieldDoc> {
+            fn field_docs() -> ::std::vec::Vec<blib_config_doc::FieldDoc> {
                 ::std::vec![#field_doc_entries]
             }
 
@@ -622,8 +622,8 @@ fn expand_config_doc(input: &DeriveInput<'_>) -> Result<TokenStream> {
 mod tests {
     use std::path::Path;
 
-    use switchy_macro_toolkit::item::DeriveInput;
-    use switchy_macro_toolkit::testing::check_cases;
+    use blib_macro_toolkit::item::DeriveInput;
+    use blib_macro_toolkit::testing::check_cases;
 
     #[test]
     fn expansions_match_the_recorded_ones() {

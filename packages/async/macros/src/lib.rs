@@ -15,8 +15,8 @@
 //!
 //! * [`inject_yields`] - Attribute macro for injecting yields into async functions
 //! * [`inject_yields_mod`] - Procedural macro for transforming entire modules
-//! * [`test`] - Test attribute for `switchy_async` tests
-//! * [`unsync_test`] - Test attribute for `switchy::unsync` tests
+//! * [`test`] - Test attribute for `blib_async` tests
+//! * [`unsync_test`] - Test attribute for `blib::unsync` tests
 //! * [`tokio_test_wrapper`] - Tokio-compatible test wrapper (always available)
 //!
 //! # Examples
@@ -24,7 +24,7 @@
 //! ```rust
 //! # #[cfg(feature = "simulator")]
 //! # {
-//! use switchy_async_macros::inject_yields;
+//! use blib_async_macros::inject_yields;
 //!
 //! #[inject_yields]
 //! async fn my_async_function(x: i32) -> i32 {
@@ -44,7 +44,7 @@ extern crate proc_macro;
 use std::path::PathBuf;
 
 use proc_macro::TokenStream;
-use switchy_macro_toolkit::{Result, TokenTree};
+use blib_macro_toolkit::{Result, TokenTree};
 
 use crate::runtime::Facade;
 
@@ -61,9 +61,9 @@ trait Parse: Sized {
 /// Run `f` over the macro input, reporting its error as `compile_error!`.
 fn expand(
     input: TokenStream,
-    f: impl FnOnce(&switchy_macro_toolkit::TokenStream) -> Result<switchy_macro_toolkit::TokenStream>,
+    f: impl FnOnce(&blib_macro_toolkit::TokenStream) -> Result<blib_macro_toolkit::TokenStream>,
 ) -> TokenStream {
-    let input = switchy_macro_toolkit::TokenStream::from(input);
+    let input = blib_macro_toolkit::TokenStream::from(input);
     f(&input)
         .unwrap_or_else(|error| error.to_compile_error())
         .into()
@@ -74,11 +74,11 @@ fn expand_attribute(
     args: TokenStream,
     item: TokenStream,
     f: impl FnOnce(
-        &switchy_macro_toolkit::TokenStream,
-        &switchy_macro_toolkit::TokenStream,
-    ) -> Result<switchy_macro_toolkit::TokenStream>,
+        &blib_macro_toolkit::TokenStream,
+        &blib_macro_toolkit::TokenStream,
+    ) -> Result<blib_macro_toolkit::TokenStream>,
 ) -> TokenStream {
-    let args = switchy_macro_toolkit::TokenStream::from(args);
+    let args = blib_macro_toolkit::TokenStream::from(args);
     expand(item, |item| f(&args, item))
 }
 
@@ -86,7 +86,7 @@ fn expand_attribute(
 ///
 /// This macro provides 100% `tokio::select!` compatibility while automatically
 /// fusing futures/streams for the simulator runtime. It is used internally by the
-/// `switchy_async` crate's `select!` macro implementation.
+/// `blib_async` crate's `select!` macro implementation.
 ///
 /// The macro accepts a special syntax with a crate path followed by the standard
 /// `select!` branches:
@@ -99,7 +99,7 @@ fn expand_attribute(
 /// }
 /// ```
 ///
-/// Most users should use the public `select!` macro from `switchy_async` rather than
+/// Most users should use the public `select!` macro from `blib_async` rather than
 /// calling this internal macro directly.
 ///
 /// # Errors
@@ -115,7 +115,7 @@ pub fn select_internal(input: TokenStream) -> TokenStream {
 /// Internal join! macro that accepts a crate path parameter.
 ///
 /// This macro provides 100% `tokio::join!` compatibility for the simulator runtime.
-/// It is used internally by the `switchy_async` crate's `join!` macro implementation.
+/// It is used internally by the `blib_async` crate's `join!` macro implementation.
 ///
 /// The macro accepts a special syntax with a crate path followed by the futures to join:
 ///
@@ -128,7 +128,7 @@ pub fn select_internal(input: TokenStream) -> TokenStream {
 /// }
 /// ```
 ///
-/// Most users should use the public `join!` macro from `switchy_async` rather than
+/// Most users should use the public `join!` macro from `blib_async` rather than
 /// calling this internal macro directly.
 ///
 /// # Errors
@@ -144,7 +144,7 @@ pub fn join_internal(input: TokenStream) -> TokenStream {
 /// Internal `try_join!` macro that accepts a crate path parameter.
 ///
 /// This macro provides 100% `tokio::try_join!` compatibility for the simulator runtime.
-/// It is used internally by the `switchy_async` crate's `try_join!` macro implementation.
+/// It is used internally by the `blib_async` crate's `try_join!` macro implementation.
 ///
 /// The macro accepts a special syntax with a crate path followed by the futures to join:
 ///
@@ -160,7 +160,7 @@ pub fn join_internal(input: TokenStream) -> TokenStream {
 /// Like `tokio::try_join!`, this macro requires all futures to return `Result` types and
 /// will short-circuit on the first error encountered.
 ///
-/// Most users should use the public `try_join!` macro from `switchy_async` rather than
+/// Most users should use the public `try_join!` macro from `blib_async` rather than
 /// calling this internal macro directly.
 ///
 /// # Errors
@@ -176,9 +176,9 @@ pub fn try_join_internal(input: TokenStream) -> TokenStream {
 /// Injects a seeded yield point after every `.await` in the item, when the `simulator` feature
 /// is enabled.
 ///
-/// Every `x.await` the item contains becomes `<switchy_async>::task::yield_after(x).await`: it
+/// Every `x.await` the item contains becomes `<blib_async>::task::yield_after(x).await`: it
 /// awaits `x`, then lets other tasks run with the simulation run's yield probability (see
-/// `switchy_async::simulator::yield_probability`). That covers `async fn` bodies, `async`
+/// `blib_async::simulator::yield_probability`). That covers `async fn` bodies, `async`
 /// blocks and closures in any function (sync ones too), impl blocks (trait impls included),
 /// traits and inline modules. Awaits inside macro invocations are opaque and stay as they are.
 /// An item inside carrying its own `#[inject_yields]` is left to it.
@@ -188,7 +188,7 @@ pub fn try_join_internal(input: TokenStream) -> TokenStream {
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_async_macros::inject_yields;
+/// use blib_async_macros::inject_yields;
 ///
 /// #[inject_yields]
 /// async fn fetch_data(url: &str) -> Result<String, std::io::Error> {
@@ -257,9 +257,9 @@ pub fn test_internal(input: TokenStream) -> TokenStream {
     expand(input, runtime::test_internal)
 }
 
-/// Internal test attribute macro for `switchy_async` - uses crate path for internal usage.
+/// Internal test attribute macro for `blib_async` - uses crate path for internal usage.
 ///
-/// This macro is used within the `switchy_async` crate itself for internal testing. It sets up
+/// This macro is used within the `blib_async` crate itself for internal testing. It sets up
 /// a simulator runtime and runs the test function within it, using `crate` as the path.
 ///
 /// Supports optional parameters:
@@ -270,7 +270,7 @@ pub fn test_internal(input: TokenStream) -> TokenStream {
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_async_macros::internal_test;
+/// use blib_async_macros::internal_test;
 ///
 /// #[internal_test]
 /// async fn my_internal_test() {
@@ -299,9 +299,9 @@ pub fn internal_test(args: TokenStream, item: TokenStream) -> TokenStream {
     })
 }
 
-/// Test attribute macro for `switchy_async` runtime tests.
+/// Test attribute macro for `blib_async` runtime tests.
 ///
-/// This macro builds a `switchy_async` runtime and runs the test function within it. Without
+/// This macro builds a `blib_async` runtime and runs the test function within it. Without
 /// the `simulator` feature, `real_time` and `real_fs` change nothing (time and the file system
 /// are already real).
 ///
@@ -313,11 +313,11 @@ pub fn internal_test(args: TokenStream, item: TokenStream) -> TokenStream {
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_async_macros::test;
+/// use blib_async_macros::test;
 ///
 /// #[test]
 /// async fn my_async_test() {
-///     // Test code using switchy_async runtime
+///     // Test code using blib_async runtime
 ///     assert_eq!(2 + 2, 4);
 /// }
 ///
@@ -343,10 +343,10 @@ pub fn test(args: TokenStream, item: TokenStream) -> TokenStream {
     })
 }
 
-/// Test attribute macro for `switchy::unsync` runtime tests.
+/// Test attribute macro for `blib::unsync` runtime tests.
 ///
-/// This macro sets up a `switchy::unsync` runtime and runs the test function within it. It's
-/// designed for testing code that uses the `switchy::unsync` runtime.
+/// This macro sets up a `blib::unsync` runtime and runs the test function within it. It's
+/// designed for testing code that uses the `blib::unsync` runtime.
 ///
 /// Supports optional parameters:
 /// * `real_time` - Use real time instead of simulated time
@@ -356,11 +356,11 @@ pub fn test(args: TokenStream, item: TokenStream) -> TokenStream {
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_async_macros::unsync_test;
+/// use blib_async_macros::unsync_test;
 ///
 /// #[unsync_test]
 /// async fn my_unsync_test() {
-///     // Test code using switchy::unsync runtime
+///     // Test code using blib::unsync runtime
 ///     assert_eq!(2 + 2, 4);
 /// }
 ///
@@ -398,7 +398,7 @@ pub fn unsync_test(args: TokenStream, item: TokenStream) -> TokenStream {
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_async_macros::tokio_test_wrapper;
+/// use blib_async_macros::tokio_test_wrapper;
 ///
 /// #[tokio_test_wrapper]
 /// async fn my_tokio_test() {
@@ -462,15 +462,15 @@ pub fn main_internal(input: TokenStream) -> TokenStream {
     expand(input, runtime::main_internal)
 }
 
-/// Internal main attribute macro for `switchy_async` - uses crate path for internal usage.
+/// Internal main attribute macro for `blib_async` - uses crate path for internal usage.
 ///
-/// This macro is used within the `switchy_async` crate itself for internal main functions.
+/// This macro is used within the `blib_async` crate itself for internal main functions.
 /// It sets up a simulator runtime and runs the main function within it, using `crate` as the path.
 ///
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_async_macros::internal_main;
+/// use blib_async_macros::internal_main;
 ///
 /// #[internal_main]
 /// async fn main() {
@@ -493,18 +493,18 @@ pub fn internal_main(_args: TokenStream, item: TokenStream) -> TokenStream {
     expand(item, |item| runtime::main(Facade::Internal, item))
 }
 
-/// Main attribute macro for `switchy_async` runtime.
+/// Main attribute macro for `blib_async` runtime.
 ///
-/// This macro builds a `switchy_async` runtime and runs the main function within it.
+/// This macro builds a `blib_async` runtime and runs the main function within it.
 ///
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_async_macros::main;
+/// use blib_async_macros::main;
 ///
 /// #[main]
 /// async fn main() {
-///     // Async main code using switchy_async runtime
+///     // Async main code using blib_async runtime
 ///     println!("Hello from async main!");
 /// }
 ///
@@ -530,19 +530,19 @@ pub fn main(_args: TokenStream, item: TokenStream) -> TokenStream {
     expand(item, |item| runtime::main(Facade::Async, item))
 }
 
-/// Main attribute macro for `switchy::unsync` runtime.
+/// Main attribute macro for `blib::unsync` runtime.
 ///
-/// This macro sets up a `switchy::unsync` runtime and runs the main function within it. It's
-/// designed for async main functions that use the `switchy::unsync` runtime.
+/// This macro sets up a `blib::unsync` runtime and runs the main function within it. It's
+/// designed for async main functions that use the `blib::unsync` runtime.
 ///
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_async_macros::unsync_main;
+/// use blib_async_macros::unsync_main;
 ///
 /// #[unsync_main]
 /// async fn main() {
-///     // Async main code using switchy::unsync runtime
+///     // Async main code using blib::unsync runtime
 ///     println!("Hello from async main!");
 /// }
 ///
@@ -571,13 +571,13 @@ pub fn unsync_main(_args: TokenStream, item: TokenStream) -> TokenStream {
 /// Tokio-compatible main attribute macro (always available).
 ///
 /// This macro provides a Tokio-compatible main wrapper that generates runtime setup code
-/// using `switchy_async::Builder`. Unlike delegating to `#[tokio::main]`, this approach
+/// using `blib_async::Builder`. Unlike delegating to `#[tokio::main]`, this approach
 /// doesn't require `tokio` as a direct dependency of the using crate.
 ///
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_async_macros::tokio_main_wrapper;
+/// use blib_async_macros::tokio_main_wrapper;
 ///
 /// #[tokio_main_wrapper]
 /// async fn main() {
@@ -647,8 +647,8 @@ pub fn inject_yields_mod(input: TokenStream) -> TokenStream {
 }
 #[cfg(test)]
 mod tests {
-    use switchy_macro_toolkit::item::ItemFn;
-    use switchy_macro_toolkit::{TokenStream, lex};
+    use blib_macro_toolkit::item::ItemFn;
+    use blib_macro_toolkit::{TokenStream, lex};
 
     use super::runtime::*;
     use super::*;
@@ -790,7 +790,7 @@ mod tests {
     #[::core::prelude::v1::test]
     fn test_with_path_input_real_time() {
         let input = toks(
-            "@path = switchy_async;
+            "@path = blib_async;
             real_time;
             async fn test_with_real_time() {}",
         );
@@ -806,7 +806,7 @@ mod tests {
     #[::core::prelude::v1::test]
     fn test_with_path_input_real_fs() {
         let input = toks(
-            "@path = switchy::unsync;
+            "@path = blib::unsync;
             real_fs;
             async fn test_with_real_fs() {}",
         );
@@ -838,7 +838,7 @@ mod tests {
     #[::core::prelude::v1::test]
     fn test_with_path_input_multiple_flags() {
         let input = toks(
-            "@path = switchy_async;
+            "@path = blib_async;
             real_time;
             real_fs;
             no_simulator;
@@ -856,7 +856,7 @@ mod tests {
     #[::core::prelude::v1::test]
     fn test_with_path_input_qualified_path() {
         let input = toks(
-            "@path = switchy::unsync::runtime;
+            "@path = blib::unsync::runtime;
             async fn my_test() {}",
         );
         let parsed: TestWithPathInput = TestWithPathInput::parse(input.trees())
@@ -885,7 +885,7 @@ mod tests {
     #[::core::prelude::v1::test]
     fn test_with_path_input_flags_reverse_order() {
         let input = toks(
-            "@path = switchy_async;
+            "@path = blib_async;
             no_simulator;
             real_fs;
             real_time;
@@ -949,12 +949,12 @@ mod tests {
         };
         let item_tokens = toks("async fn my_test() {}");
 
-        let tokens = build_test_tokens(&toks("switchy_async"), &args, &item_tokens);
+        let tokens = build_test_tokens(&toks("blib_async"), &args, &item_tokens);
         let output = tokens.to_string();
 
         assert!(
-            output.contains("switchy_async"),
-            "Should contain switchy_async path: {output}"
+            output.contains("blib_async"),
+            "Should contain blib_async path: {output}"
         );
     }
 
@@ -1025,7 +1025,7 @@ mod tests {
         };
         let item_tokens = toks("async fn my_test() {}");
 
-        let tokens = build_test_tokens(&toks("switchy::unsync"), &args, &item_tokens);
+        let tokens = build_test_tokens(&toks("blib::unsync"), &args, &item_tokens);
         let output = tokens.to_string();
 
         assert!(
@@ -1072,20 +1072,20 @@ mod tests {
     #[::core::prelude::v1::test]
     fn main_with_path_input_external_path() {
         let input = toks(
-            "@path = switchy_async;
+            "@path = blib_async;
             async fn main() {}",
         );
         let parsed: MainWithPathInput = MainWithPathInput::parse(input.trees())
             .expect("Failed to parse MainWithPathInput with external path");
 
-        assert_eq!(parsed.crate_path.to_string(), "switchy_async");
+        assert_eq!(parsed.crate_path.to_string(), "blib_async");
     }
 
     /// Tests parsing of `MainWithPathInput` with qualified crate path.
     #[::core::prelude::v1::test]
     fn main_with_path_input_qualified_path() {
         let input = toks(
-            "@path = switchy::unsync;
+            "@path = blib::unsync;
             async fn main() {}",
         );
         let parsed: MainWithPathInput = MainWithPathInput::parse(input.trees())
@@ -1137,12 +1137,12 @@ mod tests {
     fn build_main_tokens_external_path() {
         let item_tokens = toks("async fn main() {}");
 
-        let tokens = build_main_tokens(&toks("switchy_async"), &item_tokens);
+        let tokens = build_main_tokens(&toks("blib_async"), &item_tokens);
         let output = tokens.to_string();
 
         assert!(
-            output.contains("switchy_async"),
-            "Should contain switchy_async path: {output}"
+            output.contains("blib_async"),
+            "Should contain blib_async path: {output}"
         );
     }
 
@@ -1151,7 +1151,7 @@ mod tests {
     fn build_main_tokens_qualified_path() {
         let item_tokens = toks("async fn main() {}");
 
-        let tokens = build_main_tokens(&toks("switchy::unsync"), &item_tokens);
+        let tokens = build_main_tokens(&toks("blib::unsync"), &item_tokens);
         let output = tokens.to_string();
 
         assert!(
@@ -1169,8 +1169,8 @@ mod tests {
 mod expansions {
     use std::path::{Path, PathBuf};
 
-    use switchy_macro_toolkit::TokenStream;
-    use switchy_macro_toolkit::testing::{Case, check_cases};
+    use blib_macro_toolkit::TokenStream;
+    use blib_macro_toolkit::testing::{Case, check_cases};
 
     use crate::runtime::{self, Facade};
 

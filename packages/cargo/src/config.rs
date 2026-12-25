@@ -4,7 +4,7 @@
 //! crate it runs, and the audit of every crate it links from outside the workspace.
 //!
 //! ```toml
-//! # Forbidden in every scanned crate, on top of switchy_cargo's own list.
+//! # Forbidden in every scanned crate, on top of blib_cargo's own list.
 //! forbid = ["my_crate::real_clock"]
 //!
 //! [[audit]]

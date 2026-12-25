@@ -1,7 +1,7 @@
 //! A runtime started from a frozen atom base reuses the base's atoms for every name the base
 //! has, including string literals (compile-time constants), instead of interning them again.
 
-use bmux_js::{Runtime, RuntimeOptions};
+use blib_js::{Runtime, RuntimeOptions};
 
 const PAGE: &str = "var o = { zqxFrozen: 41 }; var k = 'zqxFrozen'; var c = 'zqx' + 'Frozen'; \
     [o[k], k in o, Object.keys(o)[0] === k, ({ [k]: 1 })[c], o[c], 'zqxOnlyALiteral'].join()";

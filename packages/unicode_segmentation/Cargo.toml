@@ -5,7 +5,7 @@ description = "Unicode extended grapheme segmentation for bmux"
 edition     = { workspace = true }
 keywords    = ["bmux", "terminal", "grid", "unicode"]
 license     = { workspace = true }
-name        = "bmux_unicode_segmentation"
+name        = "blib_unicode_segmentation"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }

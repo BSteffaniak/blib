@@ -5,10 +5,10 @@ Shows HyperChad apps with Flutter widgets, on Android and iOS.
 ## Overview
 
 The app's routes, layout and actions run in Rust on the shared native runtime
-(`hyperchad_renderer_native`). This Dart package mirrors the laid-out document
+(`blib_ui_native`). This Dart package mirrors the laid-out document
 with Flutter widgets, speaking the native protocol
-(`hyperchad_renderer_native_protocol`) through the runtime's C interface
-(`hyperchad_renderer_native::ffi`, the `hyperchad.h` the iOS toolkits use too):
+(`blib_ui_native_protocol`) through the runtime's C interface
+(`blib_ui_native::ffi`, the `hyperchad.h` the iOS toolkits use too):
 
 - `HyperChadSession` loads the app's library, runs its frames and sends its
   input. Frames run on the UI isolate, so Rust's layout measures text with
@@ -21,17 +21,17 @@ with Flutter widgets, speaking the native protocol
   scroll views. Android's back gesture goes back a page while the app has one.
 
 The Dart scene model replays the native protocol's parity corpus
-(`hyperchad_renderer_native_protocol`'s `fixtures/corpus`) to the scene the Rust
+(`blib_ui_native_protocol`'s `fixtures/corpus`) to the scene the Rust
 reference reaches (`flutter test`).
 
 ## Using it
 
 The app's Rust library exports the C interface:
 
-- On Android, a `cdylib` with `hyperchad_renderer_native::export_ffi_app!`,
+- On Android, a `cdylib` with `blib_ui_native::export_ffi_app!`,
   packaged as the app's JNI library and opened with
   `openAppLibrary('<crate>')`.
-- On iOS, a `staticlib` with `hyperchad_renderer_ios::export_app!` (the same
+- On iOS, a `staticlib` with `blib_ui_ios::export_app!` (the same
   interface), force-loaded into the app's executable.
 
 ```dart

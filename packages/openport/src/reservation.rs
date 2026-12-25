@@ -10,7 +10,7 @@
 //! ```rust
 //! # #[cfg(feature = "reservation")]
 //! # {
-//! use openport::PortReservation;
+//! use blib_openport::PortReservation;
 //!
 //! let reservation = PortReservation::new(15000..16000);
 //! let port = reservation.reserve_port().expect("No ports available");
@@ -36,7 +36,7 @@ use crate::{Port, PortRange, is_free};
 /// ```rust
 /// # #[cfg(feature = "reservation")]
 /// # {
-/// use openport::PortReservation;
+/// use blib_openport::PortReservation;
 ///
 /// let reservation = PortReservation::new(15000..16000);
 /// let port = reservation.reserve_port().expect("No ports available");
@@ -62,7 +62,7 @@ pub struct PortReservation<R: PortRange> {
 /// ```rust
 /// # #[cfg(feature = "reservation")]
 /// # {
-/// use openport::PortReservation;
+/// use blib_openport::PortReservation;
 ///
 /// let reservation: PortReservation = PortReservation::default();
 /// let port = reservation.reserve_port().expect("No ports available");
@@ -109,7 +109,7 @@ impl<R: PortRange> PortReservation<R> {
     /// ```rust
     /// # #[cfg(feature = "reservation")]
     /// # {
-    /// use openport::PortReservation;
+    /// use blib_openport::PortReservation;
     ///
     /// let reservation = PortReservation::new(15000..16000);
     /// # }
@@ -141,7 +141,7 @@ impl<R: PortRange> PortReservation<R> {
     /// ```rust
     /// # #[cfg(feature = "reservation")]
     /// # {
-    /// use openport::PortReservation;
+    /// use blib_openport::PortReservation;
     /// let reservation = PortReservation::new(15000..16000);
     /// let ports = reservation.reserve_ports(10);
     /// for port in ports {
@@ -184,7 +184,7 @@ impl<R: PortRange> PortReservation<R> {
     /// ```rust
     /// # #[cfg(feature = "reservation")]
     /// # {
-    /// use openport::PortReservation;
+    /// use blib_openport::PortReservation;
     /// let reservation = PortReservation::new(15000..16000);
     /// let port = reservation.reserve_port();
     /// assert!(reservation.is_reserved(port.unwrap()));
@@ -220,7 +220,7 @@ impl<R: PortRange> PortReservation<R> {
     /// ```rust
     /// # #[cfg(feature = "reservation")]
     /// # {
-    /// use openport::PortReservation;
+    /// use blib_openport::PortReservation;
     /// let reservation = PortReservation::new(15000..16000);
     /// let ports = reservation.reserve_ports(10);
     /// reservation.release_ports(ports.iter().copied());
@@ -251,7 +251,7 @@ impl<R: PortRange> PortReservation<R> {
     /// ```rust
     /// # #[cfg(feature = "reservation")]
     /// # {
-    /// use openport::PortReservation;
+    /// use blib_openport::PortReservation;
     /// let reservation = PortReservation::new(15000..16000);
     /// let ports = reservation.reserve_ports(10);
     /// reservation.release_port(ports[0]);
@@ -281,7 +281,7 @@ impl<R: PortRange> PortReservation<R> {
     /// ```rust
     /// # #[cfg(feature = "reservation")]
     /// # {
-    /// use openport::PortReservation;
+    /// use blib_openport::PortReservation;
     /// let reservation = PortReservation::new(15000..16000);
     /// let ports = reservation.reserve_ports(10);
     /// assert!(reservation.is_reserved(ports[0]));
@@ -311,7 +311,7 @@ impl<R: PortRange> PortReservation<R> {
     /// ```rust
     /// # #[cfg(feature = "reservation")]
     /// # {
-    /// use openport::PortReservation;
+    /// use blib_openport::PortReservation;
     /// let reservation = PortReservation::new(15000..16000);
     /// // Port 15500 is not reserved yet, so it's free
     /// assert!(reservation.is_free(15500));

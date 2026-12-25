@@ -2,9 +2,9 @@
 //!
 //! A host-installed hook hears when each phase of a document's scripts starts and ends: the
 //! platform's own (making the engine and its realm, the prelude), the hosting document's
-//! (`bmux_html` marks creating the document, running its scripts, ticks and teardown), and,
-//! in `bmux_js` builds, the engine's (`bmux_js::probe`: compiling, decoding cached code,
-//! running). A benchmark attributes deterministic counts to them, as `bmux_layout::probe`
+//! (`blib_html` marks creating the document, running its scripts, ticks and teardown), and,
+//! in `blib_js` builds, the engine's (`blib_js::probe`: compiling, decoding cached code,
+//! running). A benchmark attributes deterministic counts to them, as `blib_layout::probe`
 //! does for layout and paint. Nothing listens unless a benchmark installs a hook
 //! ([`install`]); a boundary then costs one atomic load.
 
@@ -13,17 +13,17 @@ use std::sync::OnceLock;
 /// A phase of a scripted document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Phase {
-    /// Making the document: parsing it and setting up its platform (`bmux_html`).
+    /// Making the document: parsing it and setting up its platform (`blib_html`).
     DocumentCreate,
     /// Making the script engine and its realm, and installing the host's natives.
     Platform,
     /// Evaluating the platform prelude.
     Prelude,
-    /// Running the document's scripts after its first layout (`bmux_html`).
+    /// Running the document's scripts after its first layout (`blib_html`).
     Scripts,
-    /// A tick: due timers and animation frames (`bmux_html`).
+    /// A tick: due timers and animation frames (`blib_html`).
     Tick,
-    /// Dropping the document, its platform and engine (`bmux_html`).
+    /// Dropping the document, its platform and engine (`blib_html`).
     Teardown,
 }
 
@@ -48,15 +48,15 @@ pub type Hook = fn(&'static str, bool);
 static HOOK: OnceLock<Hook> = OnceLock::new();
 
 /// Install the process's phase hook (benchmarks only; the first installed one stays). It
-/// hears the engine's phases too in `bmux_js` builds.
+/// hears the engine's phases too in `blib_js` builds.
 pub fn install(hook: Hook) {
     let _ = HOOK.set(hook);
-    #[cfg(feature = "bmux_js")]
-    ::bmux_js::probe::install(engine_phase);
+    #[cfg(feature = "blib_js")]
+    ::blib_js::probe::install(engine_phase);
 }
 
-#[cfg(feature = "bmux_js")]
-fn engine_phase(phase: ::bmux_js::probe::Phase, start: bool) {
+#[cfg(feature = "blib_js")]
+fn engine_phase(phase: ::blib_js::probe::Phase, start: bool) {
     if let Some(hook) = HOOK.get() {
         hook(phase.name(), start);
     }

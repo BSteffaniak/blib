@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use crate::text_layout::{FontRegistry, request_job};
 use eframe::egui;
-use hyperchad_transformer::layout::font::{
+use blib_ui_transformer::layout::font::{
     FontMetrics, FontMetricsBounds, FontMetricsRow, TextFontFamily, TextFontWeight,
     TextMeasureError, TextMeasureRequest,
 };
@@ -39,7 +39,7 @@ impl EguiFontMetrics {
             weight: TextFontWeight::CompatibilityDefault,
             size,
             wrap_width,
-            whitespace: Some(hyperchad_transformer::models::WhiteSpace::PreserveWrap),
+            whitespace: Some(blib_ui_transformer::models::WhiteSpace::PreserveWrap),
             overflow_wrap: None,
         })
         .expect("compatibility text shaping failed")
@@ -119,7 +119,7 @@ mod tests {
                 weight: TextFontWeight::CompatibilityDefault,
                 size,
                 wrap_width,
-                whitespace: Some(hyperchad_transformer::models::WhiteSpace::PreserveWrap),
+                whitespace: Some(blib_ui_transformer::models::WhiteSpace::PreserveWrap),
                 overflow_wrap: None,
             })
             .unwrap()
@@ -134,7 +134,7 @@ mod tests {
 
     #[test]
     fn overflow_wrap_normal_keeps_long_words_whole_and_break_word_splits_them() {
-        use hyperchad_transformer::models::OverflowWrap;
+        use blib_ui_transformer::models::OverflowWrap;
         with_fonts(|metrics| {
             let text = "a supercalifragilisticexpialidocious word";
             let rows = |overflow_wrap| {
@@ -188,7 +188,7 @@ mod tests {
                 weight: TextFontWeight::Absolute(300),
                 size: 17.375,
                 wrap_width: 40.0,
-                whitespace: Some(hyperchad_transformer::models::WhiteSpace::PreserveWrap),
+                whitespace: Some(blib_ui_transformer::models::WhiteSpace::PreserveWrap),
                 overflow_wrap: None,
             };
             let measured = metrics.measure_text(&request).unwrap();

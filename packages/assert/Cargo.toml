@@ -5,7 +5,7 @@ description = "MoosicBox assert package"
 edition     = { workspace = true }
 keywords    = ["assert", "false", "true", "util", "utils"]
 license     = { workspace = true }
-name        = "moosicbox_assert"
+name        = "blib_assert"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -14,7 +14,7 @@ version     = "0.6.0"
 examples = true
 
 [dependencies]
-moosicbox_env_utils = { workspace = true }
+blib_env_utils = { workspace = true }
 
 colored = { workspace = true }
 
@@ -25,4 +25,4 @@ test-log = { workspace = true }
 [features]
 default = []
 
-fail-on-warnings = ["moosicbox_env_utils/fail-on-warnings"]
+fail-on-warnings = ["blib_env_utils/fail-on-warnings"]

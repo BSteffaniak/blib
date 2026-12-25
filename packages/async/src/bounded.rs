@@ -6,7 +6,7 @@
 //!
 //! Blocking and backend-timed operations are deliberately unavailable:
 //! ```compile_fail
-//! use switchy_async::sync::mpsc::bounded;
+//! use blib_async::sync::mpsc::bounded;
 //! let (sender, _) = bounded::channel(1);
 //! sender.blocking_send(1).unwrap();
 //! ```

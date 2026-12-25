@@ -4,7 +4,7 @@ use super::{
     NodeGeometry, NodeOutput, WidgetAdapter, WidgetPainter, egui, paint, text,
 };
 use egui::accesskit::Role;
-use hyperchad_transformer::models::Cursor;
+use blib_ui_transformer::models::Cursor;
 
 impl<F: WidgetAdapter, R: WidgetAdapter, C: WidgetAdapter> FramePainter for WidgetPainter<F, R, C> {
     fn reconcile(
@@ -103,9 +103,9 @@ impl<F: WidgetAdapter, R: WidgetAdapter, C: WidgetAdapter> FramePainter for Widg
 
     fn set_element_defaults(
         &mut self,
-        defaults: &hyperchad_transformer::element_defaults::ElementDefaults,
+        defaults: &blib_ui_transformer::element_defaults::ElementDefaults,
     ) {
-        use hyperchad_transformer::element_defaults::ElementKind;
+        use blib_ui_transformer::element_defaults::ElementKind;
 
         self.plain_headings = defaults.is_plain(ElementKind::Heading);
         self.plain_lists = defaults.is_plain(ElementKind::List);
@@ -175,8 +175,8 @@ impl<F: WidgetAdapter, R: WidgetAdapter, C: WidgetAdapter> FramePainter for Widg
         if matches!(
             &calculated.element,
             Element::Input {
-                input: hyperchad_transformer::Input::Text { .. }
-                    | hyperchad_transformer::Input::Password { .. },
+                input: blib_ui_transformer::Input::Text { .. }
+                    | blib_ui_transformer::Input::Password { .. },
                 ..
             } | Element::Textarea { .. }
         ) {
@@ -782,7 +782,7 @@ impl<F, R, C> WidgetPainter<F, R, C> {
                 y1: f64::from(bounds.bottom()),
             });
             if let Element::Heading { size } = &authored.element {
-                use hyperchad_transformer::HeaderSize;
+                use blib_ui_transformer::HeaderSize;
                 node.set_level(match size {
                     HeaderSize::H1 => 1,
                     HeaderSize::H2 => 2,

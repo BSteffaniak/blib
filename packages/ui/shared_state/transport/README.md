@@ -1,9 +1,9 @@
-# hyperchad_shared_state_transport
+# blib_ui_shared_state_transport
 
 Renderer-agnostic transport abstraction layer for shared state.
 
 The transport crate carries protocol messages defined in
-`hyperchad_shared_state_models` and provides configuration and fallback behavior
+`blib_ui_shared_state_models` and provides configuration and fallback behavior
 for realtime connections.
 
 Built-in adapters:
@@ -12,4 +12,4 @@ Built-in adapters:
 * `adapter-sse-post-json` - SSE receive + HTTP POST send fallback adapter
 
 Both adapters serialize transport messages using `serde_json` and rely on
-`TransportOutbound`/`TransportInbound` models from `hyperchad_shared_state_models`.
+`TransportOutbound`/`TransportInbound` models from `blib_ui_shared_state_models`.

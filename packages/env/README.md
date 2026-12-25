@@ -1,20 +1,20 @@
-# switchy_env
+# blib_env
 
 Deterministic environment variable access for testing and simulation.
 
 ## Features
 
-- **Standard backend**: `switchy_env::standard::*` reads real environment variables via `std::env`
-- **Simulator backend**: `switchy_env::*` uses a configurable environment with deterministic defaults when `simulator` is enabled (default)
+- **Standard backend**: `blib_env::standard::*` reads real environment variables via `std::env`
+- **Simulator backend**: `blib_env::*` uses a configurable environment with deterministic defaults when `simulator` is enabled (default)
 - **Type Safety**: Parse environment variables to specific types
 - **Testing**: Set/remove variables for testing scenarios
 
 ## Usage
 
-With default features, `switchy_env::*` resolves to the simulator backend.
+With default features, `blib_env::*` resolves to the simulator backend.
 
 ```rust
-use switchy_env::{var, var_or, var_parse, var_parse_or, var_parse_opt, var_exists, vars};
+use blib_env::{var, var_or, var_parse, var_parse_or, var_parse_opt, var_exists, vars};
 
 // Get environment variable
 let database_url = var("DATABASE_URL")?;
@@ -43,7 +43,7 @@ let all_vars = vars();
 To force real environment access when both default features are enabled, use the `standard` module:
 
 ```rust
-use switchy_env::standard::var;
+use blib_env::standard::var;
 
 let home = var("HOME")?;
 ```
@@ -53,7 +53,7 @@ let home = var("HOME")?;
 In simulator mode, you can control environment variables:
 
 ```rust
-use switchy_env::simulator::{set_var, remove_var, clear, reset};
+use blib_env::simulator::{set_var, remove_var, clear, reset};
 
 // Set variable for testing
 set_var("TEST_VAR", "test_value");

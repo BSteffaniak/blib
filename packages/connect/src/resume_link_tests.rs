@@ -5,9 +5,9 @@
 use std::time::Duration;
 
 use pretty_assertions::assert_eq;
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _, split};
-use switchy_async::task::spawn;
-use switchy_async::time::{sleep, timeout};
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _, split};
+use blib_async::task::spawn;
+use blib_async::time::{sleep, timeout};
 
 use crate::link_tests::{Host, connect, pair, until};
 use crate::policy::RoutePolicy;
@@ -63,7 +63,7 @@ fn current_backend(link: &Link) -> Option<String> {
 
 /// The current route fails mid-transfer, both ways: the link fails over and
 /// the stream resumes on the other route, every byte once and in order.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_resumable_stream_survives_its_route_failing() {
     let _clock = Clock::drive();
     let (a, _b, link, accepted) = linked(
@@ -133,7 +133,7 @@ async fn a_resumable_stream_survives_its_route_failing() {
 /// The current route is throttled under a stream that keeps sending: the
 /// link leaves it, and the stream moves with it without losing or
 /// repeating a byte.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_resumable_stream_follows_its_link_off_a_throttled_route() {
     let _clock = Clock::drive();
     let (a, _b, link, accepted) = linked(
@@ -210,7 +210,7 @@ async fn a_resumable_stream_follows_its_link_off_a_throttled_route() {
 /// Kinds over a link: the accepting side lists what it takes (as changed
 /// per link), the dialer asks once, and a kind the peer does not take is
 /// refused; the reports count each kind's streams.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn kinds_limits_and_reports_over_a_link() {
     let _clock = Clock::drive();
     let (_a, _b, link, accepted) =
@@ -280,7 +280,7 @@ async fn kinds_limits_and_reports_over_a_link() {
 
 /// The accepting side keeps a link's streams within the credit its routes
 /// report, less the streams the link needs itself.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn streams_stay_within_the_routes_stream_credit() {
     let _clock = Clock::drive();
     let limited = RouteSpec {
@@ -322,7 +322,7 @@ async fn streams_stay_within_the_routes_stream_credit() {
 /// A peer from before kinds takes the default kind only: it closes the
 /// question unanswered, and the dialer reads that as "default only" while
 /// the route the question went on is still up.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_peer_from_before_kinds_takes_the_default_kind_only() {
     let _clock = Clock::drive();
     // The old peer's connector knows nothing of resumable streams.
@@ -351,7 +351,7 @@ async fn a_peer_from_before_kinds_takes_the_default_kind_only() {
 
 /// Streams fail once their link closes for good, instead of waiting out the
 /// resume window.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn resumable_streams_end_with_their_link() {
     let _clock = Clock::drive();
     let (_a, _b, link, accepted) =

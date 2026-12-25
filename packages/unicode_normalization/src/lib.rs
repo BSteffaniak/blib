@@ -19,7 +19,7 @@
 //! [`UNICODE_VERSION`], and the crate passes all of `NormalizationTest.txt`.
 //!
 //! ```
-//! use switchy_unicode_normalization::{Form, NormalizeExt, is_nfc, nfc, nfd, normalize};
+//! use blib_unicode_normalization::{Form, NormalizeExt, is_nfc, nfc, nfd, normalize};
 //!
 //! assert_eq!(nfc("e\u{301}"), "\u{e9}");
 //! assert_eq!(nfd("\u{e9}"), "e\u{301}");
@@ -253,7 +253,7 @@ pub fn quick_check_utf16(s: &[u16], form: Form) -> IsNormalized {
 /// Borrows `s` when nothing changes.
 ///
 /// ```
-/// use switchy_unicode_normalization::to_nfkc_casefold;
+/// use blib_unicode_normalization::to_nfkc_casefold;
 ///
 /// assert_eq!(to_nfkc_casefold("\u{2163}\u{ad}Stra\u{df}e"), "ivstrasse");
 /// ```

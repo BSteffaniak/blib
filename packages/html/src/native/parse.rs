@@ -1,12 +1,12 @@
-//! Parsing into the page's `bmux_dom` arena with pauses at parser-inserted scripts.
+//! Parsing into the page's `blib_dom` arena with pauses at parser-inserted scripts.
 //!
-//! `bmux_dom`'s [`DomSink`] borrows the arena, but a paused parser must outlive the call
+//! `blib_dom`'s [`DomSink`] borrows the arena, but a paused parser must outlive the call
 //! that started it (the script engine runs between pauses). [`OwnedSink`] owns the arena
 //! while the parser runs and builds through a short-lived [`DomSink`] per call; the page
 //! moves the arena in for each parsing step and back out at each pause.
 
-use bmux_dom::{Dom as Arena, DomSink, NodeId as Id};
-use bmux_html_parser::{
+use blib_dom::{Dom as Arena, DomSink, NodeId as Id};
+use blib_html_parser::{
     Attribute, ElementFlags, ParseError, ParseOpts, ParseStatus, Parser, QualName, QuirksMode,
     TreeBuilderOpts, TreeSink,
 };

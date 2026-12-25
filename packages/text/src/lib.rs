@@ -1,4 +1,4 @@
-//! `bmux_text`: an owned text engine for CSS inline layout.
+//! `blib_text`: an owned text engine for CSS inline layout.
 //!
 //! * [`props`]: Unicode 18 character properties from compact generated tables.
 //! * [`bidi`]: the Unicode Bidirectional Algorithm (UAX #9).

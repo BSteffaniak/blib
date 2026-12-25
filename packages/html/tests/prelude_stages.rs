@@ -5,15 +5,15 @@
 
 #![cfg(all(
     debug_assertions,
-    any(feature = "bmux_js", feature = "quickjs"),
+    any(feature = "blib_js", feature = "quickjs"),
     any(feature = "simulator", feature = "native")
 ))]
 
 use std::sync::Arc;
 
-use bmux_html::models::{PagePolicy, Viewport};
-use bmux_html::{AssetRequest, HtmlEngine};
-use bmux_web_api::probe::{Stage, native_calls};
+use blib_html::models::{PagePolicy, Viewport};
+use blib_html::{AssetRequest, HtmlEngine};
+use blib_web_api::probe::{Stage, native_calls};
 
 /// Natives the definitions stage may call: engine-wide flags (part of a realm image's key)
 /// and the bindings recording the prelude's own objects (a realm image snapshots what they
@@ -52,7 +52,7 @@ fn stages() -> (Vec<&'static str>, Vec<&'static str>) {
     (of(Stage::Definitions), of(Stage::Attach))
 }
 
-fn load(engine: HtmlEngine, source: &str, base: &str) -> bmux_html::Document {
+fn load(engine: HtmlEngine, source: &str, base: &str) -> blib_html::Document {
     let document = engine
         .with_resolver(Arc::new(assets))
         .load(source, Some(base), PagePolicy::default())
@@ -64,7 +64,7 @@ fn load(engine: HtmlEngine, source: &str, base: &str) -> bmux_html::Document {
 /// Documents set up concurrently would share the log: one suite at a time.
 static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-fn eval(document: &bmux_html::Document, source: &str) -> String {
+fn eval(document: &blib_html::Document, source: &str) -> String {
     document.evaluate(source).expect("evaluate")
 }
 
@@ -112,8 +112,8 @@ macro_rules! stages_suite {
                     eval(&second, "[origin, document.baseURI].join()"),
                     "https://other.test,https://other.test/page.html"
                 );
-                // Frames are realms of the page's heap (`bmux_js`; QuickJS has none).
-                #[cfg(feature = "bmux_js")]
+                // Frames are realms of the page's heap (`blib_js`; QuickJS has none).
+                #[cfg(feature = "blib_js")]
                 {
                     assert_eq!(
                         eval(

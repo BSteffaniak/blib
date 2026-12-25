@@ -5,7 +5,7 @@ mod support;
 use std::path::Path;
 use std::time::Duration;
 
-use bmux_js_host::Limits;
+use blib_js_host::Limits;
 use support::{Run, run, run_with};
 
 fn code_with(limits: Limits, code: &str) -> Run {

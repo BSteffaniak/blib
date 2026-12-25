@@ -5,7 +5,7 @@ description = "HyperChad HTML renderer package"
 edition     = { workspace = true }
 keywords    = ["gui", "html", "render", "renderer", "web"]
 license     = { workspace = true }
-name        = "hyperchad_renderer_html"
+name        = "blib_ui_html"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,15 +17,15 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_renderer                 = { workspace = true, features = ["canvas", "html"] }
-hyperchad_renderer_html_actix      = { workspace = true, optional = true }
-hyperchad_renderer_html_lambda     = { workspace = true, optional = true }
-hyperchad_renderer_html_web_server = { workspace = true, optional = true }
-hyperchad_router                   = { workspace = true }
-hyperchad_transformer              = { workspace = true, features = ["html"] }
-moosicbox_logging                  = { workspace = true, features = ["macros"] }
-switchy                            = { workspace = true, features = ["http-models"] }
-switchy_http_models                = { workspace = true }
+blib_ui_renderer                 = { workspace = true, features = ["canvas", "html"] }
+blib_ui_html_actix      = { workspace = true, optional = true }
+blib_ui_html_lambda     = { workspace = true, optional = true }
+blib_ui_html_web_server = { workspace = true, optional = true }
+blib_ui_router                   = { workspace = true }
+blib_ui_transformer              = { workspace = true, features = ["html"] }
+blib_logging                  = { workspace = true, features = ["macros"] }
+blib                            = { workspace = true, features = ["http-models"] }
+blib_http_models                = { workspace = true }
 
 async-trait = { workspace = true }
 bytes       = { workspace = true }
@@ -42,76 +42,76 @@ uaparser    = { workspace = true, optional = true }
 default = ["actix", "assets", "debug", "extend", "json", "lambda"]
 
 fail-on-warnings = [
-    "hyperchad_renderer/fail-on-warnings",
-    "hyperchad_renderer_html_actix?/fail-on-warnings",
-    "hyperchad_renderer_html_lambda?/fail-on-warnings",
-    "hyperchad_renderer_html_web_server?/fail-on-warnings",
-    "hyperchad_router/fail-on-warnings",
-    "hyperchad_transformer/fail-on-warnings",
-    "moosicbox_logging/fail-on-warnings",
-    "switchy/fail-on-warnings",
-    "switchy_http_models/fail-on-warnings",
+    "blib_ui_renderer/fail-on-warnings",
+    "blib_ui_html_actix?/fail-on-warnings",
+    "blib_ui_html_lambda?/fail-on-warnings",
+    "blib_ui_html_web_server?/fail-on-warnings",
+    "blib_ui_router/fail-on-warnings",
+    "blib_ui_transformer/fail-on-warnings",
+    "blib_logging/fail-on-warnings",
+    "blib/fail-on-warnings",
+    "blib_http_models/fail-on-warnings",
 ]
 
 debug = [
-    "hyperchad_renderer_html_actix?/debug",
-    "hyperchad_renderer_html_lambda?/debug",
-    "hyperchad_renderer_html_web_server?/debug",
+    "blib_ui_html_actix?/debug",
+    "blib_ui_html_lambda?/debug",
+    "blib_ui_html_web_server?/debug",
 ]
 
 actix = [
-    "dep:hyperchad_renderer_html_actix",
+    "dep:blib_ui_html_actix",
     "dep:uaparser",
     "extend",
-    "hyperchad_renderer_html_web_server?/actix",
-    "switchy_http_models/actix",
+    "blib_ui_html_web_server?/actix",
+    "blib_http_models/actix",
 ]
-lambda = ["dep:hyperchad_renderer_html_lambda", "dep:uaparser"]
+lambda = ["dep:blib_ui_html_lambda", "dep:uaparser"]
 web-server = [
-    "dep:hyperchad_renderer_html_web_server",
+    "dep:blib_ui_html_web_server",
     "extend",
-    "switchy/web-server",
+    "blib/web-server",
 ]
 
 web-server-actix = [
-    "hyperchad_renderer_html_web_server?/actix",
-    "switchy/web-server-actix",
+    "blib_ui_html_web_server?/actix",
+    "blib/web-server-actix",
     "web-server",
 ]
 web-server-simulator = [
-    "hyperchad_renderer_html_web_server?/simulator",
-    "switchy/web-server-simulator",
+    "blib_ui_html_web_server?/simulator",
+    "blib/web-server-simulator",
     "web-server",
 ]
 
 json = [
-    "hyperchad_renderer/json",
-    "hyperchad_renderer_html_lambda?/json",
-    "hyperchad_router/json",
+    "blib_ui_renderer/json",
+    "blib_ui_html_lambda?/json",
+    "blib_ui_router/json",
 ]
 
 assets = [
-    "hyperchad_renderer/assets",
-    "hyperchad_renderer_html_actix?/assets",
-    "hyperchad_renderer_html_lambda?/assets",
-    "hyperchad_renderer_html_web_server?/assets",
+    "blib_ui_renderer/assets",
+    "blib_ui_html_actix?/assets",
+    "blib_ui_html_lambda?/assets",
+    "blib_ui_html_web_server?/assets",
 ]
 
-actions = ["hyperchad_renderer_html_actix?/actions"]
-shared-state-bridge = ["hyperchad_renderer_html_actix?/shared-state-bridge"]
+actions = ["blib_ui_html_actix?/actions"]
+shared-state-bridge = ["blib_ui_html_actix?/shared-state-bridge"]
 shared-state-transport = [
-    "hyperchad_renderer_html_actix?/shared-state-transport",
+    "blib_ui_html_actix?/shared-state-transport",
 ]
-sse = ["hyperchad_renderer_html_actix?/sse"]
+sse = ["blib_ui_html_actix?/sse"]
 
 extend = ["dep:thiserror"]
 
 # Answers a native client's `Accept: application/vnd.hyperchad.view+json` with the
 # serialized view instead of HTML, so a native app can use this server remotely.
-native-views = ["hyperchad_renderer/serde"]
+native-views = ["blib_ui_renderer/serde"]
 
 [dev-dependencies]
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "macros",
     "sync",
     "time",

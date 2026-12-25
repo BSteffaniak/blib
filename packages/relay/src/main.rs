@@ -20,7 +20,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::Parser;
-use switchy_relay::{Access, Relay, RelayConfig};
+use blib_relay::{Access, Relay, RelayConfig};
 use tracing_subscriber::EnvFilter;
 
 /// The HTTP port of `--dev` without a configured address.
@@ -42,7 +42,7 @@ struct Cli {
 }
 
 /// The configuration `cli` and the environment describe.
-fn configuration(cli: &Cli) -> Result<RelayConfig, switchy_relay::Error> {
+fn configuration(cli: &Cli) -> Result<RelayConfig, blib_relay::Error> {
     let mut config = match &cli.config {
         Some(path) => RelayConfig::load(path)?,
         None => RelayConfig::default(),
@@ -84,7 +84,7 @@ async fn stop_signal() {
     }
 }
 
-async fn run(cli: Cli) -> Result<(), switchy_relay::Error> {
+async fn run(cli: Cli) -> Result<(), blib_relay::Error> {
     let mut relay = Relay::spawn(configuration(&cli)?).await?;
     eprintln!(
         "switchy-relay: {} (http {}, https {}, quic {}, metrics {})",

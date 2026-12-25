@@ -8,8 +8,8 @@
 //! # Example
 //!
 //! ```rust
-//! use moosicbox_channel_utils::futures_channel::unbounded;
-//! use moosicbox_channel_utils::MoosicBoxSender;
+//! use blib_channel::futures_channel::unbounded;
+//! use blib_channel::MoosicBoxSender;
 //! use futures_core::Stream;
 //!
 //! # async fn example() {
@@ -234,7 +234,7 @@ impl<T: Send> Stream for PrioritizedReceiver<T> {
     /// # Panics
     ///
     /// * May panic or log an error if flushing the sender's buffer fails after receiving
-    ///   a message (behavior depends on `moosicbox_assert` configuration)
+    ///   a message (behavior depends on `blib_assert` configuration)
     fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<T>> {
         let this = self.get_mut();
         let inner = &mut this.inner;
@@ -244,7 +244,7 @@ impl<T: Send> Stream for PrioritizedReceiver<T> {
         if let std::task::Poll::Ready(Some(_)) = &poll
             && let Err(e) = this.sender.flush()
         {
-            moosicbox_assert::die_or_error!("Failed to flush sender: {e:?}");
+            blib_assert::die_or_error!("Failed to flush sender: {e:?}");
         }
 
         poll
@@ -267,8 +267,8 @@ impl<T: Send> Stream for PrioritizedReceiver<T> {
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_channel_utils::futures_channel::unbounded;
-/// use moosicbox_channel_utils::MoosicBoxSender;
+/// use blib_channel::futures_channel::unbounded;
+/// use blib_channel::MoosicBoxSender;
 ///
 /// # async fn example() {
 /// let (tx, rx) = unbounded::<i32>();
@@ -320,7 +320,7 @@ mod tests {
         data: String,
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_unbounded_send_without_priority() {
         let (tx, mut rx) = unbounded::<i32>();
 
@@ -340,7 +340,7 @@ mod tests {
         assert_eq!(results, vec![1, 2, 3]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_priority_ordering_with_updates() {
         let (tx, mut rx) = unbounded::<i32>();
 
@@ -373,7 +373,7 @@ mod tests {
         assert!(matches!(fourth, Poll::Ready(Some(3))));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_priority_with_equal_values() {
         let (tx, mut rx) = unbounded::<i32>();
 
@@ -404,7 +404,7 @@ mod tests {
         assert!(matches!(fourth, Poll::Ready(Some(5))));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_sender_clone_shares_buffer() {
         let (tx, mut rx) = unbounded::<i32>();
 
@@ -433,7 +433,7 @@ mod tests {
         assert!(matches!(third, Poll::Ready(Some(1))));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_channel_disconnection_on_receiver_drop() {
         let (tx, rx) = unbounded::<i32>();
 
@@ -446,7 +446,7 @@ mod tests {
         assert!(result.unwrap_err().is_disconnected());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_unbounded_send_bypasses_priority() {
         let (tx, mut rx) = unbounded::<i32>();
 
@@ -476,7 +476,7 @@ mod tests {
         ));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_buffer_flush_after_poll() {
         let (tx, mut rx) = unbounded::<i32>();
 
@@ -515,7 +515,7 @@ mod tests {
         ));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_concurrent_senders() {
         let (tx, mut rx) = unbounded::<usize>();
 
@@ -526,19 +526,19 @@ mod tests {
         let tx2 = tx.clone();
         let tx3 = tx;
 
-        let handle1 = switchy_async::task::spawn(async move {
+        let handle1 = blib_async::task::spawn(async move {
             for i in 0..10 {
                 tx1.send(i).unwrap();
             }
         });
 
-        let handle2 = switchy_async::task::spawn(async move {
+        let handle2 = blib_async::task::spawn(async move {
             for i in 10..20 {
                 tx2.send(i).unwrap();
             }
         });
 
-        let handle3 = switchy_async::task::spawn(async move {
+        let handle3 = blib_async::task::spawn(async move {
             for i in 20..30 {
                 tx3.send(i).unwrap();
             }
@@ -567,7 +567,7 @@ mod tests {
         assert_eq!(sorted_results, (0..30).collect::<Vec<_>>());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_priority_function_with_complex_type() {
         let (tx, mut rx) = unbounded::<Message>();
 
@@ -615,7 +615,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_ready_to_send_state_transitions() {
         let (tx, mut rx) = unbounded::<i32>();
 
@@ -649,7 +649,7 @@ mod tests {
         assert!(matches!(fourth, std::task::Poll::Ready(Some(10))));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_priority_ordering_with_dynamic_priority() {
         let (tx, mut rx) = unbounded::<i32>();
 
@@ -683,7 +683,7 @@ mod tests {
         assert!(matches!(poll_result, Poll::Pending));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_zero_priority_values() {
         let (tx, mut rx) = unbounded::<i32>();
 
@@ -711,7 +711,7 @@ mod tests {
         ));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_priority_function_called_correct_number_of_times() {
         let (tx, mut rx) = unbounded::<i32>();
 
@@ -753,7 +753,7 @@ mod tests {
         ));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_large_number_of_messages() {
         let (tx, mut rx) = unbounded::<usize>();
 
@@ -786,7 +786,7 @@ mod tests {
         ));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_interleave_send_and_unbounded_send() {
         let (tx, mut rx) = unbounded::<i32>();
 
@@ -841,7 +841,7 @@ mod tests {
         ));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_fused_stream_termination_after_close() {
         let (tx, mut rx) = unbounded::<i32>();
 

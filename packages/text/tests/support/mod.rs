@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use bmux_text::props::BidiClass;
+use blib_text::props::BidiClass;
 
 /// Read and decompress a vendored, gzip-compressed test file from `tests/data`.
 pub fn gunzip(name: &str) -> String {
@@ -12,7 +12,7 @@ pub fn gunzip(name: &str) -> String {
         .join(name);
     let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let data =
-        switchy_deflate::decompress(switchy_deflate::Format::Gzip, &bytes, 64 << 20).unwrap();
+        blib_deflate::decompress(blib_deflate::Format::Gzip, &bytes, 64 << 20).unwrap();
     String::from_utf8(data).unwrap()
 }
 

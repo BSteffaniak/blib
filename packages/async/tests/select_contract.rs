@@ -1,6 +1,6 @@
 //! Behavioral select contracts shared by real and simulated backends.
 // Tests on a runtime of the backend's own: the injected backend has none (its tests are in
-// `switchy_async_injected_tests`).
+// `blib_async_injected_tests`).
 #![cfg(not(switchy_injected))]
 #![cfg(all(feature = "macros", feature = "time"))]
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
@@ -33,9 +33,9 @@ impl Drop for PendingWork {
     }
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn biased_ready_shutdown_precedes_ready_work() {
-    let selected = switchy_async::select! {
+    let selected = blib_async::select! {
         biased;
         () = std::future::ready(()) => "shutdown",
         () = std::future::ready(()) => "work",
@@ -43,11 +43,11 @@ async fn biased_ready_shutdown_precedes_ready_work() {
     assert_eq!(selected, "shutdown");
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn selecting_shutdown_drops_owned_pending_work() {
     let dropped = Arc::new(AtomicBool::new(false));
     let work = PendingWork(dropped.clone());
-    switchy_async::select! {
+    blib_async::select! {
         biased;
         () = std::future::ready(()) => {},
         () = work => panic!("pending work must not complete"),
@@ -59,14 +59,14 @@ async fn selecting_shutdown_drops_owned_pending_work() {
 #[cfg(feature = "simulator")]
 #[test]
 fn preconditions_disable_branches() {
-    let runtime = switchy_async::simulator::runtime::Runtime::new();
+    let runtime = blib_async::simulator::runtime::Runtime::new();
     let picked = runtime.block_on(async {
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<u32>();
         tx.send(7).unwrap();
         let mut picked = Vec::new();
         let mut ready = std::future::ready(1);
         for enabled in [false, true] {
-            switchy_async::select! {
+            blib_async::select! {
                 value = &mut ready, if enabled => picked.push(("ready", value)),
                 value = rx.recv(), if !enabled => picked.push(("recv", value.unwrap())),
             }
@@ -83,13 +83,13 @@ fn preconditions_disable_branches() {
 fn non_biased_selection_follows_the_seed() {
     fn choices(seed: u64) -> Vec<u8> {
         // A run of its own, seeded with `seed`.
-        let outcome = switchy_thread::simulator::run(seed, || {
-            switchy_random::simulator::reset_rng();
-            let runtime = switchy_async::simulator::runtime::Runtime::new();
+        let outcome = blib_thread::simulator::run(seed, || {
+            blib_random::simulator::reset_rng();
+            let runtime = blib_async::simulator::runtime::Runtime::new();
             runtime.block_on(async {
                 let mut picked = Vec::new();
                 for _ in 0..32 {
-                    switchy_async::select! {
+                    blib_async::select! {
                         () = std::future::ready(()) => picked.push(0),
                         () = std::future::ready(()) => picked.push(1),
                     }

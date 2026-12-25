@@ -1,4 +1,4 @@
-# switchy_digest
+# blib_digest
 
 Message digests for the switchy stack: SHA-256 (FIPS 180-4), one-shot or streaming, with
 lowercase hex output.
@@ -7,12 +7,12 @@ lowercase hex output.
 
 ```rust
 // One-shot.
-let digest: [u8; 32] = switchy_digest::sha256(b"abc");
-let text: String = switchy_digest::sha256_hex(b"abc");
-assert_eq!(text, switchy_digest::hex(&digest));
+let digest: [u8; 32] = blib_digest::sha256(b"abc");
+let text: String = blib_digest::sha256_hex(b"abc");
+assert_eq!(text, blib_digest::hex(&digest));
 
 // Streaming, directly or as a `std::io::Write`.
-let mut hasher = switchy_digest::Sha256::new();
+let mut hasher = blib_digest::Sha256::new();
 hasher.update(b"a");
 std::io::copy(&mut &b"bc"[..], &mut hasher).unwrap();
 assert_eq!(hasher.finalize(), digest);
@@ -38,7 +38,7 @@ only when the build enables their target features (for example
 
 ```toml
 [dependencies]
-switchy_digest = { version = "0.5.0", default-features = false }
+blib_digest = { version = "0.5.0", default-features = false }
 ```
 
 ## Determinism

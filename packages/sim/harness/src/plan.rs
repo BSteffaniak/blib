@@ -7,7 +7,7 @@
 //! # Example
 //!
 //! ```rust
-//! use simvar_harness::plan::InteractionPlan;
+//! use blib_sim_harness::plan::InteractionPlan;
 //!
 //! struct MyPlan {
 //!     interactions: Vec<String>,

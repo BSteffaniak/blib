@@ -14,8 +14,8 @@
 
 use std::time::Duration;
 
-use moosicbox_audio_pipeline_models::{EdgeId, Epoch, Format, NodeId, PortKind, SegmentId};
-use switchy_thread::sync::{Arc, Mutex, PoisonError};
+use blib_audio_pipeline_models::{EdgeId, Epoch, Format, NodeId, PortKind, SegmentId};
+use blib_thread::sync::{Arc, Mutex, PoisonError};
 
 use super::{Edge, Emitter, ProcessorSlot, Segment, SinkNode, SinkSlot};
 use crate::{
@@ -194,7 +194,7 @@ fn run_path(
 struct Collector(Arc<Mutex<Vec<AudioBlock>>>);
 
 impl Sink for Collector {
-    fn descriptor(&self) -> moosicbox_audio_pipeline_models::NodeDescriptor {
+    fn descriptor(&self) -> blib_audio_pipeline_models::NodeDescriptor {
         sink_descriptor("collector", PortKind::Pcm)
     }
 

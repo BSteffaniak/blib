@@ -1,12 +1,12 @@
 use assert_cmd::cargo::cargo_bin_cmd;
 use predicates::prelude::*;
 use std::io::Write;
-use switchy_fs::{
+use blib_fs::{
     TempDir,
     sync::{OpenOptions, create_dir_all},
 };
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_status_with_sqlite_empty_database() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("test.db");
@@ -30,7 +30,7 @@ async fn test_status_with_sqlite_empty_database() {
         .stdout(predicate::str::contains("No migrations found"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_status_with_duckdb_empty_database() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("test.duckdb");
@@ -53,7 +53,7 @@ async fn test_status_with_duckdb_empty_database() {
         .stdout(predicate::str::contains("No migrations found"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_status_with_turso_empty_database() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("test-turso.db");
@@ -76,7 +76,7 @@ async fn test_status_with_turso_empty_database() {
         .stdout(predicate::str::contains("No migrations found"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_status_with_mysql_env_url_if_provided() {
     let Some(database_url) = std::env::var("SWITCHY_TEST_MYSQL_URL").ok() else {
         return;
@@ -100,7 +100,7 @@ async fn test_status_with_mysql_env_url_if_provided() {
         .stdout(predicate::str::contains("No migrations found"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_create_and_status_workflow() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("workflow.db");
@@ -139,7 +139,7 @@ async fn test_create_and_status_workflow() {
         .stdout(predicate::str::contains("pending").or(predicate::str::contains("unapplied")));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_create_and_status_workflow_duckdb() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("workflow.duckdb");
@@ -176,7 +176,7 @@ async fn test_create_and_status_workflow_duckdb() {
         .stdout(predicate::str::contains("pending").or(predicate::str::contains("unapplied")));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_create_and_status_workflow_turso() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("workflow-turso.db");
@@ -213,7 +213,7 @@ async fn test_create_and_status_workflow_turso() {
         .stdout(predicate::str::contains("pending").or(predicate::str::contains("unapplied")));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_migrate_dry_run() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("dryrun.db");
@@ -261,7 +261,7 @@ async fn test_migrate_dry_run() {
         .stdout(predicate::str::contains("001_create_users"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_migrate_dry_run_duckdb() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("dryrun.duckdb");
@@ -306,7 +306,7 @@ async fn test_migrate_dry_run_duckdb() {
         .stdout(predicate::str::contains("001_create_users"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_migrate_dry_run_turso() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("dryrun-turso.db");
@@ -351,7 +351,7 @@ async fn test_migrate_dry_run_turso() {
         .stdout(predicate::str::contains("001_create_users"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_invalid_database_url() {
     let temp_dir = TempDir::new().unwrap();
     let migrations_dir = temp_dir.path().join("migrations");
@@ -372,7 +372,7 @@ async fn test_invalid_database_url() {
     );
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_missing_migrations_directory() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("test.db");
@@ -396,7 +396,7 @@ async fn test_missing_migrations_directory() {
     );
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_rollback_dry_run() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("rollback.db");
@@ -425,7 +425,7 @@ async fn test_rollback_dry_run() {
     );
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_custom_migration_table() {
     let temp_dir = TempDir::new().unwrap();
     let db_path = temp_dir.path().join("custom_table.db");

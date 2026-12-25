@@ -7,7 +7,7 @@
 mod common;
 
 use common::{Recorder, TracedBank, finished_runs, set_env};
-use simvar::observer::{RunKind, SimEvent};
+use blib_sim::observer::{RunKind, SimEvent};
 
 #[test]
 fn an_unbounded_fleet_runs_until_a_failure_stops_it() {
@@ -18,7 +18,7 @@ fn an_unbounded_fleet_runs_until_a_failure_stops_it() {
     ]);
     let recorder = Recorder::install();
 
-    let results = simvar::run_simulation(TracedBank { racy: true }).unwrap();
+    let results = blib_sim::run_simulation(TracedBank { racy: true }).unwrap();
 
     let events = recorder.events();
     assert!(
@@ -35,7 +35,7 @@ fn an_unbounded_fleet_runs_until_a_failure_stops_it() {
     assert!(matches!(events.last(), Some(SimEvent::Finished)));
     assert!(!results.is_empty(), "no failure reported");
     assert!(
-        results.iter().all(simvar::SimResult::is_failure),
+        results.iter().all(blib_sim::SimResult::is_failure),
         "an unbounded fleet keeps only failures"
     );
 
@@ -43,7 +43,7 @@ fn an_unbounded_fleet_runs_until_a_failure_stops_it() {
     assert!(runs.iter().all(|run| run.kind == RunKind::Fleet));
     assert!(runs.iter().any(|run| !run.success && !run.cancelled));
 
-    let status = simvar::control().status();
+    let status = blib_sim::control().status();
     assert_eq!(status.active, 0);
     // Runs the failure cut short are cancelled, neither passed nor failed.
     let cancelled = runs.iter().filter(|run| run.cancelled).count() as u64;

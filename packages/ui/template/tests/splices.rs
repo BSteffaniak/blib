@@ -1,4 +1,4 @@
-use hyperchad_template::{ContainerVecExt, container};
+use blib_ui_template::{ContainerVecExt, container};
 
 #[test]
 fn literals() {

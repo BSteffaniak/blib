@@ -1,17 +1,17 @@
 //! Example demonstrating automatic migration reversal
 
 #[cfg(all(feature = "auto-reverse", feature = "code"))]
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    use switchy_database::schema::auto_reversible::add_column;
-    use switchy_database::schema::{Column, DataType, create_index, create_table};
-    use switchy_schema::discovery::code::{CodeMigration, ReversibleCodeMigration};
-    use switchy_schema::migration::Migration;
+    use blib_database::schema::auto_reversible::add_column;
+    use blib_database::schema::{Column, DataType, create_index, create_table};
+    use blib_schema::discovery::code::{CodeMigration, ReversibleCodeMigration};
+    use blib_schema::migration::Migration;
 
     println!("=== Auto-Reversible Migration Example ===\n");
 
     // Create an in-memory database for demonstration
-    let db = switchy_database_connection::init_sqlite_sqlx(None).await?;
+    let db = blib_database_connection::init_sqlite_sqlx(None).await?;
 
     // Example 1: Auto-reversible table creation
     println!("Example 1: CREATE TABLE → DROP TABLE");

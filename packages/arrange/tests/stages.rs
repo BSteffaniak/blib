@@ -1,7 +1,7 @@
 //! The refined stages (network simplex, barycenter with transposition,
 //! Brandes–Köpf) and flows against the axis (right to left, bottom to top).
 
-use bmux_arrange::{
+use blib_arrange::{
     Arranger, Coordinates, Direction, Flow, Input, Item, LayerOrdering, Options, Ranking, Rect,
     arrange,
 };
@@ -22,7 +22,7 @@ fn overlaps(a: Rect, b: Rect) -> bool {
     a.min_x < b.max_x && b.min_x < a.max_x && a.min_y < b.max_y && b.min_y < a.max_y
 }
 
-fn total_length(a: &bmux_arrange::Arrangement<&str, &str>) -> usize {
+fn total_length(a: &blib_arrange::Arrangement<&str, &str>) -> usize {
     a.connectors
         .iter()
         .map(|c| a.items[c.to].layer.abs_diff(a.items[c.from].layer))

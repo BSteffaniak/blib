@@ -1,4 +1,4 @@
-use hyperchad_template_macros::container;
+use blib_ui_template_macros::container;
 
 #[test]
 fn test_string_literal_concatenation() {
@@ -16,7 +16,7 @@ fn test_string_literal_concatenation() {
     // Check that the route was parsed correctly with concatenation
     if let Some(route) = &container.route {
         match route {
-            hyperchad_transformer_models::Route::Get { route, .. } => {
+            blib_ui_transformer_models::Route::Get { route, .. } => {
                 assert_eq!(route, "/api/items/123");
             }
             _ => panic!("Expected GET route"),
@@ -43,7 +43,7 @@ fn test_multiple_concatenation() {
     // Check that the route was parsed correctly with multiple concatenations
     if let Some(route) = &container.route {
         match route {
-            hyperchad_transformer_models::Route::Post { route, .. } => {
+            blib_ui_transformer_models::Route::Post { route, .. } => {
                 assert_eq!(route, "/music-api/scan?apiSource=spotify");
             }
             _ => panic!("Expected POST route"),

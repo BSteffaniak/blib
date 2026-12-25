@@ -9,7 +9,7 @@
 //! all in this process, deterministic for a seed), so it needs no network:
 //!
 //! ```sh
-//! cargo run -p switchy_connect --example two_nodes --features resume
+//! cargo run -p blib_connect --example two_nodes --features resume
 //! ```
 //!
 //! On a real network, the same builder binds iroh endpoints instead
@@ -23,16 +23,16 @@
 use std::convert::Infallible;
 use std::time::Duration;
 
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
-use switchy_async::time::sleep;
-use switchy_connect::homes::{Home, Homes};
-use switchy_connect::node::Node;
-use switchy_connect::resume::DEFAULT_KIND;
-use switchy_connect::{Link, LinkEvent};
-use switchy_p2p::simulator::{
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use blib_async::time::sleep;
+use blib_connect::homes::{Home, Homes};
+use blib_connect::node::Node;
+use blib_connect::resume::DEFAULT_KIND;
+use blib_connect::{Link, LinkEvent};
+use blib_p2p::simulator::{
     SimEndpoint, SimEndpointConfig, SimRelay, relay_node, relay_url, simulate,
 };
-use switchy_p2p::{Endpoint as _, EndpointConfig, PeerAddr, SecretKey};
+use blib_p2p::{Endpoint as _, EndpointConfig, PeerAddr, SecretKey};
 
 const PROTOCOL: &[u8] = b"example/1";
 
@@ -91,19 +91,19 @@ fn main() {
             SimRelay::spawn("relay-west", None).expect("spawn relay-west"),
         ];
         // The nodes reach each other through the relays only.
-        switchy_network::partition(["alice-0", "alice-1"], ["bob-0", "bob-1"]);
+        blib_network_sim::partition(["alice-0", "alice-1"], ["bob-0", "bob-1"]);
 
         let alice = node("alice", SecretKey::generate()).await;
         let bob = node("bob", SecretKey::generate()).await;
 
         // Bob echoes every resumable stream of the link alice opens.
         let bob_id = bob.id();
-        drop(switchy_async::task::spawn(async move {
+        drop(blib_async::task::spawn(async move {
             let Some(link) = bob.accept().await else {
                 return;
             };
             while let Some((_, mut stream)) = link.accept_resumable().await {
-                drop(switchy_async::task::spawn(async move {
+                drop(blib_async::task::spawn(async move {
                     let mut buffer = [0; 1024];
                     while let Ok(read) = stream.read(&mut buffer).await {
                         if read == 0 || stream.write_all(&buffer[..read]).await.is_err() {
@@ -136,7 +136,7 @@ fn main() {
         };
         println!("taking {relay} down");
         let mut events = link.observer().subscribe();
-        switchy_network::node_down(relay);
+        blib_network_sim::node_down(relay);
         while let Some(Ok(observed)) = events.next().await {
             if let LinkEvent::Switched { .. } = observed.event {
                 println!("{}", observed.event);

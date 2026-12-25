@@ -7,7 +7,7 @@
 //! ```rust,no_run
 //! use std::time::Duration;
 //!
-//! use simvar_harness::{Sim, SimBootstrap, fault, switchy};
+//! use blib_sim_harness::{Sim, SimBootstrap, fault, switchy};
 //!
 //! struct Bootstrap;
 //!
@@ -17,9 +17,9 @@
 //!             sim.host(name, || async { Ok(()) });
 //!         }
 //!         sim.client("nemesis", async {
-//!             switchy::unsync::time::sleep(Duration::from_secs(1)).await;
+//!             blib::unsync::time::sleep(Duration::from_secs(1)).await;
 //!             fault::network::partition(["n1"], ["n2", "n3"]);
-//!             switchy::unsync::time::sleep(Duration::from_secs(1)).await;
+//!             blib::unsync::time::sleep(Duration::from_secs(1)).await;
 //!             fault::network::heal();
 //!             fault::bounce_after("n2", Duration::from_millis(500));
 //!             Ok(())
@@ -40,7 +40,7 @@
 //!    the order they were spawned, without being polled again. Their destructors run as the
 //!    host (in its TCP host and network node scope).
 //! 3. With the `thread` feature, the simulated threads its tasks started (`spawn_blocking`, or
-//!    `switchy_thread` spawns from a task) are killed in the order they were spawned: each is
+//!    `blib_thread` spawns from a task) are killed in the order they were spawned: each is
 //!    stopped at its current switch point and unwound, so the values on its stack are dropped
 //!    (releasing its locks) and none of its own code runs again. A blocking closure that blocks
 //!    again in a destructor while it unwinds is parked for good, keeping what it still holds.
@@ -57,8 +57,8 @@ use std::{
     time::Duration,
 };
 
-/// The simulated network of the current run; see [`switchy::network`].
-pub use switchy::network;
+/// The simulated network of the current run; see [`blib::network`].
+pub use blib::network;
 
 /// A crash hook: called with the name of the crashed host.
 type Hook = Box<dyn FnMut(&str) + Send>;
@@ -101,7 +101,7 @@ struct State {
 struct Faults(Mutex<State>);
 
 fn with_state<R>(f: impl FnOnce(&mut State) -> R) -> R {
-    let faults = switchy::simulation::state::<Faults>();
+    let faults = blib::simulation::state::<Faults>();
     let mut state = faults.0.lock().unwrap_or_else(PoisonError::into_inner);
     f(&mut state)
 }

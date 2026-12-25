@@ -13,7 +13,7 @@
 //! ## Example
 //!
 //! ```rust
-//! use switchy_database::DatabaseValue;
+//! use blib_database::DatabaseValue;
 //!
 //! // Simple interval arithmetic
 //! let tomorrow = DatabaseValue::now().plus_days(1);
@@ -258,7 +258,7 @@ impl DatabaseValue {
     /// ## Example
     ///
     /// ```rust
-    /// use switchy_database::DatabaseValue;
+    /// use blib_database::DatabaseValue;
     ///
     /// let tomorrow = DatabaseValue::now().plus_days(1);
     /// let last_month = DatabaseValue::now().minus_months(1);
@@ -275,7 +275,7 @@ impl DatabaseValue {
     /// ## Example
     ///
     /// ```rust
-    /// use switchy_database::{DatabaseValue, sql_interval::SqlInterval};
+    /// use blib_database::{DatabaseValue, sql_interval::SqlInterval};
     ///
     /// let interval = SqlInterval::from_days(7);
     /// let next_week = DatabaseValue::now_plus(interval);

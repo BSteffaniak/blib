@@ -25,7 +25,7 @@ impl SpecifierMap {
             .max_by_key(|(key, _)| key.len())
             .and_then(|(key, url)| {
                 let rest = &specifier[key.len()..];
-                switchy_url::Url::parse(url)
+                blib_url::Url::parse(url)
                     .ok()?
                     .join(rest)
                     .ok()
@@ -98,12 +98,12 @@ impl ModuleLoader for PageModules {
         // A URL-like specifier is resolved first, then looked up in the map
         // (import maps may remap URLs too).
         let as_url = if is_url_like(specifier) {
-            switchy_url::Url::parse(base)
+            blib_url::Url::parse(base)
                 .ok()
                 .and_then(|base| base.join(specifier).ok())
                 .map(|url| url.href().to_string())
         } else {
-            switchy_url::Url::parse(specifier)
+            blib_url::Url::parse(specifier)
                 .ok()
                 .map(|url| url.href().to_string())
         };
@@ -143,7 +143,7 @@ fn parse_import_map(text: &str, base: &str) -> Result<ImportMap, String> {
     let json::Value::Object(top) = value else {
         return Err("invalid import map: the top level must be an object".to_string());
     };
-    let base_url = switchy_url::Url::parse(base).ok();
+    let base_url = blib_url::Url::parse(base).ok();
     let resolve_address = |address: &str| -> Option<String> {
         if is_url_like(address) {
             base_url
@@ -152,7 +152,7 @@ fn parse_import_map(text: &str, base: &str) -> Result<ImportMap, String> {
                 .ok()
                 .map(|url| url.href().to_string())
         } else {
-            switchy_url::Url::parse(address)
+            blib_url::Url::parse(address)
                 .ok()
                 .map(|url| url.href().to_string())
         }

@@ -1,4 +1,4 @@
-# bmux_html
+# blib_html
 
 HTML and CSS laid out on a terminal cell grid, behind replaceable engine seams
 (`Dom` + `StyleEngine`, `LayoutEngine`, `Rasterizer`, `ScriptEngine`).
@@ -14,8 +14,8 @@ Backends:
 
 Optional parts:
 
-* `bmux_js`: page scripts on the owned `bmux_js` engine, through
-  `bmux_web_api`, bound only to the seam traits, so they run on any backend
+* `blib_js`: page scripts on the owned `blib_js` engine, through
+  `blib_web_api`, bound only to the seam traits, so they run on any backend
   (the suites run them on the simulator and native). Events, forms, timers,
   observers, `fetch` / `XMLHttpRequest`, `localStorage`, and host bridge objects
   (`HtmlEngine::with_bridge`), with a heap bound and a CPU budget per turn
@@ -23,16 +23,16 @@ Optional parts:
   process's compiled-script cache (192 MiB by default).
 * `quickjs`: the same page scripts on QuickJS, the interim engine kept for
   comparisons. Each engine feature enables only its own engine: with both,
-  scripts run on `bmux_js` and QuickJS is linked for comparisons only
+  scripts run on `blib_js` and QuickJS is linked for comparisons only
   (`HtmlEngine::script_engine` says which runs).
-* `scripts`: the script host both engines share; `bmux_js` and `quickjs` enable
+* `scripts`: the script host both engines share; `blib_js` and `quickjs` enable
   it, and on its own it runs nothing.
-* `svg-raster`: inline SVG and SVG images drawn by `bmux_svg` as raster
+* `svg-raster`: inline SVG and SVG images drawn by `blib_svg` as raster
   islands; implies `native` (the backend that rasterizes them).
-* `canvas`: scripted `<canvas>` (Canvas 2D) drawn by `bmux_canvas`, on
+* `canvas`: scripted `<canvas>` (Canvas 2D) drawn by `blib_canvas`, on
   whichever engine is enabled (it enables none itself).
 
-Raster images (PNG, JPEG, GIF, BMP, WebP) decode through `bmux_raster`.
+Raster images (PNG, JPEG, GIF, BMP, WebP) decode through `blib_raster`.
 
 `HtmlEngine::load(source, base, policy)` returns a `Document` (hosted on its own
 worker thread) whose `layout(viewport)` produces a `LayoutSnapshot`. Paint it with
@@ -49,22 +49,22 @@ thread per tab; the worker stays the default for isolation and its large stack.
 
 | Stage | Crate |
 | --- | --- |
-| HTML parsing | `bmux_html_parser` |
-| DOM | `bmux_dom` |
-| CSS cascade and computed values | `bmux_css` |
-| Text (segmentation, bidi, shaping, cell metrics) | `bmux_text`, `bmux_fonts`, `bmux_unicode_segmentation` |
-| Layout | `bmux_layout` |
-| Paint (cell projection and pixel raster) | `bmux_paint` |
-| SVG | `bmux_svg` |
-| Canvas 2D | `bmux_canvas` |
-| Raster images | `bmux_raster` (`bmux_gif`) |
-| Fetch (CORS, CSP, MIME sniffing, policy) | `bmux_web_fetch` over `switchy_url` and friends |
-| Web platform bindings | `bmux_web_api` |
-| JavaScript | QuickJS (interim), `bmux_js` |
+| HTML parsing | `blib_html_parser` |
+| DOM | `blib_dom` |
+| CSS cascade and computed values | `blib_css` |
+| Text (segmentation, bidi, shaping, cell metrics) | `blib_text`, `blib_fonts`, `blib_unicode_segmentation` |
+| Layout | `blib_layout` |
+| Paint (cell projection and pixel raster) | `blib_paint` |
+| SVG | `blib_svg` |
+| Canvas 2D | `blib_canvas` |
+| Raster images | `blib_raster` (`blib_gif`) |
+| Fetch (CORS, CSP, MIME sniffing, policy) | `blib_web_fetch` over `blib_url` and friends |
+| Web platform bindings | `blib_web_api` |
+| JavaScript | QuickJS (interim), `blib_js` |
 
 ## Networking
 
-Every subresource and script request goes through `bmux_web_fetch` (`assets.rs`):
+Every subresource and script request goes through `blib_web_fetch` (`assets.rs`):
 
 * Page assets under the document's directory (the host's `bmux-page:` scheme,
   other host schemes, and a `file:` document's siblings and subdirectories) are
@@ -75,7 +75,7 @@ Every subresource and script request goes through `bmux_web_fetch` (`assets.rs`)
   fetch request filter: assets under the document's directory are page assets,
   not network requests) go to the host's transport
   (`HtmlEngine::with_network(NetworkHooks { transport, host, config })`, for
-  example `bmux_web_fetch`'s `SwitchyTransport`), or without one to the
+  example `blib_web_fetch`'s `SwitchyTransport`), or without one to the
   `AssetResolver`, whose responses are treated as CORS-permitted.
 * Elements fetch with their destination (images, stylesheets, scripts) and
   their `crossorigin` attribute (`cors` mode, with credentials only for
@@ -102,7 +102,7 @@ Every subresource and script request goes through `bmux_web_fetch` (`assets.rs`)
   violation through `FetchHost::report_violation`. A response's CSP `sandbox` without
   `allow-scripts` stops scripts, and without `allow-forms` form submission.
 * String compilation goes through the engine's compile hook
-  (HostEnsureCanCompileStrings / HostGetCodeForEval) on `bmux_js`: report-only
+  (HostEnsureCanCompileStrings / HostGetCodeForEval) on `blib_js`: report-only
   `'unsafe-eval'` violations are reported, enforced ones throw `EvalError`, and `eval`
   is never wrapped (direct eval keeps its scope). QuickJS has no such hook: there
   `eval` and the function constructors are wrapped once a policy refuses strings or
@@ -114,7 +114,7 @@ Every subresource and script request goes through `bmux_web_fetch` (`assets.rs`)
   `writeln`, `Range.createContextualFragment`, `script.src` / `text` / `textContent`,
   `setAttribute` for event handlers, `script src` and `iframe srcdoc`, string
   `setTimeout` / `setInterval`, and `eval` / the function constructors (a
-  `TrustedScript` evaluates on `bmux_js`). The API is compiled on first use. Not covered:
+  `TrustedScript` evaluates on `blib_js`). The API is compiled on first use. Not covered:
   `DOMParser` (the platform has none yet), a script's `innerText` reported under its own
   sink name (it goes through `textContent`), and source positions for inline content (the
   parser keeps none).
@@ -126,10 +126,10 @@ engine crates, with no third-party engine code (`src/native/`):
 
 | Stage | Crates | Module |
 | --- | --- | --- |
-| Parse | `bmux_html_parser` into a `bmux_dom` arena | `parse.rs`, `dom.rs` (the `Dom` seam, moved here from `bmux_dom`'s tests) |
-| Style | `bmux_css` `Stylist` + `StyleMap`, restyled from `bmux_dom` invalidations | `style.rs` |
-| Layout | `bmux_layout` over a `LayoutSource`, `bmux_text` cell font | `source.rs`, `mod.rs` |
-| Paint | `bmux_paint` display list, projected onto cells into `LayoutSnapshot` (and rasterized for `Document::screenshot`) | `paint.rs` (the `PaintSource`) |
+| Parse | `blib_html_parser` into a `blib_dom` arena | `parse.rs`, `dom.rs` (the `Dom` seam, moved here from `blib_dom`'s tests) |
+| Style | `blib_css` `Stylist` + `StyleMap`, restyled from `blib_dom` invalidations | `style.rs` |
+| Layout | `blib_layout` over a `LayoutSource`, `blib_text` cell font | `source.rs`, `mod.rs` |
+| Paint | `blib_paint` display list, projected onto cells into `LayoutSnapshot` (and rasterized for `Document::screenshot`) | `paint.rs` (the `PaintSource`) |
 | Streaming | a new parse reconciled in the same arena | `reconcile.rs` |
 
 * **Parsing and scripts.** Sources parse as UTF-8 text through a sink that owns
@@ -162,7 +162,7 @@ engine crates, with no third-party engine code (`src/native/`):
   `counter()` / `counters()` with `counter-reset` / `-increment` / `-set`, scoped
   by style containment; `list-item` keeps HTML's ordinals),
   closed `<details>` showing only their summary, images (decoded by
-  `bmux_raster`, SVG images sized from their root), inline SVG, canvas, video /
+  `blib_raster`, SVG images sized from their root), inline SVG, canvas, video /
   iframe (without a frame document) / embed / object placeholders, and form controls with intrinsic
   sizes.
 * **Paint.** Fragments in CSS paint order (stacking contexts) become boxes,
@@ -174,7 +174,7 @@ engine crates, with no third-party engine code (`src/native/`):
 * **Script geometry.** `getBoundingClientRect` and the metrics derived from it,
   and used sizes in `getComputedStyle`, come from a layout of the page's own
   cascaded values with real font metrics (`LayoutEngine::node_rect_px`): each
-  style's font is matched in the system font database (`bmux_fonts`, CSS font
+  style's font is matched in the system font database (`blib_fonts`, CSS font
   matching, the bundled diagram face without system fonts) and text is shaped
   with it, so widths and `line-height: normal` follow the fonts a browser here
   uses (`src/native/fonts.rs`). SVG text, canvas text and script measurement
@@ -185,26 +185,26 @@ engine crates, with no third-party engine code (`src/native/`):
   not the cell grid that is painted. Cell hit tests use fragment hit testing.
 * **Shadow DOM.** Scripts attach shadow roots (`Dom::attach_shadow`) and adopt
   constructed sheets (`Dom::set_adopted_style_sheets`). Shadow trees style with
-  their own `<style>` and adopted sheets (`bmux_css` scoped stylesheets with
+  their own `<style>` and adopted sheets (`blib_css` scoped stylesheets with
   `:host`, `:host()`, `:host-context()`, `::slotted()` and `::part()`), and lay
   out and paint in the flat tree (slots replaced by their assigned nodes or
   fallback). `tests/native_shadow.rs` renders a custom element with slots and
   adopted styles.
 * **Incremental relayout.** Restyled elements (`Styles::take_changes`), changed
-  generated text, and `bmux_dom`'s layout dirty bits (text nodes whose data changed,
+  generated text, and `blib_dom`'s layout dirty bits (text nodes whose data changed,
   elements whose attributes changed) update the box tree in place with
   `LayoutTree::update_style`, `update_text` and `mark_dirty`, so only the changed
-  boxes and their ancestors lay out again; `bmux_dom::Dom::structure_version`
+  boxes and their ancestors lay out again; `blib_dom::Dom::structure_version`
   tells structural changes apart, which rebuild the box tree.
 * **Input.** `Document::dispatch` is shared by every backend (hit testing,
   default actions, focus, text editing, script listeners through
-  `bmux_web_api`). On native, script listeners live in `bmux_dom`'s listener
+  `blib_web_api`). On native, script listeners live in `blib_dom`'s listener
   lists and every event (host or script) goes through its dispatch
   (`Page::listen`, `dispatch_begin` / `dispatch_next` / `dispatch_finish` over
-  `bmux_dom::Dispatcher`): capture / target / bubble, shadow retargeting and
+  `blib_dom::Dispatcher`): capture / target / bubble, shadow retargeting and
   composed paths, passive defaults and `once` (`tests/native_events.rs`); the
   native page also mirrors focus and hover into
-  `bmux_dom`'s element state (`Page::focus_changed` / `hover_changed`), so
+  `blib_dom`'s element state (`Page::focus_changed` / `hover_changed`), so
   `:focus`, `:focus-within` and `:hover` restyle.
 
 ### Scrolling
@@ -245,9 +245,9 @@ The host scrolls the document; the document scrolls its scroll containers
   targets (`metadata`). Only the fragments the request needs are built and
   projected: text requests read an index of the laid-out texts (one per inline
   formatting context, kept with the layout), and metadata requests build only
-  the fragments whose items may add metadata (`bmux_paint::realize_metadata`)
+  the fragments whose items may add metadata (`blib_paint::realize_metadata`)
   and keep their answer until the next layout or scroll. `SnapshotRequest`
-  (in `bmux_html_models`) is non-exhaustive and versioned
+  (in `blib_html_models`) is non-exhaustive and versioned
   (`SnapshotRequest::VERSION`) so requests can grow. `Document::find_all`
   searches all of the document's text, including text containers scrolled away
   or clip, and gives each match the container offsets that reveal it;
@@ -265,7 +265,7 @@ The host scrolls the document; the document scrolls its scroll containers
 * **Print.** `Document::paginate(PrintSetup)` lays the document out for paged
   media: styles are computed for `print` (so `@media print` sheets apply and
   `screen` ones do not), the content is fragmented onto pages
-  (`bmux_layout::LayoutTree::paginate_with`: forced and avoided breaks,
+  (`blib_layout::LayoutTree::paginate_with`: forced and avoided breaks,
   orphans / widows, cloned decorations, repeated table headers) whose boxes come
   from the document's `@page` rules (size, margins, `:first` / `:left` /
   `:right`, named pages via `page`), with the setup's page size and margins
@@ -277,7 +277,7 @@ The host scrolls the document; the document scrolls its scroll containers
   `background-color`, `font-weight`, `font-style`, `text-align`,
   `vertical-align`, padding and borders, and print their content wrapped in
   them. With `PrintSetup::raster` each page also comes back in pixels
-  (`bmux_paint`'s rasterizer), its images decoded and drawn as screenshots draw
+  (`blib_paint`'s rasterizer), its images decoded and drawn as screenshots draw
   them and its page-margin boxes drawn over it. The screen styles and layout
   come back on the next layout.
 * **Wheel.** `InputEvent::Wheel` fires `wheel` at the element under the
@@ -340,12 +340,12 @@ skip layout (CSS Contain 2 §4). What a frame shows is always right:
 ### Frames
 
 A frame document (an `<iframe>`'s, created by the web platform's frames; see
-`bmux_web_api`'s `frames.rs`) is a page of its own: its host shows it with
+`blib_web_api`'s `frames.rs`) is a page of its own: its host shows it with
 `LayoutEngine::attach_frame(iframe, Subdocument { id, page })`, giving it a
 `FrameId` unique in the page tree. The frame lays itself out incrementally for
 a viewport the size of its `<iframe>`'s content box; the page owns the frame's
 root scroll and composes the frame's latest snapshot into its own
-(`bmux_html::frames`), so nothing of the page's layout or paint is redone when
+(`blib_html::frames`), so nothing of the page's layout or paint is redone when
 only a frame changes:
 
 * **Ids.** Frame items carry their frame in the top 12 bits of their node and
@@ -399,13 +399,13 @@ default 8px body margin and unsnapped boxes).
 
 The Blitz backend (html5ever, Stylo, Taffy, Parley), resvg and `vello_cpu` were
 removed once the native engine and the owned SVG and canvas crates reached
-parity: `bmux_svg` keeps all 302 Mermaid snapshots within 0.5% of resvg's
-pixels, and `bmux_canvas` draws the Chart.js trace within 0.21/255 of
+parity: `blib_svg` keeps all 302 Mermaid snapshots within 0.5% of resvg's
+pixels, and `blib_canvas` draws the Chart.js trace within 0.21/255 of
 `vello_cpu` on average.
 
 ### Performance
 
-`cargo test --release -p bmux_html --features native --test bench_backends --
+`cargo test --release -p blib_html --features native --test bench_backends --
 --ignored --nocapture` prints the median load + first layout and relayout at a
 new width for the streaming fixtures and a 400-page document. Before Blitz was
 removed, on a shared machine under load, native loads were on par with Blitz
@@ -445,13 +445,13 @@ widths and at a new width on the docs page, synthetic docs pages of 2 000 and
 whole-document queries (find, focus steps, anchors, `links_in`) cold after a
 new width and warm. Each case also splits its counts by stage (layout, fragment
 tree, display items, projection, metadata and the rest), from stage boundaries
-`bmux_layout::probe` reports to a hook only benchmarks install.
+`blib_layout::probe` reports to a hook only benchmarks install.
 
 ```sh
-cargo test --release -p bmux_html --features native --test bench_layout -- --metrics
-cargo test --release -p bmux_html --features native --test bench_layout -- --check-baseline
-cargo test --release -p bmux_html --features native --test bench_layout -- --update-baseline
-cargo test --release -p bmux_html --features native --test bench_layout -- --wall
+cargo test --release -p blib_html --features native --test bench_layout -- --metrics
+cargo test --release -p blib_html --features native --test bench_layout -- --check-baseline
+cargo test --release -p blib_html --features native --test bench_layout -- --update-baseline
+cargo test --release -p blib_html --features native --test bench_layout -- --wall
 ```
 
 `--check-baseline` fails when a case's instructions or allocator calls per step
@@ -469,7 +469,7 @@ its timers and animation frames, lays it out and paints it again, and closes it.
 is the first in a fresh process (parse and compile included); a warm turn is a second
 document of the same page in that process (code caches populated), a third turn loads what
 the second offered the cache (one-time work of the second setup such as freezing the shared
-atom base done), and a fourth turn is the process's steady state (on `bmux_js`, documents
+atom base done), and a fourth turn is the process's steady state (on `blib_js`, documents
 set up from the realm image of the prelude's definitions the third captured). Each run of
 each page
 is a fresh child process, and `--other` interleaves the children of the same bench built
@@ -480,19 +480,19 @@ other) and their geomean per kind.
 
 ```sh
 # the QuickJS build of the bench: note the path of the executable it prints
-cargo test --release -p bmux_html --features native,quickjs --test bench_engines --no-run
-# bmux_js against it: 9 runs (the default) of every page, or `--runs N`, `--filter react`
-cargo test --release -p bmux_html --features native,bmux_js --test bench_engines -- \
+cargo test --release -p blib_html --features native,quickjs --test bench_engines --no-run
+# blib_js against it: 9 runs (the default) of every page, or `--runs N`, `--filter react`
+cargo test --release -p blib_html --features native,blib_js --test bench_engines -- \
     --turns --other target/.../release/deps/bench_engines-<hash>
 ```
 
 `--phases` (same options; 5 runs by default) splits each page's warm turn by phase:
 instructions and cycles per phase, each phase's own (what a phase nested in it did is the
 nested one's), medians per engine. The phases come from hooks only benchmarks install:
-`bmux_web_api::probe` (making the document, the platform, the prelude, running the
-document's scripts, ticks, teardown), `bmux_js::probe` through it (getting a script's code
+`blib_web_api::probe` (making the document, the platform, the prelude, running the
+document's scripts, ticks, teardown), `blib_js::probe` through it (getting a script's code
 from the code cache or compiling it, decoding a cached function body or compiling a lazy
-function on its first call, running script code) and `bmux_layout::probe` (layout, fragment
+function on its first call, running script code) and `blib_layout::probe` (layout, fragment
 tree, display items, projection, metadata). QuickJS has no engine phases, so its script work
 shows in the host phases.
 
@@ -500,18 +500,18 @@ shows in the host phases.
 
 * Structural changes (nodes inserted or removed, shadow roots, slot assignment,
   generated content appearing, replaced sizes, attributes that shape boxes such as
-  `colspan` or `open`) rebuild the whole box tree: `bmux_layout` has no subtree
+  `colspan` or `open`) rebuild the whole box tree: `blib_layout` has no subtree
   rebuild yet. Within one block formatting context, in-flow blocks relay out
-  together (`bmux_layout` caches formatting context roots only).
+  together (`blib_layout` caches formatting context roots only).
 * Script geometry still lays out the cascade that includes the cell sheet
   (computed values use the page's own cascade); `line-height: normal` and
   widths follow the system fonts this machine has, which may differ from the
   fonts a browser elsewhere picks.
-* Group opacity is applied per painted item (`bmux_layout` does not expose its
-  stacking context tree to `bmux_paint` yet).
+* Group opacity is applied per painted item (`blib_layout` does not expose its
+  stacking context tree to `blib_paint` yet).
 * Parse-time scripts report errors without stack traces.
 * Video is a placeholder; frames show only once the web platform created them
-  (pages with scripts, `bmux_js`). Wheel events fire at frame nodes through the
+  (pages with scripts, `blib_js`). Wheel events fire at frame nodes through the
   page's dispatch; dispatching into the frame document is the frames owner's.
 * Scroll containers scroll instantly (no smooth scrolling, `scroll-snap`,
   `scroll-padding` / `scroll-margin` or `scrollend`), and `overscroll-behavior`

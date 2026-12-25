@@ -9,12 +9,12 @@
 //! * [`psl`] (feature `psl`) is the Public Suffix List.
 //!
 //! The jar never reads a clock: every operation takes the time, so it runs the same
-//! under the simulator. URLs are [`switchy_url::Url`] (the WHATWG URL Standard).
+//! under the simulator. URLs are [`blib_url::Url`] (the WHATWG URL Standard).
 //!
 //! ```
 //! use std::time::SystemTime;
-//! use switchy_http_cookie::{Context, CookieJar};
-//! use switchy_url::Url;
+//! use blib_http_cookie::{Context, CookieJar};
+//! use blib_url::Url;
 //!
 //! let now = SystemTime::now();
 //! let mut jar = CookieJar::new();

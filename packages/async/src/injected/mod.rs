@@ -5,12 +5,12 @@
 //! as a dynamic library, say, whose host runs the only runtime in the process. Such an image
 //! cannot use the host's Tokio (a dynamic library has its own copy of Tokio's statics) and must
 //! not start a runtime of its own. With the `injected` feature (and neither `simulator` nor
-//! `tokio`, which take precedence: see the crate's build script), `switchy_async::task`,
-//! `switchy_async::time` and everything built on them run on whatever [`Executor`] the image's
+//! `tokio`, which take precedence: see the crate's build script), `blib_async::task`,
+//! `blib_async::time` and everything built on them run on whatever [`Executor`] the image's
 //! loader passes to [`install`], once, before any task is spawned:
 //!
 //! * [`Executor::spawn`] runs a [`Task`]: it polls it, and polls it again after each wake of the
-//!   waker it polled it with, until it completes. `switchy_async` keeps everything else of the
+//!   waker it polled it with, until it completes. `blib_async` keeps everything else of the
 //!   task on its side: its output and `JoinHandle`, aborts (an aborted task completes at its
 //!   next poll, so the executor needs no abort of its own), panics (caught: a task's poll never
 //!   unwinds into the executor) and `task::try_id`.
@@ -24,22 +24,22 @@
 //! The trait is object-safe, so a loader holding a host's function table (a `#[repr(C)]`
 //! vtable of `extern "C"` functions, say) implements it once over that table and installs it as
 //! a `&'static dyn Executor`: a dynamic library's tasks cross to its host as whatever the host's
-//! table takes, while `switchy_async` and every crate on it stay unaware of the boundary.
+//! table takes, while `blib_async` and every crate on it stay unaware of the boundary.
 //!
 //! Everything else needs no executor: `sync`, `util`, `select!`, `join!`, `try_join!` and
 //! `task::yield_now` only use wakers, and so work on any executor. `io` has the traits, their
 //! helpers, the in-memory utilities and the standard streams (their reads and writes are blocking
 //! jobs). There are no sockets, processes or signals of this backend's own: with `native` also
-//! enabled (as a crate's floor), `switchy_async::net`, `process` and `signal` are the native
+//! enabled (as a crate's floor), `blib_async::net`, `process` and `signal` are the native
 //! runtime's, which fail outside a native runtime ("there is no reactor running"); without it they
-//! are absent. `switchy_async::runtime`'s `Runtime` starts nothing: its `block_on` polls a
+//! are absent. `blib_async::runtime`'s `Runtime` starts nothing: its `block_on` polls a
 //! future on the calling thread (parking it between wakes), for tests and synchronous entry points
 //! in images that may block their thread.
 //!
 //! Calling into the backend (spawning, setting a timer, reading the clock) before [`install`]
 //! panics with a message naming it, and building a runtime fails with it.
 //!
-//! The backend is chosen when `switchy_async` is built, by the features enabled on it over the
+//! The backend is chosen when `blib_async` is built, by the features enabled on it over the
 //! whole build: an image's `injected` loses to `tokio` or `simulator` enabled by anything else in
 //! the same build, and wins over `native` (a host on `native` linking a crate that enables
 //! `injected` is switched to it). [`install`] returns [`InstallError::NotSelected`] where it lost,
@@ -209,10 +209,10 @@ impl fmt::Debug for BlockingJob {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InstallError {
     /// This build does not run on the injected backend: `tokio` or `simulator` is enabled on
-    /// `switchy_async` too (by any package of the build), and takes precedence. The image's tasks
+    /// `blib_async` too (by any package of the build), and takes precedence. The image's tasks
     /// would go to that backend's runtime, which an image with no runtime of its own does not
     /// have (a dynamic library's copy of Tokio has none running). Find what enables it with
-    /// `cargo tree -e features -i switchy_async`, and build the image without it.
+    /// `cargo tree -e features -i blib_async`, and build the image without it.
     NotSelected,
     /// An executor was installed before: an image has one executor for its lifetime (it stays
     /// installed).
@@ -223,11 +223,11 @@ impl fmt::Display for InstallError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::NotSelected => {
-                "switchy_async's injected backend is not selected in this build (`tokio` or \
+                "blib_async's injected backend is not selected in this build (`tokio` or \
                  `simulator` is enabled too, and takes precedence)"
             }
             Self::AlreadyInstalled => {
-                "an executor is already installed for switchy_async's injected backend"
+                "an executor is already installed for blib_async's injected backend"
             }
         })
     }
@@ -237,10 +237,10 @@ impl std::error::Error for InstallError {}
 
 /// What calling into the backend before [`install`] panics (or fails) with.
 #[cfg(switchy_injected)]
-const NOT_INSTALLED: &str = "switchy_async's injected backend has no executor: call \
-    `switchy_async::injected::install` before spawning tasks, setting timers, reading the clock \
+const NOT_INSTALLED: &str = "blib_async's injected backend has no executor: call \
+    `blib_async::injected::install` before spawning tasks, setting timers, reading the clock \
     or building a runtime (a host meaning to run its own runtime is on this backend because a \
-    crate in its build enables `switchy_async/injected`, which takes precedence over `native`)";
+    crate in its build enables `blib_async/injected`, which takes precedence over `native`)";
 
 static EXECUTOR: OnceLock<&'static dyn Executor> = OnceLock::new();
 
@@ -275,7 +275,7 @@ pub fn installed() -> Option<&'static dyn Executor> {
     EXECUTOR.get().copied()
 }
 
-/// Whether this build runs `switchy_async` on the injected backend: `injected` is enabled and
+/// Whether this build runs `blib_async` on the injected backend: `injected` is enabled and
 /// neither `simulator` nor `tokio` is.
 #[must_use]
 pub const fn is_selected() -> bool {

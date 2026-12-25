@@ -5,13 +5,13 @@ description = "Types and trait for bmux configuration documentation schema"
 edition     = { workspace = true }
 keywords    = ["bmux", "config", "documentation", "schema"]
 license     = { workspace = true }
-name        = "bmux_config_doc"
+name        = "blib_config_doc"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [features]
-fail-on-warnings = ["hyperchad_docs_config/fail-on-warnings"]
+fail-on-warnings = ["blib_docs_config/fail-on-warnings"]
 
 [dependencies]
-hyperchad_docs_config = { workspace = true }
+blib_docs_config = { workspace = true }

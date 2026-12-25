@@ -12,11 +12,11 @@ use std::sync::Arc;
 use bmux_tui::component::{Constraints, LogicalSize};
 use bmux_tui::geometry::{Rect, Size};
 use bmux_tui::style::{Color, Modifier, Style};
-use hyperchad_transformer::models::{
+use blib_ui_transformer::models::{
     AlignItems, FontWeight, JustifyContent, LayoutDirection, LayoutOverflow, OverflowWrap,
     Position, TextAlign, TextDecorationLine, TextOverflow, Visibility, WhiteSpace,
 };
-use hyperchad_transformer::{Container, Element, Input, Number};
+use blib_ui_transformer::{Container, Element, Input, Number};
 
 mod incremental;
 mod inline;
@@ -3622,7 +3622,7 @@ mod scroll_reprojection_tests {
                 children: ["Album Artist", "Album Title", "Release Date"]
                     .into_iter()
                     .map(|label| Container {
-                        border_top: Some((hyperchad_color::Color::BLACK, Number::Real(1.0))),
+                        border_top: Some((blib_ui_color::Color::BLACK, Number::Real(1.0))),
                         children: vec![Container {
                             element: Element::Button { r#type: None },
                             children: vec![Container {

@@ -5,7 +5,7 @@ description = "MoosicBox Parsing utils package"
 edition     = { workspace = true }
 keywords    = ["parsing"]
 license     = { workspace = true }
-name        = "moosicbox_parsing_utils"
+name        = "blib_parse"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

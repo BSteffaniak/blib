@@ -1,12 +1,12 @@
 //! An adapter for page engines: one document's fetches (subresources for an asset
 //! loader, and `fetch()` / XHR for script bindings) with the document as the client.
 //!
-//! `bmux_html`'s `AssetLoader` and `bmux_web_api`'s `WebHost::fetch` can adopt it
+//! `blib_html`'s `AssetLoader` and `blib_web_api`'s `WebHost::fetch` can adopt it
 //! without depending on anything else here: see the crate README.
 
 use std::sync::Arc;
 
-use switchy_url::Url;
+use blib_url::Url;
 
 use crate::blocking::BlockingFetcher;
 use crate::error::{NetworkError, NetworkErrorKind};

@@ -9,13 +9,13 @@
 //!
 //! The default case count keeps `cargo test` fast. Set `PROPTEST_CASES` for a
 //! longer run, e.g. `PROPTEST_CASES=20000 cargo test --release -p
-//! moosicbox_opus_native --test decoder_fuzz`.
+//! blib_opus --test decoder_fuzz`.
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use moosicbox_opus_native::multistream::{self, MultistreamDecoder, MultistreamLayout};
-use moosicbox_opus_native::{Channels, Decoder, SampleRate, framing};
+use blib_opus::multistream::{self, MultistreamDecoder, MultistreamLayout};
+use blib_opus::{Channels, Decoder, SampleRate, framing};
 use proptest::prelude::*;
 
 /// 120 ms at 48 kHz, the longest duration a single packet can carry.
@@ -118,7 +118,7 @@ fn mutate(packet: &mut Vec<u8>, mutation: &Mutation, other: &[u8]) {
 /// including auto-mode transitions that carry CELT redundancy.
 #[cfg(feature = "celt")]
 mod corpus {
-    use moosicbox_opus_native::{Channels, Encoder, EncoderConfig, SampleRate};
+    use blib_opus::{Channels, Encoder, EncoderConfig, SampleRate};
     use std::sync::LazyLock;
 
     #[allow(clippy::cast_precision_loss)]
@@ -182,8 +182,8 @@ mod corpus {
         }
         #[cfg(feature = "hybrid")]
         {
-            use moosicbox_opus_native::Bandwidth;
-            use moosicbox_opus_native::encoder::{EncoderControl, EncoderMode};
+            use blib_opus::Bandwidth;
+            use blib_opus::encoder::{EncoderControl, EncoderMode};
 
             for config in [
                 config(SampleRate::Hz48000, Channels::Stereo, 64_000, 960),
@@ -281,7 +281,7 @@ fn op() -> impl Strategy<Value = Op> {
 }
 
 /// Checks the output contract of one decode call into a canary-filled buffer.
-fn check(result: &moosicbox_opus_native::Result<usize>, audio: &[i16], channels: usize) {
+fn check(result: &blib_opus::Result<usize>, audio: &[i16], channels: usize) {
     match result {
         Ok(samples) => {
             assert!(*samples <= MAX_SAMPLES, "{samples} samples exceed 120 ms");

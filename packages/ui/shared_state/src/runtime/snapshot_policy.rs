@@ -1,4 +1,4 @@
-use hyperchad_shared_state_models::Revision;
+use blib_ui_shared_state_models::Revision;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SnapshotPolicy {

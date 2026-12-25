@@ -15,7 +15,7 @@
 //! # Example
 //!
 //! ```rust
-//! use hyperchad_simulator::{HyperChadSimulator, RendererType, AppConfig};
+//! use blib_ui_simulator::{HyperChadSimulator, RendererType, AppConfig};
 //!
 //! # fn example() {
 //! let simulator = HyperChadSimulator::new()
@@ -36,10 +36,10 @@
 use std::{collections::BTreeMap, sync::Arc};
 
 #[cfg(feature = "test-utils")]
-use hyperchad_test_utils::{TestPlan, TestResult};
+use blib_ui_test_utils::{TestPlan, TestResult};
 #[cfg(feature = "test-utils")]
-use simvar::{Sim, SimBootstrap};
-use switchy_web_server_simulator::SimulationWebServer;
+use blib_sim::{Sim, SimBootstrap};
+use blib_web_server_simulator::SimulationWebServer;
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -49,13 +49,13 @@ use thiserror::Error;
 /// This module provides testing infrastructure including test plans and test results.
 /// Only available when the `test-utils` feature is enabled.
 #[cfg(feature = "test-utils")]
-pub use hyperchad_test_utils as test_utils;
+pub use blib_ui_test_utils as test_utils;
 
 /// Web server simulator for testing.
 ///
 /// This module provides a simulated web server environment for testing `HyperChad` applications
 /// without requiring actual network operations.
-pub use switchy_web_server_simulator as web_server;
+pub use blib_web_server_simulator as web_server;
 
 /// Errors that can occur during `HyperChad` simulation operations.
 #[derive(Debug, Error)]
@@ -71,10 +71,10 @@ pub enum SimulatorError {
     TestPlanFailed(String),
     /// Web server error occurred.
     #[error("Web server error: {0}")]
-    WebServer(#[from] switchy_web_server_simulator::Error),
+    WebServer(#[from] blib_web_server_simulator::Error),
     /// Simvar simulation error occurred.
     #[error("Simvar error: {0}")]
-    Simvar(#[from] simvar::Error),
+    Simvar(#[from] blib_sim::Error),
 }
 
 /// Supported renderer types for `HyperChad` applications.
@@ -227,11 +227,11 @@ impl HyperChadSimulator {
     /// # Examples
     ///
     /// ```rust
-    /// use hyperchad_simulator::HyperChadSimulator;
+    /// use blib_ui_simulator::HyperChadSimulator;
     ///
     /// # #[cfg(feature = "test-utils")]
     /// # {
-    /// use hyperchad_simulator::test_utils::TestPlan;
+    /// use blib_ui_simulator::test_utils::TestPlan;
     ///
     /// let simulator = HyperChadSimulator::new();
     /// let plan = TestPlan::default();
@@ -252,7 +252,7 @@ impl HyperChadSimulator {
         };
 
         // Run simulation
-        let results = simvar::run_simulation(bootstrap)
+        let results = blib_sim::run_simulation(bootstrap)
             .map_err(|e| SimulatorError::SimulationFailed(e.to_string()))?;
 
         // Process results
@@ -315,7 +315,7 @@ impl HyperChadSimulator {
     }
 
     /// egui is not simulated here: the simulator has no application to render.
-    /// Headless egui coverage lives in `hyperchad_renderer_egui`'s feedback
+    /// Headless egui coverage lives in `blib_ui_egui`'s feedback
     /// tests, which drive the production frame through `egui::Context::run`.
     #[cfg(feature = "test-utils")]
     fn simulate_egui_renderer(_plan: &TestPlan) -> TestResult {
@@ -683,7 +683,7 @@ mod tests {
         assert!(simulator.mock_data.database_state.contains_key("users:1"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_start_simulation_server_without_web_server() {
         let simulator = HyperChadSimulator::new();
 
@@ -693,7 +693,7 @@ mod tests {
         assert!(result.is_ok());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_start_simulation_server_with_web_server() {
         let web_server = Arc::new(SimulationWebServer::new());
         let simulator = HyperChadSimulator::new().with_web_server(Arc::clone(&web_server));
@@ -717,7 +717,7 @@ mod tests {
         assert_eq!(result.warnings.len(), 1);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulator_clone_shares_web_server() {
         let web_server = Arc::new(SimulationWebServer::new());
         let simulator = HyperChadSimulator::new().with_web_server(Arc::clone(&web_server));

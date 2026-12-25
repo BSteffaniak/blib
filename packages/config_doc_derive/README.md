@@ -1,4 +1,4 @@
-# bmux_config_doc_derive
+# blib_config_doc_derive
 
 Proc macros for generating configuration documentation schema.
 
@@ -19,7 +19,7 @@ by the docs site to auto-generate the configuration reference.
 ## Usage
 
 ```rust
-use bmux_config_doc_derive::{ConfigDoc, ConfigDocEnum};
+use blib_config_doc_derive::{ConfigDoc, ConfigDocEnum};
 
 /// Terminal behavior settings.
 #[derive(ConfigDoc, Default)]

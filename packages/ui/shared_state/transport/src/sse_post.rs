@@ -3,7 +3,7 @@ use std::{collections::BTreeMap, sync::RwLock};
 use async_trait::async_trait;
 use flume::{Receiver, Sender};
 use futures_util::StreamExt as _;
-use hyperchad_shared_state_models::{TransportInbound, TransportOutbound};
+use blib_ui_shared_state_models::{TransportInbound, TransportOutbound};
 use reqwest::{Client, header::HeaderMap};
 use tokio::{sync::oneshot, task::JoinHandle};
 

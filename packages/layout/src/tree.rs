@@ -35,8 +35,8 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bmux_css::properties::keywords::{Isolation, MixBlendMode, Position, Visibility};
-use bmux_css::properties::values::{Contain, ZIndex};
+use blib_css::properties::keywords::{Isolation, MixBlendMode, Position, Visibility};
+use blib_css::properties::values::{Contain, ZIndex};
 
 use crate::Viewport;
 use crate::boxtree::{BoxId, BoxKind, BoxTree};

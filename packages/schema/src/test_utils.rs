@@ -17,7 +17,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "test-utils")]
 //! # {
-//! use switchy_schema::test_utils::{TestDatabase, TestMigrationBuilder};
+//! use blib_schema::test_utils::{TestDatabase, TestMigrationBuilder};
 //!
 //! let db = TestDatabase::new();
 //! let builder = TestMigrationBuilder::new();

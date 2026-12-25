@@ -54,7 +54,7 @@ fn main() {
             // No arguments - find any available port using rand feature
             #[cfg(feature = "rand")]
             {
-                if let Some(port) = openport::pick_random_unused_port() {
+                if let Some(port) = blib_openport::pick_random_unused_port() {
                     println!("{port}");
                 } else {
                     eprintln!("Error: No available ports found");
@@ -75,9 +75,9 @@ fn main() {
             }
 
             let port = if cli.inclusive {
-                openport::pick_unused_port(start..=end)
+                blib_openport::pick_unused_port(start..=end)
             } else {
-                openport::pick_unused_port(start..end)
+                blib_openport::pick_unused_port(start..end)
             };
 
             if let Some(port) = port {

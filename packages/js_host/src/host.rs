@@ -8,10 +8,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use bmux_js::host::{Rooted, SettledState};
-use bmux_js::lexer::SyntaxError;
-use bmux_js::value::{Termination, Throw};
-use bmux_js::{Gc, JsError, JsResult, Runtime, RuntimeOptions, Value};
+use blib_js::host::{Rooted, SettledState};
+use blib_js::lexer::SyntaxError;
+use blib_js::value::{Termination, Throw};
+use blib_js::{Gc, JsError, JsResult, Runtime, RuntimeOptions, Value};
 
 use crate::console::{self, Console};
 use crate::inspect::{InspectOptions, escape_controls, inspect};
@@ -45,7 +45,7 @@ pub fn on_script_thread<T: Send>(f: impl FnOnce() -> T + Send) -> T {
             .name("bmux-js".to_string())
             .stack_size(SCRIPT_STACK_BYTES)
             .spawn_scoped(scope, || {
-                bmux_js::stack::set_thread_stack(SCRIPT_STACK_BYTES - (64 << 10));
+                blib_js::stack::set_thread_stack(SCRIPT_STACK_BYTES - (64 << 10));
                 f()
             })
             .expect("a thread for scripts");
@@ -968,7 +968,7 @@ fn install_timers(rt: &mut Runtime, state: &Rc<State>) {
 #[cfg(test)]
 mod tests {
     use super::syntax_report;
-    use bmux_js::lexer::SyntaxError;
+    use blib_js::lexer::SyntaxError;
 
     #[test]
     fn syntax_errors_point_at_the_source() {

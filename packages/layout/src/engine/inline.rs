@@ -10,11 +10,11 @@
 
 use std::sync::Arc;
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::keywords::{
+use blib_css::properties::ComputedValues;
+use blib_css::properties::keywords::{
     Overflow, OverflowWrap, TextAlign, TextAlignLast, TextWrapMode, WhiteSpaceCollapse, WordBreak,
 };
-use bmux_css::properties::values::VerticalAlign;
+use blib_css::properties::values::VerticalAlign;
 
 use super::block::{Bfc, FlowCb, FlowOut, layout_float};
 use super::{BoxCache, Constraint, Engine, Hoisted, Input, Mode, Sizing};
@@ -236,8 +236,8 @@ impl Collector {
         let collapse = collapses_spaces(style);
         let breaks = preserves_breaks(style);
         let tab_spaces = match style.inherited.tab_size {
-            bmux_css::properties::values::TabSize::Number(n) => n.max(0.0).round(),
-            bmux_css::properties::values::TabSize::Length(_) => 8.0,
+            blib_css::properties::values::TabSize::Number(n) => n.max(0.0).round(),
+            blib_css::properties::values::TabSize::Length(_) => 8.0,
         };
         let mut map = SourceMap::default();
         let mut start = self.text.len();
@@ -465,7 +465,7 @@ pub fn store_warmed(cache: &mut BoxCache, warmed: Warmed, trash: &mut super::Tra
 /// The bidi levels of `container`'s prepared content: none (every character strong
 /// left-to-right) in lines of `text-orientation: upright` text (CSS Writing Modes 4 §5.1).
 fn bidi_levels(e: &Engine<'_>, container: BoxId, prepared: &Prepared) -> Option<Vec<u8>> {
-    use bmux_css::properties::keywords::TextOrientation;
+    use blib_css::properties::keywords::TextOrientation;
     let style = &e.tree.get(container).style;
     let upright = style.inherited.text_orientation == TextOrientation::Upright
         && crate::text::upright_orientation(style).is_some();
@@ -704,7 +704,7 @@ struct Bounds {
 
 fn line_height_px(style: &ComputedValues, metrics: &FontMetrics) -> f32 {
     match style.inherited.line_height {
-        bmux_css::properties::values::ComputedLineHeight::Normal => metrics.normal_line_height(),
+        blib_css::properties::values::ComputedLineHeight::Normal => metrics.normal_line_height(),
         _ => style.line_height_px(),
     }
 }

@@ -6,11 +6,11 @@
 
 use std::time::{Duration, SystemTime};
 
-use switchy_http_cache::{
+use blib_http_cache::{
     Decision, Entry, HttpCache, Lookup, MemoryStorage, Policy, Request, Response, Storage,
     format_http_date, policy,
 };
-use switchy_http_wire::Headers;
+use blib_http_wire::Headers;
 
 fn t(seconds: u64) -> SystemTime {
     SystemTime::UNIX_EPOCH + Duration::from_secs(1_700_000_000 + seconds)

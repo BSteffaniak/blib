@@ -5,7 +5,7 @@
 //! ```sh
 //! # GraphemeBreakProperty.txt, WordBreakProperty.txt, SentenceBreakProperty.txt (auxiliary/),
 //! # emoji-data.txt (emoji/) and DerivedCoreProperties.txt, plus the *BreakTest.txt files.
-//! BMUX_JS_UCD_DIR=/path/to/ucd cargo test -p bmux_js --test generate_segmentation -- --ignored
+//! BMUX_JS_UCD_DIR=/path/to/ucd cargo test -p blib_js --test generate_segmentation -- --ignored
 //! ```
 
 use std::fmt::Write as _;
@@ -201,7 +201,7 @@ fn break_test(line: &str) -> Option<(Vec<u32>, Vec<usize>)> {
 #[ignore = "runs the UCD break tests against Intl.Segmenter (needs BMUX_JS_UCD_DIR)"]
 fn ucd_break_tests() {
     let dir = ucd_dir();
-    let mut rt = bmux_js::Runtime::new(bmux_js::RuntimeOptions::default());
+    let mut rt = blib_js::Runtime::new(blib_js::RuntimeOptions::default());
     let mut failed = Vec::new();
     for (file, gran) in [
         ("GraphemeBreakTest.txt", "grapheme"),

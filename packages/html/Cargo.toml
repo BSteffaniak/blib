@@ -7,39 +7,39 @@ edition     = { workspace = true }
 exclude    = ["tests/libraries"]
 keywords   = ["bmux", "html", "layout", "terminal"]
 license    = { workspace = true }
-name       = "bmux_html"
+name       = "blib_html"
 readme     = "README.md"
 repository = { workspace = true }
 version    = { workspace = true }
 
 [dependencies]
-bmux_cell_geometry = { workspace = true }
-bmux_html_models   = { workspace = true }
-bmux_web_fetch     = { workspace = true }
+blib_cell_geometry = { workspace = true }
+blib_html_models   = { workspace = true }
+blib_web_fetch     = { workspace = true }
 
 # native, scripts: closed pages give their memory back to the system
-bmux_vmem = { workspace = true, optional = true }
+blib_vmem = { workspace = true, optional = true }
 
 # svg-raster
-bmux_fonts  = { workspace = true, optional = true }
-bmux_raster = { workspace = true, optional = true, features = ["formats"] }
-bmux_svg    = { workspace = true, optional = true }
+blib_fonts  = { workspace = true, optional = true }
+blib_raster = { workspace = true, optional = true, features = ["formats"] }
+blib_svg    = { workspace = true, optional = true }
 
 # native
-bmux_css         = { workspace = true, optional = true }
-bmux_dom         = { workspace = true, optional = true }
-bmux_html_parser = { workspace = true, optional = true }
-bmux_layout      = { workspace = true, optional = true, features = ["text"] }
-bmux_paint       = { workspace = true, optional = true }
-bmux_text        = { workspace = true, optional = true }
-# Scoped threads for parallel layout (simulated under switchy_thread's simulator).
-switchy_thread = { workspace = true, optional = true, features = ["std"] }
+blib_css         = { workspace = true, optional = true }
+blib_dom         = { workspace = true, optional = true }
+blib_html_parser = { workspace = true, optional = true }
+blib_layout      = { workspace = true, optional = true, features = ["text"] }
+blib_paint       = { workspace = true, optional = true }
+blib_text        = { workspace = true, optional = true }
+# Scoped threads for parallel layout (simulated under blib_thread's simulator).
+blib_thread = { workspace = true, optional = true, features = ["std"] }
 
-# scripts (the engine is `bmux_js` or `quickjs`, which enable only their own)
-bmux_web_api = { workspace = true, optional = true }
+# scripts (the engine is `blib_js` or `quickjs`, which enable only their own)
+blib_web_api = { workspace = true, optional = true }
 
 # canvas
-bmux_canvas = { workspace = true, optional = true }
+blib_canvas = { workspace = true, optional = true }
 
 [[test]]
 harness           = false
@@ -57,75 +57,75 @@ required-features = ["native"]
 # bench_engines, bench_layout: allocator-call and instruction counters.
 bmux_bench = { workspace = true }
 # Encodes PNG fixtures for the image island tests.
-bmux_raster = { workspace = true }
+blib_raster = { workspace = true }
 
 [features]
 default = []
 fail-on-warnings = [
-    "bmux_canvas?/fail-on-warnings",
-    "bmux_cell_geometry/fail-on-warnings",
-    "bmux_html_models/fail-on-warnings",
-    "bmux_web_fetch/fail-on-warnings",
-    "bmux_raster?/fail-on-warnings",
-    "bmux_fonts?/fail-on-warnings",
-    "bmux_svg?/fail-on-warnings",
-    "bmux_vmem?/fail-on-warnings",
-    "bmux_web_api?/fail-on-warnings",
-    "bmux_css?/fail-on-warnings",
-    "bmux_dom?/fail-on-warnings",
-    "bmux_html_parser?/fail-on-warnings",
-    "bmux_layout?/fail-on-warnings",
-    "bmux_paint?/fail-on-warnings",
-    "bmux_text?/fail-on-warnings",
-    "switchy_thread?/fail-on-warnings",
+    "blib_canvas?/fail-on-warnings",
+    "blib_cell_geometry/fail-on-warnings",
+    "blib_html_models/fail-on-warnings",
+    "blib_web_fetch/fail-on-warnings",
+    "blib_raster?/fail-on-warnings",
+    "blib_fonts?/fail-on-warnings",
+    "blib_svg?/fail-on-warnings",
+    "blib_vmem?/fail-on-warnings",
+    "blib_web_api?/fail-on-warnings",
+    "blib_css?/fail-on-warnings",
+    "blib_dom?/fail-on-warnings",
+    "blib_html_parser?/fail-on-warnings",
+    "blib_layout?/fail-on-warnings",
+    "blib_paint?/fail-on-warnings",
+    "blib_text?/fail-on-warnings",
+    "blib_thread?/fail-on-warnings",
 ]
 
-# SVG islands and SVG images drawn by bmux_svg. Only the native backend rasterizes SVG (the
+# SVG islands and SVG images drawn by blib_svg. Only the native backend rasterizes SVG (the
 # simulator draws placeholders), so this implies it.
-svg-raster = ["dep:bmux_fonts", "bmux_fonts/system", "dep:bmux_svg", "native"]
-# The owned engine: bmux_html_parser, bmux_dom, bmux_css, bmux_text and
-# bmux_layout, laid out in CSS px and snapped to cells.
+svg-raster = ["dep:blib_fonts", "blib_fonts/system", "dep:blib_svg", "native"]
+# The owned engine: blib_html_parser, blib_dom, blib_css, blib_text and
+# blib_layout, laid out in CSS px and snapped to cells.
 native = [
-    "dep:bmux_css",
-    "dep:bmux_dom",
-    "dep:bmux_html_parser",
-    "dep:bmux_fonts",
-    "bmux_fonts/system",
-    "bmux_fonts/text",
-    "dep:bmux_layout",
-    "dep:bmux_paint",
-    "dep:bmux_raster",
-    "bmux_paint/raster",
-    "bmux_svg?/dom",
-    "dep:bmux_text",
-    "dep:bmux_vmem",
-    "dep:switchy_thread",
+    "dep:blib_css",
+    "dep:blib_dom",
+    "dep:blib_html_parser",
+    "dep:blib_fonts",
+    "blib_fonts/system",
+    "blib_fonts/text",
+    "dep:blib_layout",
+    "dep:blib_paint",
+    "dep:blib_raster",
+    "blib_paint/raster",
+    "blib_svg?/dom",
+    "dep:blib_text",
+    "dep:blib_vmem",
+    "dep:blib_thread",
 ]
-# Page scripts on the owned bmux_js engine. With `quickjs` too, bmux_js runs them (QuickJS is
+# Page scripts on the owned blib_js engine. With `quickjs` too, blib_js runs them (QuickJS is
 # then linked for comparisons only).
-bmux_js = ["bmux_web_api/bmux_js", "scripts"]
+blib_js = ["blib_web_api/blib_js", "scripts"]
 # `bench_engines --peak-sites` call stacks: the bench installs the site-recording allocator
 # (other builds keep the plain counting one, whose instruction counts the gates compare).
 peak-sites = []
 # Script profiles for `bench_engines --scripts`.
-script-profile = ["bmux_js", "bmux_web_api?/script-profile"]
-# Page scripts on QuickJS (unless `bmux_js` is on too), bound to the seam traits (any backend).
-quickjs = ["bmux_web_api/quickjs", "scripts"]
-# The script host both engines share: the web platform (bmux_web_api), page fonts and
-# rasters. It runs nothing on its own; `bmux_js` and `quickjs` each enable it with their engine.
+script-profile = ["blib_js", "blib_web_api?/script-profile"]
+# Page scripts on QuickJS (unless `blib_js` is on too), bound to the seam traits (any backend).
+quickjs = ["blib_web_api/quickjs", "scripts"]
+# The script host both engines share: the web platform (blib_web_api), page fonts and
+# rasters. It runs nothing on its own; `blib_js` and `quickjs` each enable it with their engine.
 scripts = [
-    "dep:bmux_fonts",
-    "bmux_fonts/system",
-    "dep:bmux_raster",
-    "dep:bmux_vmem",
-    "dep:bmux_web_api",
+    "dep:blib_fonts",
+    "blib_fonts/system",
+    "dep:blib_raster",
+    "dep:blib_vmem",
+    "dep:blib_web_api",
 ]
-serde = ["bmux_html_models/serde"]
+serde = ["blib_html_models/serde"]
 # The deterministic in-memory backend consumers test against.
 simulator = []
-# Scripted <canvas> (Canvas 2D) drawn with bmux_canvas, on whichever engine is enabled
-# (`bmux_js` or `quickjs`; without one no script draws).
-canvas = ["dep:bmux_canvas", "scripts"]
+# Scripted <canvas> (Canvas 2D) drawn with blib_canvas, on whichever engine is enabled
+# (`blib_js` or `quickjs`; without one no script draws).
+canvas = ["dep:blib_canvas", "scripts"]
 
 # Never part of a simulation run.
 [package.metadata.switchy.simulation]

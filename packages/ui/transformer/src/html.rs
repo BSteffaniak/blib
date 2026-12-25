@@ -6,9 +6,9 @@
 use alloc::{borrow::Cow, collections::BTreeMap};
 use core::{iter::once, str::FromStr};
 
-use hyperchad_actions::{Action, ActionEffect, ActionTrigger, ActionType};
-use hyperchad_color::{Color, ParseHexError};
-use hyperchad_transformer_models::{
+use blib_ui_actions::{Action, ActionEffect, ActionTrigger, ActionType};
+use blib_ui_color::{Color, ParseHexError};
+use blib_ui_transformer_models::{
     AlignItems, Cursor, FontWeight, ImageFit, ImageLoading, JustifyContent, LayoutDirection,
     LayoutOverflow, LinkTarget, OverflowWrap, Position, Route, Selector, SwapStrategy, TextAlign,
     TextDecorationLine, TextDecorationStyle, TextOverflow, UserSelect, Visibility, WhiteSpace,
@@ -704,7 +704,7 @@ fn parse_std_action(action: &str) -> Option<ActionEffect> {
 
     #[cfg(feature = "logic")]
     if let Ok(action) =
-        serde_json::from_str::<hyperchad_actions::logic::If>(action).map(ActionType::Logic)
+        serde_json::from_str::<blib_ui_actions::logic::If>(action).map(ActionType::Logic)
     {
         return Some(action.into());
     }
@@ -893,7 +893,7 @@ fn pmrv_inner<
     {
         Ok(
             if let Ok(x) = serde_json::from_str::<
-                hyperchad_actions::logic::IfExpression<T, hyperchad_actions::logic::Responsive>,
+                blib_ui_actions::logic::IfExpression<T, blib_ui_actions::logic::Responsive>,
             >(value)
             {
                 if let Some(value) = x.value {
@@ -1947,8 +1947,8 @@ mod test {
     use proptest::prelude::*;
 
     use crate::{Container, Flex, Input, Number, TextDecoration};
-    use hyperchad_color::Color;
-    use hyperchad_transformer_models::{
+    use blib_ui_color::Color;
+    use blib_ui_transformer_models::{
         FontWeight, ImageFit, ImageLoading, LayoutDirection, LayoutOverflow, LinkTarget, Route,
         Selector, SwapStrategy, TextDecorationLine, TextDecorationStyle,
     };

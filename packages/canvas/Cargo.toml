@@ -5,28 +5,28 @@ description = "Owned HTML Canvas 2D rendering context model (drawing state machi
 edition     = { workspace = true }
 keywords    = ["bmux", "canvas", "2d", "raster", "vector"]
 license     = { workspace = true }
-name        = "bmux_canvas"
+name        = "blib_canvas"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-bmux_cpu_dispatch = { workspace = true }
-bmux_css          = { workspace = true }
-bmux_fonts        = { workspace = true }
-bmux_raster       = { workspace = true, features = ["vector"] }
+blib_cpu_dispatch = { workspace = true }
+blib_css          = { workspace = true }
+blib_fonts        = { workspace = true }
+blib_raster       = { workspace = true, features = ["vector"] }
 libm              = { workspace = true }
 
 [features]
 default          = []
 fail-on-warnings = [
-    "bmux_cpu_dispatch/fail-on-warnings",
-    "bmux_css/fail-on-warnings",
-    "bmux_fonts/fail-on-warnings",
-    "bmux_raster/fail-on-warnings",
+    "blib_cpu_dispatch/fail-on-warnings",
+    "blib_css/fail-on-warnings",
+    "blib_fonts/fail-on-warnings",
+    "blib_raster/fail-on-warnings",
 ]
 # JPEG, GIF and BMP decoding for `Image::decode` (PNG is always available).
-formats = ["bmux_raster/formats"]
+formats = ["blib_raster/formats"]
 # System font discovery and CSS font matching for `SystemFonts`.
-system = ["bmux_fonts/system"]
+system = ["blib_fonts/system"]
 

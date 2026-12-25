@@ -7,7 +7,7 @@
 #![cfg(feature = "raw-sql")]
 #![cfg(any(feature = "postgres-raw", feature = "postgres-sqlx"))]
 
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     query::{FilterableQuery as _, SortDirection, identifier, qualified_column},
 };
@@ -86,7 +86,7 @@ async fn run(db: &dyn Database, prefix: &str) {
 #[cfg(feature = "postgres-raw")]
 mod raw {
     use super::run;
-    use switchy_database::postgres::postgres::PostgresDatabase;
+    use blib_database::postgres::postgres::PostgresDatabase;
 
     #[tokio::test(flavor = "multi_thread")]
     async fn postgres_raw_column_references() {
@@ -111,8 +111,8 @@ mod sqlx_backend {
     use std::sync::Arc;
 
     use super::run;
-    use switchy_async::sync::Mutex;
-    use switchy_database::sqlx::postgres::PostgresSqlxDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::sqlx::postgres::PostgresSqlxDatabase;
 
     #[tokio::test(flavor = "multi_thread")]
     async fn postgres_sqlx_column_references() {

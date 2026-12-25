@@ -10,7 +10,7 @@
 //! ```ignore
 //! #[proc_macro_derive(Named)]
 //! pub fn derive_named(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
-//!     let input = switchy_macro_toolkit::TokenStream::from(input);
+//!     let input = blib_macro_toolkit::TokenStream::from(input);
 //!     expand(&input).unwrap_or_else(|error| error.to_compile_error()).into()
 //! }
 //!

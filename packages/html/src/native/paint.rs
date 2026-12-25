@@ -1,14 +1,14 @@
-//! Painting: the page as `bmux_paint` sees it.
+//! Painting: the page as `blib_paint` sees it.
 //!
-//! [`PageSource`] answers `bmux_paint`'s questions about layout keys (styles, generated
+//! [`PageSource`] answers `blib_paint`'s questions about layout keys (styles, generated
 //! content, element semantics, form controls and replaced content) from the page's arena and
-//! prepared styles. `bmux_paint` builds the display list from the fragment tree and projects
+//! prepared styles. `blib_paint` builds the display list from the fragment tree and projects
 //! it onto cells as the [`crate::models::LayoutSnapshot`].
 
-use bmux_css::properties::ComputedValues;
-use bmux_dom::NodeId as Id;
-use bmux_layout::input::NodeKey;
-use bmux_paint::{ControlContent, IslandContent, PaintSource, Pseudo, Resolved, Semantics};
+use blib_css::properties::ComputedValues;
+use blib_dom::NodeId as Id;
+use blib_layout::input::NodeKey;
+use blib_paint::{ControlContent, IslandContent, PaintSource, Pseudo, Resolved, Semantics};
 
 use super::dom::{NativeDom, ext};
 use super::images::{Images, Loaded};
@@ -16,7 +16,7 @@ use super::style::{Generated, Styles, split_key};
 use crate::assets::AssetLoader;
 use crate::models::{FocusRole, IslandKind, IslandSource, NodeId};
 
-/// The page's arena and styles behind `bmux_paint`'s [`PaintSource`].
+/// The page's arena and styles behind `blib_paint`'s [`PaintSource`].
 pub struct PageSource<'a> {
     /// The page's DOM.
     pub page: &'a NativeDom,
@@ -35,7 +35,7 @@ const fn key(id: Id) -> NodeKey {
 }
 
 impl PageSource<'_> {
-    const fn dom(&self) -> &bmux_dom::Dom {
+    const fn dom(&self) -> &blib_dom::Dom {
         &self.page.dom
     }
 
@@ -279,7 +279,7 @@ impl PaintSource for PageSource<'_> {
     }
 }
 
-fn figure_caption(dom: &bmux_dom::Dom, node: Id) -> Option<String> {
+fn figure_caption(dom: &blib_dom::Dom, node: Id) -> Option<String> {
     let mut at = dom.parent(node);
     for _ in 0..3 {
         let parent = at?;
@@ -299,7 +299,7 @@ fn figure_caption(dom: &bmux_dom::Dom, node: Id) -> Option<String> {
     None
 }
 
-fn focus_role(dom: &bmux_dom::Dom, id: Id, html: bool, tag: &str) -> Option<FocusRole> {
+fn focus_role(dom: &blib_dom::Dom, id: Id, html: bool, tag: &str) -> Option<FocusRole> {
     let explicit = dom
         .get_attribute(id, "tabindex")
         .and_then(|value| value.trim().parse::<i32>().ok());
@@ -319,7 +319,7 @@ fn focus_role(dom: &bmux_dom::Dom, id: Id, html: bool, tag: &str) -> Option<Focu
     }
 }
 
-fn tab_index(dom: &bmux_dom::Dom, id: Id) -> i32 {
+fn tab_index(dom: &blib_dom::Dom, id: Id) -> i32 {
     dom.get_attribute(id, "tabindex")
         .and_then(|value| value.trim().parse().ok())
         .unwrap_or(0)

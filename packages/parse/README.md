@@ -43,7 +43,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_parsing_utils = { path = "../parsing_utils" }
+blib_parse = { path = "../parsing_utils" }
 ```
 
 ## Usage
@@ -51,7 +51,7 @@ moosicbox_parsing_utils = { path = "../parsing_utils" }
 ### Parse Integer Sequences
 
 ```rust
-use moosicbox_parsing_utils::integer_range::parse_integer_sequences;
+use blib_parse::integer_range::parse_integer_sequences;
 
 // Parse comma-separated integers
 let result = parse_integer_sequences("1,2,3,4,5")?;
@@ -71,7 +71,7 @@ match parse_integer_sequences("1,abc,3") {
 ### Parse Integer Ranges
 
 ```rust
-use moosicbox_parsing_utils::integer_range::parse_integer_ranges;
+use blib_parse::integer_range::parse_integer_ranges;
 
 // Parse simple range
 let result = parse_integer_ranges("1-5")?;
@@ -93,7 +93,7 @@ assert_eq!(result, vec![1, 2, 3, 4, 5, 6]);
 ### Error Handling
 
 ```rust
-use moosicbox_parsing_utils::integer_range::{parse_integer_ranges, ParseIntegersError};
+use blib_parse::integer_range::{parse_integer_ranges, ParseIntegersError};
 
 // Handle different error types
 match parse_integer_ranges("1-100000000") {
@@ -161,7 +161,7 @@ pub enum ParseIntegersError {
 ### Error Examples
 
 ```rust
-use moosicbox_parsing_utils::integer_range::parse_integer_ranges;
+use blib_parse::integer_range::parse_integer_ranges;
 
 // ParseId error
 let result = parse_integer_ranges("1,abc,3");

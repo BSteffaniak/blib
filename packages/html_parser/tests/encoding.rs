@@ -4,8 +4,8 @@
 
 use std::path::PathBuf;
 
-use bmux_html_parser::encoding::Encoding;
-use bmux_html_parser::{Dom, ParseOpts, ParseStatus, Parser};
+use blib_html_parser::encoding::Encoding;
+use blib_html_parser::{Dom, ParseOpts, ParseStatus, Parser};
 
 fn cases(bytes: &[u8]) -> Vec<(Vec<u8>, String)> {
     let mut out = Vec::new();

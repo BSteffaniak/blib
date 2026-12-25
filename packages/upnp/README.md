@@ -19,7 +19,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_upnp = "0.1.4"
+blib_upnp = "0.1.4"
 ```
 
 ## Usage
@@ -27,7 +27,7 @@ switchy_upnp = "0.1.4"
 ### Device Discovery and Caching
 
 ```rust
-use switchy_upnp::{scan_devices, devices, get_device};
+use blib_upnp::{scan_devices, devices, get_device};
 
 // Scan for UPnP devices
 scan_devices().await?;
@@ -47,7 +47,7 @@ let device = get_device("uuid:device-udn")?;
 ### Media Transport Control
 
 ```rust
-use switchy_upnp::{play, pause, stop, seek, get_device, get_service};
+use blib_upnp::{play, pause, stop, seek, get_device, get_service};
 
 // Get the device and AVTransport service
 let device = get_device("uuid:device-udn")?;
@@ -64,7 +64,7 @@ seek(&service, device_url, 0, "REL_TIME", 120).await?; // Seek to 2 minutes
 ### Setting Media URI
 
 ```rust
-use switchy_upnp::{get_device, get_service, set_av_transport_uri};
+use blib_upnp::{get_device, get_service, set_av_transport_uri};
 
 // Get the device and AVTransport service
 let device = get_device("uuid:device-udn")?;
@@ -91,7 +91,7 @@ set_av_transport_uri(
 ### Volume Control
 
 ```rust
-use switchy_upnp::{get_device, get_service, get_volume, set_volume};
+use blib_upnp::{get_device, get_service, get_volume, set_volume};
 
 // Get the device and RenderingControl service
 let device = get_device("uuid:device-udn")?;
@@ -110,7 +110,7 @@ set_volume(&service, device_url, 0, "Master", 75).await?;
 ### Getting Device Information
 
 ```rust
-use switchy_upnp::{get_device, get_service, get_transport_info, get_position_info, get_media_info};
+use blib_upnp::{get_device, get_service, get_transport_info, get_position_info, get_media_info};
 
 // Get the device and AVTransport service
 let device = get_device("uuid:device-udn")?;
@@ -133,7 +133,7 @@ println!("Media info: {media:?}");
 ### Event Subscriptions
 
 ```rust
-use switchy_upnp::{get_device, get_service, subscribe_events};
+use blib_upnp::{get_device, get_service, subscribe_events};
 use futures::StreamExt;
 
 // Get the device and service
@@ -299,4 +299,4 @@ cargo test --features "simulator"
 - [`moosicbox_audio_output`](../../audio_output/README.md) - Audio output backends
 - [`moosicbox_session`](../../session/README.md) - Session management
 - [`moosicbox_music_api`](../../music_api/README.md) - Music API abstractions
-- [`switchy_http`](../http/README.md) - HTTP client utilities
+- [`blib_http`](../http/README.md) - HTTP client utilities

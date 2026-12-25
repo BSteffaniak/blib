@@ -1,7 +1,7 @@
 // Fixture paths are Unix-absolute; base variables must be absolute on the host.
 #![cfg(unix)]
 
-use bmux_config_composition::{AppDirs, ErrorKind, Platform, expand_home, home_dir};
+use blib_config_composition::{AppDirs, ErrorKind, Platform, expand_home, home_dir};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 

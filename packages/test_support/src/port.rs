@@ -25,7 +25,7 @@ static RESERVED: Mutex<Vec<File>> = Mutex::new(Vec::new());
 #[must_use]
 pub fn reserve() -> u16 {
     let user = std::env::var("USER").unwrap_or_default();
-    let locks = bmux_test_tmp::root().join(format!("bmux-test-ports-{user}"));
+    let locks = blib_test_tmp::root().join(format!("bmux-test-ports-{user}"));
     std::fs::create_dir_all(&locks)
         .unwrap_or_else(|error| panic!("create {}: {error}", locks.display()));
     let count = PORTS.end - PORTS.start;

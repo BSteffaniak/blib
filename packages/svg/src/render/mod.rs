@@ -4,8 +4,8 @@ mod effects;
 mod filter;
 mod paint;
 
-use bmux_raster::path::composite::{BlendMode as PdMode, fill_mask_with};
-use bmux_raster::path::{FillRule, Mask, Path, Pixmap, Transform, rasterize_in, stroke};
+use blib_raster::path::composite::{BlendMode as PdMode, fill_mask_with};
+use blib_raster::path::{FillRule, Mask, Path, Pixmap, Transform, rasterize_in, stroke};
 
 use crate::Tree;
 use crate::tree::{Group, Image, ImageKind, ImageRendering, Node, PaintOrder, PathNode, Rect};
@@ -125,7 +125,7 @@ pub fn render_path(ctx: &Context, p: &PathNode, ts: &Transform, canvas: &mut Pix
     };
     let draw_stroke = |canvas: &mut Pixmap| {
         if let Some(s) = &p.stroke {
-            let style = bmux_raster::path::Stroke {
+            let style = blib_raster::path::Stroke {
                 width: s.width,
                 join: s.join,
                 cap: s.cap,

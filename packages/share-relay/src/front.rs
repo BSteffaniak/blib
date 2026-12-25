@@ -23,7 +23,7 @@
 //!
 //! [`DefaultSite`] is a plain one with an optional abuse contact.
 //!
-//! The front owns no sockets or tasks and speaks `switchy_async`'s I/O
+//! The front owns no sockets or tasks and speaks `blib_async`'s I/O
 //! traits: the embedder accepts connections (or the `server` feature's `Server` does) and
 //! hands each to [`Front::serve`]. With a TLS configuration, one
 //! port serves HTTPS and plain HTTP both: a TLS handshake's first byte
@@ -60,10 +60,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::task::{Context, Poll};
 use std::time::Duration;
 
-use switchy_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _, ReadBuf};
-use switchy_async::time::Instant;
-use switchy_connect::forward::Refusal;
-use switchy_rustls::rustls;
+use blib_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _, ReadBuf};
+use blib_async::time::Instant;
+use blib_connect::forward::Refusal;
+use blib_rustls::rustls;
 
 use crate::links::PublicBase;
 use crate::relay::ShareRelay;
@@ -574,7 +574,7 @@ impl Front {
         let client = Prefixed::new(first.to_vec(), client);
         match &self.tls {
             Some(config) if first[0] == HANDSHAKE => {
-                let accepted = switchy_rustls::accept(Arc::clone(config), client);
+                let accepted = blib_rustls::accept(Arc::clone(config), client);
                 let stream = within(deadline, accepted).await??;
                 self.route(stream, deadline, peer, pending).await
             }
@@ -707,7 +707,7 @@ impl Front {
             }
             io::Result::Ok(())
         };
-        let _ = switchy_async::time::timeout(OVERLOADED_WRITE, answered).await;
+        let _ = blib_async::time::timeout(OVERLOADED_WRITE, answered).await;
         io::Error::other("too many connections waiting to be routed")
     }
 
@@ -755,7 +755,7 @@ impl Front {
 
 /// `future`, unless `deadline` passes first ([`io::ErrorKind::TimedOut`]).
 async fn within<F: Future>(deadline: Instant, future: F) -> io::Result<F::Output> {
-    switchy_async::time::timeout_at(deadline, future)
+    blib_async::time::timeout_at(deadline, future)
         .await
         .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "the request head took too long"))
 }
@@ -881,7 +881,7 @@ async fn relay<A: Stream, B: Stream>(a: A, b: B, idle: Option<Duration>) -> io::
     let watched = async {
         let mut seen = tally.load(Ordering::Relaxed);
         loop {
-            switchy_async::time::sleep(idle).await;
+            blib_async::time::sleep(idle).await;
             let now = tally.load(Ordering::Relaxed);
             if now == seen {
                 return;
@@ -889,7 +889,7 @@ async fn relay<A: Stream, B: Stream>(a: A, b: B, idle: Option<Duration>) -> io::
             seen = now;
         }
     };
-    switchy_async::select! {
+    blib_async::select! {
         copied = copy_both(a, b) => copied,
         () = watched => Err(io::Error::new(
             io::ErrorKind::TimedOut,
@@ -900,19 +900,19 @@ async fn relay<A: Stream, B: Stream>(a: A, b: B, idle: Option<Duration>) -> io::
 
 /// Copy bytes both ways until both directions end.
 async fn copy_both<A: Stream, B: Stream>(a: A, b: B) -> io::Result<()> {
-    let (mut a_read, mut a_write) = switchy_async::io::split(a);
-    let (mut b_read, mut b_write) = switchy_async::io::split(b);
+    let (mut a_read, mut a_write) = blib_async::io::split(a);
+    let (mut b_read, mut b_write) = blib_async::io::split(b);
     let forward = async {
-        let copied = switchy_async::io::copy(&mut a_read, &mut b_write).await;
+        let copied = blib_async::io::copy(&mut a_read, &mut b_write).await;
         let finished = b_write.shutdown().await;
         copied.and(finished)
     };
     let backward = async {
-        let copied = switchy_async::io::copy(&mut b_read, &mut a_write).await;
+        let copied = blib_async::io::copy(&mut b_read, &mut a_write).await;
         let finished = a_write.shutdown().await;
         copied.and(finished)
     };
-    let (forward, backward) = switchy_async::join!(forward, backward);
+    let (forward, backward) = blib_async::join!(forward, backward);
     forward.and(backward)
 }
 
@@ -1239,7 +1239,7 @@ mod tests {
     }
 
     async fn proxied(header: &[u8]) -> (io::Result<Option<SocketAddr>>, Vec<u8>) {
-        let (mut near, mut far) = switchy_async::io::duplex(1024);
+        let (mut near, mut far) = blib_async::io::duplex(1024);
         far.write_all(header).await.unwrap();
         far.write_all(b"GET").await.unwrap();
         drop(far);
@@ -1249,7 +1249,7 @@ mod tests {
         (read, rest)
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn proxy_headers_name_the_client() {
         let (read, rest) = proxied(b"PROXY TCP4 203.0.113.9 10.0.0.1 51234 443\r\n").await;
         assert_eq!(read.unwrap(), Some("203.0.113.9:51234".parse().unwrap()));
@@ -1282,7 +1282,7 @@ mod tests {
     fn tls_is_loaded_from_pem_files() {
         let dir = std::env::temp_dir().join(format!(
             "switchy-share-relay-tls-{}",
-            switchy_p2p::SecretKey::generate().public()
+            blib_p2p::SecretKey::generate().public()
         ));
         std::fs::create_dir_all(&dir).unwrap();
         let (cert, key) = pem_files(&dir);

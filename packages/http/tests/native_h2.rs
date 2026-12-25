@@ -1,7 +1,7 @@
 //! The async client's HTTP/2: ALPN over TLS, prior knowledge over cleartext,
 //! multiplexing on one connection, flow control on large bodies, request bodies, and
 //! fallback to HTTP/1.1. The servers are blocking threads running the sans-IO
-//! `switchy_http_wire::h2::Connection`.
+//! `blib_http_wire::h2::Connection`.
 // Loopback sockets: switchy's or Tokio's (the simulator's TCP cannot reach them).
 #![cfg(all(
     feature = "native",
@@ -23,8 +23,8 @@ use std::{
     thread,
 };
 
-use switchy_http::native::Client;
-use switchy_http_wire::{
+use blib_http::native::Client;
+use blib_http_wire::{
     Headers,
     h2::{Config, Connection, Event, RequestHead, request_head, response_fields},
 };

@@ -15,8 +15,8 @@ use std::{
     thread,
 };
 
-use switchy_http::server::{Reply, Request, Response, ServerConfig, serve_connection};
-use switchy_http_wire::{
+use blib_http::server::{Reply, Request, Response, ServerConfig, serve_connection};
+use blib_http_wire::{
     Limits, Parsed, parse_response,
     ws::{Decoder, Message, Role, encode},
 };
@@ -37,7 +37,7 @@ where
         let (stream, _) = listener.accept().unwrap();
         client(stream)
     });
-    let stream = switchy_http::net::connect("127.0.0.1", address.port())
+    let stream = blib_http::net::connect("127.0.0.1", address.port())
         .await
         .unwrap();
     let _ = serve_connection(Box::new(stream), address, config, &handler).await;
@@ -150,7 +150,7 @@ fn oversized_bodies_and_heads_are_refused() {
 fn websocket_upgrade_selects_a_protocol_and_echoes() {
     common::block_on(async {
         let handler = |request: Request| async move {
-            let upgrade = match switchy_http::server::websocket_upgrade(&request) {
+            let upgrade = match blib_http::server::websocket_upgrade(&request) {
                 Ok(upgrade) => upgrade,
                 Err(response) => return response.into(),
             };
@@ -224,7 +224,7 @@ fn websocket_upgrade_selects_a_protocol_and_echoes() {
 fn bad_websocket_versions_get_426() {
     common::block_on(async {
         let handler = |request: Request| async move {
-            match switchy_http::server::websocket_upgrade(&request) {
+            match blib_http::server::websocket_upgrade(&request) {
                 Ok(_) => Response::status(500).into(),
                 Err(response) => response.into(),
             }
@@ -243,12 +243,12 @@ fn bad_websocket_versions_get_426() {
 }
 
 /// Out of file descriptors twice, then a connection, then nothing more.
-struct Starved(std::sync::Mutex<(u32, Option<switchy_async::io::DuplexStream>)>);
+struct Starved(std::sync::Mutex<(u32, Option<blib_async::io::DuplexStream>)>);
 
-impl switchy_http::server::Acceptor for Starved {
+impl blib_http::server::Acceptor for Starved {
     async fn accept(
         &self,
-    ) -> std::io::Result<(switchy_http::server::Connection, std::net::SocketAddr)> {
+    ) -> std::io::Result<(blib_http::server::Connection, std::net::SocketAddr)> {
         let connection = {
             let mut state = self.0.lock().unwrap();
             if state.0 > 0 {
@@ -266,12 +266,12 @@ impl switchy_http::server::Acceptor for Starved {
 
 #[test]
 fn a_failed_accept_does_not_end_the_server() {
-    use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
     common::block_on(async {
-        let (mut client, connection) = switchy_async::io::duplex(4096);
+        let (mut client, connection) = blib_async::io::duplex(4096);
         let mut out = String::new();
-        switchy_http::server::serve(
+        blib_http::server::serve(
             Starved(std::sync::Mutex::new((2, Some(connection)))),
             ServerConfig::default(),
             echo,

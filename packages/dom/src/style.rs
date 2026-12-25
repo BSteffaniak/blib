@@ -1,4 +1,4 @@
-//! The bridge to `bmux_css`.
+//! The bridge to `blib_css`.
 //!
 //! [`ElementRef`] implements `selectors::Element` and
 //! `stylist::StyledElement`, element state flags are computed from attributes, form state and
@@ -9,9 +9,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bmux_css::properties::PropertyDeclarationBlock;
-use bmux_css::selectors::{Element, ElementState, QuirksMode as CssQuirks};
-use bmux_css::stylist::{RestyleHint, SiblingReach, StyleMap, StyledElement, Stylist};
+use blib_css::properties::PropertyDeclarationBlock;
+use blib_css::selectors::{Element, ElementState, QuirksMode as CssQuirks};
+use blib_css::stylist::{RestyleHint, SiblingReach, StyleMap, StyledElement, Stylist};
 
 use crate::dom::Dom;
 use crate::names;
@@ -76,7 +76,7 @@ enum ChildChange {
     Removed(Option<NodeId>, Option<NodeId>),
 }
 
-/// The restyle hints a style engine derives from its selectors. `bmux_css::Stylist`
+/// The restyle hints a style engine derives from its selectors. `blib_css::Stylist`
 /// implements it; [`ConservativeHints`] restyles everything a change could touch.
 pub trait InvalidationHints {
     /// The hint for a class change.
@@ -96,7 +96,7 @@ pub trait InvalidationHints {
         self.hint_for_children_changed()
     }
     /// The precise invalidation for a child list change (see
-    /// `bmux_css::Stylist::children_changed_reach`): the parent's own hint, which siblings
+    /// `blib_css::Stylist::children_changed_reach`): the parent's own hint, which siblings
     /// of the inserted and removed children to restyle, and with what hint. `None` (the
     /// default) restyles every child with [`Self::hint_for_children_changed_among`].
     fn children_changed_reach(
@@ -181,7 +181,7 @@ impl InvalidationHints for ConservativeHints {
     }
 }
 
-/// An element as `bmux_css` sees it.
+/// An element as `blib_css` sees it.
 #[derive(Debug, Clone, Copy)]
 pub struct ElementRef<'a> {
     dom: &'a Dom,
@@ -329,13 +329,13 @@ impl StyledElement for ElementRef<'_> {
 }
 
 impl Dom {
-    /// The element `id` as a `bmux_css` element.
+    /// The element `id` as a `blib_css` element.
     #[must_use]
     pub fn element_ref(&self, id: NodeId) -> Option<ElementRef<'_>> {
         ElementRef::new(self, id)
     }
 
-    /// The `bmux_css` quirks mode of `node`'s document.
+    /// The `blib_css` quirks mode of `node`'s document.
     #[must_use]
     pub fn css_quirks_mode(&self, node: NodeId) -> CssQuirks {
         match self
@@ -1107,9 +1107,9 @@ pub(crate) fn note_marked(list: &mut Option<Vec<NodeId>>, node: NodeId) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bmux_css::Device;
-    use bmux_css::stylesheet::{Origin, ParseOptions, Stylesheet};
-    use bmux_css::stylist::NoContainers;
+    use blib_css::Device;
+    use blib_css::stylesheet::{Origin, ParseOptions, Stylesheet};
+    use blib_css::stylist::NoContainers;
 
     fn styled() -> (Dom, NodeId, NodeId) {
         let mut dom = Dom::new();

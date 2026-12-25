@@ -1,8 +1,8 @@
 //! Firebase Cloud Messaging: [`Fcm`] sends to the provider `fcm`'s
-//! registrations (`hyperchad_notifications_fcm` on the phone) with the FCM
+//! registrations (`blib_ui_notifications_fcm` on the phone) with the FCM
 //! HTTP v1 API, as a Firebase project's service account.
 //!
-//! Messages go as data, which the phone's `hyperchad_notifications` shows
+//! Messages go as data, which the phone's `blib_ui_notifications` shows
 //! itself (in the message's channel, its tap opening the message's page),
 //! with an alert for Apple's push service too, for apps that use FCM on iOS.
 
@@ -59,7 +59,7 @@ fn default_token_uri() -> String {
 pub struct Fcm {
     account: ServiceAccount,
     key: Arc<RsaKeyPair>,
-    client: switchy_http::Client,
+    client: blib_http::Client,
     /// The access token and when it expires.
     token: Mutex<Option<(String, SystemTime)>>,
 }
@@ -94,7 +94,7 @@ impl Fcm {
         Ok(Self {
             account,
             key: Arc::new(key),
-            client: switchy_http::Client::new(),
+            client: blib_http::Client::new(),
             token: Mutex::new(None),
         })
     }
@@ -125,7 +125,7 @@ impl Fcm {
             expires_in: u64,
         }
 
-        let now = switchy_time::now();
+        let now = blib_time::now();
         if let Some(token) = self.cached_token(now) {
             return Ok(token);
         }

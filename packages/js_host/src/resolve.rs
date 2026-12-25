@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use switchy_url::Url;
+use blib_url::Url;
 
 /// How a file is run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,7 +64,7 @@ pub fn url_to_path(url: &Url) -> Result<PathBuf, String> {
     if !url.hostname().is_empty() {
         return Err(format!("'{}' names another machine's file", url.href()));
     }
-    let bytes = switchy_url::percent::decode(url.pathname().as_bytes());
+    let bytes = blib_url::percent::decode(url.pathname().as_bytes());
     let path =
         std::str::from_utf8(&bytes).map_err(|_| format!("'{}' is not a UTF-8 path", url.href()))?;
     let path = if cfg!(windows) {

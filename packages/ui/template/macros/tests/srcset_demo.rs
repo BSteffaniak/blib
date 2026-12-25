@@ -1,4 +1,4 @@
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 #[test]
 fn test_user_example_srcset() {
@@ -20,7 +20,7 @@ fn test_user_example_srcset() {
     assert_eq!(containers.len(), 1);
     let container = &containers[0];
 
-    if let hyperchad_transformer::Element::Image { source_set, .. } = &container.element {
+    if let blib_ui_transformer::Element::Image { source_set, .. } = &container.element {
         assert!(source_set.is_some());
         let srcset_value = source_set.as_ref().unwrap();
 

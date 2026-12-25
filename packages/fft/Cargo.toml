@@ -5,7 +5,7 @@ description = "MoosicBox FFT: fast Fourier transforms of any length, real-input 
 edition     = { workspace = true }
 keywords    = ["dft", "fft", "fourier", "signal", "spectrum"]
 license     = { workspace = true }
-name        = "moosicbox_fft"
+name        = "blib_fft"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

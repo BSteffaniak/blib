@@ -1,2 +1,2 @@
 [machete]
-ignored = ["switchy_web_server"]
+ignored = ["blib_web_server"]

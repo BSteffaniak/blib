@@ -14,8 +14,8 @@
 //! # Example
 //!
 //! ```rust
-//! use hyperchad_actions::logic::{get_visibility_by_id, visible, If};
-//! use hyperchad_actions::ActionType;
+//! use blib_ui_actions::logic::{get_visibility_by_id, visible, If};
+//! use blib_ui_actions::ActionType;
 //!
 //! // Create a conditional action that shows an element if another is visible
 //! let condition = get_visibility_by_id("other-element").eq(visible());
@@ -23,7 +23,7 @@
 //! ```
 
 use alloc::{boxed::Box, string::String, vec, vec::Vec};
-use hyperchad_transformer_models::{LayoutDirection, Visibility};
+use blib_ui_transformer_models::{LayoutDirection, Visibility};
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
@@ -1073,49 +1073,49 @@ pub fn if_responsive_any<T: Into<String>>(targets: impl Into<Vec<T>>) -> Respons
 }
 
 // Add From implementations for specific enum types to handle responsive expressions
-impl From<IfExpression<Self, Responsive>> for hyperchad_transformer_models::LayoutDirection {
+impl From<IfExpression<Self, Responsive>> for blib_ui_transformer_models::LayoutDirection {
     /// Converts a responsive conditional expression into a `LayoutDirection`
     fn from(if_expr: IfExpression<Self, Responsive>) -> Self {
         if_expr.default.unwrap_or_default()
     }
 }
 
-impl From<IfExpression<Self, Responsive>> for hyperchad_transformer_models::TextAlign {
+impl From<IfExpression<Self, Responsive>> for blib_ui_transformer_models::TextAlign {
     /// Converts a responsive conditional expression into a `TextAlign`
     fn from(if_expr: IfExpression<Self, Responsive>) -> Self {
         if_expr.default.unwrap_or_default()
     }
 }
 
-impl From<IfExpression<Self, Responsive>> for hyperchad_transformer_models::AlignItems {
+impl From<IfExpression<Self, Responsive>> for blib_ui_transformer_models::AlignItems {
     /// Converts a responsive conditional expression into an `AlignItems`
     fn from(if_expr: IfExpression<Self, Responsive>) -> Self {
         if_expr.default.unwrap_or_default()
     }
 }
 
-impl From<IfExpression<Self, Responsive>> for hyperchad_transformer_models::JustifyContent {
+impl From<IfExpression<Self, Responsive>> for blib_ui_transformer_models::JustifyContent {
     /// Converts a responsive conditional expression into a `JustifyContent`
     fn from(if_expr: IfExpression<Self, Responsive>) -> Self {
         if_expr.default.unwrap_or_default()
     }
 }
 
-impl From<IfExpression<Self, Responsive>> for hyperchad_transformer_models::Position {
+impl From<IfExpression<Self, Responsive>> for blib_ui_transformer_models::Position {
     /// Converts a responsive conditional expression into a `Position`
     fn from(if_expr: IfExpression<Self, Responsive>) -> Self {
         if_expr.default.unwrap_or_default()
     }
 }
 
-impl From<IfExpression<Self, Responsive>> for hyperchad_transformer_models::LayoutOverflow {
+impl From<IfExpression<Self, Responsive>> for blib_ui_transformer_models::LayoutOverflow {
     /// Converts a responsive conditional expression into a `LayoutOverflow`
     fn from(if_expr: IfExpression<Self, Responsive>) -> Self {
         if_expr.default.unwrap_or_default()
     }
 }
 
-impl From<IfExpression<Self, Responsive>> for hyperchad_color::Color {
+impl From<IfExpression<Self, Responsive>> for blib_ui_color::Color {
     /// Converts a responsive conditional expression into the `Color` it
     /// starts with: its `or_else` value, else transparent.
     fn from(if_expr: IfExpression<Self, Responsive>) -> Self {

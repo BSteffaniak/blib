@@ -1,4 +1,4 @@
-use moosicbox_ogg_opus::{
+use blib_ogg_opus::{
     ChainEvent, OggOpusChainReader, OggOpusReader, OggOpusWriter, OpusHead, OpusTags,
 };
 use std::io::{self, Cursor, Read};
@@ -162,7 +162,7 @@ fn pages(bytes: &[u8]) -> Vec<Vec<u8>> {
 
 fn update_crc(page: &mut [u8]) {
     page[22..26].fill(0);
-    let crc = moosicbox_ogg_opus::ogg_crc(page);
+    let crc = blib_ogg_opus::ogg_crc(page);
     page[22..26].copy_from_slice(&crc.to_le_bytes());
 }
 

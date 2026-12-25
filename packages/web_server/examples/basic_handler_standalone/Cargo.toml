@@ -5,7 +5,7 @@ description = "Switchy Web Server basic handler example demonstrating RequestDat
 edition     = { workspace = true }
 keywords    = ["async", "example", "http", "network", "web"]
 license     = { workspace = true }
-name        = "switchy_web_server_example_basic_handler_standalone"
+name        = "blib_web_server_example_basic_handler_standalone"
 publish     = false
 readme      = "README.md"
 repository  = { workspace = true }
@@ -18,10 +18,10 @@ tests = false
 group = "switchy"
 
 [features]
-actix            = ["switchy_web_server/actix"]
+actix            = ["blib_web_server/actix"]
 default          = ["simulator"]
-fail-on-warnings = ["switchy_web_server/fail-on-warnings"]
-simulator        = ["switchy_web_server/simulator"]
+fail-on-warnings = ["blib_web_server/fail-on-warnings"]
+simulator        = ["blib_web_server/simulator"]
 
 [dependencies]
-switchy_web_server = { workspace = true, features = ["simulator"] }
+blib_web_server = { workspace = true, features = ["simulator"] }

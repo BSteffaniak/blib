@@ -5,7 +5,7 @@ description = "simvar's terminal display: a progress gauge per simulation run, f
 edition     = { workspace = true }
 keywords    = ["deterministic", "simulation", "testing", "tui"]
 license     = { workspace = true }
-name        = "simvar_ratatui"
+name        = "blib_sim_ratatui"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -14,7 +14,7 @@ version     = "0.6.0"
 group = "simvar"
 
 [dependencies]
-simvar_observer = { workspace = true }
+blib_sim_observer = { workspace = true }
 
 log     = { workspace = true }
 ratatui = { workspace = true }
@@ -22,4 +22,4 @@ ratatui = { workspace = true }
 [features]
 default = []
 
-fail-on-warnings = ["simvar_observer/fail-on-warnings"]
+fail-on-warnings = ["blib_sim_observer/fail-on-warnings"]

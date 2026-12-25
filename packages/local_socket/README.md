@@ -10,7 +10,7 @@ named pipe's. The `simulator` feature provides both kinds on any host; the
 ## The simulator
 
 A simulated socket is an entry of the run's simulated file system
-(`switchy_fs`), so what bites real programs bites here too: a server that dies
+(`blib_fs`), so what bites real programs bites here too: a server that dies
 leaves its socket behind, binding over it fails until someone removes it,
 connecting to it is refused, its mode and owner decide who may connect, and
 removing or renaming it takes the name away from a live listener.

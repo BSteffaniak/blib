@@ -13,7 +13,7 @@ use std::{
 };
 
 use bytes::Bytes;
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     AsyncSource, Chain, Data, Emitter, ErrorKind, FormatInfo, Item, Negotiated, PipelineBuilder,
     PipelineError, PipelineOptions, Processor, Pull, Result, Sink, StreamEvent, TapItem,
     TapOptions, TapPoint, TapPolicy,
@@ -483,7 +483,7 @@ impl AsyncSource for FlakyBytes {
         let offset = self.emitted as u64 * 100;
         self.emitted += 1;
         Poll::Ready(
-            out.emit(Data::Bytes(moosicbox_audio_pipeline::ByteChunk {
+            out.emit(Data::Bytes(blib_audio_pipeline::ByteChunk {
                 data,
                 offset,
                 epoch: Epoch::INITIAL,
@@ -495,8 +495,8 @@ impl AsyncSource for FlakyBytes {
 
 #[test]
 fn async_sources_feed_thread_segments() {
-    let runtime = switchy_async::runtime::Builder::new()
-        .flavor(switchy_async::RuntimeFlavor::MultiThread)
+    let runtime = blib_async::runtime::Builder::new()
+        .flavor(blib_async::RuntimeFlavor::MultiThread)
         .build()
         .unwrap();
     let (bytes, frames) = runtime.block_on(async {

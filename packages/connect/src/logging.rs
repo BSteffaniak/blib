@@ -1,5 +1,5 @@
-//! Logging links' events as structured `switchy_log` records (the
-//! `switchy_log` feature).
+//! Logging links' events as structured `blib_log` records (the
+//! `blib_log` feature).
 //!
 //! A [`LinkLog`] writes each [`LinkEvent`] at its
 //! [`log_level`](LinkEvent::log_level), as an event whose message is the
@@ -11,12 +11,12 @@
 //! log's layout stay its own.
 //!
 //! ```no_run
-//! # fn run(link: &switchy_connect::Link) {
-//! use switchy_connect::logging::LinkLog;
+//! # fn run(link: &blib_connect::Link) {
+//! use blib_connect::logging::LinkLog;
 //!
 //! let log = LinkLog::new().with_target("myapp::links").with_prefix("myapp.link");
 //! // Log every event the link records, until it closes, on a task of its own.
-//! drop(switchy_async::task::spawn(log.follow(link)));
+//! drop(blib_async::task::spawn(log.follow(link)));
 //! # }
 //! ```
 
@@ -24,14 +24,14 @@ use std::borrow::Cow;
 use std::fmt;
 use std::future::Future;
 
-use switchy_log::field::{Field, Fields, Value, Visit};
-use switchy_log::{Kind, Level, Metadata};
+use blib_log::field::{Field, Fields, Value, Visit};
+use blib_log::{Kind, Level, Metadata};
 
 use crate::describe::FieldValue;
 use crate::link::{Link, LinkEvent};
 
 /// The target records have unless [`LinkLog::with_target`] names another.
-pub const DEFAULT_TARGET: &str = "switchy_connect::link";
+pub const DEFAULT_TARGET: &str = "blib_connect::link";
 
 /// The message prefix records have unless [`LinkLog::with_prefix`] names
 /// another.
@@ -135,7 +135,7 @@ impl LinkLog {
             log::Level::Debug => Level::DEBUG,
             log::Level::Trace => Level::TRACE,
         };
-        if !switchy_log::level_enabled(level) {
+        if !blib_log::level_enabled(level) {
             return;
         }
         let fields = fields();
@@ -153,7 +153,7 @@ impl LinkLog {
             &names,
             Kind::Event,
         );
-        if !switchy_log::dispatch::enabled(&metadata) {
+        if !blib_log::dispatch::enabled(&metadata) {
             return;
         }
         let message = Message {
@@ -164,7 +164,7 @@ impl LinkLog {
         values.push(&message);
         values.push(&link);
         values.extend(fields.iter().map(|(_, value)| value as &dyn Value));
-        switchy_log::dispatch::event(&metadata, &Record(&names, &values));
+        blib_log::dispatch::event(&metadata, &Record(&names, &values));
     }
 }
 

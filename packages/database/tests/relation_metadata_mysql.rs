@@ -10,8 +10,8 @@ use std::sync::Arc;
 
 use chrono::{NaiveDate, NaiveTime, TimeZone as _};
 use sqlx::MySqlPool;
-use switchy_async::sync::Mutex;
-use switchy_database::{
+use blib_async::sync::Mutex;
+use blib_database::{
     Database, DatabaseValue,
     query::FilterableQuery as _,
     schema::{DataType, GeneratedKind, RelationKind, RelationRef},
@@ -337,7 +337,7 @@ async fn mysql_decodes_every_column_type_without_errors() {
         .await
         .unwrap();
 
-    let check = |rows: Vec<switchy_database::Row>| {
+    let check = |rows: Vec<blib_database::Row>| {
         let row = &rows[0];
         assert_eq!(
             row.get("d").unwrap(),
@@ -686,7 +686,7 @@ async fn mysql_lists_triggers_sequences_and_roles() {
 
 #[test_log::test(tokio::test)]
 async fn mysql_lists_stored_routines() {
-    use switchy_database::schema::RoutineKind;
+    use blib_database::schema::RoutineKind;
     let Some(db) = get_database().await else {
         return;
     };
@@ -717,7 +717,7 @@ async fn mysql_lists_stored_routines() {
 
 #[test_log::test(tokio::test)]
 async fn mysql_reports_column_details_composite_keys_and_unique_indexes() {
-    use switchy_database::schema::ForeignKeyScope;
+    use blib_database::schema::ForeignKeyScope;
 
     let Some(db) = get_database().await else {
         return;

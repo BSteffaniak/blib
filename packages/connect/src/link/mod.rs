@@ -87,10 +87,10 @@ use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 
-use switchy_async::task::{JoinHandle, spawn};
-use switchy_async::time::timeout;
-use switchy_async::util::CancellationToken;
-use switchy_p2p::{
+use blib_async::task::{JoinHandle, spawn};
+use blib_async::time::timeout;
+use blib_async::util::CancellationToken;
+use blib_p2p::{
     AddrHint, CloseReason, ConnectError, ConnectionEvent, DatagramError, IncomingAddr, Observer,
     PeerAddr, PeerId, RouteInfo, SecretKey, TransportLimits,
 };
@@ -241,7 +241,7 @@ impl std::fmt::Debug for Connector {
 
 impl Connector {
     /// A connector over `backends`, which it starts accepting on (so it must
-    /// be made inside a `switchy_async` runtime).
+    /// be made inside a `blib_async` runtime).
     ///
     /// It admits every channel until [`Self::set_admission`]; to put even
     /// the first inbound channel to an admission, make it with
@@ -509,7 +509,7 @@ impl Connector {
         // Peers see link ids: they come from secure bytes, never from the
         // general-purpose generator (whose state its outputs would reveal).
         let mut id: LinkId = [0; 16];
-        if let Err(error) = switchy_random::secure_fill_bytes(&mut id) {
+        if let Err(error) = blib_random::secure_fill_bytes(&mut id) {
             return fail(ConnectError::dial(format!(
                 "no randomness for a link id: {error}"
             )));
@@ -750,13 +750,13 @@ async fn read_hello(session: &Arc<dyn Session>) -> Result<Hello, ConnectError> {
 /// connector closes (then what is left is passed on first).
 async fn forward_backend_events(
     backend: String,
-    observer: Observer<switchy_p2p::EndpointEvent>,
+    observer: Observer<blib_p2p::EndpointEvent>,
     hub: Arc<Hub>,
     closing: CancellationToken,
 ) {
     let forward = |next: Result<
-        switchy_p2p::Observed<switchy_p2p::EndpointEvent>,
-        switchy_p2p::Missed,
+        blib_p2p::Observed<blib_p2p::EndpointEvent>,
+        blib_p2p::Missed,
     >| match next {
         Ok(record) => hub.forward(ConnectorEvent::Backend {
             backend: backend.clone(),
@@ -766,7 +766,7 @@ async fn forward_backend_events(
     };
     let mut events = observer.replay();
     loop {
-        switchy_async::select! {
+        blib_async::select! {
             next = events.next() => match next {
                 Some(next) => forward(next),
                 None => return,
@@ -1387,7 +1387,7 @@ impl Link {
     ///
     /// # Errors
     ///
-    /// * See [`switchy_p2p::Connection::send_datagram`]
+    /// * See [`blib_p2p::Connection::send_datagram`]
     pub fn send_datagram(&self, data: Vec<u8>) -> Result<(), DatagramError> {
         self.inner.send_datagram(data)
     }
@@ -1396,7 +1396,7 @@ impl Link {
     ///
     /// # Errors
     ///
-    /// * See [`switchy_p2p::Connection::read_datagram`]
+    /// * See [`blib_p2p::Connection::read_datagram`]
     pub async fn read_datagram(&self) -> Result<Vec<u8>, DatagramError> {
         self.inner.read_datagram().await
     }

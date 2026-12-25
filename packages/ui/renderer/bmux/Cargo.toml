@@ -5,7 +5,7 @@ description = "Terminal-native HyperChad renderer using bmux TUI"
 edition     = { workspace = true }
 keywords    = ["hyperchad", "renderer", "terminal", "tui"]
 license     = { workspace = true }
-name        = "hyperchad_renderer_bmux"
+name        = "blib_ui_bmux"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -29,24 +29,24 @@ bmux_tui_components = { workspace = true, features = [
 ] }
 bmux_tui_runtime = { workspace = true, features = ["terminal-io"] }
 flume = { workspace = true }
-hyperchad_actions = { workspace = true, features = ["handler", "logic"] }
-hyperchad_color = { workspace = true }
-hyperchad_renderer = { workspace = true, features = ["canvas", "logic"] }
-hyperchad_transformer = { workspace = true, features = [
+blib_ui_actions = { workspace = true, features = ["handler", "logic"] }
+blib_ui_color = { workspace = true }
+blib_ui_renderer = { workspace = true, features = ["canvas", "logic"] }
+blib_ui_transformer = { workspace = true, features = [
     "html",
     "layout",
     "layout-offset",
     "logic",
 ] }
-hyperchad_transformer_models = { workspace = true }
+blib_ui_transformer_models = { workspace = true }
 image = { workspace = true, features = ["gif", "jpeg", "png", "webp"] }
 log = { workspace = true }
 resvg = { workspace = true }
 serde_json = { workspace = true, features = ["std"] }
-# Not referenced directly: selects switchy_async's Tokio backend, which takes
+# Not referenced directly: selects blib_async's Tokio backend, which takes
 # precedence over bmux_tui_runtime's native runtime. This renderer drives the
 # bmux runtime from Tokio (alongside the application's own Tokio work).
-switchy_async = { workspace = true, features = ["tokio"] }
+blib_async = { workspace = true, features = ["tokio"] }
 thiserror = { workspace = true, features = ["std"] }
 tokio = { workspace = true, features = [
     "macros",
@@ -62,12 +62,12 @@ url = { workspace = true, features = ["std"] }
 all-protocols = ["image-iterm2", "image-kitty", "image-sixel"]
 default = ["all-protocols"]
 fail-on-warnings = [
-    "hyperchad_actions/fail-on-warnings",
-    "hyperchad_color/fail-on-warnings",
-    "hyperchad_renderer/fail-on-warnings",
-    "hyperchad_transformer/fail-on-warnings",
-    "hyperchad_transformer_models/fail-on-warnings",
-    "switchy_async/fail-on-warnings",
+    "blib_ui_actions/fail-on-warnings",
+    "blib_ui_color/fail-on-warnings",
+    "blib_ui_renderer/fail-on-warnings",
+    "blib_ui_transformer/fail-on-warnings",
+    "blib_ui_transformer_models/fail-on-warnings",
+    "blib_async/fail-on-warnings",
 ]
 image-iterm2 = ["bmux_image/iterm2", "bmux_tui_runtime/image-iterm2", "images"]
 image-kitty = ["bmux_image/kitty", "bmux_tui_runtime/image-kitty", "images"]
@@ -75,5 +75,5 @@ image-sixel = ["bmux_image/sixel", "bmux_tui_runtime/image-sixel", "images"]
 images = ["bmux_tui_runtime/images", "dep:bmux_image"]
 
 [package.metadata.cargo-machete]
-# Feature selection only; see the switchy_async dependency above.
-ignored = ["switchy_async"]
+# Feature selection only; see the blib_async dependency above.
+ignored = ["blib_async"]

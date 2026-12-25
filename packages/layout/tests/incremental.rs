@@ -1,10 +1,10 @@
 //! Incremental relayout: the cache and dirty marking.
 
-use bmux_layout::geom::{AvailableSpace, Size};
-use bmux_layout::markup;
-use bmux_layout::simple::style_from_css;
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_layout::{LayoutTree, StyleChange};
+use blib_layout::geom::{AvailableSpace, Size};
+use blib_layout::markup;
+use blib_layout::simple::style_from_css;
+use blib_layout::text::MonospaceMeasurer;
+use blib_layout::{LayoutTree, StyleChange};
 
 fn viewport() -> Size<AvailableSpace> {
     Size::new(
@@ -101,16 +101,16 @@ fn text_change_relayouts() {
 
 /// Every element's border box and every text fragment, for comparing two layouts.
 fn geometry(
-    tree: &bmux_layout::tree::FragmentTree,
-    source: &bmux_layout::simple::SimpleTree,
-    nodes: &[bmux_layout::input::NodeKey],
+    tree: &blib_layout::tree::FragmentTree,
+    source: &blib_layout::simple::SimpleTree,
+    nodes: &[blib_layout::input::NodeKey],
 ) -> Vec<String> {
     let mut out: Vec<String> = nodes
         .iter()
         .map(|&node| format!("{node:?} {:?}", tree.bounding_client_rect(node)))
         .collect();
     for (index, flat) in tree.fragments() {
-        if let bmux_layout::fragment::FragmentKind::Text(text) = &flat.fragment.kind {
+        if let blib_layout::fragment::FragmentKind::Text(text) = &flat.fragment.kind {
             out.push(format!("{:?} {:?}", text.as_str(), tree.rect(index)));
         }
     }
@@ -120,7 +120,7 @@ fn geometry(
 
 #[test]
 fn structural_changes_rebuild_only_their_subtree() {
-    use bmux_layout::input::{LayoutSource, NodeKey};
+    use blib_layout::input::{LayoutSource, NodeKey};
 
     let (mut source, nodes) = markup::parse(
         r#"<div><div style="display:flow-root"><p>one</p><ol style="list-style-type:decimal"><li>a</li><li>b</li></ol></div><div style="display:flow-root"><div style="display:flex"><span>x</span><div>y</div></div></div><div style="display:flow-root">untouched</div></div>"#,
@@ -174,10 +174,10 @@ fn structural_changes_rebuild_only_their_subtree() {
     let markers: Vec<String> = incremental
         .fragments()
         .filter_map(|(_, flat)| match &flat.fragment.kind {
-            bmux_layout::fragment::FragmentKind::Text(text) if text.as_str().ends_with(". ") => {
+            blib_layout::fragment::FragmentKind::Text(text) if text.as_str().ends_with(". ") => {
                 Some(text.as_str().to_string())
             }
-            bmux_layout::fragment::FragmentKind::Text(text) if text.as_str() == "c" => {
+            blib_layout::fragment::FragmentKind::Text(text) if text.as_str() == "c" => {
                 Some("c".to_string())
             }
             _ => None,
@@ -189,7 +189,7 @@ fn structural_changes_rebuild_only_their_subtree() {
 
 #[test]
 fn changes_at_the_root_need_a_full_rebuild() {
-    use bmux_layout::input::NodeKey;
+    use blib_layout::input::NodeKey;
 
     let (mut source, nodes) = markup::parse(r#"<div><p>a</p></div>"#);
     let mut layout = LayoutTree::new(&source);
@@ -232,7 +232,7 @@ fn reused_lines_move_with_earlier_content() {
 /// root, orthogonal flows) match a build from scratch without rebuilding the tree.
 #[test]
 fn mapped_frames_relayout_incrementally() {
-    use bmux_layout::input::NodeKey;
+    use blib_layout::input::NodeKey;
 
     let (mut source, nodes) = markup::parse(
         r#"<div style="writing-mode:vertical-rl;height:150px"><div style="width:20px">aa</div><div style="writing-mode:horizontal-tb;font-size:10px;line-height:10px"><div style="display:flow-root"><p>one</p></div><div style="height:5px"></div></div><div style="display:flow-root"><div style="width:10px"></div></div></div>"#,
@@ -242,7 +242,7 @@ fn mapped_frames_relayout_incrementally() {
     layout.layout(viewport(), &measurer);
     let boxes = layout.box_tree().len();
     let compare =
-        |layout: &mut LayoutTree, source: &bmux_layout::simple::SimpleTree, all: &[NodeKey]| {
+        |layout: &mut LayoutTree, source: &blib_layout::simple::SimpleTree, all: &[NodeKey]| {
             let incremental = layout.layout(viewport(), &measurer);
             let fresh = LayoutTree::new(source).layout(viewport(), &measurer);
             assert_eq!(
@@ -331,7 +331,7 @@ fn a_rebuilt_subtree_splits_a_new_orthogonal_flow() {
         geometry(&fresh, &source, &all)
     );
     let vertical_text = incremental.fragments().any(|(_, f)| {
-        matches!(&f.fragment.kind, bmux_layout::fragment::FragmentKind::Text(t) if t.vertical)
+        matches!(&f.fragment.kind, blib_layout::fragment::FragmentKind::Text(t) if t.vertical)
     });
     assert!(vertical_text);
 }
@@ -395,8 +395,8 @@ fn grid_placement_changes_place_again() {
 /// is rebuilt. Either way the box tree and the layout are those of a build from scratch.
 #[test]
 fn splices_make_the_boxes_a_build_makes() {
-    use bmux_layout::input::NodeKey;
-    use bmux_layout::simple::SimpleTree;
+    use blib_layout::input::NodeKey;
+    use blib_layout::simple::SimpleTree;
 
     const ABS: &str = r#"<div style="position:absolute;top:3px;width:7px;height:7px">abs</div>"#;
     // (markup, the change: Ok(child index to remove) or Err(index to insert a block at),

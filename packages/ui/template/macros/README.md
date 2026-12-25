@@ -12,19 +12,19 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_template_macros = { version = "0.1.4" }
-hyperchad_template = { version = "0.1.4" }
-hyperchad_transformer = { version = "0.1.4" }
+blib_ui_template_macros = { version = "0.1.4" }
+blib_ui_template = { version = "0.1.4" }
+blib_ui_transformer = { version = "0.1.4" }
 ```
 
-`container!` expands to code that references `hyperchad_template` and `hyperchad_transformer`, so those crates must also be present in your dependencies.
+`container!` expands to code that references `blib_ui_template` and `blib_ui_transformer`, so those crates must also be present in your dependencies.
 
 ## Usage
 
 ### Basic Syntax
 
 ```rust
-use hyperchad_template_macros::container;
+use blib_ui_template_macros::container;
 
 let html = container! {
     div.container {
@@ -39,7 +39,7 @@ let html = container! {
 Use parentheses to embed Rust expressions:
 
 ```rust
-use hyperchad_template_macros::container;
+use blib_ui_template_macros::container;
 
 let username = "Alice";
 let items = vec!["Apple", "Banana", "Cherry"];
@@ -67,7 +67,7 @@ The macro supports control flow constructs prefixed with `@`:
 - `@let` - Local variable bindings
 
 ```rust
-use hyperchad_template_macros::container;
+use blib_ui_template_macros::container;
 
 let show_message = true;
 let items = vec!["one", "two"];
@@ -88,7 +88,7 @@ let html = container! {
 ### Attributes and CSS Selectors
 
 ```rust
-use hyperchad_template_macros::container;
+use blib_ui_template_macros::container;
 
 let html = container! {
     // CSS-like class and ID selectors
@@ -109,7 +109,7 @@ let html = container! {
 Numeric values followed by CSS units are automatically converted:
 
 ```rust
-use hyperchad_template_macros::container;
+use blib_ui_template_macros::container;
 
 let html = container! {
     div width=100% height=50vh {

@@ -20,7 +20,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use switchy_network::Instant;
+use blib_network_sim::Instant;
 
 use super::wire::Message;
 use crate::identity::PeerId;
@@ -154,7 +154,7 @@ pub struct SimRelay {
     node: String,
     rate_limit: Option<u64>,
     handle: Handle,
-    task: switchy_async::task::JoinHandle<Result<(), switchy_network::Error>>,
+    task: blib_async::task::JoinHandle<Result<(), blib_network_sim::Error>>,
 }
 
 impl std::fmt::Debug for SimRelay {
@@ -174,11 +174,11 @@ impl SimRelay {
     ///
     /// # Errors
     ///
-    /// * [`switchy_network::Error::NodeDown`] if `node` is down
+    /// * [`blib_network_sim::Error::NodeDown`] if `node` is down
     pub fn spawn(
         node: impl Into<String>,
         rate_limit: Option<u64>,
-    ) -> Result<Self, switchy_network::Error> {
+    ) -> Result<Self, blib_network_sim::Error> {
         Self::spawn_with(
             node,
             SimRelayConfig {
@@ -193,15 +193,15 @@ impl SimRelay {
     ///
     /// # Errors
     ///
-    /// * [`switchy_network::Error::NodeDown`] if `node` is down
+    /// * [`blib_network_sim::Error::NodeDown`] if `node` is down
     pub fn spawn_with(
         node: impl Into<String>,
         config: SimRelayConfig,
-    ) -> Result<Self, switchy_network::Error> {
+    ) -> Result<Self, blib_network_sim::Error> {
         let node = node.into();
-        let socket = switchy_network::Endpoint::bind(node.clone())?;
+        let socket = blib_network_sim::Endpoint::bind(node.clone())?;
         let handle = Handle::new(config.access);
-        let task = switchy_async::task::spawn(serve(socket, config.rate_limit, handle.clone()));
+        let task = blib_async::task::spawn(serve(socket, config.rate_limit, handle.clone()));
         Ok(Self {
             node,
             rate_limit: config.rate_limit,
@@ -214,12 +214,12 @@ impl SimRelay {
     ///
     /// # Errors
     ///
-    /// * [`switchy_network::Error::NodeDown`] if `node` is (or goes) down
-    /// * [`switchy_network::Error::Closed`] if another socket binds `node`
+    /// * [`blib_network_sim::Error::NodeDown`] if `node` is (or goes) down
+    /// * [`blib_network_sim::Error::Closed`] if another socket binds `node`
     pub async fn run(
         node: impl Into<String>,
         rate_limit: Option<u64>,
-    ) -> Result<(), switchy_network::Error> {
+    ) -> Result<(), blib_network_sim::Error> {
         Self::run_with(
             node,
             SimRelayConfig {
@@ -235,13 +235,13 @@ impl SimRelay {
     ///
     /// # Errors
     ///
-    /// * [`switchy_network::Error::NodeDown`] if `node` is (or goes) down
-    /// * [`switchy_network::Error::Closed`] if another socket binds `node`
+    /// * [`blib_network_sim::Error::NodeDown`] if `node` is (or goes) down
+    /// * [`blib_network_sim::Error::Closed`] if another socket binds `node`
     pub async fn run_with(
         node: impl Into<String>,
         config: SimRelayConfig,
-    ) -> Result<(), switchy_network::Error> {
-        let socket = switchy_network::Endpoint::bind(node.into())?;
+    ) -> Result<(), blib_network_sim::Error> {
+        let socket = blib_network_sim::Endpoint::bind(node.into())?;
         serve(socket, config.rate_limit, Handle::new(config.access)).await
     }
 
@@ -327,10 +327,10 @@ struct Queued {
 
 #[allow(clippy::too_many_lines)] // one relay's whole receive loop
 async fn serve(
-    socket: switchy_network::Endpoint,
+    socket: blib_network_sim::Endpoint,
     rate_limit: Option<u64>,
     handle: Handle,
-) -> Result<(), switchy_network::Error> {
+) -> Result<(), blib_network_sim::Error> {
     let mut peers: BTreeMap<[u8; 32], String> = BTreeMap::new();
     let mut queue: BTreeMap<(Instant, u64), Queued> = BTreeMap::new();
     let mut next_seq = 0_u64;
@@ -372,7 +372,7 @@ async fn serve(
         };
         let datagram = match datagram {
             Ok(datagram) => datagram,
-            Err(switchy_network::Error::Timeout) => continue,
+            Err(blib_network_sim::Error::Timeout) => continue,
             Err(e) => {
                 log::debug!("relay {} stops: {e}", socket.node());
                 return Err(e);

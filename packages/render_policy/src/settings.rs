@@ -1,7 +1,7 @@
 //! A consumer's settings, merged from several places, each value with where it came from.
 
 use crate::{AdapterRequest, AdapterSelector, GpuClass};
-use bmux_cpu_dispatch::Limit;
+use blib_cpu_dispatch::Limit;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 

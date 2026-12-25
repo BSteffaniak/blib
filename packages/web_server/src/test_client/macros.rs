@@ -2,12 +2,12 @@
 //!
 //! This module provides the `impl_test_client!` macro that generates concrete
 //! `TestClient` and `TestServer` types based on the selected backend. It follows
-//! the same pattern as `impl_rng!` in the `switchy_random` package.
+//! the same pattern as `impl_rng!` in the `blib_random` package.
 
 /// Generate concrete `TestClient` and `TestServer` types for a specific backend
 ///
 /// This macro generates concrete types that hide the backend selection behind
-/// a clean API. It follows the same pattern as `impl_rng!` in `switchy_random`.
+/// a clean API. It follows the same pattern as `impl_rng!` in `blib_random`.
 ///
 /// # Arguments
 ///

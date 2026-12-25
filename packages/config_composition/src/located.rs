@@ -143,7 +143,7 @@ pub(crate) fn decode<T: DeserializeOwned>(
 /// preceding depth validation.
 fn invalid_datetime(value: &ConfigValue) -> Option<ValuePath> {
     match value {
-        ConfigValue::Datetime(text) => text.parse::<bmux_toml::Datetime>().is_err().then(Vec::new),
+        ConfigValue::Datetime(text) => text.parse::<blib_toml::Datetime>().is_err().then(Vec::new),
         ConfigValue::Array(values) => values.iter().enumerate().find_map(|(index, value)| {
             invalid_datetime(value).map(|mut path| {
                 path.push(PathSegment::Index(index));
@@ -226,7 +226,7 @@ impl de::Error for LocatedError {
 }
 type Out<T> = std::result::Result<T, LocatedError>;
 
-/// Struct name `bmux_toml::Datetime` requests, discovered once by probing its
+/// Struct name `blib_toml::Datetime` requests, discovered once by probing its
 /// `Deserialize` impl so the private marker is not hard-coded here.
 fn datetime_struct_name() -> Option<&'static str> {
     struct Probe(Cell<Option<&'static str>>);
@@ -250,16 +250,16 @@ fn datetime_struct_name() -> Option<&'static str> {
             tuple ignored_any identifier
         }
     }
-    // simulation-safe: a constant of `bmux_toml`, computed once; the same in every run
+    // simulation-safe: a constant of `blib_toml`, computed once; the same in every run
     static NAME: OnceLock<Option<&'static str>> = OnceLock::new();
     *NAME.get_or_init(|| {
         let probe = Probe(Cell::new(None));
-        let _ = <bmux_toml::Datetime as de::Deserialize>::deserialize(&probe);
+        let _ = <blib_toml::Datetime as de::Deserialize>::deserialize(&probe);
         probe.0.get()
     })
 }
 
-/// Borrowed node mirroring `bmux_toml::Value`'s deserializer so successful results
+/// Borrowed node mirroring `blib_toml::Value`'s deserializer so successful results
 /// match [`Document::decode`]; keys deserialize like string values.
 #[derive(Clone, Copy)]
 enum Node<'de> {
@@ -352,7 +352,7 @@ impl<'de> de::Deserializer<'de> for Node<'de> {
         match self {
             Self::Value(ConfigValue::Datetime(text)) if datetime_struct_name() == Some(name) => {
                 de::Deserializer::deserialize_struct(
-                    bmux_toml::Value::Datetime(parse_datetime(text)?),
+                    blib_toml::Value::Datetime(parse_datetime(text)?),
                     name,
                     fields,
                     visitor,
@@ -368,7 +368,7 @@ impl<'de> de::Deserializer<'de> for Node<'de> {
         tuple ignored_any identifier
     }
 }
-fn parse_datetime(text: &str) -> Out<bmux_toml::Datetime> {
+fn parse_datetime(text: &str) -> Out<blib_toml::Datetime> {
     text.parse()
         .map_err(|_| LocatedError::new(DecodeDetail::Other))
 }
@@ -497,7 +497,7 @@ impl<'de> VariantAccess<'de> for TableEnum<'de> {
             ConfigValue::Array(values) if values.len() == len => {
                 de::Deserializer::deserialize_seq(Node::Value(self.value), visitor)
             }
-            // Tables keyed "0", "1", ... in iteration order, matching `bmux_toml::Value`.
+            // Tables keyed "0", "1", ... in iteration order, matching `blib_toml::Value`.
             ConfigValue::Table(values)
                 if values.len() == len
                     && values

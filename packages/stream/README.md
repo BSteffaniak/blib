@@ -12,7 +12,7 @@ Stream utilities for the MoosicBox audio pipeline.
   (authentication) with every range, and refuses a server that answers a range with the
   whole body
 * `http_fetcher::HttpFetcher` - how ranges are fetched (`DefaultHttpFetcher` uses
-  `switchy_http`; tests supply their own)
+  `blib_http`; tests supply their own)
 * `stalled_monitor::StalledReadMonitor` - a timeout and throttle for any stream
   (`stalled-monitor`)
 * `new_byte_writer_id` - unique ids for byte streams
@@ -21,7 +21,7 @@ Stream utilities for the MoosicBox audio pipeline.
 
 ```toml
 [dependencies]
-moosicbox_stream_utils = "0.5.0"
+blib_stream = "0.5.0"
 ```
 
 ### Features
@@ -32,7 +32,7 @@ moosicbox_stream_utils = "0.5.0"
 ## Usage
 
 ```rust,no_run
-use moosicbox_stream_utils::stalled_monitor::StalledReadMonitor;
+use blib_stream::stalled_monitor::StalledReadMonitor;
 use std::time::Duration;
 
 # async fn example(stream: impl futures::Stream<Item = std::io::Result<bytes::Bytes>> + Unpin) {

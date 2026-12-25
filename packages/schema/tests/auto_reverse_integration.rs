@@ -1,15 +1,15 @@
 #![cfg(all(feature = "auto-reverse", feature = "code"))]
 
-use switchy_database::schema::auto_reversible::add_column;
-use switchy_database::schema::{Column, DataType, create_index, create_table};
-use switchy_schema::discovery::code::{
+use blib_database::schema::auto_reversible::add_column;
+use blib_database::schema::{Column, DataType, create_index, create_table};
+use blib_schema::discovery::code::{
     CodeMigration, CodeMigrationSource, ReversibleCodeMigration,
 };
-use switchy_schema::migration::Migration;
-use switchy_schema::runner::MigrationRunner;
-use switchy_schema_test_utils::create_empty_in_memory;
+use blib_schema::migration::Migration;
+use blib_schema::runner::MigrationRunner;
+use blib_schema_test_utils::create_empty_in_memory;
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_reversible_table_migration() {
     let db = create_empty_in_memory().await.unwrap();
 
@@ -35,7 +35,7 @@ async fn test_reversible_table_migration() {
     assert!(!db.table_exists("users").await.unwrap());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_reversible_index_migration() {
     let db = create_empty_in_memory().await.unwrap();
 
@@ -77,7 +77,7 @@ async fn test_reversible_index_migration() {
     // Verify index removed
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_reversible_column_migration() {
     let db = create_empty_in_memory().await.unwrap();
 
@@ -114,7 +114,7 @@ async fn test_reversible_column_migration() {
     assert!(!db.column_exists("users", "email").await.unwrap());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_migration_runner_with_reversible() {
     // Test that ReversibleCodeMigration works with MigrationRunner
     let db = create_empty_in_memory().await.unwrap();

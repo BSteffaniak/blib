@@ -2,7 +2,7 @@ use assert_cmd::cargo::cargo_bin_cmd;
 use insta::assert_snapshot;
 use regex::Regex;
 use std::path::Path;
-use switchy_fs::TempDir;
+use blib_fs::TempDir;
 
 /// Get path to test migrations directory
 fn load_test_migrations(scenario: &str) -> std::path::PathBuf {
@@ -29,7 +29,7 @@ fn create_test_db_url() -> String {
     url
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_validate_command_help() {
     let mut cmd = cargo_bin_cmd!("switchy-migrate");
     cmd.args(["validate", "--help"]);
@@ -52,7 +52,7 @@ async fn test_validate_command_help() {
     assert!(status.success());
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_validate_empty_migrations_directory() {
     let migrations_dir = load_test_migrations("empty");
     let db_url = create_test_db_url();
@@ -98,7 +98,7 @@ async fn test_validate_empty_migrations_directory() {
     assert!(status.success());
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_validate_with_verbose_flag() {
     let migrations_dir = load_test_migrations("empty");
     let db_url = create_test_db_url();
@@ -140,7 +140,7 @@ async fn test_validate_with_verbose_flag() {
     assert!(status.success());
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_validate_with_strict_flag() {
     let migrations_dir = load_test_migrations("empty");
     let db_url = create_test_db_url();
@@ -182,7 +182,7 @@ async fn test_validate_with_strict_flag() {
     assert!(status.success());
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_validate_nonexistent_database() {
     let migrations_dir = load_test_migrations("empty");
 
@@ -219,7 +219,7 @@ async fn test_validate_nonexistent_database() {
     assert!(!status.success()); // Should fail
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_validate_nonexistent_migrations_directory() {
     let db_url = create_test_db_url();
 

@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use switchy_deflate::{Format, InflateError, Inflater, Status, decompress, inflate::HISTORY};
+use blib_deflate::{Format, InflateError, Inflater, Status, decompress, inflate::HISTORY};
 
 fn fixtures() -> &'static Path {
     Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures"))
@@ -20,7 +20,7 @@ fn format(name: &str) -> Format {
 }
 
 fn digest(data: &[u8]) -> String {
-    switchy_digest::sha256_hex(data)
+    blib_digest::sha256_hex(data)
 }
 
 /// The reference tool's `mutate`, which produced `mutations.tsv`.

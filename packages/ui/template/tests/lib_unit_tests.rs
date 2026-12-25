@@ -1,15 +1,15 @@
-//! Unit tests for hyperchad_template library functions
+//! Unit tests for blib_ui_template library functions
 //!
 //! These tests focus on testing the library code directly rather than
 //! the macro system, covering RenderContainer implementations, helper
 //! functions, and trait implementations.
 
-use hyperchad_color::Color;
-use hyperchad_template::{
+use blib_ui_color::Color;
+use blib_ui_template::{
     ContainerList, ContainerVecExt, Containers, IntoBorder, RenderContainer, calc, color_functions,
     unit_functions,
 };
-use hyperchad_transformer::Number;
+use blib_ui_transformer::Number;
 use pretty_assertions::assert_eq;
 use std::sync::Arc;
 
@@ -239,7 +239,7 @@ fn render_container_arc() {
 
 #[test_log::test]
 fn container_vec_to_string_vs_into_string() {
-    use hyperchad_template::container;
+    use blib_ui_template::container;
 
     let containers = container! {
         div { "Test" }
@@ -255,7 +255,7 @@ fn container_vec_to_string_vs_into_string() {
 
 #[test_log::test]
 fn container_list_new_and_into_inner() {
-    use hyperchad_template::container;
+    use blib_ui_template::container;
 
     let containers = container! {
         div { "Content" }
@@ -269,7 +269,7 @@ fn container_list_new_and_into_inner() {
 
 #[test_log::test]
 fn container_list_iteration() {
-    use hyperchad_template::container;
+    use blib_ui_template::container;
 
     let containers = container! {
         div { "A" }
@@ -285,7 +285,7 @@ fn container_list_iteration() {
 
 #[test_log::test]
 fn container_list_display() {
-    use hyperchad_template::container;
+    use blib_ui_template::container;
 
     let containers = container! {
         div { "Display Test" }
@@ -758,7 +758,7 @@ fn into_border_owned_string() {
 
 #[test_log::test]
 fn to_html_helper() {
-    use hyperchad_template::{container, to_html};
+    use blib_ui_template::{container, to_html};
 
     let containers = container! {
         div { "Test Content" }
@@ -770,7 +770,7 @@ fn to_html_helper() {
 
 #[test_log::test]
 fn into_html_helper() {
-    use hyperchad_template::{container, into_html};
+    use blib_ui_template::{container, into_html};
 
     let containers = container! {
         div { "Test Content" }
@@ -808,7 +808,7 @@ fn render_multiple_primitives() {
 
 #[test_log::test]
 fn container_list_deref() {
-    use hyperchad_template::container;
+    use blib_ui_template::container;
 
     let containers = container! {
         div { "Test" }
@@ -968,7 +968,7 @@ fn render_container_render_to_string_method() {
 
 #[test_log::test]
 fn container_list_into_iterator_owned() {
-    use hyperchad_template::container;
+    use blib_ui_template::container;
 
     let containers = container! {
         div { "Item 1" }
@@ -984,7 +984,7 @@ fn container_list_into_iterator_owned() {
 
 #[test_log::test]
 fn container_list_as_inner() {
-    use hyperchad_template::container;
+    use blib_ui_template::container;
 
     let containers = container! {
         div { "Content" }
@@ -1000,7 +1000,7 @@ fn container_list_as_inner() {
 
 #[test_log::test]
 fn container_list_into_string() {
-    use hyperchad_template::container;
+    use blib_ui_template::container;
 
     let containers = container! {
         div { "Inline" }
@@ -1014,21 +1014,21 @@ fn container_list_into_string() {
 
 #[test_log::test]
 fn container_list_from_vec() {
-    use hyperchad_template::container;
+    use blib_ui_template::container;
 
     let containers = container! {
         div { "Test" }
     };
 
     let list: ContainerList = containers.clone().into();
-    let back: Vec<hyperchad_transformer::Container> = list.into();
+    let back: Vec<blib_ui_transformer::Container> = list.into();
 
     assert_eq!(back, containers);
 }
 
 #[test_log::test]
 fn container_list_deref_mut() {
-    use hyperchad_template::container;
+    use blib_ui_template::container;
 
     let containers = container! {
         div { "Original" }
@@ -1037,8 +1037,8 @@ fn container_list_deref_mut() {
     let mut list = ContainerList::new(containers);
 
     // Test DerefMut - modify through deref
-    list.push(hyperchad_transformer::Container {
-        element: hyperchad_transformer::Element::Raw {
+    list.push(blib_ui_transformer::Container {
+        element: blib_ui_transformer::Element::Raw {
             value: "Added".to_string(),
         },
         ..Default::default()
@@ -1212,7 +1212,7 @@ fn unit_functions_dvh_with_dvw_input() {
 
 #[test_log::test]
 fn to_bool_for_bool() {
-    use hyperchad_template::ToBool;
+    use blib_ui_template::ToBool;
 
     assert!(true.to_bool());
     assert!(!false.to_bool());
@@ -1224,8 +1224,8 @@ fn to_bool_for_bool() {
 
 #[test_log::test]
 fn into_action_effect_from_action_type() {
-    use hyperchad_actions::ActionType;
-    use hyperchad_template::IntoActionEffect;
+    use blib_ui_actions::ActionType;
+    use blib_ui_template::IntoActionEffect;
 
     let action_type = ActionType::NoOp;
     let effect = IntoActionEffect::into_action_effect(action_type);
@@ -1235,8 +1235,8 @@ fn into_action_effect_from_action_type() {
 
 #[test_log::test]
 fn into_action_effect_from_action_effect() {
-    use hyperchad_actions::{ActionEffect, ActionType};
-    use hyperchad_template::IntoActionEffect;
+    use blib_ui_actions::{ActionEffect, ActionType};
+    use blib_ui_template::IntoActionEffect;
 
     let effect = ActionEffect {
         action: ActionType::NoOp,
@@ -1249,8 +1249,8 @@ fn into_action_effect_from_action_effect() {
 
 #[test_log::test]
 fn into_action_effect_from_vec_action_type() {
-    use hyperchad_actions::ActionType;
-    use hyperchad_template::IntoActionEffect;
+    use blib_ui_actions::ActionType;
+    use blib_ui_template::IntoActionEffect;
 
     let actions = vec![ActionType::NoOp, ActionType::NoOp];
     let effect = actions.into_action_effect();
@@ -1264,8 +1264,8 @@ fn into_action_effect_from_vec_action_type() {
 
 #[test_log::test]
 fn into_action_effect_from_vec_action_effect() {
-    use hyperchad_actions::{ActionEffect, ActionType};
-    use hyperchad_template::IntoActionEffect;
+    use blib_ui_actions::{ActionEffect, ActionType};
+    use blib_ui_template::IntoActionEffect;
 
     let effects = vec![
         ActionEffect {
@@ -1285,8 +1285,8 @@ fn into_action_effect_from_vec_action_effect() {
 
 #[test_log::test]
 fn into_action_effect_from_action() {
-    use hyperchad_actions::{Action, ActionEffect, ActionTrigger, ActionType};
-    use hyperchad_template::IntoActionEffect;
+    use blib_ui_actions::{Action, ActionEffect, ActionTrigger, ActionType};
+    use blib_ui_template::IntoActionEffect;
 
     let action = Action {
         trigger: ActionTrigger::Click,
@@ -1306,7 +1306,7 @@ fn into_action_effect_from_action() {
 
 #[test_log::test]
 fn render_container_vec_container() {
-    use hyperchad_template::container;
+    use blib_ui_template::container;
 
     let first = container! { div { "First" } };
     let mut containers = Vec::new();
@@ -1531,8 +1531,8 @@ fn color_rgb_with_u32_clamping() {
 
 #[test_log::test]
 fn to_bool_if_expression_with_default_only() {
-    use hyperchad_actions::logic::{IfExpression, Responsive};
-    use hyperchad_template::ToBool;
+    use blib_ui_actions::logic::{IfExpression, Responsive};
+    use blib_ui_template::ToBool;
 
     // When only default is set, it should use the default
     let expr = IfExpression {
@@ -1552,8 +1552,8 @@ fn to_bool_if_expression_with_default_only() {
 
 #[test_log::test]
 fn to_bool_if_expression_with_value_only() {
-    use hyperchad_actions::logic::{IfExpression, Responsive};
-    use hyperchad_template::ToBool;
+    use blib_ui_actions::logic::{IfExpression, Responsive};
+    use blib_ui_template::ToBool;
 
     // With only a value (no default), it's false until the condition holds:
     // `hidden=(if_responsive("mobile").then(true))` hides only on mobile
@@ -1574,8 +1574,8 @@ fn to_bool_if_expression_with_value_only() {
 
 #[test_log::test]
 fn to_bool_if_expression_prefers_default_over_value() {
-    use hyperchad_actions::logic::{IfExpression, Responsive};
-    use hyperchad_template::ToBool;
+    use blib_ui_actions::logic::{IfExpression, Responsive};
+    use blib_ui_template::ToBool;
 
     // When both default and value are set, default takes precedence
     let expr = IfExpression {
@@ -1595,8 +1595,8 @@ fn to_bool_if_expression_prefers_default_over_value() {
 
 #[test_log::test]
 fn to_bool_if_expression_neither_set_uses_default_bool() {
-    use hyperchad_actions::logic::{IfExpression, Responsive};
-    use hyperchad_template::ToBool;
+    use blib_ui_actions::logic::{IfExpression, Responsive};
+    use blib_ui_template::ToBool;
 
     // When neither default nor value is set, fall back to bool::default() = false
     let expr: IfExpression<bool, Responsive> = IfExpression {
@@ -1609,8 +1609,8 @@ fn to_bool_if_expression_neither_set_uses_default_bool() {
 
 #[test_log::test]
 fn to_bool_if_expression_with_multiple_targets() {
-    use hyperchad_actions::logic::{IfExpression, Responsive};
-    use hyperchad_template::ToBool;
+    use blib_ui_actions::logic::{IfExpression, Responsive};
+    use blib_ui_template::ToBool;
 
     // Works with Responsive::Targets as well
     let expr = IfExpression {
@@ -1627,9 +1627,9 @@ fn to_bool_if_expression_with_multiple_targets() {
 
 #[test_log::test]
 fn into_action_effect_from_logic_if() {
-    use hyperchad_actions::ActionType;
-    use hyperchad_actions::logic::{Condition, If, hidden, visible};
-    use hyperchad_template::IntoActionEffect;
+    use blib_ui_actions::ActionType;
+    use blib_ui_actions::logic::{Condition, If, hidden, visible};
+    use blib_ui_template::IntoActionEffect;
 
     let if_logic = If {
         condition: Condition::Eq(visible(), hidden()),
@@ -1643,9 +1643,9 @@ fn into_action_effect_from_logic_if() {
 
 #[test_log::test]
 fn into_action_effect_from_logic_if_with_actions() {
-    use hyperchad_actions::logic::{Condition, If, hidden, visible};
-    use hyperchad_actions::{ActionEffect, ActionType};
-    use hyperchad_template::IntoActionEffect;
+    use blib_ui_actions::logic::{Condition, If, hidden, visible};
+    use blib_ui_actions::{ActionEffect, ActionType};
+    use blib_ui_template::IntoActionEffect;
 
     let if_logic = If {
         condition: Condition::Eq(visible(), hidden()),

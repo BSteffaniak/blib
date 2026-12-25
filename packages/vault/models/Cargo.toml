@@ -3,7 +3,7 @@ authors.workspace    = true
 description          = "sshenv vault data structures and byte-format constants"
 edition.workspace    = true
 license.workspace    = true
-name                 = "sshenv_vault_models"
+name                 = "blib_vault_models"
 repository.workspace = true
 version.workspace    = true
 

@@ -1,6 +1,6 @@
 # `MoosicBox` Stream Utils Models
 
-Provider-neutral descriptions of media streams that `moosicbox_stream_utils` reads.
+Provider-neutral descriptions of media streams that `blib_stream` reads.
 
 ## Overview
 
@@ -17,5 +17,5 @@ The crate is `no_std`: it needs only `core` and `alloc`.
 
 ```toml
 [dependencies]
-moosicbox_stream_utils_models = "0.5.0"
+blib_stream_models = "0.5.0"
 ```

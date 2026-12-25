@@ -5,7 +5,7 @@
 
 use std::time::Duration;
 
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     Monitor, MonitorOptions, PipelineBuilder, PipelineRegistry,
     models::{
         ChannelLayout, MonitorMessage, NodeKind, PipelineEvent, PipelineState, SampleFormat,
@@ -14,9 +14,9 @@ use moosicbox_audio_pipeline::{
     nodes::{ClockedSink, Signal, ToneSource},
 };
 
-fn runtime() -> switchy_async::runtime::Runtime {
-    switchy_async::runtime::Builder::new()
-        .flavor(switchy_async::RuntimeFlavor::MultiThread)
+fn runtime() -> blib_async::runtime::Runtime {
+    blib_async::runtime::Builder::new()
+        .flavor(blib_async::RuntimeFlavor::MultiThread)
         .build()
         .unwrap()
 }
@@ -38,7 +38,7 @@ fn a_labelled_pipeline_is_listed_while_alive_and_monitored() {
         Duration::from_millis(5),
     );
     let handle = PipelineBuilder::new(tone)
-        .with_options(moosicbox_audio_pipeline::PipelineOptions {
+        .with_options(blib_audio_pipeline::PipelineOptions {
             start_paused: true,
             ..Default::default()
         })
@@ -115,8 +115,8 @@ fn a_labelled_pipeline_is_listed_while_alive_and_monitored() {
         )
         .unwrap(),
     )
-    .start(moosicbox_audio_pipeline::nodes::NullSink::new(
-        moosicbox_audio_pipeline::models::PortKind::Pcm,
+    .start(blib_audio_pipeline::nodes::NullSink::new(
+        blib_audio_pipeline::models::PortKind::Pcm,
     ))
     .unwrap();
     assert!(unlisted.live_id().is_none());

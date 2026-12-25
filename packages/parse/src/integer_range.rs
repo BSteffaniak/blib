@@ -32,7 +32,7 @@ pub enum ParseIntegersError {
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_parsing_utils::integer_range::parse_integer_sequences;
+/// use blib_parse::integer_range::parse_integer_sequences;
 ///
 /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
 /// let result = parse_integer_sequences("1,2,3,10")?;
@@ -61,7 +61,7 @@ pub fn parse_integer_sequences(
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_parsing_utils::integer_range::parse_integer_ranges;
+/// use blib_parse::integer_range::parse_integer_ranges;
 ///
 /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
 /// // Parse a mix of individual integers and ranges

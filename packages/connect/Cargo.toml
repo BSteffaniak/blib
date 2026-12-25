@@ -5,7 +5,7 @@ description = "Connect to hosts by identity over any transport, switching routes
 edition     = { workspace = true }
 keywords    = ["connection", "networking", "p2p", "relay", "transport"]
 license     = { workspace = true }
-name        = "switchy_connect"
+name        = "blib_connect"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,19 +17,19 @@ examples = false
 group = "switchy"
 
 [dependencies]
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "io",
     "macros",
     "sync",
     "time",
     "util",
 ] }
-switchy_digest = { workspace = true, optional = true }
-switchy_log = { workspace = true, optional = true }
-switchy_p2p = { workspace = true }
-switchy_random = { workspace = true, features = ["rand"] }
-switchy_tcp = { workspace = true, optional = true }
-switchy_time = { workspace = true, features = ["std"] }
+blib_digest = { workspace = true, optional = true }
+blib_log = { workspace = true, optional = true }
+blib_p2p = { workspace = true }
+blib_random = { workspace = true, features = ["rand"] }
+blib_tcp = { workspace = true, optional = true }
+blib_time = { workspace = true, features = ["std"] }
 
 async-trait = { workspace = true }
 log = { workspace = true }
@@ -54,20 +54,20 @@ required-features = ["forward"]
 [dev-dependencies]
 pretty_assertions = { workspace = true }
 # Tests run on the simulator: links measure and switch routes on a clock the
-# tests drive. Real-time tests (`#[switchy_async::test(real_time)]`) still wait
+# tests drive. Real-time tests (`#[blib_async::test(real_time)]`) still wait
 # on the real clock.
 serde_json = { workspace = true, features = ["std"] }
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "io",
     "macros",
     "simulator",
     "sync",
     "time",
 ] }
-switchy_network = { workspace = true }
-switchy_p2p = { workspace = true, features = ["simulator"] }
-switchy_tcp = { workspace = true, features = ["simulator"] }
-switchy_time = { workspace = true, features = ["simulator"] }
+blib_network_sim = { workspace = true }
+blib_p2p = { workspace = true, features = ["simulator"] }
+blib_tcp = { workspace = true, features = ["simulator"] }
+blib_time = { workspace = true, features = ["simulator"] }
 test-log = { workspace = true }
 toml = { workspace = true }
 
@@ -75,47 +75,47 @@ toml = { workspace = true }
 default = []
 
 fail-on-warnings = [
-    "switchy_async/fail-on-warnings",
-    "switchy_digest?/fail-on-warnings",
-    "switchy_log?/fail-on-warnings",
-    "switchy_p2p/fail-on-warnings",
-    "switchy_random/fail-on-warnings",
-    "switchy_tcp?/fail-on-warnings",
-    "switchy_time/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_digest?/fail-on-warnings",
+    "blib_log?/fail-on-warnings",
+    "blib_p2p/fail-on-warnings",
+    "blib_random/fail-on-warnings",
+    "blib_tcp?/fail-on-warnings",
+    "blib_time/fail-on-warnings",
 ]
 
-# Forwarding (`switchy_connect::forward`): byte streams and datagrams to
+# Forwarding (`blib_connect::forward`): byte streams and datagrams to
 # targets a peer names, over links' resumable streams or a plain fallback,
 # and loopback tunnels.
 forward = ["resume"]
 
-# Publishing (`switchy_connect::publish`): named targets reached through a
+# Publishing (`blib_connect::publish`): named targets reached through a
 # public relay the host dials, visitors' streams answered as forwards.
-publish = ["dep:serde", "dep:serde_json", "dep:switchy_digest", "forward"]
+publish = ["dep:serde", "dep:serde_json", "dep:blib_digest", "forward"]
 
 # `NodeBuilder::bind_iroh_homes` and `NodeBuilder::relays`: an iroh endpoint
-# per home (`switchy_p2p`'s `iroh`, on Tokio).
-iroh = ["switchy_p2p/iroh"]
+# per home (`blib_p2p`'s `iroh`, on Tokio).
+iroh = ["blib_p2p/iroh"]
 
 # Deterministic tasks, timers, randomness and (with `tcp`) sockets, for the switchy simulator.
 simulator = [
-    "switchy_async/simulator",
-    "switchy_p2p/simulator",
-    "switchy_random/simulator",
-    "switchy_tcp?/simulator",
-    "switchy_time/simulator",
+    "blib_async/simulator",
+    "blib_p2p/simulator",
+    "blib_random/simulator",
+    "blib_tcp?/simulator",
+    "blib_time/simulator",
 ]
 # `Serialize`/`Deserialize` for reports, events and counters (and the
-# `switchy_p2p` types in them), overrides and relay policies.
-serde = ["dep:serde", "switchy_p2p/serde"]
-# Links' events as structured `switchy_log` records
-# (`switchy_connect::logging`), under the caller's target and prefix.
-switchy_log = ["dep:switchy_log"]
+# `blib_p2p` types in them), overrides and relay policies.
+serde = ["dep:serde", "blib_p2p/serde"]
+# Links' events as structured `blib_log` records
+# (`blib_connect::logging`), under the caller's target and prefix.
+blib_log = ["dep:blib_log"]
 # A pipe backend over TCP.
-tcp = ["dep:switchy_tcp", "switchy_tcp/tokio"]
-# Resumable streams over links (`switchy_connect::resume`): byte streams that
+tcp = ["dep:blib_tcp", "blib_tcp/tokio"]
+# Resumable streams over links (`blib_connect::resume`): byte streams that
 # follow a link from route to route without a byte lost or repeated.
 resume = []
-# In-memory pipes for tests (`switchy_connect::testing`).
-test-utils = ["switchy_p2p/test-utils"]
-tokio      = ["switchy_async/tokio", "switchy_tcp?/tokio"]
+# In-memory pipes for tests (`blib_connect::testing`).
+test-utils = ["blib_p2p/test-utils"]
+tokio      = ["blib_async/tokio", "blib_tcp?/tokio"]

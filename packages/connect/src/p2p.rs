@@ -1,4 +1,4 @@
-//! Any `switchy_p2p` endpoint as a [`Backend`].
+//! Any `blib_p2p` endpoint as a [`Backend`].
 //!
 //! Peer-to-peer endpoints authenticate peers and multiplex streams
 //! themselves, so every channel a [`P2pBackend`] produces is a
@@ -26,8 +26,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_async::task::{JoinHandle, spawn};
-use switchy_p2p::{
+use blib_async::task::{JoinHandle, spawn};
+use blib_p2p::{
     AddrHint, CloseReason, ConnectError, Connection, ConnectionEvent, DatagramError, Detail,
     Details, DialOptions, Endpoint, EndpointEvent, Incoming, IncomingAddr, Observer, PeerAddr,
     PeerId, RelayHints, RouteInfo, TransportLimits,
@@ -115,7 +115,7 @@ impl Drop for Accepting {
     }
 }
 
-/// A `switchy_p2p` endpoint as a [`Backend`].
+/// A `blib_p2p` endpoint as a [`Backend`].
 pub struct P2pBackend<E: Endpoint> {
     endpoint: E,
     name: String,
@@ -318,7 +318,7 @@ async fn accept_loop<E: Endpoint>(
         );
         spawn(async move {
             let _slot = slot;
-            match switchy_async::time::timeout(limit, incoming.accept()).await {
+            match blib_async::time::timeout(limit, incoming.accept()).await {
                 Ok(Ok(connection)) => {
                     channels.push(Channel::Session(Box::new(P2pSession {
                         connection,
@@ -436,7 +436,7 @@ impl<E: Endpoint> Backend for P2pBackend<E> {
     }
 }
 
-/// A `switchy_p2p` connection as a [`Session`]: its observer and details
+/// A `blib_p2p` connection as a [`Session`]: its observer and details
 /// pass through, and it is secured natively ([`Security::Native`]).
 #[derive(Clone)]
 pub struct P2pSession<C: Connection> {

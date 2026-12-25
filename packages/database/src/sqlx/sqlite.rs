@@ -26,7 +26,7 @@ use sqlx::{
     query::Query,
     sqlite::{SqliteArguments, SqliteRow, SqliteValueRef},
 };
-use switchy_async::sync::Mutex;
+use blib_async::sync::Mutex;
 use thiserror::Error;
 
 #[cfg(feature = "raw-sql")]
@@ -479,7 +479,7 @@ impl<T: Expression + ?Sized> ToSql for T {
     doc = r"
 Legacy SQL-fragment bulk helpers are unavailable without `raw-sql`.
 ```compile_fail
-use switchy_database::sqlx::sqlite::update_multi;
+use blib_database::sqlx::sqlite::update_multi;
 ```
 "
 )]
@@ -1791,7 +1791,7 @@ async fn sqlite_sqlx_exec_create_table(
         }
     }
 
-    moosicbox_assert::assert!(!first);
+    blib_assert::assert!(!first);
 
     if let Some(primary_key) = &statement.primary_key {
         query.push_str(", PRIMARY KEY (");
@@ -4872,7 +4872,7 @@ mod introspection_tests {
     use crate::schema::DataType;
     use std::sync::Arc;
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn schema_lookup_treats_names_as_exact_identifiers() {
         let db = create_sqlx_introspection_test_db().await;
         for name in [
@@ -4959,7 +4959,7 @@ mod introspection_tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_sqlx_sqlite_table_exists() {
         let db = create_sqlx_introspection_test_db().await;
 
@@ -4992,7 +4992,7 @@ mod introspection_tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_sqlx_sqlite_list_tables() {
         let db = create_sqlx_introspection_test_db().await;
 
@@ -5060,7 +5060,7 @@ mod introspection_tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_sqlx_sqlite_list_tables_empty() {
         let db_url = "sqlite::memory:".to_string();
         let pool = SqlitePool::connect(&db_url)
@@ -5076,7 +5076,7 @@ mod introspection_tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_sqlx_sqlite_list_tables_after_create_drop() {
         let db_url = "sqlite::memory:".to_string();
         let pool = SqlitePool::connect(&db_url)
@@ -5119,7 +5119,7 @@ mod introspection_tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_sqlx_sqlite_column_exists() {
         let db = create_sqlx_introspection_test_db().await;
 
@@ -5158,7 +5158,7 @@ mod introspection_tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_sqlx_sqlite_get_table_columns() {
         let db = create_sqlx_introspection_test_db().await;
 
@@ -5221,7 +5221,7 @@ mod introspection_tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_sqlx_sqlite_get_table_info() {
         let db = create_sqlx_introspection_test_db().await;
 
@@ -5278,7 +5278,7 @@ mod introspection_tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_sqlx_sqlite_unsupported_types() {
         let db = create_sqlx_introspection_test_db().await;
 
@@ -5340,7 +5340,7 @@ mod introspection_tests {
     }
 
     #[cfg(feature = "schema")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_sqlx_sqlite_transaction_context() {
         let db = create_sqlx_introspection_test_db().await;
 
@@ -5987,7 +5987,7 @@ mod savepoint_tests {
         SqliteSqlxDatabase::new(Arc::new(Mutex::new(pool)))
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_basic_savepoint() {
         let db = create_test_db().await;
         let tx = db
@@ -6014,7 +6014,7 @@ mod savepoint_tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_savepoint_release() {
         let db = create_test_db().await;
         let tx = db
@@ -6049,7 +6049,7 @@ mod savepoint_tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_savepoint_rollback() {
         let db = create_test_db().await;
         let tx = db
@@ -6082,7 +6082,7 @@ mod savepoint_tests {
         tx.rollback().await.expect("Failed to rollback transaction");
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_savepoint_validation() {
         let db = create_test_db().await;
         let tx = db
@@ -6127,7 +6127,7 @@ mod savepoint_tests {
         tx.rollback().await.expect("Failed to rollback transaction");
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_savepoint_after_transaction_commit() {
         let db = create_test_db().await;
         let tx = db
@@ -6157,7 +6157,7 @@ mod savepoint_tests {
         }
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_savepoint_after_transaction_rollback() {
         let db = create_test_db().await;
         let tx = db

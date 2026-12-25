@@ -13,13 +13,13 @@ use std::{
     time::{Duration, Instant},
 };
 
-use hyperchad_renderer::{Content, ResponseCookie, SameSite};
-use hyperchad_renderer_bmux::{
+use blib_ui_renderer::{Content, ResponseCookie, SameSite};
+use blib_ui_bmux::{
     actions::{FormPart, MultipartSegment, RequestBody, RequestEffect},
     renderer::{BmuxConfig, Error, HostCallbacks, HostRequest, HostResponse},
 };
-use hyperchad_router::{RequestInfo, RouteRequest, Router};
-use switchy::http::models::Method;
+use blib_ui_router::{RequestInfo, RouteRequest, Router};
+use blib::http::models::Method;
 
 const MAX_COOKIES: usize = 256;
 const MAX_COOKIE_BYTES: usize = 4096;
@@ -35,7 +35,7 @@ mod runtime_tests;
 #[cfg(test)]
 #[must_use]
 pub(super) fn attach(config: BmuxConfig, router: Router) -> BmuxConfig {
-    attach_on(config, router, switchy::unsync::runtime::Handle::current())
+    attach_on(config, router, blib::unsync::runtime::Handle::current())
 }
 
 /// Bind native route execution to the application's explicitly configured runtime.
@@ -43,7 +43,7 @@ pub(super) fn attach(config: BmuxConfig, router: Router) -> BmuxConfig {
 pub(super) fn attach_on(
     mut config: BmuxConfig,
     router: Router,
-    runtime: switchy::unsync::runtime::Handle,
+    runtime: blib::unsync::runtime::Handle,
 ) -> BmuxConfig {
     let previous = config.host.request.take();
     // Native handlers and their pooled IO belong to the app runtime, not bmux's
@@ -136,7 +136,7 @@ mod assets;
 #[must_use]
 pub(super) fn attach_assets(
     mut config: BmuxConfig,
-    assets: Vec<hyperchad_renderer::assets::StaticAssetRoute>,
+    assets: Vec<blib_ui_renderer::assets::StaticAssetRoute>,
 ) -> BmuxConfig {
     let previous = config.host.request.take();
     let max_config_bytes = config.max_text_bytes;
@@ -395,7 +395,7 @@ fn prepare(
             Some(bytes)
         }
     };
-    // The inferred Bytes type avoids adding a direct bytes dependency to hyperchad_app.
+    // The inferred Bytes type avoids adding a direct bytes dependency to blib_ui_app.
     route.body = body.map(|bytes| Arc::new(bytes.into()));
     Ok(route)
 }
@@ -594,9 +594,9 @@ impl CookieJar {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyperchad_renderer::transformer::models::{Selector, SwapStrategy};
-    use hyperchad_renderer::{ResponseMetadata, ResponseNavigation, View};
-    use hyperchad_renderer_bmux::actions::Source;
+    use blib_ui_renderer::transformer::models::{Selector, SwapStrategy};
+    use blib_ui_renderer::{ResponseMetadata, ResponseNavigation, View};
+    use blib_ui_bmux::actions::Source;
 
     fn request(body: RequestBody) -> RequestEffect {
         RequestEffect {
@@ -617,10 +617,10 @@ mod tests {
         }
     }
     #[cfg(feature = "assets")]
-    fn memory_asset() -> hyperchad_renderer::assets::StaticAssetRoute {
-        hyperchad_renderer::assets::StaticAssetRoute {
+    fn memory_asset() -> blib_ui_renderer::assets::StaticAssetRoute {
+        blib_ui_renderer::assets::StaticAssetRoute {
             route: "/assets/cover art.bin".into(),
-            target: hyperchad_renderer::assets::AssetPathTarget::FileContents(
+            target: blib_ui_renderer::assets::AssetPathTarget::FileContents(
                 vec![0, 1, 2, 3].into(),
             ),
             not_found_behavior: None,
@@ -628,7 +628,7 @@ mod tests {
     }
 
     #[cfg(feature = "assets")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn registered_memory_is_exact_bounded_and_never_reads_files() {
         let config = attach_assets(BmuxConfig::default(), vec![memory_asset()]);
         let callback = config.host.request.unwrap();
@@ -701,7 +701,7 @@ mod tests {
     }
 
     #[cfg(feature = "assets")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn asset_fallback_is_explicit_and_receives_original_request_once() {
         let calls = Arc::new(Mutex::new(Vec::new()));
         let seen = calls.clone();
@@ -769,7 +769,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn local_handler_failure_identifies_route_without_query_or_body() {
         let router = Router::new().with_route_result("/submit", |_request: RouteRequest| async {
             Err::<Content, _>(std::io::Error::other("builder error"))
@@ -950,7 +950,7 @@ mod tests {
         assert!(jar.lock().unwrap().for_path("/", Instant::now()).is_empty());
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn explicit_policy_receives_cookies_files_and_external_requests_once() {
         let calls = Arc::new(Mutex::new(Vec::new()));
         let observed = calls.clone();
@@ -976,7 +976,7 @@ mod tests {
         })
         .await
         .unwrap();
-        let file = hyperchad_renderer_bmux::actions::AuthorizedFile {
+        let file = blib_ui_bmux::actions::AuthorizedFile {
             token: "opaque-host-capability".into(),
             name: "upload.txt".into(),
             content_type: "text/plain".into(),
@@ -1003,7 +1003,7 @@ mod tests {
         assert_eq!(*local_calls.lock().unwrap(), 0);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn cookie_jar_roundtrips_between_real_local_route_invocations() {
         let observations = Arc::new(Mutex::new(Vec::new()));
         let seen = observations.clone();
@@ -1036,7 +1036,7 @@ mod tests {
         ));
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn local_handler_executes_once_without_launching_external_operations() {
         let calls = Arc::new(Mutex::new(Vec::new()));
         let seen = calls.clone();

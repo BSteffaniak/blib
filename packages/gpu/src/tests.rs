@@ -5,7 +5,7 @@ use crate::{
     ContextOptions, CreateError, GpuContext, Health, PipelineCacheFile, ReadbackError,
     ReadbackRing, RetryPolicy, SharedGpu, Unavailable, check_device, enumerate,
 };
-use bmux_render_policy::{AdapterKind, AdapterRequest, AdapterSelector, GpuClass};
+use blib_render_policy::{AdapterKind, AdapterRequest, AdapterSelector, GpuClass};
 use std::time::Duration;
 
 /// `BMUX_GPU_TESTS=off` skips the tests that need an adapter. Nothing else does: a machine
@@ -284,7 +284,7 @@ fn pipelines_are_kept_between_runs() {
         return;
     }
     let context = context();
-    let directory = bmux_test_tmp::FixtureDir::create("gpu-pipeline-cache").unwrap();
+    let directory = blib_test_tmp::FixtureDir::create("gpu-pipeline-cache").unwrap();
     let Some(cold) = PipelineCacheFile::open(&context, directory.path(), "test") else {
         assert!(!context.granted().pipeline_cache);
         return;

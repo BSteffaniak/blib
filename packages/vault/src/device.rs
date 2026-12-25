@@ -58,10 +58,10 @@ use security_framework_sys::access_control::kSecAttrAccessibleAfterFirstUnlockTh
 #[cfg(feature = "secure-enclave")]
 use serde::{Deserialize, Serialize};
 #[cfg(all(feature = "macos-keychain", target_os = "macos"))]
-use sshenv_vault_models::{
+use blib_vault_models::{
     DEVICE_SEAL_COMMAND_ENV, DeviceSealBrokerOperation, DeviceSealBrokerRequest,
 };
-use sshenv_vault_models::{DeviceSealBrokerResponse, UnlockFactorKindV2, UnlockFactorV2};
+use blib_vault_models::{DeviceSealBrokerResponse, UnlockFactorKindV2, UnlockFactorV2};
 use zeroize::Zeroizing;
 
 const DEVICE_SEAL_FACTOR_ID: &str = "device-seal:default";
@@ -1475,7 +1475,7 @@ fn run_tpm2(command: &mut Command, action: &str) -> Result<()> {
 
 #[cfg(all(feature = "tpm-device-seal", target_os = "linux"))]
 fn tpm_state_dir() -> PathBuf {
-    switchy_fs::directories::home_dir().map_or_else(
+    blib_fs::directories::home_dir().map_or_else(
         || PathBuf::from(".sshenv/device-seal-tpm"),
         |home| home.join(".sshenv").join("device-seal-tpm"),
     )
@@ -1521,7 +1521,7 @@ fn store_windows_dpapi_secret(secret: &[u8]) -> Result<()> {
 
 #[cfg(all(feature = "windows-dpapi", target_os = "windows"))]
 fn windows_dpapi_secret_path() -> PathBuf {
-    switchy_fs::directories::home_dir().map_or_else(
+    blib_fs::directories::home_dir().map_or_else(
         || PathBuf::from(r".sshenv\device-seal-dpapi"),
         |home| home.join(".sshenv").join("device-seal-dpapi"),
     )
@@ -2197,9 +2197,9 @@ fn create_macos_any_application_generic_password(
 
 #[cfg(all(feature = "macos-keychain", target_os = "macos"))]
 fn macos_keychain_fallback_path() -> Result<PathBuf> {
-    let base = switchy_fs::directories::data_local_dir()
+    let base = blib_fs::directories::data_local_dir()
         .or_else(|| {
-            switchy_fs::directories::home_dir()
+            blib_fs::directories::home_dir()
                 .map(|home| home.join("Library").join("Application Support"))
         })
         .context("could not resolve user data directory for device-seal fallback")?;
@@ -2332,7 +2332,7 @@ fn parse_binary_secret(bytes: &[u8], label: &str) -> Result<Zeroizing<[u8; KEY_L
 
 #[cfg(feature = "device-seal-file")]
 fn local_file_secret_path() -> PathBuf {
-    switchy_fs::directories::home_dir().map_or_else(
+    blib_fs::directories::home_dir().map_or_else(
         || PathBuf::from(".sshenv/device-seal"),
         |home| home.join(".sshenv").join("device-seal"),
     )
@@ -2342,7 +2342,7 @@ fn local_file_secret_path() -> PathBuf {
 mod tests {
     use std::collections::BTreeMap;
 
-    use sshenv_vault_models::{UnlockFactorKindV2, UnlockFactorV2};
+    use blib_vault_models::{UnlockFactorKindV2, UnlockFactorV2};
 
     fn device_seal_factor(params: BTreeMap<String, String>) -> UnlockFactorV2 {
         UnlockFactorV2 {

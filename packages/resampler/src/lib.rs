@@ -7,7 +7,7 @@
 //! # Example
 //!
 //! ```rust
-//! # use moosicbox_resampler::Resampler;
+//! # use blib_resampler::Resampler;
 //! # use symphonia::core::audio::{AudioBuffer, AudioSpec, Audio, AudioMut, Position};
 //! # use symphonia::core::units::Duration;
 //! # fn example() {
@@ -107,7 +107,7 @@ where
     /// # Examples
     ///
     /// ```rust
-    /// use moosicbox_resampler::Resampler;
+    /// use blib_resampler::Resampler;
     /// use symphonia::core::audio::{Position, AudioSpec};
     ///
     /// let spec = AudioSpec::new(44_100, (Position::FRONT_LEFT | Position::FRONT_RIGHT).into());
@@ -160,7 +160,7 @@ where
     /// # Examples
     ///
     /// ```rust
-    /// use moosicbox_resampler::Resampler;
+    /// use blib_resampler::Resampler;
     /// use symphonia::core::audio::{AudioBuffer, Position, Audio, AudioMut, AudioSpec};
     ///
     /// let spec = AudioSpec::new(44_100, (Position::FRONT_LEFT | Position::FRONT_RIGHT).into());
@@ -202,7 +202,7 @@ where
     /// # Examples
     ///
     /// ```rust
-    /// use moosicbox_resampler::Resampler;
+    /// use blib_resampler::Resampler;
     /// use symphonia::core::audio::{AudioBuffer, Position, Audio, AudioMut, AudioSpec};
     ///
     /// let spec = AudioSpec::new(44_100, (Position::FRONT_LEFT | Position::FRONT_RIGHT).into());
@@ -245,7 +245,7 @@ where
     /// # Examples
     ///
     /// ```rust
-    /// use moosicbox_resampler::Resampler;
+    /// use blib_resampler::Resampler;
     /// use symphonia::core::audio::{AudioBuffer, Position, Audio, AudioMut, AudioSpec};
     ///
     /// let spec = AudioSpec::new(44_100, (Position::FRONT_LEFT | Position::FRONT_RIGHT).into());
@@ -327,7 +327,7 @@ impl std::error::Error for AudioBufferConversionError {}
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_resampler::to_audio_buffer;
+/// use blib_resampler::to_audio_buffer;
 /// use symphonia::core::audio::{Position, Audio, AudioMut, AudioSpec};
 ///
 /// let spec = AudioSpec::new(48_000, (Position::FRONT_LEFT | Position::FRONT_RIGHT).into());

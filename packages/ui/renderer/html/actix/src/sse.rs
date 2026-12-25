@@ -27,7 +27,7 @@ use futures_util::{
     future::{Either, select},
     pin_mut,
 };
-use hyperchad_renderer::{Content, RendererEvent};
+use blib_ui_renderer::{Content, RendererEvent};
 
 use crate::{ActixApp, ActixResponseProcessor};
 
@@ -208,7 +208,7 @@ pub async fn handle_sse<
                 log::debug!("handle_sse: received renderer_event_rx event");
                 let events = match event {
                     RendererEvent::View(view) => {
-                        moosicbox_logging::debug_or_trace!(
+                        blib_logging::debug_or_trace!(
                             ("handle_sse: SSE sending view"),
                             ("handle_sse: SSE sending view={view:?}")
                         );
@@ -221,7 +221,7 @@ pub async fn handle_sse<
                             for fragment in &view.fragments {
                                 let target_id = fragment.container.str_id.clone().or_else(|| {
                                     match &fragment.selector {
-                                        hyperchad_renderer::transformer::models::Selector::Id(
+                                        blib_ui_renderer::transformer::models::Selector::Id(
                                             id,
                                         ) => Some(id.clone()),
                                         _ => None,
@@ -280,7 +280,7 @@ pub async fn handle_sse<
                     // Partial views are now just View with fragments
                     // SSE events should send View events instead
                     RendererEvent::CanvasUpdate(canvas_update) => {
-                        moosicbox_logging::debug_or_trace!(
+                        blib_logging::debug_or_trace!(
                             ("handle_sse: SSE sending canvas_update"),
                             ("handle_sse: SSE sending canvas_update={canvas_update:?}")
                         );
@@ -299,7 +299,7 @@ pub async fn handle_sse<
                         ));
                     }
                     RendererEvent::Event { name, value } => {
-                        moosicbox_logging::debug_or_trace!(
+                        blib_logging::debug_or_trace!(
                             ("handle_sse: SSE sending event name={name}"),
                             ("handle_sse: SSE sending event name={name} value={value:?}")
                         );
@@ -388,7 +388,7 @@ mod tests {
     use actix_web::{HttpRequest, HttpResponse, body::to_bytes, test, web};
     use async_trait::async_trait;
     use bytes::Bytes;
-    use hyperchad_renderer::{ReplaceContainer, View, transformer::Container};
+    use blib_ui_renderer::{ReplaceContainer, View, transformer::Container};
 
     use super::*;
     use crate::{ActixApp, ActixResponseProcessor};
@@ -429,7 +429,7 @@ mod tests {
 
         async fn to_fragment_body(
             &self,
-            fragment: &hyperchad_renderer::ReplaceContainer,
+            fragment: &blib_ui_renderer::ReplaceContainer,
             _data: Option<String>,
         ) -> Result<(Bytes, String), actix_web::Error> {
             Ok((

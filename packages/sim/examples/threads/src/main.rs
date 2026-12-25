@@ -4,8 +4,8 @@
 
 //! Runs the bank simulation.
 
-use simvar::run_simulation;
-use simvar_threads_example::BankBootstrap;
+use blib_sim::run_simulation;
+use blib_sim_threads_example::BankBootstrap;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let results = run_simulation(BankBootstrap {

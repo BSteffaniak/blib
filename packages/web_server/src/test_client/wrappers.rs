@@ -2,7 +2,7 @@
 //!
 //! This module provides wrapper types that implement the original `TestClient` trait
 //! while delegating to the generic traits. This follows the same pattern as
-//! `RngWrapper` in the `switchy_random` package.
+//! `RngWrapper` in the `blib_random` package.
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -14,7 +14,7 @@ use super::{HttpMethod, TestRequestBuilder, TestResponse};
 ///
 /// This wrapper provides thread-safe access to any `GenericTestClient` implementation
 /// and implements the original `TestClient` trait. It follows the same pattern as
-/// `RngWrapper` in `switchy_random`.
+/// `RngWrapper` in `blib_random`.
 pub struct TestClientWrapper<C: GenericTestClient>(
     /// Thread-safe reference to the underlying client implementation
     Arc<Mutex<C>>,

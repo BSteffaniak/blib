@@ -13,7 +13,7 @@ use std::{
 };
 
 use eframe::egui::{self, Color32, FontData, FontDefinitions, FontFamily, FontId, text::LayoutJob};
-use hyperchad_transformer::{
+use blib_ui_transformer::{
     Container, Element,
     layout::font::{TextFontFamily, TextFontWeight, TextMeasureError, TextMeasureRequest},
     models::{FontWeight, OverflowWrap, WhiteSpace},
@@ -850,7 +850,7 @@ mod tests {
 
     #[test]
     fn headings_default_to_bold_unless_a_weight_is_authored() {
-        use hyperchad_transformer::HeaderSize;
+        use blib_ui_transformer::HeaderSize;
         let heading = |weight| Container {
             element: Element::Heading {
                 size: HeaderSize::H2,

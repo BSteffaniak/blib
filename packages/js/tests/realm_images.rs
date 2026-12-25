@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use bmux_js::{ModuleCodeCache, Runtime, RuntimeOptions};
+use blib_js::{ModuleCodeCache, Runtime, RuntimeOptions};
 
 /// A process's script code cache (every runtime sees the bytes the last offered).
 #[derive(Default)]
@@ -112,7 +112,7 @@ fn run(rt: &mut Runtime, src: &str) -> String {
 }
 
 /// A runtime with the shared cache.
-fn runtime(cache: &Rc<Cache>, base: Option<&Arc<bmux_js::atoms::AtomBase>>) -> Runtime {
+fn runtime(cache: &Rc<Cache>, base: Option<&Arc<blib_js::atoms::AtomBase>>) -> Runtime {
     let mut rt = Runtime::new(RuntimeOptions {
         atom_base: base.cloned(),
         ..RuntimeOptions::default()
@@ -284,19 +284,19 @@ fn bodies_compiled_from_source_are_captured() {
 }
 
 thread_local! {
-    /// Functions compiled from source on this thread (`bmux_js::probe`).
+    /// Functions compiled from source on this thread (`blib_js::probe`).
     static LAZY_COMPILES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-fn count_lazy_compiles(phase: bmux_js::probe::Phase, start: bool) {
-    if start && phase == bmux_js::probe::Phase::LazyCompile {
+fn count_lazy_compiles(phase: blib_js::probe::Phase, start: bool) {
+    if start && phase == blib_js::probe::Phase::LazyCompile {
         LAZY_COMPILES.with(|c| c.set(c.get() + 1));
     }
 }
 
 #[test]
 fn copies_with_the_cache_load_what_documents_compiled_since() {
-    bmux_js::probe::install(count_lazy_compiles);
+    blib_js::probe::install(count_lazy_compiles);
     let compiles = || LAZY_COMPILES.with(std::cell::Cell::get);
     let cache = Rc::new(Cache::default());
     // The cache's bytes hold what the definitions ran, not what the probe calls.

@@ -3,15 +3,15 @@
 
 #![cfg(all(
     feature = "native",
-    any(feature = "bmux_js", feature = "quickjs"),
+    any(feature = "blib_js", feature = "quickjs"),
     target_os = "linux",
     target_env = "gnu"
 ))]
 
 use std::time::{Duration, Instant};
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{PagePolicy, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{PagePolicy, Viewport};
 
 const MIB: u64 = 1 << 20;
 

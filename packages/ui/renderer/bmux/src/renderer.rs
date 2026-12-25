@@ -7,11 +7,11 @@ use std::{
 };
 
 use async_trait::async_trait;
-use hyperchad_actions::logic::Value;
-use hyperchad_renderer::{
+use blib_ui_actions::logic::Value;
+use blib_ui_renderer::{
     Color, Handle, RenderRunner, Renderer, ToRenderRunner, View, canvas::CanvasUpdate,
 };
-use hyperchad_transformer::ResponsiveTrigger;
+use blib_ui_transformer::ResponsiveTrigger;
 
 use crate::{graphics::GraphicsLimits, program::Message, runtime::BmuxRenderRunner};
 
@@ -32,7 +32,7 @@ pub enum HostRequest {
     /// Execute an application-authorized HTTP request.
     Http(Box<crate::actions::RequestEffect>),
     /// Store response cookies in the host's application-local cookie jar.
-    Cookies(Vec<hyperchad_renderer::ResponseCookie>),
+    Cookies(Vec<blib_ui_renderer::ResponseCookie>),
 }
 
 /// A host operation result, still validated against renderer resource bounds.
@@ -300,7 +300,7 @@ impl Renderer for BmuxRenderer {
         }
     }
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         if let Err(error) = self.sender.try_send(Message::ElementDefaults(defaults)) {
             log::error!("unable to admit element defaults: {error}");
         }

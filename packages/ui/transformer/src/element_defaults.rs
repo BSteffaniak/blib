@@ -52,7 +52,7 @@ impl ElementKind {
 fn plain_field() -> Container {
     let zero = Some(crate::Number::Integer(0));
     let none = Some((
-        hyperchad_color::Color {
+        blib_ui_color::Color {
             r: 0,
             g: 0,
             b: 0,
@@ -202,7 +202,7 @@ mod tests {
     use super::*;
     use crate::models::TextDecorationLine;
     use crate::{HeaderSize, TextDecoration};
-    use hyperchad_color::Color;
+    use blib_ui_color::Color;
 
     fn anchor(children: Vec<Container>) -> Container {
         Container {

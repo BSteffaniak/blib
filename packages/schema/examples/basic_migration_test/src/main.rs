@@ -11,12 +11,12 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     schema::{Column, DataType},
 };
-use switchy_schema::migration::Migration;
-use switchy_schema_test_utils::{create_empty_in_memory, verify_migrations_full_cycle};
+use blib_schema::migration::Migration;
+use blib_schema_test_utils::{create_empty_in_memory, verify_migrations_full_cycle};
 
 /// Example migration that creates a users table
 struct CreateUsersTable;
@@ -33,7 +33,7 @@ impl Migration<'static> for CreateUsersTable {
     ///
     /// * Returns an error if table creation fails
     /// * Returns an error if unique index creation fails
-    async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
         // Create users table using schema query builder
         db.create_table("users")
             .column(Column {
@@ -81,7 +81,7 @@ impl Migration<'static> for CreateUsersTable {
     ///
     /// * Returns an error if index drop fails
     /// * Returns an error if table drop fails
-    async fn down(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn down(&self, db: &dyn Database) -> blib_schema::Result<()> {
         // Drop index first, then table
         db.exec_raw("DROP INDEX IF EXISTS idx_users_email").await?;
         db.exec_raw("DROP TABLE users").await?;
@@ -107,7 +107,7 @@ impl Migration<'static> for AddUsersStatusColumn {
     /// # Errors
     ///
     /// * Returns an error if the ALTER TABLE statement fails
-    async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
         // Add status column using raw SQL since ALTER TABLE ADD COLUMN
         // isn't supported by the schema builder yet
         db.exec_raw("ALTER TABLE users ADD COLUMN status TEXT DEFAULT 'active'")
@@ -124,7 +124,7 @@ impl Migration<'static> for AddUsersStatusColumn {
     /// # Errors
     ///
     /// This implementation never returns an error.
-    async fn down(&self, _db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn down(&self, _db: &dyn Database) -> blib_schema::Result<()> {
         // For this example, we'll just note that the column would be removed
         // In a real scenario, you might recreate the table without the status column
         // but for simplicity in this test example, we'll do nothing
@@ -151,7 +151,7 @@ impl Migration<'static> for CreatePostsTable {
     /// # Errors
     ///
     /// * Returns an error if table creation fails
-    async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
         // Create posts table using schema query builder
         db.create_table("posts")
             .column(Column {
@@ -201,7 +201,7 @@ impl Migration<'static> for CreatePostsTable {
     /// # Errors
     ///
     /// * Returns an error if table drop fails
-    async fn down(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn down(&self, db: &dyn Database) -> blib_schema::Result<()> {
         db.exec_raw("DROP TABLE posts").await?;
         Ok(())
     }
@@ -221,7 +221,7 @@ impl Migration<'static> for CreatePostsTable {
 ///
 /// * Returns an error if database creation fails
 /// * Returns an error if any migration fails during the full cycle test
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     println!("Basic Migration Test Example");
     println!("============================");
@@ -284,9 +284,9 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use switchy_schema_test_utils::TestError;
+    use blib_schema_test_utils::TestError;
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_individual_migrations() -> std::result::Result<(), TestError> {
         let db = create_empty_in_memory().await?;
 
@@ -295,7 +295,7 @@ mod tests {
         create_users.up(db.as_ref()).await?;
 
         // Verify table was created using query builder
-        let result = switchy_database::query::select("users")
+        let result = blib_database::query::select("users")
             .columns(&["id"])
             .limit(0)
             .execute(db.as_ref())
@@ -306,7 +306,7 @@ mod tests {
         Ok(())
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_migration_descriptions() {
         let migrations: Vec<Arc<dyn Migration<'static> + 'static>> = vec![
             Arc::new(CreateUsersTable),
@@ -323,7 +323,7 @@ mod tests {
         assert!(migrations[2].description().is_some());
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_full_cycle_with_test_utils() -> std::result::Result<(), TestError> {
         let db = create_empty_in_memory().await?;
 

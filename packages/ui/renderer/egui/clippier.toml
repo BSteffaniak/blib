@@ -13,7 +13,7 @@ os = "macos"
 [[config]]
 os = "windows"
 
-# Clippier configuration for hyperchad_renderer_egui
+# Clippier configuration for blib_ui_egui
 
 [machete]
-ignored = ["hyperchad_color", "image"]
+ignored = ["blib_ui_color", "image"]

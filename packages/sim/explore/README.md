@@ -34,7 +34,7 @@ real paths from an initial state, replayable with `Trace::verify` or `replay`.
 ## Example
 
 ```rust
-use simvar_explore::{Checker, Model, Properties};
+use blib_sim_explore::{Checker, Model, Properties};
 
 /// Counts up by one or two, up to 10.
 struct Counter;
@@ -76,8 +76,8 @@ lossy, reordering network with leader crashes and follower symmetry.
 
 ## Simulations
 
-Random walks draw their seeds from the simulation run's `simvar_explore` stream
-(`switchy_simulation`), so a run reproduces from `SIMULATOR_SEED` like any simvar
+Random walks draw their seeds from the simulation run's `blib_sim_explore` stream
+(`blib_sim_context`), so a run reproduces from `SIMULATOR_SEED` like any simvar
 simulation, and every walk also reproduces alone from its own seed, which a failing walk's
 report prints. `Checker::from_env()` reads:
 
@@ -102,7 +102,7 @@ report prints. `Checker::from_env()` reads:
 
 ```toml
 [dependencies]
-simvar_explore = "0.5.0"
+blib_sim_explore = "0.5.0"
 ```
 
-Or through the `simvar` facade's `explore` feature, as `simvar::explore`.
+Or through the `simvar` facade's `explore` feature, as `blib_sim::explore`.

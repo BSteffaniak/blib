@@ -363,7 +363,7 @@ fn encode_png(image: &NativeImage) -> Result<Vec<u8>, ClipboardError> {
     }
     let width = u32::try_from(image.width).map_err(|error| failed(error.to_string()))?;
     let height = u32::try_from(image.height).map_err(|error| failed(error.to_string()))?;
-    let bytes = bmux_raster::encode_png(width, height, 4, &image.bytes).map_err(failed)?;
+    let bytes = blib_raster::encode_png(width, height, 4, &image.bytes).map_err(failed)?;
     if bytes.len() > MAX_BYTES {
         return Err(failed("encoded PNG exceeds 256 MiB"));
     }
@@ -374,7 +374,7 @@ fn decode_png(bytes: &[u8]) -> Result<NativeImage, ClipboardError> {
     if !crate::is_png(bytes) {
         return Err(failed("invalid PNG signature"));
     }
-    let rgba = bmux_raster::decode(bytes, u32::MAX, u32::MAX, MAX_BYTES as u64).map_err(failed)?;
+    let rgba = blib_raster::decode(bytes, u32::MAX, u32::MAX, MAX_BYTES as u64).map_err(failed)?;
     Ok(NativeImage {
         width: rgba.width as usize,
         height: rgba.height as usize,

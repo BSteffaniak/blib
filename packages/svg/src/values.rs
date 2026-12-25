@@ -1,12 +1,12 @@
 //! Attribute value grammars: numbers, lengths, colours, paints, transforms, view boxes,
 //! `preserveAspectRatio`, IRIs and path data (including elliptical arcs).
 
-use bmux_css::syntax::Cursor;
-use bmux_css::syntax::parser::parse_component_values;
-use bmux_css::values::AbsoluteColor;
-use bmux_css::values::color::Color as CssColor;
-use bmux_css::values::color::ColorContext;
-use bmux_raster::path::{Path, PathSink, Transform};
+use blib_css::syntax::Cursor;
+use blib_css::syntax::parser::parse_component_values;
+use blib_css::values::AbsoluteColor;
+use blib_css::values::color::Color as CssColor;
+use blib_css::values::color::ColorContext;
+use blib_raster::path::{Path, PathSink, Transform};
 
 /// A byte stream over attribute text with SVG number and separator rules.
 pub struct Stream<'a> {
@@ -254,7 +254,7 @@ impl Color {
 pub fn to_u8(v: f32) -> u8 {
     // Clamped to 0..=255 first.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let b = bmux_raster::path::round_positive(v.clamp(0.0, 255.0)) as u8;
+    let b = blib_raster::path::round_positive(v.clamp(0.0, 255.0)) as u8;
     b
 }
 

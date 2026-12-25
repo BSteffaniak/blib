@@ -8,8 +8,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::task::{Context, Poll};
 
-use switchy_async::io::{AsyncRead, AsyncWrite, ReadBuf};
-use switchy_p2p::{RecvStream, SendStream, Stopped};
+use blib_async::io::{AsyncRead, AsyncWrite, ReadBuf};
+use blib_p2p::{RecvStream, SendStream, Stopped};
 
 use crate::backend::{BoxRecvStream, BoxSendStream};
 use crate::observe::TrafficCounts;

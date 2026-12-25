@@ -27,7 +27,7 @@
 //! ```rust,no_run
 //! use std::collections::BTreeMap;
 //! use std::sync::Arc;
-//! use moosicbox_load_balancer::Router;
+//! use blib_load_balancer::Router;
 //! use pingora_load_balancing::{LoadBalancer, selection::RoundRobin};
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {

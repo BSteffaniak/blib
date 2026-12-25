@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
-use hyperchad_renderer::{
+use blib_ui_renderer::{
     Content, NATIVE_VIEW_MEDIA_TYPE, ResponseMetadata, ResponseNavigation, View,
 };
 
@@ -51,13 +51,13 @@ const MAX_RESPONSE_BYTES: u64 = 64 * 1024 * 1024;
 /// A server that answers an app's routes.
 pub struct RemoteOrigin {
     base: String,
-    client: switchy_http::native::Client,
+    client: blib_http::native::Client,
     cookies: Mutex<BTreeMap<String, String>>,
     cookie_file: Option<std::path::PathBuf>,
     /// The cookie whose value shared-state requests echo, as the server named it.
     csrf_cookie: Mutex<Option<String>>,
     /// The app's breakpoints, as the server last sent them.
-    triggers: Mutex<BTreeMap<String, hyperchad_transformer::ResponsiveTrigger>>,
+    triggers: Mutex<BTreeMap<String, blib_ui_transformer::ResponsiveTrigger>>,
     /// Headers the app adds to every request for a page (see `set_header`).
     headers: Mutex<BTreeMap<String, String>>,
 }
@@ -87,13 +87,13 @@ impl RemoteOrigin {
         }
         // Redirects come back as responses: the host follows them as navigations,
         // so its history and current page stay right.
-        let client = switchy_http::native::Client::builder()
+        let client = blib_http::native::Client::builder()
             .redirect_limit(0)
             // Servers close idle connections after a few seconds (Actix after 5);
             // reusing one they already closed fails the request, so let go first.
-            .pool(switchy_http::native::PoolConfig {
+            .pool(blib_http::native::PoolConfig {
                 idle_timeout: Some(std::time::Duration::from_secs(4)),
-                ..switchy_http::native::PoolConfig::default()
+                ..blib_http::native::PoolConfig::default()
             })
             .build()
             .map_err(|error| RemoteError::Http {
@@ -283,15 +283,15 @@ impl RemoteOrigin {
         // site's page can add it.
         if !matches!(
             request.method,
-            switchy::http::models::Method::Get | switchy::http::models::Method::Head
+            blib::http::models::Method::Get | blib::http::models::Method::Head
         ) && let Some(token) = self.csrf_token()
         {
-            builder = builder.header(hyperchad_renderer::CSRF_TOKEN_HEADER, &token);
+            builder = builder.header(blib_ui_renderer::CSRF_TOKEN_HEADER, &token);
         }
         if let Some(body) = &request.body {
             builder = builder.body(body.to_vec());
         }
-        let http = |error: switchy_http::native::Error| RemoteError::Http {
+        let http = |error: blib_http::native::Error| RemoteError::Http {
             url: url.clone(),
             message: error.to_string(),
         };
@@ -301,7 +301,7 @@ impl RemoteOrigin {
         }
         if let Some(triggers) = response
             .headers()
-            .get(hyperchad_renderer::NATIVE_TRIGGERS_HEADER)
+            .get(blib_ui_renderer::NATIVE_TRIGGERS_HEADER)
             .and_then(|json| serde_json::from_str(json).ok())
         {
             *self
@@ -311,7 +311,7 @@ impl RemoteOrigin {
         }
         if let Some(name) = response
             .headers()
-            .get(hyperchad_renderer::NATIVE_CSRF_COOKIE_HEADER)
+            .get(blib_ui_renderer::NATIVE_CSRF_COOKIE_HEADER)
         {
             *self
                 .csrf_cookie
@@ -469,7 +469,7 @@ impl RemoteOrigin {
             builder = builder.header("cookie", &cookies);
         }
         if let Some(token) = self.csrf_token() {
-            builder = builder.header(hyperchad_renderer::CSRF_TOKEN_HEADER, &token);
+            builder = builder.header(blib_ui_renderer::CSRF_TOKEN_HEADER, &token);
         }
         match builder.send().await {
             Ok(response) if response.status() < 400 => true,
@@ -602,7 +602,7 @@ impl crate::live::LiveSource for RemoteOrigin {
                     Err(error) => log::debug!("live: {error}"),
                 }
                 sink(LiveMessage::Disconnected);
-                switchy_async::time::sleep(backoff).await;
+                blib_async::time::sleep(backoff).await;
                 backoff = (backoff * 2).min(MAX_LIVE_BACKOFF);
                 // Take the newest channels seen while waiting.
                 while let Ok(next) = channels.try_recv() {
@@ -617,7 +617,7 @@ impl crate::live::LiveSource for RemoteOrigin {
 }
 
 impl Origin for RemoteOrigin {
-    fn responsive_triggers(&self) -> BTreeMap<String, hyperchad_transformer::ResponsiveTrigger> {
+    fn responsive_triggers(&self) -> BTreeMap<String, blib_ui_transformer::ResponsiveTrigger> {
         self.triggers
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -680,12 +680,12 @@ mod tests {
         )
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn requests_ask_for_views_and_keep_the_servers_cookies() {
         let view = View {
-            primary: Some(hyperchad_transformer::Container {
+            primary: Some(blib_ui_transformer::Container {
                 str_id: Some("remote-page".into()),
-                ..hyperchad_transformer::Container::default()
+                ..blib_ui_transformer::Container::default()
             }),
             title: Some("Remote".into()),
             ..View::default()
@@ -719,7 +719,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn the_apps_headers_go_with_every_page_request_until_cleared() {
         let origin = |base| {
             let origin = RemoteOrigin::new(base).unwrap();
@@ -749,7 +749,7 @@ mod tests {
         assert!(!sent.contains("fcm:abc"), "{sent}");
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn stored_cookies_go_back_and_expired_ones_are_forgotten() {
         let (base, received) = serve_once(view_response(
             &View::default(),
@@ -774,11 +774,11 @@ mod tests {
         assert!(origin.cookies().is_empty());
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn changes_carry_the_csrf_token_and_reads_do_not() {
         for (method, carries) in [
-            (switchy::http::models::Method::Post, true),
-            (switchy::http::models::Method::Get, false),
+            (blib::http::models::Method::Post, true),
+            (blib::http::models::Method::Get, false),
         ] {
             let (base, received) = serve_once(view_response(&View::default(), ""));
             let origin = RemoteOrigin::new(base).unwrap();
@@ -797,7 +797,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn redirects_become_navigations_the_host_follows() {
         let (base, _received) = serve_once(
             "HTTP/1.1 303 See Other\r\nlocation: /lobby\r\ncontent-length: 0\r\nconnection: close\r\n\r\n".into(),
@@ -819,7 +819,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn a_cookie_file_keeps_the_session_across_restarts() {
         let directory = tempfile::tempdir().unwrap();
         let file = directory.path().join("cookies");
@@ -844,7 +844,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn live_updates_subscribe_the_pages_channels_and_deliver_their_events() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
@@ -903,7 +903,7 @@ mod tests {
             Box::new(move |message| seen.lock().unwrap().push(message)),
         );
         // It reconnects until its channels close; give it time for one stream.
-        switchy_async::time::timeout(std::time::Duration::from_secs(2), run)
+        blib_async::time::timeout(std::time::Duration::from_secs(2), run)
             .await
             .ok();
         drop(channels);
@@ -924,7 +924,7 @@ mod tests {
         }));
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn error_statuses_fail_the_request() {
         let (base, _received) = serve_once(
             "HTTP/1.1 500 Internal Server Error\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"

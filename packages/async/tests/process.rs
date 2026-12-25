@@ -11,7 +11,7 @@
 
 use std::{io::ErrorKind, time::Duration};
 
-use switchy_async::{
+use blib_async::{
     io::{AsyncReadExt as _, AsyncWriteExt as _},
     process::{Command, Stdio},
     time::{sleep, timeout},
@@ -60,22 +60,22 @@ fn text(bytes: &[u8]) -> String {
 /// schedules and with faults that change nothing a program may notice.
 fn everywhere<F: Future<Output = ()>>(scenario: impl Fn() -> F) {
     #[cfg(not(feature = "simulator"))]
-    switchy_async::Builder::new()
+    blib_async::Builder::new()
         .enable_all()
         .build()
         .unwrap()
         .block_on(scenario());
     #[cfg(feature = "simulator")]
     for personality in [
-        switchy_pty::simulator::Personality::Linux,
-        switchy_pty::simulator::Personality::MacOs,
-        switchy_pty::simulator::Personality::Windows,
+        blib_pty::simulator::Personality::Linux,
+        blib_pty::simulator::Personality::MacOs,
+        blib_pty::simulator::Personality::Windows,
     ] {
         for seed in 0..12_u32 {
-            let outcome = switchy_thread::simulator::run(u64::from(seed), || {
-                use switchy_pty::simulator::{Config, Faults, configure};
+            let outcome = blib_thread::simulator::run(u64::from(seed), || {
+                use blib_pty::simulator::{Config, Faults, configure};
                 // The scenarios' timeouts are finer than the clocks some seeds draw.
-                switchy_time::simulator::set_step_multiplier(1);
+                blib_time::simulator::set_step_multiplier(1);
                 let faulty = f64::from(seed % 3) * 0.3;
                 configure(Config {
                     personality,
@@ -86,10 +86,10 @@ fn everywhere<F: Future<Output = ()>>(scenario: impl Fn() -> F) {
                         ..Faults::default()
                     },
                 });
-                switchy_pty::simulator::install_default_programs();
-                let runtime = switchy_async::simulator::runtime::Runtime::new();
+                blib_pty::simulator::install_default_programs();
+                let runtime = blib_async::simulator::runtime::Runtime::new();
                 runtime.block_on(scenario());
-                switchy_pty::simulator::kill_all();
+                blib_pty::simulator::kill_all();
                 runtime.wait().unwrap();
             });
             if let Err(panic) = outcome.result {
@@ -151,7 +151,7 @@ fn a_conversation_over_pipes_ends_when_the_input_closes() {
             drop(stdin);
         };
         let mut copied = Vec::new();
-        let ((), read) = switchy_async::join!(writing, stdout.read_to_end(&mut copied));
+        let ((), read) = blib_async::join!(writing, stdout.read_to_end(&mut copied));
         read.unwrap();
         assert_eq!(text(&copied).len(), FLOOD);
         assert!(child.wait().await.unwrap().success());
@@ -268,7 +268,7 @@ fn children_run_while_tasks_do() {
     everywhere(|| async {
         let running: Vec<_> = (1..=4_u64)
             .map(|index| {
-                switchy_async::task::spawn(async move {
+                blib_async::task::spawn(async move {
                     let word = index.to_string();
                     sleep(Duration::from_millis(5 * (5 - index))).await;
                     let output = command(
@@ -293,8 +293,8 @@ fn children_run_while_tasks_do() {
 #[cfg(feature = "thread-simulator")]
 #[test]
 fn an_outside_kill_ends_a_wait() {
-    let outcome = switchy_thread::simulator::run(1, || {
-        use switchy_pty::simulator::{Config, Faults, Personality, configure};
+    let outcome = blib_thread::simulator::run(1, || {
+        use blib_pty::simulator::{Config, Faults, Personality, configure};
         configure(Config {
             personality: Personality::Linux,
             pid_reuse: 0.0,
@@ -303,8 +303,8 @@ fn an_outside_kill_ends_a_wait() {
                 ..Faults::default()
             },
         });
-        switchy_pty::simulator::install_default_programs();
-        let runtime = switchy_async::simulator::runtime::Runtime::new();
+        blib_pty::simulator::install_default_programs();
+        let runtime = blib_async::simulator::runtime::Runtime::new();
         let status = runtime.block_on(async { Command::new("never-reads").status().await });
         runtime.wait().unwrap();
         status.unwrap().code()

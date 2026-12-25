@@ -7,11 +7,11 @@
 //!
 //! ```
 //! let user = "ada";
-//! switchy_log::info!(%user, attempts = 3, "signed in after {} tries", 3);
+//! blib_log::info!(%user, attempts = 3, "signed in after {} tries", 3);
 //!
-//! let span = switchy_log::debug_span!("request", id = 7, status = switchy_log::field::Empty);
+//! let span = blib_log::debug_span!("request", id = 7, status = blib_log::field::Empty);
 //! let _entered = span.enter();
-//! switchy_log::warn!("slow");
+//! blib_log::warn!("slow");
 //! span.record("status", 200);
 //! ```
 //!

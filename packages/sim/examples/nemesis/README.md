@@ -16,6 +16,6 @@ exactly.
 ## Running
 
 ```bash
-cargo run -p simvar_nemesis_example
-SIMULATOR_RUNS=20 SIMULATOR_VERIFY_DETERMINISM=1 NO_TUI=1 cargo run -p simvar_nemesis_example
+cargo run -p blib_sim_nemesis_example
+SIMULATOR_RUNS=20 SIMULATOR_VERIFY_DETERMINISM=1 NO_TUI=1 cargo run -p blib_sim_nemesis_example
 ```

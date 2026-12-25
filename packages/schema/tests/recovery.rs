@@ -5,13 +5,13 @@
 
 #![cfg(feature = "raw-sql")]
 
-use switchy_schema::{migration::MigrationStatus, version::VersionTracker};
-use switchy_schema_test_utils::create_empty_in_memory;
+use blib_schema::{migration::MigrationStatus, version::VersionTracker};
+use blib_schema_test_utils::create_empty_in_memory;
 
 #[cfg(feature = "code")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_migration_failure_tracking() {
-    use switchy_schema::{
+    use blib_schema::{
         discovery::code::{CodeMigration, CodeMigrationSource},
         runner::MigrationRunner,
     };
@@ -86,9 +86,9 @@ async fn test_migration_failure_tracking() {
 }
 
 #[cfg(feature = "code")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_dirty_state_detection() {
-    use switchy_schema::{
+    use blib_schema::{
         MigrationError,
         discovery::code::{CodeMigration, CodeMigrationSource},
         runner::MigrationRunner,
@@ -196,9 +196,9 @@ async fn test_dirty_state_detection() {
 }
 
 #[cfg(feature = "code")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_recovery_commands() {
-    use switchy_schema::{
+    use blib_schema::{
         MigrationError,
         discovery::code::{CodeMigration, CodeMigrationSource},
         runner::MigrationRunner,
@@ -292,9 +292,9 @@ async fn test_recovery_commands() {
 }
 
 #[cfg(feature = "code")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_retry_failed_migration() {
-    use switchy_schema::{
+    use blib_schema::{
         discovery::code::{CodeMigration, CodeMigrationSource},
         runner::MigrationRunner,
     };
@@ -366,9 +366,9 @@ async fn test_retry_failed_migration() {
 }
 
 #[cfg(feature = "code")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_schema_upgrade_compatibility() {
-    use switchy_schema::{
+    use blib_schema::{
         discovery::code::{CodeMigration, CodeMigrationSource},
         runner::MigrationRunner,
     };
@@ -419,7 +419,7 @@ async fn test_schema_upgrade_compatibility() {
     assert!(schema_check.is_ok());
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_migration_status_transitions() {
     let db = create_empty_in_memory().await.unwrap();
     let version_tracker = VersionTracker::with_table_name("__test_migrations");
@@ -521,9 +521,9 @@ async fn test_migration_status_transitions() {
 }
 
 #[cfg(feature = "code")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_failed_migrations_dont_block_by_default() {
-    use switchy_schema::{
+    use blib_schema::{
         discovery::code::{CodeMigration, CodeMigrationSource},
         runner::MigrationRunner,
     };
@@ -593,9 +593,9 @@ async fn test_failed_migrations_dont_block_by_default() {
 }
 
 #[cfg(feature = "code")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_auto_retry_failed_functionality() {
-    use switchy_schema::{
+    use blib_schema::{
         discovery::code::{CodeMigration, CodeMigrationSource},
         runner::MigrationRunner,
     };
@@ -674,9 +674,9 @@ async fn test_auto_retry_failed_functionality() {
 }
 
 #[cfg(feature = "code")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_in_progress_migrations_still_block() {
-    use switchy_schema::{
+    use blib_schema::{
         MigrationError,
         discovery::code::{CodeMigration, CodeMigrationSource},
         runner::MigrationRunner,

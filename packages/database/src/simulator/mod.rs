@@ -196,7 +196,7 @@ impl SimulationDatabase {
                 .map_err(|e| DatabaseError::Rusqlite(e.into()))?;
             conn.busy_timeout(std::time::Duration::from_millis(10))
                 .map_err(|e| DatabaseError::Rusqlite(e.into()))?;
-            connections.push(Arc::new(switchy_async::sync::Mutex::new(conn)));
+            connections.push(Arc::new(blib_async::sync::Mutex::new(conn)));
         }
 
         Ok(Self {
@@ -543,7 +543,7 @@ mod tests {
     use crate::{Database, query::FilterableQuery};
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_path_based_database_isolation() {
         // Create two databases with different paths
         let db1 = SimulationDatabase::new_for_path(Some("path1.db")).unwrap();
@@ -580,7 +580,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_same_path_returns_same_database() {
         // Create two database instances with the same path
         let db1 = SimulationDatabase::new_for_path(Some("same_path.db")).unwrap();
@@ -604,7 +604,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_simulator_transaction_delegation() {
         // Create SimulationDatabase
         let db = SimulationDatabase::new().unwrap();
@@ -668,7 +668,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_simulator_transaction_rollback() {
         // Create SimulationDatabase
         let db = SimulationDatabase::new().unwrap();
@@ -725,7 +725,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_simulator_introspection_delegation() {
         // Create SimulationDatabase
         let db = SimulationDatabase::new().unwrap();
@@ -796,7 +796,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_simulator_transaction_introspection() {
         // Create SimulationDatabase
         let db = SimulationDatabase::new().unwrap();
@@ -824,7 +824,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_simulator_path_isolation() {
         // Create two databases with different paths
         let db1 = SimulationDatabase::new_for_path(Some("introspection_path1.db")).unwrap();
@@ -864,7 +864,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_list_tables_basic() {
         let db = SimulationDatabase::new().unwrap();
 
@@ -894,7 +894,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_list_tables_with_transactions() {
         let db = SimulationDatabase::new().unwrap();
 
@@ -931,7 +931,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_list_tables_isolation() {
         // Create two databases with different paths
         let db1 = SimulationDatabase::new_for_path(Some("isolation1.db")).unwrap();
@@ -959,7 +959,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_list_tables_after_commit() {
         let db = SimulationDatabase::new().unwrap();
 

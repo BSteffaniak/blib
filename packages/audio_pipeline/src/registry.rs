@@ -6,10 +6,10 @@ use std::{
     sync::atomic::{AtomicU32, Ordering},
 };
 
-use moosicbox_audio_pipeline_models::{
+use blib_audio_pipeline_models::{
     EdgeId, NodeDescriptor, NodeId, NodeSnapshot, PipelineEvent, SegmentId,
 };
-use switchy_thread::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use blib_thread::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::{events::EventBus, stats::NodeStatsCell, tap::EdgeShared};
 

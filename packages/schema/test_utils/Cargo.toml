@@ -5,7 +5,7 @@ description = "Switchy Schema Test Utils package"
 edition     = { workspace = true }
 keywords    = ["database", "migration", "schema", "testing"]
 license     = { workspace = true }
-name        = "switchy_schema_test_utils"
+name        = "blib_schema_test_utils"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -20,9 +20,9 @@ group = "switchy"
 [dependencies]
 async-trait                 = { workspace = true }
 log                         = { workspace = true }
-switchy_database            = { workspace = true, features = ["schema"] }
-switchy_database_connection = { workspace = true, optional = true }
-switchy_schema              = { workspace = true, features = ["directory", "embedded"] }
+blib_database            = { workspace = true, features = ["schema"] }
+blib_database_connection = { workspace = true, optional = true }
+blib_schema              = { workspace = true, features = ["directory", "embedded"] }
 thiserror                   = { workspace = true, features = ["std"] }
 
 insta      = { workspace = true, features = ["filters", "json"], optional = true }
@@ -30,36 +30,36 @@ serde      = { workspace = true, features = ["derive", "std"], optional = true }
 serde_json = { workspace = true, optional = true, features = ["std"] }
 
 [dev-dependencies]
-switchy_async = { workspace = true, features = ["macros", "time", "tokio"] }
-switchy_fs    = { workspace = true, features = ["simulator-real-fs"] }
+blib_async = { workspace = true, features = ["macros", "time", "tokio"] }
+blib_fs    = { workspace = true, features = ["simulator-real-fs"] }
 test-log      = { workspace = true }
 tokio         = { workspace = true, features = ["macros", "rt"] }
 
 [features]
 default = ["decimal", "sqlite", "uuid"]
 
-decimal = ["switchy_database/decimal", "switchy_schema/decimal"]
+decimal = ["blib_database/decimal", "blib_schema/decimal"]
 fail-on-warnings = [
-    "switchy_database/fail-on-warnings",
-    "switchy_database_connection?/fail-on-warnings",
-    "switchy_schema/fail-on-warnings",
+    "blib_database/fail-on-warnings",
+    "blib_database_connection?/fail-on-warnings",
+    "blib_schema/fail-on-warnings",
 ]
 raw-sql = [
-    "switchy_database/raw-sql",
-    "switchy_database_connection?/raw-sql",
-    "switchy_schema/raw-sql",
+    "blib_database/raw-sql",
+    "blib_database_connection?/raw-sql",
+    "blib_schema/raw-sql",
 ]
 snapshots = [
     "dep:insta",
     "dep:serde",
     "dep:serde_json",
     "sqlite",
-    "switchy_schema/snapshots",
+    "blib_schema/snapshots",
 ]
 sqlite = [
-    "dep:switchy_database_connection",
-    "switchy_database/sqlite",
-    "switchy_database_connection?/sqlite",
-    "switchy_database_connection?/sqlite-sqlx",
+    "dep:blib_database_connection",
+    "blib_database/sqlite",
+    "blib_database_connection?/sqlite",
+    "blib_database_connection?/sqlite-sqlx",
 ]
-uuid = ["switchy_database/uuid", "switchy_schema/uuid"]
+uuid = ["blib_database/uuid", "blib_schema/uuid"]

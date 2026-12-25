@@ -6,12 +6,12 @@
 
 use std::sync::Arc;
 
-use hyperchad_renderer::Content;
-use hyperchad_renderer_native_protocol::codec;
-use hyperchad_router::live::{LiveMessage, LiveSource};
-use hyperchad_router::{Origin, RequestInfo, RouteRequest, Router};
-use hyperchad_transformer::layout::calc::{Calculator, CalculatorDefaults};
-use hyperchad_transformer::layout::font::FontMetrics;
+use blib_ui_renderer::Content;
+use blib_ui_native_protocol::codec;
+use blib_ui_router::live::{LiveMessage, LiveSource};
+use blib_ui_router::{Origin, RequestInfo, RouteRequest, Router};
+use blib_ui_transformer::layout::calc::{Calculator, CalculatorDefaults};
+use blib_ui_transformer::layout::font::FontMetrics;
 
 use crate::document::ViewOrigin;
 use crate::host::{HostEffect, NativeHost};
@@ -52,7 +52,7 @@ pub enum AppRoutes {
     /// router pushes (`navigate_send`) are shown too.
     Bundled(Router),
     /// By a server: the app is a thin client of `origin` (for example a
-    /// `hyperchad_router::remote::RemoteOrigin`).
+    /// `blib_ui_router::remote::RemoteOrigin`).
     Remote(Arc<dyn Origin>),
 }
 
@@ -63,14 +63,14 @@ pub struct AppConfig {
     /// The first page to show.
     pub initial_route: String,
     /// The window background.
-    pub background: Option<hyperchad_color::Color>,
+    pub background: Option<blib_ui_color::Color>,
     /// Where live updates for the page's shared-state channels come from, such as
     /// the remote origin's server.
     pub live: Option<Arc<dyn LiveSource>>,
     /// The app's breakpoints, for a bundled app (a remote origin's server sends
     /// its own).
     pub responsive_triggers:
-        std::collections::BTreeMap<String, hyperchad_transformer::ResponsiveTrigger>,
+        std::collections::BTreeMap<String, blib_ui_transformer::ResponsiveTrigger>,
 }
 
 /// A bundled app's handler for its custom actions (`ActionType::Custom`).
@@ -81,13 +81,13 @@ pub struct AppConfig {
 /// Called on the thread that runs frames, so it must not block (send the
 /// action to the app's own tasks instead).
 pub type ActionHandler =
-    Arc<dyn Fn(&str, Option<&hyperchad_actions::logic::Value>) -> bool + Send + Sync>;
+    Arc<dyn Fn(&str, Option<&blib_ui_actions::logic::Value>) -> bool + Send + Sync>;
 
 /// Where the toolkit sends input, from any thread, without waiting for a frame
 /// in progress: the next frame applies it.
 #[derive(Clone)]
 pub struct InputQueue {
-    sender: flume::Sender<hyperchad_renderer_native_protocol::Input>,
+    sender: flume::Sender<blib_ui_native_protocol::Input>,
     wake: Arc<dyn Fn() + Send + Sync>,
 }
 
@@ -110,8 +110,8 @@ pub struct Session<M: FontMetrics> {
     host: NativeHost<Calculator<M>>,
     wake: WakePipe,
     inputs: (
-        flume::Sender<hyperchad_renderer_native_protocol::Input>,
-        flume::Receiver<hyperchad_renderer_native_protocol::Input>,
+        flume::Sender<blib_ui_native_protocol::Input>,
+        flume::Receiver<blib_ui_native_protocol::Input>,
     ),
     /// Live messages waiting for the next frame.
     live: Arc<std::sync::Mutex<Vec<LiveMessage>>>,
@@ -120,7 +120,7 @@ pub struct Session<M: FontMetrics> {
     followed: std::collections::BTreeSet<String>,
     /// Where routes are answered, for the breakpoints it learns.
     origin: Arc<dyn Origin>,
-    triggers: std::collections::BTreeMap<String, hyperchad_transformer::ResponsiveTrigger>,
+    triggers: std::collections::BTreeMap<String, blib_ui_transformer::ResponsiveTrigger>,
     /// Whether the toolkit was last told the app can go back.
     can_go_back: Option<bool>,
     /// The app's own handler for custom actions.
@@ -130,7 +130,7 @@ pub struct Session<M: FontMetrics> {
     /// Events the app emits ([`SessionRenderer::emit_event`]) for the next frame.
     events: (flume::Sender<AppEvent>, flume::Receiver<AppEvent>),
     // Runs the route worker, the first navigation and pushed pages.
-    _runtime: switchy_async::runtime::Runtime,
+    _runtime: blib_async::runtime::Runtime,
 }
 
 /// A remote app's images: its server's, as a browser resolves an image's
@@ -140,7 +140,7 @@ pub struct Session<M: FontMetrics> {
 /// session's runtime.
 fn remote_images(
     origin: Arc<dyn Origin>,
-    runtime: switchy_async::runtime::Handle,
+    runtime: blib_async::runtime::Handle,
 ) -> crate::images::AssetSource {
     Arc::new(move |path| {
         let path = if path.starts_with('/') {
@@ -201,8 +201,8 @@ impl<M: FontMetrics> Session<M> {
             AppRoutes::Remote(origin) => (origin, None),
         };
         // Its own worker threads run the tasks: the toolkit's thread never blocks on it.
-        let runtime = switchy_async::runtime::Builder::new()
-            .flavor(switchy_async::RuntimeFlavor::MultiThread)
+        let runtime = blib_async::runtime::Builder::new()
+            .flavor(blib_async::RuntimeFlavor::MultiThread)
             .worker_threads(2)
             .build()
             .map_err(|error| format!("async runtime: {error}"))?;
@@ -286,7 +286,7 @@ impl<M: FontMetrics> Session<M> {
     }
 
     /// Gives elements the app's default styles, before the first frame.
-    pub fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    pub fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         self.host.set_element_defaults(defaults);
     }
 
@@ -434,30 +434,30 @@ fn boxed(error: impl std::fmt::Display) -> Box<dyn std::error::Error + Send> {
 /// The toolkit runs the window; there is nothing to run here.
 struct NoRunner;
 
-impl hyperchad_renderer::RenderRunner for NoRunner {
+impl blib_ui_renderer::RenderRunner for NoRunner {
     fn run(&mut self) -> Result<(), Box<dyn std::error::Error + Send + 'static>> {
         Ok(())
     }
 }
 
-impl hyperchad_renderer::ToRenderRunner for SessionRenderer {
+impl blib_ui_renderer::ToRenderRunner for SessionRenderer {
     fn to_runner(
         self,
-        _handle: hyperchad_renderer::Handle,
-    ) -> Result<Box<dyn hyperchad_renderer::RenderRunner>, Box<dyn std::error::Error + Send>> {
+        _handle: blib_ui_renderer::Handle,
+    ) -> Result<Box<dyn blib_ui_renderer::RenderRunner>, Box<dyn std::error::Error + Send>> {
         Ok(Box::new(NoRunner))
     }
 }
 
 #[async_trait::async_trait]
-impl hyperchad_renderer::Renderer for SessionRenderer {
+impl blib_ui_renderer::Renderer for SessionRenderer {
     async fn init(
         &mut self,
         _width: f32,
         _height: f32,
         _x: Option<i32>,
         _y: Option<i32>,
-        _background: Option<hyperchad_renderer::Color>,
+        _background: Option<blib_ui_renderer::Color>,
         _title: Option<&str>,
         _description: Option<&str>,
         _viewport: Option<&str>,
@@ -468,11 +468,11 @@ impl hyperchad_renderer::Renderer for SessionRenderer {
     fn add_responsive_trigger(
         &mut self,
         _name: String,
-        _trigger: hyperchad_transformer::ResponsiveTrigger,
+        _trigger: blib_ui_transformer::ResponsiveTrigger,
     ) {
     }
 
-    fn set_element_defaults(&mut self, _defaults: hyperchad_renderer::ElementDefaults) {}
+    fn set_element_defaults(&mut self, _defaults: blib_ui_renderer::ElementDefaults) {}
 
     async fn emit_event(
         &self,
@@ -486,7 +486,7 @@ impl hyperchad_renderer::Renderer for SessionRenderer {
 
     async fn render(
         &self,
-        view: hyperchad_renderer::View,
+        view: blib_ui_renderer::View,
     ) -> Result<(), Box<dyn std::error::Error + Send + 'static>> {
         self.handle
             .submit_async(DocumentCommand::Apply {
@@ -499,7 +499,7 @@ impl hyperchad_renderer::Renderer for SessionRenderer {
 
     async fn render_canvas(
         &self,
-        update: hyperchad_renderer::canvas::CanvasUpdate,
+        update: blib_ui_renderer::canvas::CanvasUpdate,
     ) -> Result<(), Box<dyn std::error::Error + Send + 'static>> {
         self.handle
             .submit_async(DocumentCommand::Canvas(
@@ -514,9 +514,9 @@ impl hyperchad_renderer::Renderer for SessionRenderer {
 mod tests {
     use std::time::{Duration, Instant};
 
-    use hyperchad_renderer::View;
-    use hyperchad_renderer_native_protocol::{Content as NodeContent, Input, scene::Scene};
-    use hyperchad_transformer::layout::font::{
+    use blib_ui_renderer::View;
+    use blib_ui_native_protocol::{Content as NodeContent, Input, scene::Scene};
+    use blib_ui_transformer::layout::font::{
         FontMetricsBounds, FontMetricsRow, TextMeasureError, TextMeasureRequest,
     };
 
@@ -724,10 +724,10 @@ mod tests {
         let Content::View(view) = page("<div><span>pushed</span></div>") else {
             unreachable!()
         };
-        switchy_async::runtime::Builder::new()
+        blib_async::runtime::Builder::new()
             .build()
             .unwrap()
-            .block_on(hyperchad_renderer::Renderer::render(&renderer, *view))
+            .block_on(blib_ui_renderer::Renderer::render(&renderer, *view))
             .unwrap();
         frames_until(&mut session, &mut scene, |scene| texts(scene) == ["pushed"]);
     }
@@ -771,7 +771,7 @@ mod tests {
             .find(|(_, node)| {
                 matches!(
                     node.data.content,
-                    NodeContent::Control(hyperchad_renderer_native_protocol::Control::Link { .. })
+                    NodeContent::Control(blib_ui_native_protocol::Control::Link { .. })
                 )
             })
             .unwrap()

@@ -25,7 +25,7 @@
 //!
 //! # Timestamps
 //!
-//! Timestamps come from the simulated clock ([`switchy_time::now`]) and are updated as
+//! Timestamps come from the simulated clock ([`blib_time::now`]) and are updated as
 //! POSIX specifies: creation sets every timestamp, writing or truncating a file updates
 //! its modification time, reading a file, directory or symbolic link updates its access
 //! time, and creating, removing or renaming an entry updates its directory's modification
@@ -147,7 +147,7 @@ impl std::fmt::Debug for SinceEpoch {
 impl Times {
     /// Every timestamp set to the current simulated time.
     fn now() -> Self {
-        let now = switchy_time::now();
+        let now = blib_time::now();
         Self {
             accessed: now,
             modified: now,
@@ -434,7 +434,7 @@ impl Vfs {
                 .filter(|rule| rule.class == class)
                 .find(|rule| {
                     rule.probability
-                        .fires(|bound| draw("switchy_fs::faults", bound))
+                        .fires(|bound| draw("blib_fs::faults", bound))
                 })
                 .map(|rule| rule.fault)
         };
@@ -556,14 +556,14 @@ impl Vfs {
     /// Set the modification time of `ino` to the current simulated time.
     fn mark_modified(&mut self, ino: Ino) {
         if let Some(inode) = self.inodes.get_mut(&ino) {
-            inode.times.modified = switchy_time::now();
+            inode.times.modified = blib_time::now();
         }
     }
 
     /// Set the access time of `ino` to the current simulated time.
     fn mark_accessed(&mut self, ino: Ino) {
         if let Some(inode) = self.inodes.get_mut(&ino) {
-            inode.times.accessed = switchy_time::now();
+            inode.times.accessed = blib_time::now();
         }
     }
 
@@ -1010,7 +1010,7 @@ impl Vfs {
         let fault = self.fault(OpClass::Write)?;
         let mut count = buf.len();
         if fault == Some(Fault::ShortWrite) && count > 1 {
-            let short = draw("switchy_fs::faults", (count - 1) as u64);
+            let short = draw("blib_fs::faults", (count - 1) as u64);
             count = 1 + to_usize(short)?;
         }
         let len = self.len(ino)?;
@@ -1830,7 +1830,7 @@ fn draw(stream: &str, bound: u64) -> u64 {
     if bound <= 1 {
         return 0;
     }
-    switchy_simulation::stream(stream)
+    blib_sim_context::stream(stream)
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
         .below(bound)

@@ -17,10 +17,10 @@
 //! ```rust
 //! # #[cfg(feature = "raw-sql")]
 //! # {
-//! use switchy_schema::ChecksumDatabase;
-//! use switchy_database::Database;
+//! use blib_schema::ChecksumDatabase;
+//! use blib_database::Database;
 //!
-//! # async fn example() -> switchy_schema::Result<()> {
+//! # async fn example() -> blib_schema::Result<()> {
 //! let db = ChecksumDatabase::new();
 //!
 //! // Execute database operations (no actual SQL runs)
@@ -53,12 +53,12 @@ use std::{
         atomic::{AtomicBool, AtomicUsize, Ordering},
     },
 };
-use switchy_async::sync::Mutex;
-use switchy_database::query::{
+use blib_async::sync::Mutex;
+use blib_database::query::{
     DeleteStatement, Expression, ExpressionType, InsertStatement, SelectQuery, UpdateStatement,
     UpsertMultiStatement, UpsertStatement,
 };
-use switchy_database::{
+use blib_database::{
     Database, DatabaseError, DatabaseTransaction, DatabaseValue, Row, Savepoint,
 };
 
@@ -155,10 +155,10 @@ impl Savepoint for ChecksumSavepoint {
 /// ```
 /// # #[cfg(feature = "raw-sql")]
 /// # {
-/// use switchy_schema::ChecksumDatabase;
-/// use switchy_database::Database;
+/// use blib_schema::ChecksumDatabase;
+/// use blib_database::Database;
 ///
-/// # async fn example() -> switchy_schema::Result<()> {
+/// # async fn example() -> blib_schema::Result<()> {
 /// let db = ChecksumDatabase::new();
 ///
 /// // Perform database operations
@@ -229,7 +229,7 @@ impl Database for ChecksumDatabase {
 
     async fn query(
         &self,
-        query: &switchy_database::query::SelectQuery<'_>,
+        query: &blib_database::query::SelectQuery<'_>,
     ) -> Result<Vec<Row>, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"QUERY:");
@@ -240,7 +240,7 @@ impl Database for ChecksumDatabase {
 
     async fn query_first(
         &self,
-        query: &switchy_database::query::SelectQuery<'_>,
+        query: &blib_database::query::SelectQuery<'_>,
     ) -> Result<Option<Row>, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"QUERY_FIRST:");
@@ -251,7 +251,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_update(
         &self,
-        statement: &switchy_database::query::UpdateStatement<'_>,
+        statement: &blib_database::query::UpdateStatement<'_>,
     ) -> Result<Vec<Row>, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"UPDATE:");
@@ -262,7 +262,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_update_first(
         &self,
-        statement: &switchy_database::query::UpdateStatement<'_>,
+        statement: &blib_database::query::UpdateStatement<'_>,
     ) -> Result<Option<Row>, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"UPDATE_FIRST:");
@@ -273,7 +273,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_insert(
         &self,
-        statement: &switchy_database::query::InsertStatement<'_>,
+        statement: &blib_database::query::InsertStatement<'_>,
     ) -> Result<Row, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"INSERT:");
@@ -284,7 +284,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_upsert(
         &self,
-        statement: &switchy_database::query::UpsertStatement<'_>,
+        statement: &blib_database::query::UpsertStatement<'_>,
     ) -> Result<Vec<Row>, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"UPSERT:");
@@ -295,7 +295,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_upsert_first(
         &self,
-        statement: &switchy_database::query::UpsertStatement<'_>,
+        statement: &blib_database::query::UpsertStatement<'_>,
     ) -> Result<Row, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"UPSERT_FIRST:");
@@ -306,7 +306,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_upsert_multi(
         &self,
-        statement: &switchy_database::query::UpsertMultiStatement<'_>,
+        statement: &blib_database::query::UpsertMultiStatement<'_>,
     ) -> Result<Vec<Row>, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"UPSERT_MULTI:");
@@ -317,7 +317,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_delete(
         &self,
-        statement: &switchy_database::query::DeleteStatement<'_>,
+        statement: &blib_database::query::DeleteStatement<'_>,
     ) -> Result<Vec<Row>, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"DELETE:");
@@ -328,7 +328,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_delete_first(
         &self,
-        statement: &switchy_database::query::DeleteStatement<'_>,
+        statement: &blib_database::query::DeleteStatement<'_>,
     ) -> Result<Option<Row>, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"DELETE_FIRST:");
@@ -356,7 +356,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_create_table(
         &self,
-        statement: &switchy_database::schema::CreateTableStatement<'_>,
+        statement: &blib_database::schema::CreateTableStatement<'_>,
     ) -> Result<(), DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"CREATE_TABLE:");
@@ -367,7 +367,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_drop_table(
         &self,
-        statement: &switchy_database::schema::DropTableStatement<'_>,
+        statement: &blib_database::schema::DropTableStatement<'_>,
     ) -> Result<(), DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"DROP_TABLE:");
@@ -378,7 +378,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_create_index(
         &self,
-        statement: &switchy_database::schema::CreateIndexStatement<'_>,
+        statement: &blib_database::schema::CreateIndexStatement<'_>,
     ) -> Result<(), DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"CREATE_INDEX:");
@@ -389,7 +389,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_drop_index(
         &self,
-        statement: &switchy_database::schema::DropIndexStatement<'_>,
+        statement: &blib_database::schema::DropIndexStatement<'_>,
     ) -> Result<(), DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"DROP_INDEX:");
@@ -400,7 +400,7 @@ impl Database for ChecksumDatabase {
 
     async fn exec_alter_table(
         &self,
-        statement: &switchy_database::schema::AlterTableStatement<'_>,
+        statement: &blib_database::schema::AlterTableStatement<'_>,
     ) -> Result<(), DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"ALTER_TABLE:");
@@ -417,7 +417,7 @@ impl Database for ChecksumDatabase {
     async fn get_table_info(
         &self,
         _table_name: &str,
-    ) -> Result<Option<switchy_database::schema::TableInfo>, DatabaseError> {
+    ) -> Result<Option<blib_database::schema::TableInfo>, DatabaseError> {
         // TODO: Implement checksum tracking for table info retrieval
         unimplemented!("get_table_info not yet implemented for ChecksumDatabase")
     }
@@ -425,7 +425,7 @@ impl Database for ChecksumDatabase {
     async fn get_table_columns(
         &self,
         _table_name: &str,
-    ) -> Result<Vec<switchy_database::schema::ColumnInfo>, DatabaseError> {
+    ) -> Result<Vec<blib_database::schema::ColumnInfo>, DatabaseError> {
         // TODO: Implement checksum tracking for column info retrieval
         unimplemented!("get_table_columns not yet implemented for ChecksumDatabase")
     }
@@ -445,7 +445,7 @@ impl Database for ChecksumDatabase {
     }
 
     #[cfg(feature = "raw-sql")]
-    async fn query_raw(&self, query: &str) -> Result<Vec<switchy_database::Row>, DatabaseError> {
+    async fn query_raw(&self, query: &str) -> Result<Vec<blib_database::Row>, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"QUERY_RAW:");
         hasher.update(query.as_bytes());
@@ -470,8 +470,8 @@ impl Database for ChecksumDatabase {
     async fn exec_raw_params(
         &self,
         query: &str,
-        params: &[switchy_database::DatabaseValue],
-    ) -> Result<u64, switchy_database::DatabaseError> {
+        params: &[blib_database::DatabaseValue],
+    ) -> Result<u64, blib_database::DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"EXEC_RAW_PARAMS:");
         hasher.update(query.as_bytes());
@@ -488,8 +488,8 @@ impl Database for ChecksumDatabase {
     async fn query_raw_params(
         &self,
         query: &str,
-        params: &[switchy_database::DatabaseValue],
-    ) -> Result<Vec<switchy_database::Row>, switchy_database::DatabaseError> {
+        params: &[blib_database::DatabaseValue],
+    ) -> Result<Vec<blib_database::Row>, blib_database::DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"QUERY_RAW_PARAMS:");
         hasher.update(query.as_bytes());
@@ -550,7 +550,7 @@ impl DatabaseTransaction for ChecksumDatabase {
     async fn find_cascade_targets(
         &self,
         table_name: &str,
-    ) -> Result<switchy_database::schema::DropPlan, DatabaseError> {
+    ) -> Result<blib_database::schema::DropPlan, DatabaseError> {
         let mut hasher = self.hasher.lock().await;
         hasher.update(b"FIND_CASCADE_TARGETS:");
         hasher.update(table_name.as_bytes());
@@ -558,7 +558,7 @@ impl DatabaseTransaction for ChecksumDatabase {
         drop(hasher);
 
         // Return deterministic result for checksum consistency
-        Ok(switchy_database::schema::DropPlan::Simple(vec![
+        Ok(blib_database::schema::DropPlan::Simple(vec![
             table_name.to_string(),
         ]))
     }
@@ -599,7 +599,7 @@ impl DatabaseTransaction for ChecksumDatabase {
 /// # Examples
 ///
 /// ```
-/// use switchy_schema::calculate_hash;
+/// use blib_schema::calculate_hash;
 ///
 /// let hash1 = calculate_hash("SELECT * FROM users");
 /// let hash2 = calculate_hash("SELECT * FROM users");
@@ -621,12 +621,12 @@ pub fn calculate_hash(content: &str) -> bytes::Bytes {
 #[allow(clippy::items_after_test_module)]
 mod tests {
     use super::*;
-    use switchy_database::DatabaseValue;
+    use blib_database::DatabaseValue;
 
     #[test]
     fn typed_expression_checksums_preserve_operands_and_limits() {
-        use switchy_database::query::{bounded_text, qualified_column, where_gt_expression};
-        let digest = |expression: &dyn switchy_database::query::Expression| {
+        use blib_database::query::{bounded_text, qualified_column, where_gt_expression};
+        let digest = |expression: &dyn blib_database::query::Expression| {
             let mut hasher = Sha256::new();
             expression.expression_type().update_digest(&mut hasher);
             hasher.finalize()
@@ -643,7 +643,7 @@ mod tests {
         assert_ne!(digest(&small), digest(&large));
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_same_operations_produce_identical_checksums() {
         let db1 = ChecksumDatabase::new();
         let db2 = ChecksumDatabase::new();
@@ -665,7 +665,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_different_operations_produce_different_checksums() {
         let db1 = ChecksumDatabase::new();
         let db2 = ChecksumDatabase::new();
@@ -687,7 +687,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_transaction_patterns_produce_different_checksums() {
         let db1 = ChecksumDatabase::new();
         let db2 = ChecksumDatabase::new();
@@ -709,7 +709,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_graceful_finalize_with_multiple_arc_references() {
         let db = ChecksumDatabase::new();
 
@@ -725,7 +725,7 @@ mod tests {
         let _guard = hasher_ref.lock().await;
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_shared_hasher_between_parent_and_transaction() {
         let db = ChecksumDatabase::new();
 
@@ -772,7 +772,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_same_operations_with_without_transactions_differ() {
         // Without transaction
         let db1 = ChecksumDatabase::new();
@@ -819,7 +819,7 @@ mod tests {
     #[test]
     fn not_like_digest_distinguishes_column_and_pattern() {
         use sha2::{Digest as _, Sha256};
-        use switchy_database::query::{Expression as _, where_not_like};
+        use blib_database::query::{Expression as _, where_not_like};
 
         let digest = |column: &str, pattern: &str| {
             let expression = where_not_like(column, pattern);
@@ -884,7 +884,7 @@ mod tests {
         assert_eq!(hash1.len(), 32, "Hash should be 32 bytes");
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_all_database_methods_implemented() {
         let db = ChecksumDatabase::new();
 
@@ -949,7 +949,7 @@ mod tests {
         assert_eq!(checksum.len(), 32, "Checksum should be 32 bytes");
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_row_construction() {
         let db = ChecksumDatabase::new();
         let insert = db.insert("test_table");
@@ -960,7 +960,7 @@ mod tests {
         assert_eq!(row.columns, vec![]);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_transaction_digest_updates() {
         let db = ChecksumDatabase::new();
 
@@ -982,7 +982,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_nested_transactions_produce_different_checksums() {
         let db1 = ChecksumDatabase::new();
         let tx1 = db1.begin_transaction().await.unwrap();
@@ -1002,7 +1002,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_savepoint_creation_updates_checksum() {
         let db1 = ChecksumDatabase::new();
         let db2 = ChecksumDatabase::new();
@@ -1024,7 +1024,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_savepoint_release_vs_rollback_different_checksums() {
         let db1 = ChecksumDatabase::new();
         let db2 = ChecksumDatabase::new();
@@ -1050,7 +1050,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_multiple_savepoints_different_names() {
         let db1 = ChecksumDatabase::new();
         let db2 = ChecksumDatabase::new();
@@ -1076,7 +1076,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_savepoint_double_release_error() {
         let db = ChecksumDatabase::new();
         let tx = db.begin_transaction().await.unwrap();
@@ -1091,7 +1091,7 @@ mod tests {
         let _ = db.finalize().await;
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_savepoint_nested_transactions() {
         let db1 = ChecksumDatabase::new();
         let db2 = ChecksumDatabase::new();
@@ -1402,11 +1402,11 @@ impl Digest for DatabaseValue {
 #[cfg(test)]
 mod qualified_column_tests {
     use super::*;
-    use switchy_database::query::qualified_column;
+    use blib_database::query::qualified_column;
 
     #[test]
     fn byte_length_digest_preserves_operand_and_operation() {
-        use switchy_database::query::{Expression, byte_length, identifier};
+        use blib_database::query::{Expression, byte_length, identifier};
 
         let digest = |expression: &dyn Expression| {
             let mut hasher = Sha256::new();
@@ -1476,8 +1476,8 @@ impl Digest for ExpressionType<'_> {
             ExpressionType::StorageCast(expr) => {
                 hasher.update(b"STORAGE_CAST:");
                 hasher.update(match expr.target {
-                    switchy_database::query::StorageCastTarget::Blob => b"BLOB".as_slice(),
-                    switchy_database::query::StorageCastTarget::Text => b"TEXT".as_slice(),
+                    blib_database::query::StorageCastTarget::Blob => b"BLOB".as_slice(),
+                    blib_database::query::StorageCastTarget::Text => b"TEXT".as_slice(),
                 });
                 expr.expression.expression_type().update_digest(hasher);
             }
@@ -1702,7 +1702,7 @@ impl Digest for ExpressionType<'_> {
                 hasher.update(b"VALUE:");
                 value.update_digest(hasher);
             }
-            // Another crate can enable `switchy_database/raw-sql` without this
+            // Another crate can enable `blib_database/raw-sql` without this
             // crate's `raw-sql`, adding `Literal`. This crate never builds one
             // then, so a fixed tag keeps digests total without inspecting it.
             #[cfg(not(feature = "raw-sql"))]
@@ -1965,7 +1965,7 @@ impl Digest for DeleteStatement<'_> {
     }
 }
 
-impl Digest for switchy_database::schema::CreateTableStatement<'_> {
+impl Digest for blib_database::schema::CreateTableStatement<'_> {
     fn update_digest(&self, hasher: &mut Sha256) {
         hasher.update(b"CREATE_TABLE:");
         hasher.update(self.table_name.as_bytes());
@@ -2014,7 +2014,7 @@ impl Digest for switchy_database::schema::CreateTableStatement<'_> {
     }
 }
 
-impl Digest for switchy_database::schema::DropTableStatement<'_> {
+impl Digest for blib_database::schema::DropTableStatement<'_> {
     fn update_digest(&self, hasher: &mut Sha256) {
         hasher.update(b"DROP_TABLE:");
         hasher.update(self.table_name.as_bytes());
@@ -2024,7 +2024,7 @@ impl Digest for switchy_database::schema::DropTableStatement<'_> {
     }
 }
 
-impl Digest for switchy_database::schema::CreateIndexStatement<'_> {
+impl Digest for blib_database::schema::CreateIndexStatement<'_> {
     fn update_digest(&self, hasher: &mut Sha256) {
         hasher.update(b"CREATE_INDEX:");
         hasher.update(self.index_name.as_bytes());
@@ -2050,7 +2050,7 @@ impl Digest for switchy_database::schema::CreateIndexStatement<'_> {
     }
 }
 
-impl Digest for switchy_database::schema::DropIndexStatement<'_> {
+impl Digest for blib_database::schema::DropIndexStatement<'_> {
     fn update_digest(&self, hasher: &mut Sha256) {
         hasher.update(b"DROP_INDEX:");
         hasher.update(self.index_name.as_bytes());
@@ -2062,7 +2062,7 @@ impl Digest for switchy_database::schema::DropIndexStatement<'_> {
     }
 }
 
-impl Digest for switchy_database::schema::AlterTableStatement<'_> {
+impl Digest for blib_database::schema::AlterTableStatement<'_> {
     fn update_digest(&self, hasher: &mut Sha256) {
         hasher.update(b"ALTER_TABLE:");
         hasher.update(self.table_name.as_bytes());

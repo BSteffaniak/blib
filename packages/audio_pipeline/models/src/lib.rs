@@ -1,4 +1,4 @@
-//! Shared vocabulary of the `MoosicBox` audio pipeline (`moosicbox_audio_pipeline`).
+//! Shared vocabulary of the `MoosicBox` audio pipeline (`blib_audio_pipeline`).
 //!
 //! These types describe streams, formats, positions, graphs, measurements, and events
 //! without any runtime or codec dependencies, so API and UI crates can depend on them

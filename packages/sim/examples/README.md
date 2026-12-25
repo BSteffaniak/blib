@@ -87,7 +87,7 @@ Comprehensive performance monitoring system featuring:
 ### 6. Nemesis (`nemesis/`)
 
 **Difficulty**: Advanced
-**Focus**: Fault injection with `simvar::fault`
+**Focus**: Fault injection with `blib_sim::fault`
 
 Three replicas of a counter exchange values over the simulated network while a
 nemesis client partitions the network (symmetrically and one way), isolates
@@ -113,13 +113,13 @@ Each example can be run independently:
 # From the MoosicBox root directory
 
 # Basic web server example
-cargo run -p simvar_basic_web_server_example
+cargo run -p blib_sim_basic_web_server_example
 
 # Load testing example
 cargo run -p simvar_load_testing_example
 
 # API testing example
-cargo run -p simvar_api_testing_example
+cargo run -p blib_sim_api_testing_example
 
 # Network failure simulation
 cargo run -p simvar_network_failure_example
@@ -200,9 +200,9 @@ Request-generating entities that interact with hosts:
 
 Simvar provides deterministic time simulation:
 
-- **`simvar::switchy::time::now()`**: Current simulation time
-- **`simvar::switchy::time::sleep()`**: Async sleep in simulation time
-- **`simvar::switchy::time::timeout()`**: Timeout operations
+- **`blib_sim::blib::time::now()`**: Current simulation time
+- **`blib_sim::blib::time::sleep()`**: Async sleep in simulation time
+- **`blib_sim::blib::time::timeout()`**: Timeout operations
 - **Time acceleration**: Simulations run faster than real-time
 
 ## Common Patterns
@@ -240,9 +240,9 @@ struct Metrics {
 }
 
 // Record metrics in clients
-let start_time = simvar::switchy::time::now();
+let start_time = blib_sim::blib::time::now();
 let result = client.request(Method::Get, &url).send().await;
-let response_time = simvar::switchy::time::now()
+let response_time = blib_sim::blib::time::now()
     .duration_since(start_time)
     .unwrap()
     .as_millis() as u64;
@@ -268,7 +268,7 @@ while retry_count <= max_retries {
             if retry_count <= max_retries {
                 // Exponential backoff
                 let backoff = Duration::from_millis(100 * (1 << retry_count));
-                simvar::switchy::time::sleep(backoff).await;
+                blib_sim::blib::time::sleep(backoff).await;
             }
         }
     }
@@ -352,7 +352,7 @@ log::info!("Server processed {} requests", request_count);
 
 ```rust
 // Good - uses simulation time
-let now = simvar::switchy::time::now();
+let now = blib_sim::blib::time::now();
 
 // Bad - uses real time
 let now = std::time::SystemTime::now();

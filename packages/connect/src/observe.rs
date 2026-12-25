@@ -43,7 +43,7 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, SystemTime};
 
-use switchy_p2p::{
+use blib_p2p::{
     AddrHint, CloseReason, ConnectError, ConnectionEvent, Details, EndpointEvent, IncomingAddr,
     Observed, PeerAddr, PeerId, RelayStatus, RouteInfo, RouteKind,
 };
@@ -498,7 +498,7 @@ pub struct LinkReport {
     pub resumable: Option<ResumableReport>,
 }
 
-/// One side's resumable streams on a link (see `switchy_connect::resume`,
+/// One side's resumable streams on a link (see `blib_connect::resume`,
 /// with the `resume` feature): the bytes they hold until the peer
 /// acknowledges them, and each kind's streams.
 ///

@@ -148,7 +148,7 @@ impl Builder {
     {
         let _site = coverage::enter();
         let scheduler = scheduler();
-        let context = switchy_simulation::current();
+        let context = blib_sim_context::current();
         let context_id = context.id();
         let name = self.name.unwrap_or_else(|| {
             let count = scheduler.snapshot().threads.len();
@@ -172,7 +172,7 @@ impl Builder {
         let child_scheduler = Arc::clone(&scheduler);
         let child_result = Arc::clone(&result);
         let body = move || {
-            switchy_simulation::set_current(Some(context));
+            blib_sim_context::set_current(Some(context));
             IDENTITY.set(Some((context_id, index)));
             child_scheduler.wait_turn(index);
             let outcome = if child_scheduler.is_killed(index) {
@@ -358,7 +358,7 @@ impl<'scope> Scope<'scope, '_> {
     {
         let _site = coverage::enter();
         let scheduler = scheduler();
-        let context = switchy_simulation::current();
+        let context = blib_sim_context::current();
         let context_id = context.id();
         let name = format!("sim-scoped-{}", scheduler.snapshot().threads.len());
         let group = super::current_group();
@@ -372,7 +372,7 @@ impl<'scope> Scope<'scope, '_> {
             Arc::clone(&panicked),
         );
         let body = move || {
-            switchy_simulation::set_current(Some(context));
+            blib_sim_context::set_current(Some(context));
             IDENTITY.set(Some((context_id, index)));
             child_scheduler.wait_turn(index);
             let outcome = if child_scheduler.is_killed(index) {

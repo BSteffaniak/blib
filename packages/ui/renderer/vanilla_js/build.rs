@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::str::FromStr;
 
-use hyperchad_renderer_vanilla_js_hash::PLUGIN_HASH_HEX;
+use blib_ui_vanilla_js_hash::PLUGIN_HASH_HEX;
 
 fn main() {
     // A build outside a git checkout (a published crate, a Nix package) has no
@@ -145,8 +145,8 @@ fn main() {
 
 fn bundle(index: &Path, dist_dir: &Path) -> Result<(), &'static str> {
     println!("Bundling using swc...");
-    hyperchad_js_bundler::swc::bundle(index, &dist_dir.join("index.js"), false);
-    hyperchad_js_bundler::bundle(index, &dist_dir.join("index.min.js"));
+    blib_ui_js_bundler::swc::bundle(index, &dist_dir.join("index.js"), false);
+    blib_ui_js_bundler::bundle(index, &dist_dir.join("index.min.js"));
 
     Ok(())
 }

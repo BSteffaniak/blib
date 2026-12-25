@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use bmux_arrange::{
+use blib_arrange::{
     Arrangement, Direction, Input, Item, Options, Placement, Reach, Rect, Size, arrange,
 };
 

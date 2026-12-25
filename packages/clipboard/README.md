@@ -1,4 +1,4 @@
-# bmux_clipboard
+# blib_clipboard
 
 BMUX's clipboard helpers use its own native backend: AppKit on macOS, Win32 on
 Windows, and Wayland or X11 on supported Unix desktops.

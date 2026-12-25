@@ -12,7 +12,7 @@
 //!
 //! ```sh
 //! SWITCHY_URL_UNICODE_DIR=/path/to/dir \
-//!     cargo test -p switchy_url --test generate_tables -- --ignored
+//!     cargo test -p blib_url --test generate_tables -- --ignored
 //! ```
 #![allow(clippy::too_many_lines, clippy::cast_possible_truncation)]
 
@@ -172,7 +172,7 @@ fn generate_tables() {
 
     // ---- UnicodeData: marks ----------------------------------------------------------------
     // Normalization data (combining classes, decompositions, compositions) comes from
-    // switchy_unicode_normalization.
+    // blib_unicode_normalization.
     let mut marks: BTreeSet<u32> = BTreeSet::new();
     for line in unicode_data.lines() {
         let f: Vec<&str> = line.split(';').collect();

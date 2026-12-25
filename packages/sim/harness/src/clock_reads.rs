@@ -1,6 +1,6 @@
 //! `SIMULATOR_CLOCK_READS`: count the real clock reads simulation runs make.
 //!
-//! A run's clock is the simulator's. With `switchy_clock_probe` loaded into the process (Linux:
+//! A run's clock is the simulator's. With `blib_clock_probe` loaded into the process (Linux:
 //! `LD_PRELOAD`, macOS: `DYLD_INSERT_LIBRARIES`), every call to the C library's clock functions
 //! goes through it, and those made by a thread in a run are counted by call site. Set to
 //! `report`, the call sites are listed when the simulation ends; set to `fail`, any not allowed
@@ -46,7 +46,7 @@ fn simulator(caller: &str) -> bool {
 static SITES: Mutex<Vec<(u64, String)>> = Mutex::new(Vec::new());
 
 extern "C" fn in_run() -> bool {
-    switchy::simulation::in_run()
+    blib::simulation::in_run()
 }
 
 extern "C" fn visit(count: u64, stack: *const c_char, len: usize) {
@@ -103,7 +103,7 @@ impl ClockReads {
         let (Some(install), Some(report)) = (install, report) else {
             return Err(
                 "SIMULATOR_CLOCK_READS is set, but the clock probe is not loaded: \
-                 load switchy_clock_probe with LD_PRELOAD (Linux) or DYLD_INSERT_LIBRARIES \
+                 load blib_clock_probe with LD_PRELOAD (Linux) or DYLD_INSERT_LIBRARIES \
                  (macOS)"
                     .to_owned(),
             );
@@ -160,7 +160,7 @@ impl ClockReads {
         if self.mode == Mode::Fail && refused > 0 {
             return Err(format!(
                 "{refused} call sites read the real clock in simulation runs \
-                 (SIMULATOR_CLOCK_READS=fail): read switchy_time's clock there, or allow them \
+                 (SIMULATOR_CLOCK_READS=fail): read blib_time's clock there, or allow them \
                  with SIMULATOR_CLOCK_READS_ALLOW if what they read never reaches a run"
             ));
         }

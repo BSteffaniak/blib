@@ -1,7 +1,7 @@
 //! Runs the vendored css-parsing-tests suites (see `tests/css-parsing-tests/README.md`).
 
-use bmux_css::syntax::parser::parse_component_values_with_errors;
-use bmux_css::syntax::{
+use blib_css::syntax::parser::parse_component_values_with_errors;
+use blib_css::syntax::{
     BlockItem, BlockKind, ComponentValue, Cursor, Declaration, ParseFailure, Rule, RuleListItem,
     SyntaxErrorKind, Token, TokenizerOptions, decode_stylesheet_bytes, parse_anb,
     parse_block_contents, parse_declaration, parse_declaration_list, parse_one_component_value,
@@ -30,7 +30,7 @@ struct Context<'a> {
 }
 
 impl Context<'_> {
-    fn number(&self, number: &bmux_css::syntax::Number, start: u32) -> (Value, Value, Value) {
+    fn number(&self, number: &blib_css::syntax::Number, start: u32) -> (Value, Value, Value) {
         let repr = &self.source[start as usize..(start + number.repr_len) as usize];
         let kind = if number.is_integer {
             "integer"
@@ -331,8 +331,8 @@ fn syntax_suites() {
     assert_all(&results);
 }
 
-fn color_output(color: &bmux_css::values::Color, in_light_dark: bool) -> Value {
-    use bmux_css::values::{AbsoluteColor, Color, ColorSpace};
+fn color_output(color: &blib_css::values::Color, in_light_dark: bool) -> Value {
+    use blib_css::values::{AbsoluteColor, Color, ColorSpace};
     let serialize = |color: AbsoluteColor| {
         let mut color = color;
         if in_light_dark && color.legacy {
@@ -400,7 +400,7 @@ fn format_number(value: f64) -> String {
 
 #[test]
 fn color_suites() {
-    use bmux_css::values::Color;
+    use blib_css::values::Color;
     let names = [
         "color_function_4.json",
         "color_functions_5.json",

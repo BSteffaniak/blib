@@ -1,6 +1,6 @@
 //! Page registry types for documentation sites.
 
-use hyperchad::template::Containers;
+use blib_ui::template::Containers;
 
 /// Function that renders a documentation page.
 pub type PageRenderer = fn(&DocPage) -> Containers;

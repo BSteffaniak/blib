@@ -17,7 +17,7 @@ use age::Encryptor;
 use age::ssh::Recipient as SshRecipient;
 use anyhow::{Context, Result, bail};
 use sha2::{Digest, Sha256};
-use sshenv_vault_models::{DATA_KEY_LEN, RecipientEntry, UnlockFactorKindV2};
+use blib_vault_models::{DATA_KEY_LEN, RecipientEntry, UnlockFactorKindV2};
 
 use crate::LockedSecret;
 
@@ -197,7 +197,7 @@ pub fn build_entry_for_public_key_line(
     SshRecipient::from_str(public_key_line.trim())
         .map_err(|err| anyhow::anyhow!("invalid SSH public key: {err:?}"))?;
 
-    let wrapped = switchy_age::wrap(public_key_line.trim(), data_key)
+    let wrapped = blib_age::wrap(public_key_line.trim(), data_key)
         .context("failed to wrap data key for SSH recipient")?;
 
     Ok(RecipientEntry {
@@ -286,7 +286,7 @@ pub fn build_entry_for_public_key_line(
     if data_key.len() != DATA_KEY_LEN {
         bail!("invalid simulation data key length");
     }
-    let wrapped_key = switchy_age::wrap(public_key_line, data_key)?;
+    let wrapped_key = blib_age::wrap(public_key_line, data_key)?;
     Ok(RecipientEntry {
         fingerprint: simulation_fingerprint(public_key_line)?,
         public_key_line: public_key_line.to_owned(),
@@ -313,7 +313,7 @@ pub fn unwrap_data_key_with_strings(
     }
     for recipient in recipients {
         for identity in identities {
-            if let Ok(bytes) = switchy_age::unwrap(identity, &recipient.wrapped_key) {
+            if let Ok(bytes) = blib_age::unwrap(identity, &recipient.wrapped_key) {
                 let bytes = zeroize::Zeroizing::new(bytes);
                 if let Ok(key) = <[u8; DATA_KEY_LEN]>::try_from(bytes.as_slice()) {
                     return Ok(LockedSecret::new(key));

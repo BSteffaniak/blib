@@ -7,11 +7,11 @@
 
 #![cfg(feature = "native")]
 
-use bmux_html::models::{
+use blib_html::models::{
     Activation, CellPoint, CellRect, InputEvent, LayoutSnapshot, Modifiers, NodeId, PagePolicy,
     ScriptPolicy, ScrollContainer, ScrollGranularity, ScrollRequest, TextRun, Viewport,
 };
-use bmux_html::{Document, HtmlEngine, SnapshotOffsets, SnapshotRequest};
+use blib_html::{Document, HtmlEngine, SnapshotOffsets, SnapshotRequest};
 
 const VIEWPORT: Viewport = Viewport::new(80, 24);
 
@@ -626,11 +626,11 @@ fn scrolling_repaints_without_laying_out() {
     }
 }
 
-#[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+#[cfg(any(feature = "blib_js", feature = "quickjs"))]
 mod scripts {
     use super::{VIEWPORT, container, docs_page, element, inside, run, wheel};
-    use bmux_html::HtmlEngine;
-    use bmux_html::models::PagePolicy;
+    use blib_html::HtmlEngine;
+    use blib_html::models::PagePolicy;
 
     const SCRIPT: &str = r#"<script>
       window.log = [];
@@ -639,7 +639,7 @@ mod scripts {
       window.top3 = () => document.getElementById("section-3").getBoundingClientRect().top;
     </script>"#;
 
-    fn load() -> bmux_html::Document {
+    fn load() -> blib_html::Document {
         HtmlEngine::native()
             .load(&docs_page(40, 20, SCRIPT), None, PagePolicy::default())
             .expect("load")
@@ -778,7 +778,7 @@ mod scripts {
         let snapshot = document.layout(VIEWPORT);
         let jump = run(&snapshot, "Jump to 12").origin;
         let outcome = document
-            .dispatch(bmux_html::models::InputEvent::Click { point: jump })
+            .dispatch(blib_html::models::InputEvent::Click { point: jump })
             .unwrap();
         assert!(outcome.reveal.is_some(), "{outcome:?}");
         let snapshot = document.layout(VIEWPORT);
@@ -792,7 +792,7 @@ fn find_all_reveals_text_scroll_containers_hide() {
     let snapshot = document.layout(VIEWPORT);
     let content = element(&document, "content");
     // The layout snapshot holds only what shows; the whole document holds the rest.
-    assert!(bmux_html::snapshot::find(&snapshot, "Deep link").is_empty());
+    assert!(blib_html::snapshot::find(&snapshot, "Deep link").is_empty());
     let found = document.find_all("deep link").unwrap();
     assert_eq!(found.len(), 1, "{found:?}");
     let deep = &found[0];
@@ -814,7 +814,7 @@ fn find_all_reveals_text_scroll_containers_hide() {
     assert!(shows(run(&snapshot, "Paragraph 0a")));
     // What shows needs no scrolling.
     let header = document.find_all("bmux").unwrap();
-    assert!(header.iter().any(bmux_html::DocumentMatch::shown));
+    assert!(header.iter().any(blib_html::DocumentMatch::shown));
 }
 
 #[test]
@@ -831,7 +831,7 @@ fn whole_document_snapshots_hold_hidden_list_markers() {
         snapshot
             .runs
             .iter()
-            .filter(|run| run.kind == bmux_html::models::TextRunKind::Marker)
+            .filter(|run| run.kind == blib_html::models::TextRunKind::Marker)
             .count()
     };
     assert!(markers(&snapshot) < 40, "{}", markers(&snapshot));
@@ -850,7 +850,7 @@ fn whole_document_snapshots_hold_hidden_list_markers() {
         snapshot
             .runs
             .iter()
-            .filter(|run| run.kind == bmux_html::models::TextRunKind::Marker)
+            .filter(|run| run.kind == blib_html::models::TextRunKind::Marker)
             .cloned()
             .collect()
     };
@@ -920,7 +920,7 @@ fn focus_traversal_and_anchors_reach_what_scrollports_hide() {
     assert_eq!(back.focusable.node, button);
     assert_eq!(
         document.focus_target(deep).unwrap().map(|t| t.role),
-        Some(bmux_html::models::FocusRole::Link)
+        Some(blib_html::models::FocusRole::Link)
     );
     // Revealing the target scrolls it into view: the next snapshot lists it there.
     let rect = document.reveal_target(&step.target).unwrap();

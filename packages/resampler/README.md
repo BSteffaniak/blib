@@ -17,7 +17,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_resampler = "0.1.4"
+blib_resampler = "0.1.4"
 ```
 
 ## Usage
@@ -25,7 +25,7 @@ moosicbox_resampler = "0.1.4"
 ### Basic Sample Rate Conversion
 
 ```rust
-use moosicbox_resampler::Resampler;
+use blib_resampler::Resampler;
 use symphonia::core::audio::{AudioBuffer, AudioSpec, Position};
 
 // Configure signal spec for stereo input
@@ -57,7 +57,7 @@ if let Some(final_samples) = resampler.flush() {
 ### Converting to AudioBuffer Output
 
 ```rust
-use moosicbox_resampler::Resampler;
+use blib_resampler::Resampler;
 use symphonia::core::audio::AudioBuffer;
 
 let mut resampler: Resampler<f32> = Resampler::new(spec, 48000, 2048);
@@ -74,7 +74,7 @@ if let Some(output_buffer) = resampler.resample_to_audio_buffer(&input)? {
 ### Standalone Conversion Function
 
 ```rust
-use moosicbox_resampler::to_audio_buffer;
+use blib_resampler::to_audio_buffer;
 use symphonia::core::audio::{AudioSpec, Channels};
 
 // Convert interleaved samples to AudioBuffer

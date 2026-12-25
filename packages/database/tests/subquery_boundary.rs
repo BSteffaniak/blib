@@ -5,7 +5,7 @@
 ))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database,
     query::{FilterableQuery, select},
     rusqlite::RusqliteDatabase,
@@ -15,7 +15,7 @@ use switchy_database::{
 #[tokio::test]
 async fn subquery_inputs_are_identifiers_not_sql() {
     let connection = rusqlite::Connection::open_in_memory().unwrap();
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(connection))]);
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(connection))]);
     assert_subquery_boundary(&db).await;
     db.close().await.unwrap();
 }
@@ -28,8 +28,8 @@ async fn sqlx_subquery_inputs_are_identifiers_not_sql() {
         .connect("sqlite::memory:")
         .await
         .unwrap();
-    let db = switchy_database::sqlx::sqlite::SqliteSqlxDatabase::new(Arc::new(
-        switchy_async::sync::Mutex::new(pool),
+    let db = blib_database::sqlx::sqlite::SqliteSqlxDatabase::new(Arc::new(
+        blib_async::sync::Mutex::new(pool),
     ));
     assert_subquery_boundary(&db).await;
     db.close().await.unwrap();

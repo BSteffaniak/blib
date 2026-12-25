@@ -408,14 +408,14 @@ const fn is_static_bundle() -> bool {
 /// Returns the languages whose traineddata is embedded in this binary.
 #[must_use]
 pub fn embedded_languages() -> Vec<&'static str> {
-    bcode_tesseract_sys::embedded_tessdata()
+    blib_tesseract_sys::embedded_tessdata()
         .iter()
         .map(|(language, _)| *language)
         .collect()
 }
 
 fn embedded_traineddata(language: &str) -> Option<&'static [u8]> {
-    bcode_tesseract_sys::embedded_tessdata()
+    blib_tesseract_sys::embedded_tessdata()
         .iter()
         .find(|(embedded, _)| *embedded == language)
         .map(|(_, data)| *data)
@@ -424,7 +424,7 @@ fn embedded_traineddata(language: &str) -> Option<&'static [u8]> {
 /// Tessdata directory for linked backends when no datapath is given and the
 /// language is not embedded.
 fn default_linked_tessdata_dir() -> PathBuf {
-    bcode_tesseract_sys::compiled_tessdata_prefix().map_or_else(resolve_tessdata_dir, PathBuf::from)
+    blib_tesseract_sys::compiled_tessdata_prefix().map_or_else(resolve_tessdata_dir, PathBuf::from)
 }
 
 fn resolve_confined_runtime_paths(
@@ -789,7 +789,7 @@ impl TesseractEngine {
         }
         #[cfg(bcode_tesseract_linked)]
         {
-            let handle = unsafe { bcode_tesseract_sys::TessBaseAPICreate() };
+            let handle = unsafe { blib_tesseract_sys::TessBaseAPICreate() };
             if handle.is_null() {
                 return Err(Error::CreateHandle);
             }
@@ -1032,7 +1032,7 @@ unsafe fn linked_init2(
     language: *const c_char,
     engine_mode: c_int,
 ) -> c_int {
-    unsafe { bcode_tesseract_sys::TessBaseAPIInit2(handle, datapath, language, engine_mode) }
+    unsafe { blib_tesseract_sys::TessBaseAPIInit2(handle, datapath, language, engine_mode) }
 }
 
 #[cfg(not(bcode_tesseract_linked))]
@@ -1055,7 +1055,7 @@ unsafe fn linked_set_image(
     bytes_per_line: c_int,
 ) {
     unsafe {
-        bcode_tesseract_sys::TessBaseAPISetImage(
+        blib_tesseract_sys::TessBaseAPISetImage(
             handle,
             bytes,
             width,
@@ -1080,7 +1080,7 @@ unsafe fn linked_set_image(
 
 #[cfg(bcode_tesseract_linked)]
 unsafe fn linked_set_page_seg_mode(handle: *mut c_void, mode: c_int) {
-    unsafe { bcode_tesseract_sys::TessBaseAPISetPageSegMode(handle, mode) };
+    unsafe { blib_tesseract_sys::TessBaseAPISetPageSegMode(handle, mode) };
 }
 
 #[cfg(not(bcode_tesseract_linked))]
@@ -1094,7 +1094,7 @@ unsafe fn linked_set_variable(
     name: *const c_char,
     value: *const c_char,
 ) -> c_int {
-    unsafe { bcode_tesseract_sys::TessBaseAPISetVariable(handle, name, value) }
+    unsafe { blib_tesseract_sys::TessBaseAPISetVariable(handle, name, value) }
 }
 
 #[cfg(not(bcode_tesseract_linked))]
@@ -1108,7 +1108,7 @@ unsafe fn linked_set_variable(
 
 #[cfg(bcode_tesseract_linked)]
 unsafe fn linked_recognize(handle: *mut c_void, monitor: *mut c_void) -> c_int {
-    unsafe { bcode_tesseract_sys::TessBaseAPIRecognize(handle, monitor) }
+    unsafe { blib_tesseract_sys::TessBaseAPIRecognize(handle, monitor) }
 }
 
 #[cfg(not(bcode_tesseract_linked))]
@@ -1118,7 +1118,7 @@ unsafe fn linked_recognize(_handle: *mut c_void, _monitor: *mut c_void) -> c_int
 
 #[cfg(bcode_tesseract_linked)]
 unsafe fn linked_get_utf8_text(handle: *mut c_void) -> *mut c_char {
-    unsafe { bcode_tesseract_sys::TessBaseAPIGetUTF8Text(handle) }
+    unsafe { blib_tesseract_sys::TessBaseAPIGetUTF8Text(handle) }
 }
 
 #[cfg(not(bcode_tesseract_linked))]
@@ -1128,7 +1128,7 @@ unsafe fn linked_get_utf8_text(_handle: *mut c_void) -> *mut c_char {
 
 #[cfg(bcode_tesseract_linked)]
 unsafe fn linked_delete_text(text: *mut c_char) {
-    unsafe { bcode_tesseract_sys::TessDeleteText(text) };
+    unsafe { blib_tesseract_sys::TessDeleteText(text) };
 }
 
 #[cfg(not(bcode_tesseract_linked))]
@@ -1138,7 +1138,7 @@ unsafe fn linked_delete_text(_text: *mut c_char) {
 
 #[cfg(bcode_tesseract_linked)]
 unsafe fn linked_end(handle: *mut c_void) {
-    unsafe { bcode_tesseract_sys::TessBaseAPIEnd(handle) };
+    unsafe { blib_tesseract_sys::TessBaseAPIEnd(handle) };
 }
 
 #[cfg(not(bcode_tesseract_linked))]
@@ -1148,7 +1148,7 @@ unsafe fn linked_end(_handle: *mut c_void) {
 
 #[cfg(bcode_tesseract_linked)]
 unsafe fn linked_delete(handle: *mut c_void) {
-    unsafe { bcode_tesseract_sys::TessBaseAPIDelete(handle) };
+    unsafe { blib_tesseract_sys::TessBaseAPIDelete(handle) };
 }
 
 #[cfg(not(bcode_tesseract_linked))]
@@ -1165,7 +1165,7 @@ unsafe fn linked_init_from_memory(
     engine_mode: c_int,
 ) -> c_int {
     unsafe {
-        bcode_tesseract_sys::TessBaseAPIInit5(
+        blib_tesseract_sys::TessBaseAPIInit5(
             handle,
             data,
             data_size,
@@ -1196,7 +1196,7 @@ unsafe fn linked_init_from_memory(
 fn linked_version() -> String {
     #[cfg(bcode_tesseract_linked)]
     unsafe {
-        c_string_lossy(bcode_tesseract_sys::TessVersion())
+        c_string_lossy(blib_tesseract_sys::TessVersion())
     }
     #[cfg(not(bcode_tesseract_linked))]
     String::new()

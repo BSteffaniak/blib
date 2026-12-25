@@ -3,7 +3,7 @@
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use switchy_http_wire::Headers;
+use blib_http_wire::Headers;
 
 /// The directives of the `Cache-Control` fields of one message.
 ///

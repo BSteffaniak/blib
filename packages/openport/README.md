@@ -28,7 +28,7 @@ openport = { path = "../openport" }
 ### Basic Usage
 
 ```rust
-use openport::pick_unused_port;
+use blib_openport::pick_unused_port;
 
 fn main() {
     // Find an available port in a specific range
@@ -59,7 +59,7 @@ openport 8000 9000 --inclusive
 ### Random Port Selection (requires `rand` feature)
 
 ```rust
-use openport::pick_random_unused_port;
+use blib_openport::pick_random_unused_port;
 
 fn main() {
     // Find a random available port in range 15000-25000
@@ -72,7 +72,7 @@ fn main() {
 ### Checking Port Availability
 
 ```rust
-use openport::{is_free, is_free_tcp, is_free_udp};
+use blib_openport::{is_free, is_free_tcp, is_free_udp};
 
 fn main() {
     let port = 8080;
@@ -97,7 +97,7 @@ fn main() {
 ### Port Reservation (requires `reservation` feature, enabled by default)
 
 ```rust
-use openport::PortReservation;
+use blib_openport::PortReservation;
 
 fn main() {
     // Create a reservation system for a port range
@@ -126,7 +126,7 @@ fn main() {
 ### Integration with Web Servers
 
 ```rust
-use openport::pick_unused_port;
+use blib_openport::pick_unused_port;
 use std::net::SocketAddr;
 
 fn start_server() -> Result<(), Box<dyn std::error::Error>> {
@@ -145,7 +145,7 @@ fn start_server() -> Result<(), Box<dyn std::error::Error>> {
 ### Testing Utilities
 
 ```rust
-use openport::pick_unused_port;
+use blib_openport::pick_unused_port;
 
 #[test]
 fn test_with_available_port() {
@@ -256,7 +256,7 @@ impl<R: PortRange> PortReservation<R> {
 ### Development Server with Fallback Ports
 
 ```rust
-use openport::pick_unused_port;
+use blib_openport::pick_unused_port;
 
 fn start_dev_server() -> Result<(), Box<dyn std::error::Error>> {
     // Try to find a port in the common dev server range

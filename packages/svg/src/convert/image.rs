@@ -1,4 +1,4 @@
-//! `<image>`: data URLs and loader callbacks, decoded with `bmux_raster` or parsed as
+//! `<image>`: data URLs and loader callbacks, decoded with `blib_raster` or parsed as
 //! nested SVG documents.
 
 use std::sync::Arc;
@@ -103,7 +103,7 @@ impl Converter<'_> {
         }
         let max_side =
             u32::try_from(limits.max_image_pixels.min(u64::from(u32::MAX))).unwrap_or(u32::MAX);
-        let raster = bmux_raster::decode(
+        let raster = blib_raster::decode(
             &bytes,
             max_side,
             max_side,
@@ -118,7 +118,7 @@ impl Converter<'_> {
         }
         let mut data = raster.rgba;
         for px in data.as_chunks_mut::<4>().0 {
-            *px = bmux_raster::path::composite::premultiply(*px);
+            *px = blib_raster::path::composite::premultiply(*px);
         }
         Some(ImageKind::Raster(Arc::new(RasterImage {
             width: raster.width,

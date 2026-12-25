@@ -14,7 +14,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "tokio")]
 //! # {
-//! use switchy_tcp::{TokioTcpListener, GenericTcpListener};
+//! use blib_tcp::{TokioTcpListener, GenericTcpListener};
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! // Create a TCP listener
 //! let listener = TokioTcpListener::bind("127.0.0.1:8080").await?;
@@ -34,7 +34,7 @@
 use std::{marker::PhantomData, net::SocketAddr};
 
 use async_trait::async_trait;
-use switchy_async::io::{AsyncRead, AsyncWrite};
+use blib_async::io::{AsyncRead, AsyncWrite};
 use thiserror::Error;
 
 /// Real TCP networking implementation using tokio.
@@ -253,7 +253,7 @@ macro_rules! impl_http {
                 fn poll_read(
                     self: std::pin::Pin<&mut Self>,
                     cx: &mut std::task::Context<'_>,
-                    buf: &mut switchy_async::io::ReadBuf<'_>,
+                    buf: &mut blib_async::io::ReadBuf<'_>,
                 ) -> std::task::Poll<std::io::Result<()>> {
                     let this = self.get_mut();
                     let inner = &mut this.0;
@@ -348,16 +348,16 @@ impl_gen_types!(tokio);
 #[allow(unused)]
 macro_rules! impl_read_inner {
     ($type:ty $(,)?) => {
-        impl switchy_async::io::AsyncRead for $type {
+        impl blib_async::io::AsyncRead for $type {
             fn poll_read(
                 self: std::pin::Pin<&mut Self>,
                 cx: &mut std::task::Context<'_>,
-                buf: &mut switchy_async::io::ReadBuf<'_>,
+                buf: &mut blib_async::io::ReadBuf<'_>,
             ) -> std::task::Poll<std::io::Result<()>> {
                 let this = self.get_mut();
                 let inner = &mut this.0;
                 let inner = std::pin::pin!(inner);
-                switchy_async::tokio_compat::poll_read(inner, cx, buf)
+                blib_async::tokio_compat::poll_read(inner, cx, buf)
             }
         }
     };
@@ -366,7 +366,7 @@ macro_rules! impl_read_inner {
 #[allow(unused)]
 macro_rules! impl_write_inner {
     ($type:ty $(,)?) => {
-        impl switchy_async::io::AsyncWrite for $type {
+        impl blib_async::io::AsyncWrite for $type {
             fn poll_write(
                 self: std::pin::Pin<&mut Self>,
                 cx: &mut std::task::Context<'_>,

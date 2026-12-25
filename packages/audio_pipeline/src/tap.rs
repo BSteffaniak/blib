@@ -13,8 +13,8 @@ use std::{
     task::{Context, Poll, Waker},
 };
 
-use moosicbox_audio_pipeline_models::{EdgeId, Format, NodeId, PipelineEvent, PortKind, QueueId};
-use switchy_thread::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use blib_audio_pipeline_models::{EdgeId, Format, NodeId, PipelineEvent, PortKind, QueueId};
+use blib_thread::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 use crate::{
     buffer::{BlockPool, SharedBlock},

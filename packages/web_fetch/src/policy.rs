@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::time::Duration;
 
-use bmux_html_models::NetworkPolicy;
+use blib_html_models::NetworkPolicy;
 
 use crate::request::{Destination, Request};
 use crate::site::{is_http_scheme, schemelessly_same_site};
@@ -84,7 +84,7 @@ pub struct FetchLimits {
 impl Default for FetchLimits {
     fn default() -> Self {
         Self {
-            max_body_bytes: Some(bmux_html_models::ResourceLimits::DEFAULT_MAX_ASSET_BYTES),
+            max_body_bytes: Some(blib_html_models::ResourceLimits::DEFAULT_MAX_ASSET_BYTES),
             timeout: Some(Duration::from_secs(30)),
             max_concurrent: 16,
             max_redirects: 20,
@@ -141,10 +141,10 @@ impl std::fmt::Debug for ResourcePolicy {
 }
 
 impl ResourcePolicy {
-    /// The fetch policy for a `bmux_html` page policy: its network policy and its asset
+    /// The fetch policy for a `blib_html` page policy: its network policy and its asset
     /// size bound.
     #[must_use]
-    pub fn from_page_policy(policy: &bmux_html_models::PagePolicy) -> Self {
+    pub fn from_page_policy(policy: &blib_html_models::PagePolicy) -> Self {
         Self {
             network: NetworkAccess::from(&policy.network),
             limits: FetchLimits {
@@ -205,8 +205,8 @@ impl ResourcePolicy {
 mod tests {
     use std::collections::BTreeSet;
 
-    use bmux_html_models::NetworkPolicy;
-    use switchy_url::Url;
+    use blib_html_models::NetworkPolicy;
+    use blib_url::Url;
 
     use super::{NetworkAccess, PolicyDecision, ResourceBlocking, ResourcePolicy};
     use crate::request::{Destination, FetchClient, Request};

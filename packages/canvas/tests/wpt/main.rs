@@ -4,13 +4,13 @@
 //! of every `html/canvas/element/<category>/*.html` file that checks pixel values with
 //! `_assertPixel` / `_assertPixelApprox`, with its canvas size and image resources. Each
 //! script runs through a small JavaScript subset interpreter (`js.rs`) whose host objects
-//! map every canvas API call onto `bmux_canvas` and the testharness / canvas-tests helpers
+//! map every canvas API call onto `blib_canvas` and the testharness / canvas-tests helpers
 //! onto Rust checks (`host.rs`).
 //!
 //! `expected-pass.txt` lists the tests that pass. The test fails when one of them stops
 //! passing; newly passing tests are reported (refresh the list with `UPDATE_WPT=1`).
 //! Refresh `canvas-2d.txt` from a WPT checkout with
-//! `WPT_CANVAS_ELEMENT=<wpt>/html/canvas/element cargo test -p bmux_canvas --test wpt -- --ignored`.
+//! `WPT_CANVAS_ELEMENT=<wpt>/html/canvas/element cargo test -p blib_canvas --test wpt -- --ignored`.
 
 mod host;
 mod js;

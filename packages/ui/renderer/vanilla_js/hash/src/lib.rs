@@ -7,7 +7,7 @@
 //! # Example
 //!
 //! ```rust
-//! use hyperchad_renderer_vanilla_js_hash::PLUGIN_HASH_HEX;
+//! use blib_ui_vanilla_js_hash::PLUGIN_HASH_HEX;
 //!
 //! // Use the hash to construct a unique output path
 //! let output_dir = format!("dist/vanilla-js-{}", PLUGIN_HASH_HEX);
@@ -199,7 +199,7 @@ pub const HEX_BUF: Buffer<{ Sha256::DIGEST_SIZE }> = const_encode(&RAW_HASH);
 /// # Example
 ///
 /// ```rust
-/// use hyperchad_renderer_vanilla_js_hash::PLUGIN_HASH_HEX;
+/// use blib_ui_vanilla_js_hash::PLUGIN_HASH_HEX;
 ///
 /// // Create a unique output directory name based on enabled features
 /// let build_dir = format!("target/renderer-{}", PLUGIN_HASH_HEX);

@@ -4,7 +4,7 @@
 use std::time::Duration;
 
 use pretty_assertions::assert_eq;
-use switchy_p2p::{CloseReason, Details, RouteInfo, RouteKind};
+use blib_p2p::{CloseReason, Details, RouteInfo, RouteKind};
 
 use crate::link::{LinkEvent, LinkRoute};
 use crate::observe::{
@@ -349,16 +349,16 @@ fn resumable_reports_missing_fields_read_as_zero() {
     );
 }
 
-#[cfg(feature = "switchy_log")]
+#[cfg(feature = "blib_log")]
 mod logging {
     use std::fmt::{self, Write as _};
     use std::sync::{Arc, Mutex, PoisonError};
     use std::time::Duration;
 
     use pretty_assertions::assert_eq;
-    use switchy_log::field::{Field, Fields, Visit};
-    use switchy_log::span::SpanData;
-    use switchy_log::{Event, Interest, LevelFilter, Metadata, Subscriber};
+    use blib_log::field::{Field, Fields, Visit};
+    use blib_log::span::SpanData;
+    use blib_log::{Event, Interest, LevelFilter, Metadata, Subscriber};
 
     use crate::link_tests::{connect, pair};
     use crate::logging::{DEFAULT_PREFIX, DEFAULT_TARGET, LinkLog};
@@ -423,7 +423,7 @@ mod logging {
             ..Capture::default()
         };
         let lines = capture.lines.clone();
-        switchy_log::with_default(capture, log);
+        blib_log::with_default(capture, log);
         lines.lock().unwrap_or_else(PoisonError::into_inner).clone()
     }
 
@@ -478,7 +478,7 @@ mod logging {
     #[test_log::test]
     fn defaults_and_an_empty_prefix() {
         let closed = crate::link::LinkEvent::Closed {
-            reason: switchy_p2p::CloseReason::TimedOut,
+            reason: blib_p2p::CloseReason::TimedOut,
         };
         let lines = capture(None, || {
             LinkLog::new().event(1, &closed);
@@ -498,7 +498,7 @@ mod logging {
     }
 
     /// The target of [`follow_logs_a_links_events_until_it_closes`]'s records.
-    const TARGET: &str = "switchy_connect::describe_tests::follow";
+    const TARGET: &str = "blib_connect::describe_tests::follow";
 
     /// The process's subscriber, keeping the records of `target` only (the
     /// simulator may poll a test's tasks on other threads, which a scoped
@@ -525,11 +525,11 @@ mod logging {
         fn record(&self, _: &SpanData, _: &dyn Fields) {}
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn follow_logs_a_links_events_until_it_closes() {
         let capture = Capture::default();
         let lines = capture.lines.clone();
-        switchy_log::set_global_default(Global {
+        blib_log::set_global_default(Global {
             target: TARGET,
             capture,
         })
@@ -544,9 +544,9 @@ mod logging {
         let (link, _accepted) = connect(&a, &b).await;
         let id = link.stable_id();
         let following =
-            switchy_async::task::spawn(LinkLog::new().with_target(TARGET).follow(&link));
+            blib_async::task::spawn(LinkLog::new().with_target(TARGET).follow(&link));
         link.close(0, b"done");
-        switchy_async::time::timeout(Duration::from_secs(5), following)
+        blib_async::time::timeout(Duration::from_secs(5), following)
             .await
             .expect("follow ends once the link closes")
             .expect("follow runs");

@@ -4,12 +4,12 @@ use crate::{Error, ErrorKind, Result};
 use std::io;
 use std::path::Path;
 
-pub use switchy_fs::simulator::sync::DirEntry;
-pub use switchy_fs::sync::{File, Metadata, canonicalize, metadata, symlink_metadata};
+pub use blib_fs::simulator::sync::DirEntry;
+pub use blib_fs::sync::{File, Metadata, canonicalize, metadata, symlink_metadata};
 
 /// The entries of `directory`.
 pub fn read_dir(directory: &Path) -> io::Result<impl Iterator<Item = io::Result<DirEntry>>> {
-    Ok(switchy_fs::sync::read_dir_sorted(directory)?
+    Ok(blib_fs::sync::read_dir_sorted(directory)?
         .into_iter()
         .map(Ok))
 }

@@ -1,6 +1,6 @@
 # Basic Migration Test Example
 
-This example demonstrates how to use `switchy_schema` with the `verify_migrations_full_cycle` test utility to ensure your database migrations work correctly in both directions.
+This example demonstrates how to use `blib_schema` with the `verify_migrations_full_cycle` test utility to ensure your database migrations work correctly in both directions.
 
 ## What This Example Shows
 
@@ -13,7 +13,7 @@ This example demonstrates how to use `switchy_schema` with the `verify_migration
 ## Key Features
 
 - **Full Cycle Testing**: Verifies that migrations can be applied (up) and rolled back (down) successfully
-- **Schema Query Builder**: Uses `switchy_database`'s modern query builder for table creation, with raw SQL fallback for features not yet supported
+- **Schema Query Builder**: Uses `blib_database`'s modern query builder for table creation, with raw SQL fallback for features not yet supported
 - **Type Safety**: Demonstrates proper use of `DataType` enum and `DatabaseValue` for schema definitions
 
 ## Running the Example
@@ -38,4 +38,4 @@ The example includes three migrations:
 
 **Note**: Some features (UNIQUE indexes, ALTER TABLE ADD COLUMN) currently use raw SQL as they are not yet supported by the schema query builder.
 
-This is the simplest way to get started with `switchy_schema` migration testing.
+This is the simplest way to get started with `blib_schema` migration testing.

@@ -6,20 +6,20 @@
 //! HyperChad kind, including the real HyperChad runtime.
 
 #![cfg(all(
-    any(feature = "bmux_js", feature = "quickjs"),
+    any(feature = "blib_js", feature = "quickjs"),
     any(feature = "simulator", feature = "native")
 ))]
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use bmux_html::fetch::headers::HeaderList;
-use bmux_html::fetch::{BlockingTransport, HttpRequest, HttpResponse, NetworkError};
-use bmux_html::models::{
+use blib_html::fetch::headers::HeaderList;
+use blib_html::fetch::{BlockingTransport, HttpRequest, HttpResponse, NetworkError};
+use blib_html::models::{
     Activation, CellPoint, ConsoleLevel, ConsoleMessage, InputEvent, NetworkPolicy, PagePolicy,
     Viewport,
 };
-use bmux_html::{AssetRequest, Document, HtmlEngine, NetworkHooks};
+use blib_html::{AssetRequest, Document, HtmlEngine, NetworkHooks};
 
 const BASE: &str = "https://site.test/docs";
 
@@ -141,8 +141,8 @@ fn listener_exceptions_are_reported_and_never_reach_the_dispatcher() {
             errors[0].starts_with("Uncaught TypeError: first"),
             "{errors:?}"
         );
-        // bmux_js does not record `Error.prototype.stack` yet.
-        if !cfg!(feature = "bmux_js") {
+        // blib_js does not record `Error.prototype.stack` yet.
+        if !cfg!(feature = "blib_js") {
             assert!(
                 errors[0].contains("at "),
                 "the report carries the stack: {errors:?}"

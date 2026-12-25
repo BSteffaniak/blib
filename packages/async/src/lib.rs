@@ -32,9 +32,9 @@
 //! Creating and using a runtime:
 //!
 //! ```rust
-//! use switchy_async::{Builder, GenericRuntime};
+//! use blib_async::{Builder, GenericRuntime};
 //!
-//! # fn main() -> Result<(), switchy_async::Error> {
+//! # fn main() -> Result<(), blib_async::Error> {
 //! # #[cfg(feature = "_any_backend")]
 //! # {
 //! let runtime = Builder::new().build()?;
@@ -54,11 +54,11 @@
 //! Spawning tasks:
 //!
 //! ```rust,no_run
-//! use switchy_async::{Builder, GenericRuntime};
+//! use blib_async::{Builder, GenericRuntime};
 //! # #[cfg(feature = "_any_backend")]
-//! use switchy_async::task;
+//! use blib_async::task;
 //!
-//! # fn main() -> Result<(), switchy_async::Error> {
+//! # fn main() -> Result<(), blib_async::Error> {
 //! # #[cfg(feature = "_any_backend")]
 //! # {
 //! let runtime = Builder::new().build()?;
@@ -97,49 +97,49 @@ pub mod stream;
 #[cfg(feature = "futures")]
 pub use futures;
 #[cfg(feature = "macros")]
-pub use switchy_async_macros::{inject_yields, inject_yields_mod};
+pub use blib_async_macros::{inject_yields, inject_yields_mod};
 
 #[cfg(all(feature = "macros", switchy_owned))]
 #[doc(hidden)]
-pub use switchy_async_macros::select_internal;
+pub use blib_async_macros::select_internal;
 
 #[cfg(all(feature = "macros", switchy_owned))]
 #[doc(hidden)]
-pub use switchy_async_macros::join_internal;
+pub use blib_async_macros::join_internal;
 
 #[cfg(all(feature = "macros", switchy_owned))]
 #[doc(hidden)]
-pub use switchy_async_macros::try_join_internal;
+pub use blib_async_macros::try_join_internal;
 
 #[cfg(all(feature = "macros", feature = "simulator"))]
 #[doc(hidden)]
-pub use switchy_async_macros::test_internal;
+pub use blib_async_macros::test_internal;
 
 #[cfg(all(feature = "macros", feature = "simulator"))]
 #[doc(hidden)]
-pub use switchy_async_macros::internal_test;
+pub use blib_async_macros::internal_test;
 
 #[cfg(all(feature = "macros", feature = "simulator"))]
-pub use switchy_async_macros::test;
+pub use blib_async_macros::test;
 
 // Not on the injected backend: it has no runtime of its own for a test to run on.
 #[cfg(all(feature = "macros", any(switchy_tokio, switchy_native)))]
-pub use switchy_async_macros::tokio_test_wrapper as test;
+pub use blib_async_macros::tokio_test_wrapper as test;
 
 // Main macro re-exports
 #[cfg(all(feature = "macros", feature = "simulator"))]
 #[doc(hidden)]
-pub use switchy_async_macros::main_internal;
+pub use blib_async_macros::main_internal;
 
 #[cfg(all(feature = "macros", feature = "simulator"))]
 #[doc(hidden)]
-pub use switchy_async_macros::internal_main;
+pub use blib_async_macros::internal_main;
 
 #[cfg(all(feature = "macros", feature = "simulator"))]
-pub use switchy_async_macros::main;
+pub use blib_async_macros::main;
 
 #[cfg(all(feature = "macros", any(switchy_tokio, switchy_native)))]
-pub use switchy_async_macros::tokio_main_wrapper as main;
+pub use blib_async_macros::tokio_main_wrapper as main;
 
 /// For tokio runtime - re-export tokio::select! as select_internal
 #[cfg(all(feature = "macros", feature = "tokio", not(switchy_owned)))]
@@ -244,7 +244,7 @@ pub mod injected;
 #[cfg(switchy_native_built)]
 pub mod native;
 
-// The owned `select!` codegen calls these on every backend: `switchy::unsync::select!` always
+// The owned `select!` codegen calls these on every backend: `blib::unsync::select!` always
 // uses it, the Tokio backend included.
 
 /// `select!`'s pattern check for a branch: gives the closure a signature for any borrow of the
@@ -347,10 +347,10 @@ macro_rules! pin {
     )* };
 }
 
-// Process-wide, so started elsewhere when perturbed (see `switchy_simulation::counter_start`).
+// Process-wide, so started elsewhere when perturbed (see `blib_sim_context::counter_start`).
 static THREAD_ID_COUNTER: LazyLock<AtomicU64> = LazyLock::new(|| {
     #[cfg(feature = "simulator")]
-    let start = switchy_simulation::counter_start();
+    let start = blib_sim_context::counter_start();
     #[cfg(not(feature = "simulator"))]
     let start = 1;
     AtomicU64::new(start)
@@ -380,7 +380,7 @@ pub enum RuntimeFlavor {
 }
 
 /// Errors that can occur when using the async runtime.
-#[derive(Debug, switchy_error_derive::Error)]
+#[derive(Debug, blib_error_derive::Error)]
 pub enum Error {
     /// An I/O error occurred.
     #[error(transparent)]
@@ -765,7 +765,7 @@ pub mod os {
 ///
 /// `AsyncRead`, `AsyncWrite` and `AsyncSeek`, for newtype `$ty` whose field `.0` implements
 /// Tokio's; with the Tokio backend selected (where the traits are Tokio's already) it expands
-/// to nothing. For crates whose types wrap Tokio I/O (`switchy_fs`'s Tokio files), so they work
+/// to nothing. For crates whose types wrap Tokio I/O (`blib_fs`'s Tokio files), so they work
 /// on every backend.
 #[cfg(all(feature = "tokio", feature = "io", switchy_owned))]
 #[macro_export]

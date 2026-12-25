@@ -30,7 +30,7 @@
 use std::sync::Arc;
 
 use super::{Constraint, Engine, Hoisted, Input, Mode, Output, Sizing, StaticAlign};
-use bmux_css::properties::keywords::WritingMode;
+use blib_css::properties::keywords::WritingMode;
 
 use crate::boxtree::{BoxId, Orthogonal};
 use crate::fragment::{Child, Fragment, FragmentKind};

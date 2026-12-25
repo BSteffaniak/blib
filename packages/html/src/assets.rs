@@ -1,4 +1,4 @@
-//! Asset requests through `bmux_web_fetch`: URL resolution against the document base, the
+//! Asset requests through `blib_web_fetch`: URL resolution against the document base, the
 //! Fetch Standard (policy, CSP, mixed content, CORS for scripts, MIME sniffing, `data:`
 //! URLs), and the host's resolver or transport.
 //!
@@ -6,7 +6,7 @@
 //!
 //! * Page assets under the document's directory (the host's `bmux-page:` scheme, other
 //!   custom schemes, and `file:` documents' siblings) are answered by the host's
-//!   [`AssetResolver`] through `bmux_web_fetch`'s scheme hooks.
+//!   [`AssetResolver`] through `blib_web_fetch`'s scheme hooks.
 //! * `http(s)` requests the page policy permits go to the host's transport
 //!   ([`NetworkHooks::transport`]) or, without one, to the [`AssetResolver`] as before.
 
@@ -15,13 +15,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::SystemTime;
 
-use bmux_web_fetch::csp::{CspDecision, CspList, InlineType, SandboxFlags, Violation};
-use bmux_web_fetch::csp_report::{
+use blib_web_fetch::csp::{CspDecision, CspList, InlineType, SandboxFlags, Violation};
+use blib_web_fetch::csp_report::{
     ReportContext, ReportDelivery, ReportingEndpoints, ViolationEvent, report_requests,
 };
-use bmux_web_fetch::headers::HeaderList;
-use bmux_web_fetch::page::{PageFetcher, ScriptRequest};
-use bmux_web_fetch::{
+use blib_web_fetch::headers::HeaderList;
+use blib_web_fetch::page::{PageFetcher, ScriptRequest};
+use blib_web_fetch::{
     BlobEntry, BlockingTransport, Destination, FetchClient, FetchConfig, FetchHost, FileData,
     HttpRequest, HttpResponse, MimeType, NetworkError, NetworkErrorKind, ReferrerPolicy, Request,
     ResourcePolicy, Response, StaticHost, Url,
@@ -77,7 +77,7 @@ where
 /// CORS-permitted, as the resolver is the host's own loader).
 #[derive(Clone, Default)]
 pub struct NetworkHooks {
-    /// Performs `http(s)` exchanges (for example `bmux_web_fetch`'s `SwitchyTransport`
+    /// Performs `http(s)` exchanges (for example `blib_web_fetch`'s `SwitchyTransport`
     /// wrapped in `Blocking`, or a host's own client). Fetch adds cookies, caching,
     /// redirects, CORS and the policy checks around it.
     pub transport: Option<Arc<dyn BlockingTransport>>,
@@ -174,7 +174,7 @@ fn local_response(url: &Url, bytes: Vec<u8>) -> Response {
     if let Some(mime) = extension_type(url) {
         response.header_list.append("Content-Type", mime);
     }
-    response.body = Some(bmux_web_fetch::Body::Bytes(bytes));
+    response.body = Some(blib_web_fetch::Body::Bytes(bytes));
     response
 }
 
@@ -361,7 +361,7 @@ impl FetchHost for PageHost {
         self.inner.as_ref()?.custom_scheme(request)
     }
 
-    fn report_violation(&self, violation: &bmux_web_fetch::csp::Violation) {
+    fn report_violation(&self, violation: &blib_web_fetch::csp::Violation) {
         self.violations
             .record(violation, &ViolationOrigin::default());
         if let Some(inner) = &self.inner {
@@ -371,7 +371,7 @@ impl FetchHost for PageHost {
 }
 
 /// The transport when the host supplies none: the resolver answers permitted `http(s)`
-/// `GET` requests, as `bmux_html` did before fetch.
+/// `GET` requests, as `blib_html` did before fetch.
 struct ResolverTransport {
     directory: String,
     resolver: Arc<dyn AssetResolver>,
@@ -438,7 +438,7 @@ impl BlockingTransport for SharedTransport {
 }
 
 /// What a script's `fetch()` / XHR receives (see [`AssetLoader::fetch_script`]).
-pub use bmux_web_fetch::page::ScriptResponse;
+pub use blib_web_fetch::page::ScriptResponse;
 
 /// Resolves and fetches references for one document under its policy.
 #[derive(Clone)]
@@ -501,9 +501,9 @@ struct PagePolicyFilter {
     network: crate::models::NetworkPolicy,
 }
 
-impl bmux_web_fetch::policy::RequestFilter for PagePolicyFilter {
-    fn decide(&self, request: &Request) -> bmux_web_fetch::policy::PolicyDecision {
-        use bmux_web_fetch::policy::PolicyDecision;
+impl blib_web_fetch::policy::RequestFilter for PagePolicyFilter {
+    fn decide(&self, request: &Request) -> blib_web_fetch::policy::PolicyDecision {
+        use blib_web_fetch::policy::PolicyDecision;
         let url = request.current_url();
         if !matches!(url.scheme(), "http" | "https") || url.as_str().starts_with(&self.directory) {
             return PolicyDecision::Allow;
@@ -583,13 +583,13 @@ impl AssetLoader {
         let mut config = hooks.config.clone().unwrap_or_default();
         let page_policy = ResourcePolicy::from_page_policy(&policy);
         let host_filter = config.policy.filter.take();
-        let filter: Arc<dyn bmux_web_fetch::policy::RequestFilter> = Arc::new(PagePolicyFilter {
+        let filter: Arc<dyn blib_web_fetch::policy::RequestFilter> = Arc::new(PagePolicyFilter {
             directory: directory.clone(),
             network: policy.network.clone(),
         });
         config.policy = ResourcePolicy {
             // The page policy's network rule runs as a filter (see `PagePolicyFilter`).
-            network: bmux_web_fetch::NetworkAccess::Any,
+            network: blib_web_fetch::NetworkAccess::Any,
             limits: page_policy.limits,
             // `file:` requests reach the page host, which serves the document's directory
             // and refers everything else to the host's own `FetchHost`.
@@ -597,10 +597,10 @@ impl AssetLoader {
             filter: Some(match host_filter {
                 Some(host_filter) => {
                     Arc::new(move |request: &Request| match filter.decide(request) {
-                        bmux_web_fetch::policy::PolicyDecision::Allow => {
+                        blib_web_fetch::policy::PolicyDecision::Allow => {
                             host_filter.decide(request)
                         }
-                        blocked @ bmux_web_fetch::policy::PolicyDecision::Block(_) => blocked,
+                        blocked @ blib_web_fetch::policy::PolicyDecision::Block(_) => blocked,
                     })
                 }
                 None => filter,
@@ -720,7 +720,7 @@ impl AssetLoader {
         self.document.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn origin(&self) -> bmux_web_fetch::Origin {
+    fn origin(&self) -> blib_web_fetch::Origin {
         self.fetchers
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -1121,9 +1121,9 @@ impl AssetLoader {
             || fetcher.fetch_asset(&url, destination),
             |value| {
                 let credentials = if value.trim().eq_ignore_ascii_case("use-credentials") {
-                    bmux_web_fetch::CredentialsMode::Include
+                    blib_web_fetch::CredentialsMode::Include
                 } else {
-                    bmux_web_fetch::CredentialsMode::SameOrigin
+                    blib_web_fetch::CredentialsMode::SameOrigin
                 };
                 fetcher.fetch_cors_asset(&url, destination, credentials)
             },
@@ -1200,7 +1200,7 @@ impl AssetLoader {
 
 /// A [`ScriptRequest`] from its parts as a script binding received them (`mode` and
 /// `credentials` as their IDL strings; unknown values take `fetch()`'s defaults).
-#[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+#[cfg(any(feature = "blib_js", feature = "quickjs"))]
 #[must_use]
 pub fn script_request(
     method: &str,
@@ -1217,15 +1217,15 @@ pub fn script_request(
         headers,
         body,
         mode: match mode {
-            "no-cors" => bmux_web_fetch::Mode::NoCors,
-            "same-origin" => bmux_web_fetch::Mode::SameOrigin,
-            "navigate" => bmux_web_fetch::Mode::Navigate,
-            _ => bmux_web_fetch::Mode::Cors,
+            "no-cors" => blib_web_fetch::Mode::NoCors,
+            "same-origin" => blib_web_fetch::Mode::SameOrigin,
+            "navigate" => blib_web_fetch::Mode::Navigate,
+            _ => blib_web_fetch::Mode::Cors,
         },
         credentials: match credentials {
-            "omit" => bmux_web_fetch::CredentialsMode::Omit,
-            "include" => bmux_web_fetch::CredentialsMode::Include,
-            _ => bmux_web_fetch::CredentialsMode::SameOrigin,
+            "omit" => blib_web_fetch::CredentialsMode::Omit,
+            "include" => blib_web_fetch::CredentialsMode::Include,
+            _ => blib_web_fetch::CredentialsMode::SameOrigin,
         },
         integrity: integrity.to_string(),
     }

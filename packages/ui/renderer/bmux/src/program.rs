@@ -14,8 +14,8 @@ use bmux_tui::{
     paint::PaintCx,
 };
 use bmux_tui_runtime::{Command, Program, RuntimeEvent, Update};
-use hyperchad_renderer::{Color, View, canvas::CanvasUpdate};
-use hyperchad_transformer::{Container, Element, ResponsiveTrigger};
+use blib_ui_renderer::{Color, View, canvas::CanvasUpdate};
+use blib_ui_transformer::{Container, Element, ResponsiveTrigger};
 
 use crate::{
     actions::{ActionEngine, ActionLimits, Effect, EventContext, EventKind, Source},
@@ -132,7 +132,7 @@ pub enum Message {
     Responsive(String, ResponsiveTrigger),
     /// The value a UI state starts with (see `Renderer::set_initial_ui_state`).
     UiState(String, String),
-    ElementDefaults(hyperchad_renderer::ElementDefaults),
+    ElementDefaults(blib_ui_renderer::ElementDefaults),
     Background(Option<Color>),
     Shutdown,
     /// Immediate user quit, independent of network work.
@@ -191,7 +191,7 @@ enum Work {
         completion: Completion,
         generation: u64,
     },
-    Custom(String, Option<hyperchad_actions::logic::Value>),
+    Custom(String, Option<blib_ui_actions::logic::Value>),
     Navigate(String),
 }
 
@@ -427,11 +427,11 @@ pub struct BmuxProgram {
     resource_scan_counts: Option<(usize, usize)>,
     resource_observer: Option<bmux_tui_runtime::SubscriptionKey>,
     node_epochs: BTreeMap<String, u64>,
-    key_chord: Vec<hyperchad_actions::Key>,
+    key_chord: Vec<blib_ui_actions::Key>,
     pointer: Option<(f32, f32)>,
     http_headers: Option<BTreeMap<String, String>>,
     responsive: BTreeMap<String, ResponsiveTrigger>,
-    element_defaults: hyperchad_renderer::ElementDefaults,
+    element_defaults: blib_ui_renderer::ElementDefaults,
     background: Option<Color>,
     styles_changed: bool,
     revealed_routes: revealed::RevealedRoutes,
@@ -441,7 +441,7 @@ pub struct BmuxProgram {
     /// Whether scrolling those elements into view after the last commit
     /// moved anything, so the page is presented again.
     scroll_revealed: bool,
-    loaded_routes: BTreeMap<String, hyperchad_transformer_models::Route>,
+    loaded_routes: BTreeMap<String, blib_ui_transformer_models::Route>,
     resource_paint_only: bool,
     fixed_image_geometry: bool,
     geometry_dirty: bool,
@@ -454,7 +454,7 @@ pub struct BmuxProgram {
     navigation_serial: u64,
     navigation_pending: Option<(u64, String, Option<u64>)>,
     /// Start order of the navigation that produced the shown page, if stamped.
-    navigation_shown: Option<hyperchad_renderer::NavigationSequence>,
+    navigation_shown: Option<blib_ui_renderer::NavigationSequence>,
     history_back: crate::history::DocumentHistory,
     history_forward: crate::history::DocumentHistory,
     restoring_history: bool,
@@ -495,7 +495,7 @@ impl BmuxProgram {
     #[must_use]
     pub fn new(
         config: BmuxConfig,
-        request_action: flume::Sender<(String, Option<hyperchad_actions::logic::Value>)>,
+        request_action: flume::Sender<(String, Option<blib_ui_actions::logic::Value>)>,
         on_resize: flume::Sender<(f32, f32)>,
     ) -> Self {
         let renderer = crate::renderer::BmuxRenderer::new(config, request_action, on_resize);
@@ -566,7 +566,7 @@ impl BmuxProgram {
             pointer: None,
             http_headers: None,
             responsive: BTreeMap::new(),
-            element_defaults: hyperchad_renderer::ElementDefaults::new(),
+            element_defaults: blib_ui_renderer::ElementDefaults::new(),
             background: None,
             styles_changed: false,
             revealed_routes: revealed::RevealedRoutes::default(),
@@ -903,8 +903,8 @@ impl BmuxProgram {
                 return;
             }
             let key = layout::node_key(node, path);
-            let fixed = matches!(node.width, Some(hyperchad_transformer::Number::Integer(_)))
-                && matches!(node.height, Some(hyperchad_transformer::Number::Integer(_)));
+            let fixed = matches!(node.width, Some(blib_ui_transformer::Number::Integer(_)))
+                && matches!(node.height, Some(blib_ui_transformer::Number::Integer(_)));
             if !fixed {
                 sized_by_pixels.push(key.clone());
             }
@@ -1570,7 +1570,7 @@ impl BmuxProgram {
                 images.push((
                     key,
                     source.clone(),
-                    *loading == Some(hyperchad_transformer_models::ImageLoading::Lazy),
+                    *loading == Some(blib_ui_transformer_models::ImageLoading::Lazy),
                 ));
             }
         });
@@ -1946,7 +1946,7 @@ impl BmuxProgram {
                 .state
                 .find_node(&request.source.key)
                 .and_then(|node| node.route.as_ref())
-                .and_then(hyperchad_transformer_models::Route::trigger_event)
+                .and_then(blib_ui_transformer_models::Route::trigger_event)
                 .is_some_and(|event| matches!(event, "input" | "change"))
     }
 
@@ -2347,7 +2347,7 @@ impl BmuxProgram {
         self.apply_response(
             view,
             target,
-            hyperchad_transformer_models::SwapStrategy::This,
+            blib_ui_transformer_models::SwapStrategy::This,
         )
     }
 
@@ -2361,7 +2361,7 @@ impl BmuxProgram {
         &mut self,
         view: View,
         target: Option<&str>,
-        strategy: hyperchad_transformer_models::SwapStrategy,
+        strategy: blib_ui_transformer_models::SwapStrategy,
     ) -> Result<(), Error> {
         self.apply_targets(&view, vec![target.map(str::to_owned)], &strategy)
     }
@@ -2393,7 +2393,7 @@ impl BmuxProgram {
         &mut self,
         view: &View,
         targets: Vec<Option<String>>,
-        strategy: &hyperchad_transformer_models::SwapStrategy,
+        strategy: &blib_ui_transformer_models::SwapStrategy,
     ) -> Result<(), Error> {
         #[cfg(test)]
         HISTORY_APPLY_WORK.with(|work| work.set(work.get() + 1));
@@ -2513,12 +2513,12 @@ impl BmuxProgram {
         }
         if let Some(navigation) = report.response.navigation {
             match navigation {
-                hyperchad_renderer::ResponseNavigation::Internal(url) => {
-                    hyperchad_renderer::ResponseNavigation::internal(url.clone())?;
+                blib_ui_renderer::ResponseNavigation::Internal(url) => {
+                    blib_ui_renderer::ResponseNavigation::internal(url.clone())?;
                     self.enqueue(Work::Navigate(url))?;
                 }
-                hyperchad_renderer::ResponseNavigation::External(url) => {
-                    hyperchad_renderer::ResponseNavigation::external(url.clone())?;
+                blib_ui_renderer::ResponseNavigation::External(url) => {
+                    blib_ui_renderer::ResponseNavigation::external(url.clone())?;
                     self.enqueue(Work::Host {
                         request: Box::new(HostRequest::ExternalLink { url }),
                         completion: Completion::Other,
@@ -2553,7 +2553,7 @@ impl BmuxProgram {
                 let key = layout::node_key(node, path);
                 if immediate {
                     let actions_left = node.actions.iter().enumerate().any(|(index, action)| {
-                        matches!(action.trigger, hyperchad_actions::ActionTrigger::Immediate)
+                        matches!(action.trigger, blib_ui_actions::ActionTrigger::Immediate)
                             && !ran.contains(&(key.as_str(), index))
                     });
                     let load_left = crate::actions::has_load_route(node)
@@ -2836,7 +2836,7 @@ impl BmuxProgram {
             return Ok(());
         };
         let kind = if matches!(kind, EventKind::Click)
-            && matches!(node.route.as_ref(), Some(hyperchad_transformer_models::Route::Get { trigger, .. }) if trigger.as_deref() == Some("revealed"))
+            && matches!(node.route.as_ref(), Some(blib_ui_transformer_models::Route::Get { trigger, .. }) if trigger.as_deref() == Some("revealed"))
         {
             self.revealed_routes.reset_burst(key);
             EventKind::Named("revealed".into())
@@ -2939,7 +2939,7 @@ impl BmuxProgram {
         source.generation = self.state.generation();
         let mut context = EventContext::new(source, EventKind::Http(phase), self.now_ms());
         context.request_id.clone_from(&request.request_id);
-        context.http = Some(hyperchad_actions::HttpEventContext {
+        context.http = Some(blib_ui_actions::HttpEventContext {
             url: request.url.clone(),
             method: request.method.clone(),
             status,
@@ -2972,7 +2972,7 @@ impl BmuxProgram {
                         && !url.starts_with("//")
                         && !matches!(
                             target,
-                            Some(hyperchad_transformer_models::LinkTarget::Blank)
+                            Some(blib_ui_transformer_models::LinkTarget::Blank)
                         )
                     {
                         self.enqueue(Work::Navigate(url))?;
@@ -3180,8 +3180,8 @@ impl BmuxProgram {
             let scrollable = |overflow| {
                 matches!(
                     overflow,
-                    hyperchad_transformer_models::LayoutOverflow::Auto
-                        | hyperchad_transformer_models::LayoutOverflow::Scroll
+                    blib_ui_transformer_models::LayoutOverflow::Auto
+                        | blib_ui_transformer_models::LayoutOverflow::Scroll
                 )
             };
             let viewport = node.content_bounds;
@@ -3295,14 +3295,14 @@ impl BmuxProgram {
             visit(self.state.root(), &mut Vec::new(), &mut |node, path| {
                 let key = layout::node_key(node, path);
                 let matches = match &request.target {
-                    hyperchad_transformer_models::Selector::Id(id) => {
+                    blib_ui_transformer_models::Selector::Id(id) => {
                         node.str_id.as_ref() == Some(id) || key == *id
                     }
-                    hyperchad_transformer_models::Selector::SelfTarget => key == request.source.key,
-                    hyperchad_transformer_models::Selector::Class(class) => {
+                    blib_ui_transformer_models::Selector::SelfTarget => key == request.source.key,
+                    blib_ui_transformer_models::Selector::Class(class) => {
                         node.classes.contains(class)
                     }
-                    hyperchad_transformer_models::Selector::ChildClass(class) => {
+                    blib_ui_transformer_models::Selector::ChildClass(class) => {
                         node.classes.contains(class)
                             && path.len() == source_path.len() + 1
                             && path.starts_with(&source_path)
@@ -3323,7 +3323,7 @@ impl BmuxProgram {
         resumed: bool,
     ) {
         if resumed {
-            view.response = hyperchad_renderer::ResponseMetadata::default();
+            view.response = blib_ui_renderer::ResponseMetadata::default();
         }
         let completed_route = self.completed_load_route(request);
         // Like navigations and pushed views: the response applies to a copy of
@@ -3617,10 +3617,10 @@ impl BmuxProgram {
     fn completed_load_route(
         &self,
         request: &crate::actions::RequestEffect,
-    ) -> Option<hyperchad_transformer_models::Route> {
+    ) -> Option<blib_ui_transformer_models::Route> {
         let route = self.state.find_node(&request.source.key)?.route.as_ref()?;
         if request.method == "GET"
-            && matches!(route, hyperchad_transformer_models::Route::Get { route, trigger, .. } if route == &request.url && trigger.as_deref() == Some("load"))
+            && matches!(route, blib_ui_transformer_models::Route::Get { route, trigger, .. } if route == &request.url && trigger.as_deref() == Some("load"))
         {
             Some(route.clone())
         } else {
@@ -3948,7 +3948,7 @@ impl BmuxProgram {
         visit(self.state.root(), &mut Vec::new(), &mut |node, path| {
             let key = layout::node_key(node, path);
             if !self.completed_loads.contains(&key)
-                && matches!(&node.route, Some(hyperchad_transformer_models::Route::Get { trigger, .. }) if trigger.as_deref() == Some("load"))
+                && matches!(&node.route, Some(blib_ui_transformer_models::Route::Get { trigger, .. }) if trigger.as_deref() == Some("load"))
             {
                 unfinished.push(key.clone());
             }
@@ -4115,8 +4115,8 @@ impl BmuxProgram {
         }
     }
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
-        self.options.plain_headings = defaults.is_plain(hyperchad_renderer::ElementKind::Heading);
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
+        self.options.plain_headings = defaults.is_plain(blib_ui_renderer::ElementKind::Heading);
         self.element_defaults = defaults;
     }
 
@@ -5227,8 +5227,8 @@ fn work_correlation(work: &Work, current_generation: u64) -> (u64, Completion) {
     }
 }
 
-fn character_key(character: char) -> Option<hyperchad_actions::Key> {
-    use hyperchad_actions::Key as K;
+fn character_key(character: char) -> Option<blib_ui_actions::Key> {
+    use blib_ui_actions::Key as K;
 
     let letter = character.to_ascii_uppercase();
     let names = [
@@ -5281,9 +5281,9 @@ fn character_key(character: char) -> Option<hyperchad_actions::Key> {
     }
 }
 
-fn key_chord(stroke: &bmux_keyboard::KeyStroke) -> Vec<hyperchad_actions::Key> {
+fn key_chord(stroke: &bmux_keyboard::KeyStroke) -> Vec<blib_ui_actions::Key> {
     use bmux_keyboard::KeyCode as C;
-    use hyperchad_actions::Key as K;
+    use blib_ui_actions::Key as K;
     let mut keys = Vec::new();
     if stroke.modifiers.ctrl {
         keys.push(K::Control);
@@ -5352,8 +5352,8 @@ fn event_target_path(root: &Container, path: &[usize], kind: &EventKind) -> Opti
         let node = at_path(root, candidate)?;
         (node.route.is_some()
             || node.actions.iter().any(|action| {
-                !matches!(action.trigger, hyperchad_actions::ActionTrigger::Event(_))
-                    && hyperchad_actions::handler::should_trigger_action(&action.trigger, "click")
+                !matches!(action.trigger, blib_ui_actions::ActionTrigger::Event(_))
+                    && blib_ui_actions::handler::should_trigger_action(&action.trigger, "click")
             })
             || matches!(
                 node.element,
@@ -5386,7 +5386,7 @@ fn log_action_dispatch(key: &str, kind: &EventKind) {
 }
 
 fn accepts_event(node: &Container, kind: &EventKind) -> bool {
-    use hyperchad_actions::{ActionTrigger, handler::should_trigger_action};
+    use blib_ui_actions::{ActionTrigger, handler::should_trigger_action};
     let name = match kind {
         EventKind::ClickOutside => "click_outside",
         EventKind::Immediate => "immediate",
@@ -5407,7 +5407,7 @@ fn accepts_event(node: &Container, kind: &EventKind) -> bool {
     }
     if matches!(kind, EventKind::Resize) {
         return node.route.as_ref().is_some_and(|route| {
-            use hyperchad_transformer_models::Route;
+            use blib_ui_transformer_models::Route;
             let trigger = match route {
                 Route::Get { trigger, .. }
                 | Route::Post { trigger, .. }
@@ -5429,7 +5429,7 @@ fn resolve_overrides(
     ui_state: &BTreeMap<String, String>,
     viewport: Size,
 ) {
-    root.resolve_overrides(&hyperchad_transformer::OverrideEnv {
+    root.resolve_overrides(&blib_ui_transformer::OverrideEnv {
         triggers,
         width: f32::from(viewport.width) * 8.0,
         height: f32::from(viewport.height) * 16.0,
@@ -5544,7 +5544,7 @@ mod runtime_regressions {
 
     #[test]
     fn canvas_updates_repaint_without_layout() {
-        use hyperchad_renderer::canvas::CanvasAction;
+        use blib_ui_renderer::canvas::CanvasAction;
         let mut program = program();
         program
             .apply_view(
@@ -5552,8 +5552,8 @@ mod runtime_regressions {
                     children: vec![Container {
                         str_id: Some("visualization".into()),
                         element: Element::Canvas,
-                        width: Some(hyperchad_transformer::Number::Integer(80)),
-                        height: Some(hyperchad_transformer::Number::Integer(32)),
+                        width: Some(blib_ui_transformer::Number::Integer(80)),
+                        height: Some(blib_ui_transformer::Number::Integer(32)),
                         ..Default::default()
                     }],
                     ..Default::default()
@@ -5585,7 +5585,7 @@ mod runtime_regressions {
 
     #[test]
     fn late_visualization_after_removal_or_zero_size_does_not_crash() {
-        use hyperchad_renderer::canvas::CanvasAction;
+        use blib_ui_renderer::canvas::CanvasAction;
         let mut program = program();
         let update = || {
             Message::Canvas(CanvasUpdate {
@@ -5600,8 +5600,8 @@ mod runtime_regressions {
                 View::from(Container {
                     str_id: Some("visualization".into()),
                     element: Element::Canvas,
-                    width: Some(hyperchad_transformer::Number::Integer(0)),
-                    height: Some(hyperchad_transformer::Number::Integer(0)),
+                    width: Some(blib_ui_transformer::Number::Integer(0)),
+                    height: Some(blib_ui_transformer::Number::Integer(0)),
                     ..Default::default()
                 }),
                 None,
@@ -5616,8 +5616,8 @@ mod runtime_regressions {
 
     #[test]
     fn canvas_resize_surface_matches_resolved_dimensions_and_preserves_failed_prepare() {
-        use hyperchad_renderer::canvas::CanvasAction;
-        use hyperchad_transformer::Number;
+        use blib_ui_renderer::canvas::CanvasAction;
+        use blib_ui_transformer::Number;
         let mut program = program();
         program.resize(Size::new(40, 20));
         program
@@ -5689,15 +5689,15 @@ mod runtime_regressions {
 
     #[test]
     fn evicted_live_canvas_is_recreated_before_update() {
-        use hyperchad_renderer::canvas::CanvasAction;
+        use blib_ui_renderer::canvas::CanvasAction;
         let mut program = program();
         program
             .apply_view(
                 View::from(Container {
                     str_id: Some("visualization".into()),
                     element: Element::Canvas,
-                    width: Some(hyperchad_transformer::Number::Integer(80)),
-                    height: Some(hyperchad_transformer::Number::Integer(16)),
+                    width: Some(blib_ui_transformer::Number::Integer(80)),
+                    height: Some(blib_ui_transformer::Number::Integer(16)),
                     ..Default::default()
                 }),
                 None,
@@ -5723,7 +5723,7 @@ mod runtime_regressions {
 
     #[test]
     fn a_failing_click_handler_leaves_the_program_running() {
-        use hyperchad_actions::{
+        use blib_ui_actions::{
             Action, ActionTrigger, ActionType, ElementTarget, StyleAction, Target,
         };
 
@@ -5737,13 +5737,13 @@ mod runtime_regressions {
                 effect: ActionType::Style {
                     target: ElementTarget::ById(Target::Ref("missing".into())),
                     action: StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Hidden,
+                        blib_ui_transformer_models::Visibility::Hidden,
                     ),
                 }
                 .into(),
             }],
-            width: Some(hyperchad_transformer::Number::Integer(10)),
-            height: Some(hyperchad_transformer::Number::Integer(1)),
+            width: Some(blib_ui_transformer::Number::Integer(10)),
+            height: Some(blib_ui_transformer::Number::Integer(1)),
             ..Container::default()
         };
         program
@@ -5806,8 +5806,8 @@ mod runtime_regressions {
             method: "GET".into(),
             body: crate::actions::RequestBody::Empty,
             headers: BTreeMap::new(),
-            target: hyperchad_transformer_models::Selector::SelfTarget,
-            strategy: hyperchad_transformer_models::SwapStrategy::This,
+            target: blib_ui_transformer_models::Selector::SelfTarget,
+            strategy: blib_ui_transformer_models::SwapStrategy::This,
             request_id: None,
             navigation: false,
         };
@@ -5838,8 +5838,8 @@ mod runtime_regressions {
 
     #[test]
     fn pushed_fragments_without_targets_are_skipped() {
-        use hyperchad_renderer::ReplaceContainer;
-        use hyperchad_transformer_models::Selector;
+        use blib_ui_renderer::ReplaceContainer;
+        use blib_ui_transformer_models::Selector;
 
         fn with_id(id: &str, text: &str) -> Container {
             Container {
@@ -5956,8 +5956,8 @@ mod runtime_regressions {
         let mut program = program();
         let select = Container {
             str_id: Some("select".into()),
-            width: Some(hyperchad_transformer::Number::Integer(160)),
-            height: Some(hyperchad_transformer::Number::Integer(48)),
+            width: Some(blib_ui_transformer::Number::Integer(160)),
+            height: Some(blib_ui_transformer::Number::Integer(48)),
             element: Element::Select {
                 name: None,
                 selected: Some("old-0".into()),
@@ -6022,7 +6022,7 @@ mod runtime_regressions {
 
     #[test]
     fn dispatch_geometry_work_is_local_and_offscreen_calc_preserves_projected_value() {
-        use hyperchad_actions::{
+        use blib_ui_actions::{
             Action, ActionTrigger, ActionType,
             logic::{CalcValue, Value},
         };
@@ -6030,30 +6030,30 @@ mod runtime_regressions {
         for (rows, target) in [
             (
                 100,
-                hyperchad_transformer_models::ElementTarget::by_id("art-090"),
+                blib_ui_transformer_models::ElementTarget::by_id("art-090"),
             ),
             (
                 1000,
-                hyperchad_transformer_models::ElementTarget::by_id("art-090"),
+                blib_ui_transformer_models::ElementTarget::by_id("art-090"),
             ),
             (
                 100,
-                hyperchad_transformer_models::ElementTarget::selector("#art-090"),
+                blib_ui_transformer_models::ElementTarget::selector("#art-090"),
             ),
             (
                 1000,
-                hyperchad_transformer_models::ElementTarget::selector("#art-090"),
+                blib_ui_transformer_models::ElementTarget::selector("#art-090"),
             ),
             (
                 100,
-                hyperchad_transformer_models::ElementTarget::Selector(
-                    hyperchad_transformer_models::Target::Ref("chosen".into()),
+                blib_ui_transformer_models::ElementTarget::Selector(
+                    blib_ui_transformer_models::Target::Ref("chosen".into()),
                 ),
             ),
             (
                 1000,
-                hyperchad_transformer_models::ElementTarget::Selector(
-                    hyperchad_transformer_models::Target::Ref("chosen".into()),
+                blib_ui_transformer_models::ElementTarget::Selector(
+                    blib_ui_transformer_models::Target::Ref("chosen".into()),
                 ),
             ),
         ] {
@@ -6064,8 +6064,8 @@ mod runtime_regressions {
                 effect: ActionType::Multi(vec![
                     ActionType::Let {
                         name: "chosen".into(),
-                        value: hyperchad_actions::dsl::Expression::Literal(
-                            hyperchad_actions::dsl::Literal::String("#art-090".into()),
+                        value: blib_ui_actions::dsl::Expression::Literal(
+                            blib_ui_actions::dsl::Literal::String("#art-090".into()),
                         ),
                     },
                     ActionType::Parameterized {
@@ -6427,18 +6427,18 @@ mod runtime_regressions {
     fn painted_input_owner() -> Container {
         Container {
             str_id: Some("painted-owner".into()),
-            actions: vec![hyperchad_actions::Action {
-                trigger: hyperchad_actions::ActionTrigger::Click,
-                effect: hyperchad_actions::ActionType::Navigate {
+            actions: vec![blib_ui_actions::Action {
+                trigger: blib_ui_actions::ActionTrigger::Click,
+                effect: blib_ui_actions::ActionType::Navigate {
                     url: "/painted".into(),
                 }
                 .into(),
             }],
-            width: Some(hyperchad_transformer::Number::Integer(160)),
-            height: Some(hyperchad_transformer::Number::Integer(160)),
+            width: Some(blib_ui_transformer::Number::Integer(160)),
+            height: Some(blib_ui_transformer::Number::Integer(160)),
             children: vec![Container {
-                width: Some(hyperchad_transformer::Number::Integer(80)),
-                height: Some(hyperchad_transformer::Number::Integer(80)),
+                width: Some(blib_ui_transformer::Number::Integer(80)),
+                height: Some(blib_ui_transformer::Number::Integer(80)),
                 ..Default::default()
             }],
             ..Default::default()
@@ -6959,7 +6959,7 @@ mod runtime_regressions {
         let input = Container {
             str_id: Some("unrelated".into()),
             element: Element::Input {
-                input: hyperchad_transformer::Input::Text {
+                input: blib_ui_transformer::Input::Text {
                     value: Some("before".into()),
                     placeholder: None,
                 },
@@ -7001,7 +7001,7 @@ mod runtime_regressions {
         commit_input_scene(&mut program);
         let mut input = painted_input_owner();
         input.element = Element::Input {
-            input: hyperchad_transformer::Input::Text {
+            input: blib_ui_transformer::Input::Text {
                 value: Some("before".into()),
                 placeholder: None,
             },
@@ -7036,25 +7036,25 @@ mod runtime_regressions {
         let input = |key: &str| Container {
             str_id: Some(key.into()),
             element: Element::Input {
-                input: hyperchad_transformer::Input::Text {
+                input: blib_ui_transformer::Input::Text {
                     value: Some("before".into()),
                     placeholder: None,
                 },
                 name: None,
                 autofocus: None,
             },
-            height: Some(hyperchad_transformer::Number::Integer(32)),
+            height: Some(blib_ui_transformer::Number::Integer(32)),
             ..Default::default()
         };
         program
             .apply_view(
                 View::from(Container {
-                    overflow_y: hyperchad_transformer::models::LayoutOverflow::Auto,
+                    overflow_y: blib_ui_transformer::models::LayoutOverflow::Auto,
                     children: vec![
                         input("first"),
                         Container {
                             str_id: Some("spacer".into()),
-                            height: Some(hyperchad_transformer::Number::Integer(1600)),
+                            height: Some(blib_ui_transformer::Number::Integer(1600)),
                             ..Default::default()
                         },
                         input("last"),
@@ -7071,7 +7071,7 @@ mod runtime_regressions {
             .apply_view(
                 View::from(Container {
                     str_id: Some("spacer".into()),
-                    height: Some(hyperchad_transformer::Number::Integer(1600)),
+                    height: Some(blib_ui_transformer::Number::Integer(1600)),
                     ..Default::default()
                 }),
                 Some("spacer"),
@@ -7118,11 +7118,11 @@ mod runtime_regressions {
             program
                 .apply_view(
                     View::from(Container {
-                        overflow_y: hyperchad_transformer::models::LayoutOverflow::Auto,
+                        overflow_y: blib_ui_transformer::models::LayoutOverflow::Auto,
                         children: (0..rows)
                             .map(|index| Container {
                                 str_id: Some(format!("row-{index}")),
-                                height: Some(hyperchad_transformer::Number::Integer(32)),
+                                height: Some(blib_ui_transformer::Number::Integer(32)),
                                 ..Default::default()
                             })
                             .collect(),
@@ -7144,13 +7144,13 @@ mod runtime_regressions {
 
     #[test]
     fn painted_click_outside_revalidates_each_owner_after_unrelated_update() {
-        use hyperchad_actions::{Action, ActionTrigger, ActionType};
+        use blib_ui_actions::{Action, ActionTrigger, ActionType};
         let mut program = program();
         commit_input_scene(&mut program);
         let outside = Container {
             str_id: Some("unrelated".into()),
-            width: Some(hyperchad_transformer::Number::Integer(80)),
-            height: Some(hyperchad_transformer::Number::Integer(80)),
+            width: Some(blib_ui_transformer::Number::Integer(80)),
+            height: Some(blib_ui_transformer::Number::Integer(80)),
             actions: vec![Action {
                 trigger: ActionTrigger::ClickOutside,
                 effect: ActionType::Navigate {
@@ -7201,7 +7201,7 @@ mod runtime_regressions {
 
     #[test]
     fn painted_hover_owner_survives_unrelated_update_but_not_replacement() {
-        use hyperchad_actions::{Action, ActionTrigger, ActionType, ElementTarget, StyleAction};
+        use blib_ui_actions::{Action, ActionTrigger, ActionType, ElementTarget, StyleAction};
         let mut program = program();
         commit_input_scene(&mut program);
         let mut owner = painted_input_owner();
@@ -7308,7 +7308,7 @@ mod runtime_regressions {
 
     #[test]
     fn a_named_handler_that_cant_measure_doesnt_stop_the_others() {
-        use hyperchad_actions::{Action, ActionTrigger, ActionType, logic::get_width_px_self};
+        use blib_ui_actions::{Action, ActionTrigger, ActionType, logic::get_width_px_self};
 
         let on_ping = |action: ActionType| Action {
             trigger: ActionTrigger::Event("ping".into()),
@@ -7400,9 +7400,9 @@ mod runtime_regressions {
                 assert!(depth < program.shared.config.max_depth);
                 let mut root = Container {
                     str_id: Some("leaf".into()),
-                    actions: vec![hyperchad_actions::Action {
-                        trigger: hyperchad_actions::ActionTrigger::Event("play-track".into()),
-                        effect: hyperchad_actions::ActionType::NoOp.into(),
+                    actions: vec![blib_ui_actions::Action {
+                        trigger: blib_ui_actions::ActionTrigger::Event("play-track".into()),
+                        effect: blib_ui_actions::ActionType::NoOp.into(),
                     }],
                     ..Default::default()
                 };
@@ -7527,7 +7527,7 @@ mod runtime_regressions {
             .build();
         assert!(matches!(
             view.fragments[0].selector,
-            hyperchad_transformer_models::Selector::SelfTarget
+            blib_ui_transformer_models::Selector::SelfTarget
         ));
         program.apply_view(view, None).unwrap();
         assert_eq!(program.state.root().str_id, None);
@@ -7657,7 +7657,7 @@ mod runtime_regressions {
 
     #[test]
     fn updates_after_immediate_actions_ran_skip_their_layout() {
-        use hyperchad_actions::{Action, ActionTrigger, ActionType};
+        use blib_ui_actions::{Action, ActionTrigger, ActionType};
 
         let mut program = program();
         program
@@ -7722,8 +7722,8 @@ mod runtime_regressions {
                     children: vec![Container {
                         str_id: Some("play".into()),
                         element: Element::Button { r#type: None },
-                        width: Some(hyperchad_transformer::Number::Integer(80)),
-                        height: Some(hyperchad_transformer::Number::Integer(32)),
+                        width: Some(blib_ui_transformer::Number::Integer(80)),
+                        height: Some(blib_ui_transformer::Number::Integer(32)),
                         children: vec![Container {
                             element: Element::Raw {
                                 value: "Play".into(),
@@ -7777,8 +7777,8 @@ mod runtime_regressions {
             .apply_view(
                 View::from(Container {
                     str_id: Some("album".into()),
-                    width: Some(hyperchad_transformer::Number::Integer(160)),
-                    height: Some(hyperchad_transformer::Number::Integer(160)),
+                    width: Some(blib_ui_transformer::Number::Integer(160)),
+                    height: Some(blib_ui_transformer::Number::Integer(160)),
                     ..Default::default()
                 }),
                 None,
@@ -7822,7 +7822,7 @@ mod runtime_regressions {
     #[test]
     fn hover_on_descendant_uses_and_releases_ancestor_style_owner() {
         use bmux_tui::{event::MouseEvent, geometry::Point};
-        use hyperchad_actions::{Action, ActionTrigger, ActionType, ElementTarget, StyleAction};
+        use blib_ui_actions::{Action, ActionTrigger, ActionType, ElementTarget, StyleAction};
 
         let mut program = program();
         program
@@ -7830,8 +7830,8 @@ mod runtime_regressions {
                 View::from(Container {
                     children: vec![Container {
                         str_id: Some("album".into()),
-                        width: Some(hyperchad_transformer::Number::Integer(160)),
-                        height: Some(hyperchad_transformer::Number::Integer(160)),
+                        width: Some(blib_ui_transformer::Number::Integer(160)),
+                        height: Some(blib_ui_transformer::Number::Integer(160)),
                         actions: vec![Action {
                             trigger: ActionTrigger::Hover,
                             effect: ActionType::Style {
@@ -7842,8 +7842,8 @@ mod runtime_regressions {
                         }],
                         children: vec![Container {
                             str_id: Some("cover".into()),
-                            width: Some(hyperchad_transformer::Number::Integer(80)),
-                            height: Some(hyperchad_transformer::Number::Integer(80)),
+                            width: Some(blib_ui_transformer::Number::Integer(80)),
+                            height: Some(blib_ui_transformer::Number::Integer(80)),
                             ..Default::default()
                         }],
                         ..Default::default()
@@ -7878,7 +7878,7 @@ mod runtime_regressions {
 
     #[test]
     fn large_actionable_library_skips_unmatched_broadcast_and_outside_transactions() {
-        use hyperchad_actions::{Action, ActionTrigger, ActionType};
+        use blib_ui_actions::{Action, ActionTrigger, ActionType};
         let mut program = program();
         let children = (0..193)
             .map(|index| Container {
@@ -7923,7 +7923,7 @@ mod runtime_regressions {
 
     #[test]
     fn event_admission_preserves_explicit_handlers_and_named_namespace() {
-        use hyperchad_actions::{Action, ActionTrigger, ActionType};
+        use blib_ui_actions::{Action, ActionTrigger, ActionType};
         let handler = |trigger| Container {
             actions: vec![Action {
                 trigger,
@@ -7978,7 +7978,7 @@ mod runtime_regressions {
 
     #[test]
     fn retained_load_routes_skip_transactions_but_replacement_restarts_them() {
-        use hyperchad_transformer_models::{Route, Selector, SwapStrategy};
+        use blib_ui_transformer_models::{Route, Selector, SwapStrategy};
         let mut program = program();
         let section = || Container {
             str_id: Some("load".into()),
@@ -8025,15 +8025,15 @@ mod runtime_regressions {
     fn artwork_image(key: &str, source: &str, lazy: bool) -> Container {
         Container {
             str_id: Some(key.into()),
-            width: Some(hyperchad_transformer::Number::Integer(200)),
-            height: Some(hyperchad_transformer::Number::Integer(200)),
+            width: Some(blib_ui_transformer::Number::Integer(200)),
+            height: Some(blib_ui_transformer::Number::Integer(200)),
             element: Element::Image {
                 source: Some(source.into()),
                 alt: None,
                 fit: None,
                 source_set: None,
                 sizes: None,
-                loading: lazy.then_some(hyperchad_transformer_models::ImageLoading::Lazy),
+                loading: lazy.then_some(blib_ui_transformer_models::ImageLoading::Lazy),
                 placeholder: None,
             },
             ..Default::default()
@@ -8071,8 +8071,8 @@ mod runtime_regressions {
     }
 
     fn pending_wheel_program_pages(pages: usize) -> BmuxProgram {
-        use hyperchad_transformer::Number;
-        use hyperchad_transformer_models::{LayoutDirection, LayoutOverflow};
+        use blib_ui_transformer::Number;
+        use blib_ui_transformer_models::{LayoutDirection, LayoutOverflow};
         let mut program = program();
         program.resize(Size::new(80, 24));
         program.set_graphics_available(true);
@@ -8131,7 +8131,7 @@ mod runtime_regressions {
     // Exercise admission through real layout/scroll/resource state, without
     // dispatching asynchronous commands (which would consume the queue under test).
     fn artwork_lookahead_program(rows: usize, row_height: i64) -> BmuxProgram {
-        use hyperchad_transformer::Number;
+        use blib_ui_transformer::Number;
         let mut program = program();
         program.resize(Size::new(80, 24));
         program.set_graphics_available(true);
@@ -8141,7 +8141,7 @@ mod runtime_regressions {
                     str_id: Some("scroll".into()),
                     width: Some(Number::Integer(640)),
                     height: Some(Number::Integer(320)),
-                    overflow_y: hyperchad_transformer_models::LayoutOverflow::Scroll,
+                    overflow_y: blib_ui_transformer_models::LayoutOverflow::Scroll,
                     children: (0..rows)
                         .map(|index| Container {
                             width: Some(Number::Integer(640)),
@@ -8303,7 +8303,7 @@ mod runtime_regressions {
     fn artwork_lookahead_speculative_cap_never_caps_visible_admission() {
         let mut program = artwork_lookahead_program(500, 16);
         let mut root = program.state.root().clone();
-        root.height = Some(hyperchad_transformer::Number::Integer(1600));
+        root.height = Some(blib_ui_transformer::Number::Integer(1600));
         program.resize(Size::new(80, 120));
         program.apply_view(View::from(root), None).unwrap();
         program.prepare().unwrap();
@@ -8787,7 +8787,7 @@ mod runtime_regressions {
                         artwork_image("cover", "/cover.webp", false),
                         Container {
                             str_id: Some("overlay".into()),
-                            background: Some(hyperchad_color::Color::from_hex("#222222")),
+                            background: Some(blib_ui_color::Color::from_hex("#222222")),
                             ..Default::default()
                         },
                     ],
@@ -9011,8 +9011,8 @@ mod runtime_regressions {
 
     #[test]
     fn footer_completion_is_present_on_next_paint_and_retained_with_same_key() {
-        use hyperchad_transformer::Number;
-        use hyperchad_transformer_models::Position;
+        use blib_ui_transformer::Number;
+        use blib_ui_transformer_models::Position;
 
         for (width, height) in [(80, 24), (120, 40), (140, 60)] {
             let mut program = program();
@@ -9112,8 +9112,8 @@ mod runtime_regressions {
         reason = "exercise committed-scene resource selection through one complete visibility/invalidation lifecycle"
     )]
     fn committed_projection_resource_revalidation_stays_local_and_preserves_transitions() {
-        use hyperchad_transformer::Number;
-        use hyperchad_transformer_models::LayoutOverflow;
+        use blib_ui_transformer::Number;
+        use blib_ui_transformer_models::LayoutOverflow;
         let mut program = program();
         let root = Container {
             str_id: Some("scroll".into()),
@@ -9551,7 +9551,7 @@ mod runtime_regressions {
 
     #[test]
     fn the_newest_navigation_wins_across_app_pages_and_link_navigations() {
-        use hyperchad_renderer::NavigationSequence;
+        use blib_ui_renderer::NavigationSequence;
 
         fn page(id: &str, sequence: Option<u64>) -> View {
             View {
@@ -9664,11 +9664,11 @@ mod runtime_regressions {
         program.location = "/albums".into();
         let root = Container {
             str_id: Some("albums".into()),
-            route: Some(hyperchad_transformer_models::Route::Get {
+            route: Some(blib_ui_transformer_models::Route::Get {
                 route: "/populate".into(),
                 trigger: Some("load".into()),
-                target: hyperchad_transformer_models::Selector::SelfTarget,
-                strategy: hyperchad_transformer_models::SwapStrategy::Children,
+                target: blib_ui_transformer_models::Selector::SelfTarget,
+                strategy: blib_ui_transformer_models::SwapStrategy::Children,
             }),
             ..Default::default()
         };
@@ -9704,11 +9704,11 @@ mod runtime_regressions {
             .apply_view(
                 View::from(Container {
                     str_id: Some("pending-albums".into()),
-                    route: Some(hyperchad_transformer_models::Route::Get {
+                    route: Some(blib_ui_transformer_models::Route::Get {
                         route: "/populate".into(),
                         trigger: Some("load".into()),
-                        target: hyperchad_transformer_models::Selector::SelfTarget,
-                        strategy: hyperchad_transformer_models::SwapStrategy::Children,
+                        target: blib_ui_transformer_models::Selector::SelfTarget,
+                        strategy: blib_ui_transformer_models::SwapStrategy::Children,
                     }),
                     ..Default::default()
                 }),
@@ -9831,8 +9831,8 @@ mod runtime_regressions {
                 loading: None,
                 placeholder: None,
             },
-            width: Some(hyperchad_transformer::Number::Integer(200)),
-            height: Some(hyperchad_transformer::Number::Integer(200)),
+            width: Some(blib_ui_transformer::Number::Integer(200)),
+            height: Some(blib_ui_transformer::Number::Integer(200)),
             ..Default::default()
         };
         program
@@ -9898,15 +9898,15 @@ mod runtime_regressions {
         let mut program = program();
         let image = |index| Container {
             str_id: Some(format!("placeholder-{index}")),
-            width: Some(hyperchad_transformer::Number::Integer(32)),
-            height: Some(hyperchad_transformer::Number::Integer(32)),
+            width: Some(blib_ui_transformer::Number::Integer(32)),
+            height: Some(blib_ui_transformer::Number::Integer(32)),
             element: Element::Image {
                 source: Some("/album.svg".into()),
                 alt: None,
                 fit: None,
                 source_set: None,
                 sizes: None,
-                loading: Some(hyperchad_transformer_models::ImageLoading::Lazy),
+                loading: Some(blib_ui_transformer_models::ImageLoading::Lazy),
                 placeholder: None,
             },
             ..Default::default()
@@ -10039,10 +10039,10 @@ mod runtime_regressions {
     #[test]
     fn correlated_timeout_dispatches_timeout_and_after() {
         let mut program = program();
-        let action = |trigger, name: &str| hyperchad_actions::Action {
+        let action = |trigger, name: &str| blib_ui_actions::Action {
             trigger,
-            effect: hyperchad_actions::ActionEffect {
-                action: hyperchad_actions::ActionType::Custom {
+            effect: blib_ui_actions::ActionEffect {
+                action: blib_ui_actions::ActionType::Custom {
                     action: name.into(),
                 },
                 ..Default::default()
@@ -10052,10 +10052,10 @@ mod runtime_regressions {
             str_id: Some("request".into()),
             actions: vec![
                 action(
-                    hyperchad_actions::ActionTrigger::HttpRequestTimeout,
+                    blib_ui_actions::ActionTrigger::HttpRequestTimeout,
                     "timeout",
                 ),
-                action(hyperchad_actions::ActionTrigger::HttpAfterRequest, "after"),
+                action(blib_ui_actions::ActionTrigger::HttpAfterRequest, "after"),
             ],
             ..Default::default()
         };
@@ -10067,8 +10067,8 @@ mod runtime_regressions {
             method: "GET".into(),
             body: crate::actions::RequestBody::Empty,
             headers: BTreeMap::new(),
-            target: hyperchad_transformer_models::Selector::SelfTarget,
-            strategy: hyperchad_transformer_models::SwapStrategy::None,
+            target: blib_ui_transformer_models::Selector::SelfTarget,
+            strategy: blib_ui_transformer_models::SwapStrategy::None,
             request_id: Some("one".into()),
             navigation: false,
         };
@@ -10092,8 +10092,8 @@ mod runtime_regressions {
         BmuxProgram,
         impl Fn(&BmuxProgram, &str) -> crate::actions::RequestEffect,
     ) {
-        use hyperchad_transformer::Input;
-        use hyperchad_transformer_models::{Route, Selector, SwapStrategy};
+        use blib_ui_transformer::Input;
+        use blib_ui_transformer_models::{Route, Selector, SwapStrategy};
 
         let mut program = program();
         let route = "/search".to_string();
@@ -10141,8 +10141,8 @@ mod runtime_regressions {
             method: method.clone(),
             body: crate::actions::RequestBody::Empty,
             headers: BTreeMap::new(),
-            target: hyperchad_transformer_models::Selector::SelfTarget,
-            strategy: hyperchad_transformer_models::SwapStrategy::None,
+            target: blib_ui_transformer_models::Selector::SelfTarget,
+            strategy: blib_ui_transformer_models::SwapStrategy::None,
             request_id: None,
             navigation: false,
         };
@@ -10262,7 +10262,7 @@ mod runtime_regressions {
         let mut view = View::from(Container::default());
         view.response
             .cookies
-            .push(hyperchad_renderer::ResponseCookie::secure(
+            .push(blib_ui_renderer::ResponseCookie::secure(
                 "session", "opaque",
             ));
         program.apply_view(view, None).unwrap();
@@ -10281,9 +10281,9 @@ mod runtime_regressions {
                 ..bmux_keyboard::Modifiers::NONE
             },
         ));
-        assert!(chord.contains(&hyperchad_actions::Key::Control));
-        assert!(chord.contains(&hyperchad_actions::Key::Shift));
-        assert!(chord.contains(&hyperchad_actions::Key::A));
+        assert!(chord.contains(&blib_ui_actions::Key::Control));
+        assert!(chord.contains(&blib_ui_actions::Key::Shift));
+        assert!(chord.contains(&blib_ui_actions::Key::A));
     }
 
     #[test]
@@ -10361,7 +10361,7 @@ mod runtime_regressions {
                             ..Default::default()
                         }),
                         Some("sibling"),
-                        hyperchad_transformer_models::SwapStrategy::Children,
+                        blib_ui_transformer_models::SwapStrategy::Children,
                     )
                     .unwrap();
                 program.prepare().unwrap();
@@ -10439,7 +10439,7 @@ mod runtime_regressions {
                     ..Default::default()
                 }),
                 vec![Some("a".into()), Some("b".into())],
-                &hyperchad_transformer_models::SwapStrategy::Children,
+                &blib_ui_transformer_models::SwapStrategy::Children,
             )
             .unwrap();
         assert_eq!(program.state.find_node("a").unwrap().children.len(), 1);
@@ -10448,8 +10448,8 @@ mod runtime_regressions {
 
     #[test]
     fn focus_reveal_scrolls_main_not_sidebar_or_non_scrollable_wrappers() {
-        use hyperchad_transformer::Number;
-        use hyperchad_transformer_models::{LayoutDirection, LayoutOverflow};
+        use blib_ui_transformer::Number;
+        use blib_ui_transformer_models::{LayoutDirection, LayoutOverflow};
         for width in [80, 140] {
             let mut program = program();
             program.resize(Size::new(width, 60));
@@ -10480,7 +10480,7 @@ mod runtime_regressions {
                 Container {
                     element: Element::Input {
                         name: Some("url".into()),
-                        input: hyperchad_transformer::Input::Text {
+                        input: blib_ui_transformer::Input::Text {
                             value: None,
                             placeholder: None,
                         },
@@ -10543,9 +10543,9 @@ mod runtime_regressions {
     /// A scrolling list whose line `current` scrolls itself into view when
     /// it's shown, as the lines of synced lyrics do.
     fn lines_following(current: usize) -> Container {
-        use hyperchad_actions::{Action, ActionTrigger, ActionType, Target};
-        use hyperchad_transformer::Number;
-        use hyperchad_transformer_models::LayoutOverflow;
+        use blib_ui_actions::{Action, ActionTrigger, ActionType, Target};
+        use blib_ui_transformer::Number;
+        use blib_ui_transformer_models::LayoutOverflow;
 
         let line = |index: usize| Container {
             str_id: Some(format!("line-{index}")),
@@ -10761,7 +10761,7 @@ mod runtime_regressions {
 
     #[test]
     fn resize_actions_use_new_geometry_without_publishing_hit_test_layout() {
-        use hyperchad_actions::{
+        use blib_ui_actions::{
             Action, ActionTrigger, ActionType,
             logic::{CalcValue, Value},
         };
@@ -10771,7 +10771,7 @@ mod runtime_regressions {
             .apply_view(
                 View::from(Container {
                     str_id: Some("visualization".into()),
-                    width: Some(hyperchad_transformer::Number::IntegerPercent(100)),
+                    width: Some(blib_ui_transformer::Number::IntegerPercent(100)),
                     actions: vec![Action {
                         trigger: ActionTrigger::Resize,
                         effect: ActionType::Parameterized {
@@ -10779,7 +10779,7 @@ mod runtime_regressions {
                                 action: "width".into(),
                             }),
                             value: Value::Calc(CalcValue::WidthPx {
-                                target: hyperchad_transformer_models::ElementTarget::SelfTarget,
+                                target: blib_ui_transformer_models::ElementTarget::SelfTarget,
                             }),
                         }
                         .into(),
@@ -10810,7 +10810,7 @@ mod runtime_regressions {
 
     #[test]
     fn settings_load_routes_survive_repeated_sibling_responses_without_refetch() {
-        use hyperchad_transformer_models::Route;
+        use blib_ui_transformer_models::Route;
         let mut program = program();
         let section = |id: &str, url: &str| Container {
             str_id: Some(id.into()),
@@ -10818,8 +10818,8 @@ mod runtime_regressions {
             route: Some(Route::Get {
                 route: url.into(),
                 trigger: Some("load".into()),
-                target: hyperchad_transformer_models::Selector::SelfTarget,
-                strategy: hyperchad_transformer_models::SwapStrategy::This,
+                target: blib_ui_transformer_models::Selector::SelfTarget,
+                strategy: blib_ui_transformer_models::SwapStrategy::This,
             }),
             ..Default::default()
         };
@@ -10846,7 +10846,7 @@ mod runtime_regressions {
                 .apply_response(
                     View::from(Container::default()),
                     Some("sibling"),
-                    hyperchad_transformer_models::SwapStrategy::Children,
+                    blib_ui_transformer_models::SwapStrategy::Children,
                 )
                 .unwrap();
             assert!(program.pending.is_empty());
@@ -10867,7 +10867,7 @@ mod runtime_regressions {
             .apply_response(
                 View::from(section("new", "/settings/new")),
                 Some("sibling"),
-                hyperchad_transformer_models::SwapStrategy::Children,
+                blib_ui_transformer_models::SwapStrategy::Children,
             )
             .unwrap();
         assert_eq!(program.pending.len(), 1);
@@ -10880,14 +10880,14 @@ mod runtime_regressions {
             .apply_response(
                 View::from(Container::default()),
                 Some("sibling"),
-                hyperchad_transformer_models::SwapStrategy::BeforeEnd,
+                blib_ui_transformer_models::SwapStrategy::BeforeEnd,
             )
             .unwrap();
         assert!(program.pending.is_empty());
     }
 
     fn anonymous_settings_program() -> BmuxProgram {
-        use hyperchad_transformer_models::{Route, Selector, SwapStrategy};
+        use blib_ui_transformer_models::{Route, Selector, SwapStrategy};
         let load = |name: &str| Container {
             route: Some(Route::Get {
                 route: format!("/settings/{name}"),
@@ -11021,8 +11021,8 @@ mod runtime_regressions {
             children: vec![
                 Container {
                     str_id: Some("logo".into()),
-                    width: Some(hyperchad_transformer::Number::Integer(24)),
-                    height: Some(hyperchad_transformer::Number::Integer(24)),
+                    width: Some(blib_ui_transformer::Number::Integer(24)),
+                    height: Some(blib_ui_transformer::Number::Integer(24)),
                     element: Element::Image {
                         source: Some(source.into()),
                         alt: None,
@@ -11076,11 +11076,11 @@ mod runtime_regressions {
 
     #[test]
     fn opaque_overlay_occludes_underlying_controls_and_image_fallbacks() {
-        use hyperchad_transformer::{Number, models::Position};
+        use blib_ui_transformer::{Number, models::Position};
 
         let mut program = program();
         program.set_graphics_available(false);
-        let overlay_color = hyperchad_color::Color::from_hex("#223344");
+        let overlay_color = blib_ui_color::Color::from_hex("#223344");
         program
             .apply_view(
                 View::from(Container {
@@ -11089,7 +11089,7 @@ mod runtime_regressions {
                             element: Element::Input {
                                 autofocus: None,
                                 name: None,
-                                input: hyperchad_transformer::Input::Text {
+                                input: blib_ui_transformer::Input::Text {
                                     value: Some("UNDERLYING".into()),
                                     placeholder: None,
                                 },
@@ -11117,7 +11117,7 @@ mod runtime_regressions {
                             background: Some(overlay_color),
                             padding_left: Some(Number::Integer(16)),
                             padding_top: Some(Number::Integer(16)),
-                            overflow_y: hyperchad_transformer_models::LayoutOverflow::Auto,
+                            overflow_y: blib_ui_transformer_models::LayoutOverflow::Auto,
                             children: vec![Container {
                                 element: Element::Raw {
                                     value: "Modal".into(),
@@ -11152,7 +11152,7 @@ mod runtime_regressions {
     #[test]
     fn text_controls_and_fallbacks_keep_application_background() {
         let mut program = program();
-        program.background = Some(hyperchad_color::Color::from_hex("#181a1b"));
+        program.background = Some(blib_ui_color::Color::from_hex("#181a1b"));
         program.set_graphics_available(false);
         program
             .apply_view(
@@ -11190,7 +11190,7 @@ mod runtime_regressions {
                             element: Element::Input {
                                 autofocus: None,
                                 name: Some("name".into()),
-                                input: hyperchad_transformer::Input::Text {
+                                input: blib_ui_transformer::Input::Text {
                                     value: Some("Desktop".into()),
                                     placeholder: None,
                                 },
@@ -11235,8 +11235,8 @@ mod runtime_regressions {
     fn anonymous_image_sibling_partials_preserve_rgba_and_single_queued_resource() {
         let mut program = program();
         let image = Container {
-            width: Some(hyperchad_transformer::Number::Integer(24)),
-            height: Some(hyperchad_transformer::Number::Integer(24)),
+            width: Some(blib_ui_transformer::Number::Integer(24)),
+            height: Some(blib_ui_transformer::Number::Integer(24)),
             element: Element::Image {
                 source: Some("/art".into()),
                 alt: None,
@@ -11273,11 +11273,11 @@ mod runtime_regressions {
         program
             .apply_view(
                 View::from(Container {
-                    route: Some(hyperchad_transformer_models::Route::Get {
+                    route: Some(blib_ui_transformer_models::Route::Get {
                         route: "/load".into(),
                         trigger: Some("load".into()),
-                        target: hyperchad_transformer_models::Selector::SelfTarget,
-                        strategy: hyperchad_transformer_models::SwapStrategy::This,
+                        target: blib_ui_transformer_models::Selector::SelfTarget,
+                        strategy: blib_ui_transformer_models::SwapStrategy::This,
                     }),
                     str_id: Some("sibling".into()),
                     ..Default::default()
@@ -11296,7 +11296,7 @@ mod runtime_regressions {
                         ..Default::default()
                     }),
                     Some("sibling"),
-                    hyperchad_transformer_models::SwapStrategy::Children,
+                    blib_ui_transformer_models::SwapStrategy::Children,
                 )
                 .unwrap();
             assert_eq!(program.resource_epochs["@0"], epoch);
@@ -11363,7 +11363,7 @@ mod runtime_regressions {
 
     #[test]
     fn identical_keyed_immediate_replacement_starts_a_new_lifecycle() {
-        use hyperchad_actions::{Action, ActionTrigger, ActionType};
+        use blib_ui_actions::{Action, ActionTrigger, ActionType};
         let source = || Container {
             str_id: Some("immediate".into()),
             actions: vec![Action {
@@ -11406,7 +11406,7 @@ mod runtime_regressions {
             .apply_response(
                 View::from(Container::default()),
                 Some("sibling"),
-                hyperchad_transformer_models::SwapStrategy::Children,
+                blib_ui_transformer_models::SwapStrategy::Children,
             )
             .unwrap();
         assert!(program.pending.is_empty());
@@ -11477,8 +11477,8 @@ mod runtime_regressions {
             .apply_view(
                 View::from(Container {
                     str_id: Some("art".into()),
-                    width: Some(hyperchad_transformer::Number::Integer(24)),
-                    height: Some(hyperchad_transformer::Number::Integer(24)),
+                    width: Some(blib_ui_transformer::Number::Integer(24)),
+                    height: Some(blib_ui_transformer::Number::Integer(24)),
                     element: Element::Image {
                         source: Some("/same".into()),
                         alt: None,
@@ -11581,8 +11581,8 @@ mod runtime_regressions {
             .apply_view(
                 View::from(Container {
                     str_id: Some("art".into()),
-                    width: Some(hyperchad_transformer::Number::Integer(24)),
-                    height: Some(hyperchad_transformer::Number::Integer(24)),
+                    width: Some(blib_ui_transformer::Number::Integer(24)),
+                    height: Some(blib_ui_transformer::Number::Integer(24)),
                     element: Element::Image {
                         source: Some("/same?moosicboxProfile=master".into()),
                         alt: None,
@@ -11668,7 +11668,7 @@ mod runtime_regressions {
         let mut program = program();
         let mut view = View::from(Container::default());
         view.response.navigation =
-            Some(hyperchad_renderer::ResponseNavigation::internal("/next").unwrap());
+            Some(blib_ui_renderer::ResponseNavigation::internal("/next").unwrap());
         program.apply_view(view, None).unwrap();
         assert!(matches!(program.pending.front(), Some(Work::Navigate(url)) if url == "/next"));
     }
@@ -11678,26 +11678,26 @@ mod runtime_regressions {
         let mut program = program();
         program.responsive.insert(
             "small".into(),
-            ResponsiveTrigger::MaxWidth(hyperchad_transformer::Number::from(800)),
+            ResponsiveTrigger::MaxWidth(blib_ui_transformer::Number::from(800)),
         );
         let panel = Container {
             str_id: Some("panel".into()),
-            overrides: vec![hyperchad_transformer::ConfigOverride {
+            overrides: vec![blib_ui_transformer::ConfigOverride {
                 condition: "small".into(),
-                overrides: vec![hyperchad_transformer::OverrideItem::Hidden(true)],
+                overrides: vec![blib_ui_transformer::OverrideItem::Hidden(true)],
                 default: None,
             }],
             ..Default::default()
         };
         let root = Container {
             str_id: Some("shell".into()),
-            actions: vec![hyperchad_actions::Action {
-                trigger: hyperchad_actions::ActionTrigger::Event("show".into()),
-                effect: hyperchad_actions::ActionType::Style {
-                    target: hyperchad_transformer::models::ElementTarget::ById(
-                        hyperchad_transformer::models::Target::Literal("panel".into()),
+            actions: vec![blib_ui_actions::Action {
+                trigger: blib_ui_actions::ActionTrigger::Event("show".into()),
+                effect: blib_ui_actions::ActionType::Style {
+                    target: blib_ui_transformer::models::ElementTarget::ById(
+                        blib_ui_transformer::models::Target::Literal("panel".into()),
                     ),
-                    action: hyperchad_actions::StyleAction::SetDisplay(true),
+                    action: blib_ui_actions::StyleAction::SetDisplay(true),
                 }
                 .into(),
             }],
@@ -11716,28 +11716,28 @@ mod runtime_regressions {
 
     fn on_event(
         name: &str,
-        effect: impl Into<hyperchad_actions::ActionEffect>,
-    ) -> hyperchad_actions::Action {
-        hyperchad_actions::Action {
-            trigger: hyperchad_actions::ActionTrigger::Event(name.into()),
+        effect: impl Into<blib_ui_actions::ActionEffect>,
+    ) -> blib_ui_actions::Action {
+        blib_ui_actions::Action {
+            trigger: blib_ui_actions::ActionTrigger::Event(name.into()),
             effect: effect.into(),
         }
     }
 
     /// Shows (`false`) or hides (`true`) the element when `condition` holds.
     fn hide_when(
-        condition: hyperchad_transformer::OverrideCondition,
+        condition: blib_ui_transformer::OverrideCondition,
         hidden: bool,
-    ) -> hyperchad_transformer::ConfigOverride {
-        hyperchad_transformer::ConfigOverride {
+    ) -> blib_ui_transformer::ConfigOverride {
+        blib_ui_transformer::ConfigOverride {
             condition,
-            overrides: vec![hyperchad_transformer::OverrideItem::Hidden(hidden)],
+            overrides: vec![blib_ui_transformer::OverrideItem::Hidden(hidden)],
             default: None,
         }
     }
 
-    fn when_ui_state(key: &str, value: &str) -> hyperchad_transformer::OverrideCondition {
-        hyperchad_transformer::OverrideCondition::UiState {
+    fn when_ui_state(key: &str, value: &str) -> blib_ui_transformer::OverrideCondition {
+        blib_ui_transformer::OverrideCondition::UiState {
             key: key.into(),
             value: value.into(),
         }
@@ -11746,8 +11746,8 @@ mod runtime_regressions {
     /// A shell with these actions around a `panel` with these overrides.
     fn ui_state_page(
         panel_hidden: Option<bool>,
-        overrides: Vec<hyperchad_transformer::ConfigOverride>,
-        actions: Vec<hyperchad_actions::Action>,
+        overrides: Vec<blib_ui_transformer::ConfigOverride>,
+        actions: Vec<blib_ui_actions::Action>,
     ) -> Container {
         Container {
             str_id: Some("shell".into()),
@@ -11774,7 +11774,7 @@ mod runtime_regressions {
             vec![hide_when(when_ui_state("drawer", "open"), false)],
             vec![on_event(
                 "toggle",
-                hyperchad_actions::ActionType::toggle_ui_state("drawer", "open", "closed"),
+                blib_ui_actions::ActionType::toggle_ui_state("drawer", "open", "closed"),
             )],
         );
         program.apply_view(View::from(page), None).unwrap();
@@ -11803,7 +11803,7 @@ mod runtime_regressions {
         let mut program = program();
         program.responsive.insert(
             "small".into(),
-            ResponsiveTrigger::MaxWidth(hyperchad_transformer::Number::from(800)),
+            ResponsiveTrigger::MaxWidth(blib_ui_transformer::Number::from(800)),
         );
         let page = ui_state_page(
             None,
@@ -11815,15 +11815,15 @@ mod runtime_regressions {
             vec![
                 on_event(
                     "open",
-                    hyperchad_actions::ActionType::set_ui_state("drawer", "open"),
+                    blib_ui_actions::ActionType::set_ui_state("drawer", "open"),
                 ),
                 on_event(
                     "hide",
-                    hyperchad_actions::ActionType::Style {
-                        target: hyperchad_transformer::models::ElementTarget::ById(
-                            hyperchad_transformer::models::Target::Literal("panel".into()),
+                    blib_ui_actions::ActionType::Style {
+                        target: blib_ui_transformer::models::ElementTarget::ById(
+                            blib_ui_transformer::models::Target::Literal("panel".into()),
                         ),
-                        action: hyperchad_actions::StyleAction::SetDisplay(false),
+                        action: blib_ui_actions::StyleAction::SetDisplay(false),
                     },
                 ),
             ],
@@ -11854,7 +11854,7 @@ mod runtime_regressions {
                 vec![hide_when(when_ui_state("drawer", "open"), false)],
                 vec![on_event(
                     "open",
-                    hyperchad_actions::ActionType::set_ui_state("drawer", "open"),
+                    blib_ui_actions::ActionType::set_ui_state("drawer", "open"),
                 )],
             )
         };
@@ -11872,7 +11872,7 @@ mod runtime_regressions {
 
     #[test]
     fn an_initial_ui_state_applies_and_actions_can_read_it() {
-        use hyperchad_actions::{ActionType, logic::get_ui_state};
+        use blib_ui_actions::{ActionType, logic::get_ui_state};
 
         let mut program = program();
         program
@@ -11888,7 +11888,7 @@ mod runtime_regressions {
                 "check",
                 ActionType::Logic(
                     get_ui_state("drawer")
-                        .eq(hyperchad_actions::logic::Value::String("open".into()))
+                        .eq(blib_ui_actions::logic::Value::String("open".into()))
                         .then(ActionType::set_ui_state("seen", "open drawer")),
                 ),
             )],
@@ -11904,15 +11904,15 @@ mod runtime_regressions {
     #[test]
     fn responsive_projection_does_not_mutate_canonical_root() {
         let mut root = Container::default();
-        root.overrides.push(hyperchad_transformer::ConfigOverride {
+        root.overrides.push(blib_ui_transformer::ConfigOverride {
             condition: "small".into(),
-            overrides: vec![hyperchad_transformer::OverrideItem::Hidden(true)],
+            overrides: vec![blib_ui_transformer::OverrideItem::Hidden(true)],
             default: None,
         });
         let mut triggers = BTreeMap::new();
         triggers.insert(
             "small".into(),
-            ResponsiveTrigger::MaxWidth(hyperchad_transformer::Number::from(800)),
+            ResponsiveTrigger::MaxWidth(blib_ui_transformer::Number::from(800)),
         );
         let original = root.clone();
         resolve_overrides(&mut root, &triggers, &BTreeMap::new(), Size::new(80, 24));

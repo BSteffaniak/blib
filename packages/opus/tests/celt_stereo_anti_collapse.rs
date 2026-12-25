@@ -23,7 +23,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+use blib_opus::{Channels, Decoder, SampleRate};
 
 /// Decode a length-prefixed fixture stream; return the packet count and PCM.
 fn decode(rate: SampleRate, frame: usize, packets: &[u8]) -> (usize, Vec<i16>) {

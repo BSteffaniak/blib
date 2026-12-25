@@ -1,4 +1,4 @@
-//! Pausing, resuming and resizing a running fleet through `simvar::control()`.
+//! Pausing, resuming and resizing a running fleet through `blib_sim::control()`.
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
@@ -11,7 +11,7 @@ use std::{
 };
 
 use common::{Recorder, TracedBank, set_env};
-use simvar::{
+use blib_sim::{
     FleetStatus,
     observer::{RunId, SimEvent},
 };
@@ -54,7 +54,7 @@ fn concurrency(events: &[SimEvent]) -> (usize, BTreeSet<u64>) {
 /// Wait (up to a minute) until the fleet's status satisfies `done`.
 fn wait_for_status(what: &str, done: impl Fn(&FleetStatus) -> bool) {
     let deadline = Instant::now() + Duration::from_secs(60);
-    while !done(&simvar::control().status()) {
+    while !done(&blib_sim::control().status()) {
         assert!(Instant::now() < deadline, "timed out waiting for {what}");
         std::thread::sleep(Duration::from_millis(2));
     }
@@ -67,9 +67,9 @@ fn a_running_fleet_pauses_resumes_and_resizes() {
         ("SIMULATOR_MAX_PARALLEL", "2"),
     ]);
     let recorder = Recorder::install();
-    let control = simvar::control();
+    let control = blib_sim::control();
     let fleet = std::thread::spawn(|| {
-        simvar::run_simulation(TracedBank { racy: false }).map_err(|e| e.to_string())
+        blib_sim::run_simulation(TracedBank { racy: false }).map_err(|e| e.to_string())
     });
 
     recorder.wait_until("five runs", |events| finished(events) >= 5);

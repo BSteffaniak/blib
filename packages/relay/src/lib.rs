@@ -1,6 +1,6 @@
 //! Host an iroh relay server from your own code.
 //!
-//! `switchy_p2p`'s iroh endpoints, and the `switchy_connect` nodes over
+//! `blib_p2p`'s iroh endpoints, and the `blib_connect` nodes over
 //! them, reach each other through relays until they find a direct path
 //! (or for as long as they cannot). This crate runs such a relay inside
 //! any application, or as the `switchy-relay` binary: iroh-relay's own
@@ -26,8 +26,8 @@
 //!   it ([`RelayHandle::certificate`]).
 //!
 //! ```rust,no_run
-//! # async fn run() -> Result<(), switchy_relay::Error> {
-//! use switchy_relay::{Access, Relay, RelayConfig, TlsConfig};
+//! # async fn run() -> Result<(), blib_relay::Error> {
+//! use blib_relay::{Access, Relay, RelayConfig, TlsConfig};
 //!
 //! // A public relay with Let's Encrypt certificates and QUIC address
 //! // discovery, open to everyone.

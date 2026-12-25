@@ -1,8 +1,8 @@
 //! The sockets the async client and server run on.
 //!
-//! In order of precedence: switchy's own runtime (`switchy_async::net`, feature
-//! `net-switchy`), Tokio's (`switchy_tcp`, feature `net-tokio`) for programs still on
-//! the Tokio backend, or the switchy simulator's simulated TCP (`switchy_tcp`, feature
+//! In order of precedence: switchy's own runtime (`blib_async::net`, feature
+//! `net-switchy`), Tokio's (`blib_tcp`, feature `net-tokio`) for programs still on
+//! the Tokio backend, or the switchy simulator's simulated TCP (`blib_tcp`, feature
 //! `net-simulator`).
 
 #[cfg(not(any(
@@ -11,56 +11,56 @@
     feature = "net-simulator"
 )))]
 compile_error!(
-    "switchy_http's `native` and `server` need a socket backend: enable `net-switchy`, `net-tokio` or `net-simulator`"
+    "blib_http's `native` and `server` need a socket backend: enable `net-switchy`, `net-tokio` or `net-simulator`"
 );
 
 use std::{io, net::SocketAddr};
 
 /// The tasks and timers of the runtime the sockets run on (deadlines, connection driver
-/// tasks): `switchy_async`'s own, except that switchy's sockets built beside the simulator
+/// tasks): `blib_async`'s own, except that switchy's sockets built beside the simulator
 /// need a native runtime, whose tasks and timers then go with them (a simulator timer polled
 /// on a native runtime never elapses and wakes its task on every poll).
 pub(crate) mod rt {
     #[cfg(all(feature = "net-switchy", any(feature = "http2", feature = "server")))]
-    pub use switchy_async::net_runtime::task;
+    pub use blib_async::net_runtime::task;
     #[cfg(feature = "net-switchy")]
-    pub use switchy_async::net_runtime::time;
+    pub use blib_async::net_runtime::time;
     #[cfg(all(
         not(feature = "net-switchy"),
         any(feature = "http2", feature = "server")
     ))]
-    pub use switchy_async::task;
+    pub use blib_async::task;
     #[cfg(not(feature = "net-switchy"))]
-    pub use switchy_async::time;
+    pub use blib_async::time;
 }
 
 /// A TCP connection.
 #[cfg(feature = "net-switchy")]
-pub type TcpStream = switchy_async::net::TcpStream;
+pub type TcpStream = blib_async::net::TcpStream;
 /// A TCP connection.
 #[cfg(all(feature = "net-tokio", not(feature = "net-switchy")))]
-pub type TcpStream = switchy_tcp::TokioTcpStream;
+pub type TcpStream = blib_tcp::TokioTcpStream;
 /// A simulated TCP connection.
 #[cfg(all(
     feature = "net-simulator",
     not(feature = "net-switchy"),
     not(feature = "net-tokio")
 ))]
-pub type TcpStream = switchy_tcp::SimulatorTcpStream;
+pub type TcpStream = blib_tcp::SimulatorTcpStream;
 
 /// A TCP listener.
 #[cfg(feature = "net-switchy")]
-pub type TcpListener = switchy_async::net::TcpListener;
+pub type TcpListener = blib_async::net::TcpListener;
 /// A TCP listener.
 #[cfg(all(feature = "net-tokio", not(feature = "net-switchy")))]
-pub type TcpListener = switchy_tcp::TokioTcpListener;
+pub type TcpListener = blib_tcp::TokioTcpListener;
 /// A simulated TCP listener.
 #[cfg(all(
     feature = "net-simulator",
     not(feature = "net-switchy"),
     not(feature = "net-tokio")
 ))]
-pub type TcpListener = switchy_tcp::SimulatorTcpListener;
+pub type TcpListener = blib_tcp::SimulatorTcpListener;
 
 /// Connect to `host:port` (an IPv6 host without brackets).
 ///
@@ -103,10 +103,10 @@ pub async fn accept(listener: &TcpListener) -> io::Result<(TcpStream, SocketAddr
         not(feature = "net-switchy")
     ))]
     {
-        switchy_tcp::GenericTcpListener::accept(listener)
+        blib_tcp::GenericTcpListener::accept(listener)
             .await
             .map_err(|error| match error {
-                switchy_tcp::Error::IO(error) => error,
+                blib_tcp::Error::IO(error) => error,
                 other => io::Error::other(other),
             })
     }

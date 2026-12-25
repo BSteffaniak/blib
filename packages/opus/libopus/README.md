@@ -1,8 +1,8 @@
-# moosicbox_opus_native_libopus
+# blib_opus_libopus
 
 **⚠️ TEMPORARY PACKAGE - NOT FOR PRODUCTION USE**
 
-This package is an internal FFI wrapper around the official libopus reference implementation from Xiph.Org Foundation. It exists solely to generate test vectors for validating the pure Rust Opus decoder implementation in the parent `moosicbox_opus_native` package.
+This package is an internal FFI wrapper around the official libopus reference implementation from Xiph.Org Foundation. It exists solely to generate test vectors for validating the pure Rust Opus decoder implementation in the parent `blib_opus` package.
 
 ## Purpose
 
@@ -25,7 +25,7 @@ The package provides:
 
 The migration timeline:
 
-1. **Current Phase**: Using libopus FFI for test vector generation during `moosicbox_opus_native` development
+1. **Current Phase**: Using libopus FFI for test vector generation during `blib_opus` development
 2. **Transition Phase**: Once the Rust decoder passes all validation tests and achieves bit-exact output
 3. **Final Phase**: Replace this FFI wrapper with a pure Rust encoder implementation for test vector generation
 4. **Removal**: Delete this package entirely when no longer needed
@@ -57,7 +57,7 @@ Add it as a workspace dependency:
 
 ```toml
 [dependencies]
-moosicbox_opus_native_libopus = { workspace = true }
+blib_opus_libopus = { workspace = true }
 ```
 
 ## Usage
@@ -73,7 +73,7 @@ Use `OPUS_APPLICATION_AUDIO` or `OPUS_APPLICATION_VOIP` for encoder mode selecti
 All fallible operations return `Result<_, safe::OpusError>`.
 
 ```rust
-use moosicbox_opus_native_libopus::{OPUS_APPLICATION_AUDIO, safe::{Decoder, Encoder}};
+use blib_opus_libopus::{OPUS_APPLICATION_AUDIO, safe::{Decoder, Encoder}};
 
 # fn main() -> Result<(), Box<dyn std::error::Error>> {
 let mut encoder = Encoder::new(48_000, 1, OPUS_APPLICATION_AUDIO)?;
@@ -104,7 +104,7 @@ Visual Studio/Xcode generators are not currently qualified; use Ninja on those h
 
 ```sh
 CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/tmp/opus-oracle-portable-example \
-  cargo build -p moosicbox_opus_native_libopus --locked --offline --example reference_oracle
+  cargo build -p blib_opus_libopus --locked --offline --example reference_oracle
 /tmp/opus-oracle-portable-example/debug/examples/reference_oracle provenance
 python3 -B packages/opus_native/libopus/src/oracle_tests.py \
   /tmp/opus-oracle-portable-example/debug/examples/reference_oracle
@@ -170,5 +170,5 @@ Licensed under MPL-2.0.
 
 ## Related Packages
 
-- **`moosicbox_opus_native`**: Parent package containing the pure Rust Opus decoder implementation
-- **`moosicbox_opus_native_test_vectors`**: Test vector data generated using this package
+- **`blib_opus`**: Parent package containing the pure Rust Opus decoder implementation
+- **`blib_opus_test_vectors`**: Test vector data generated using this package

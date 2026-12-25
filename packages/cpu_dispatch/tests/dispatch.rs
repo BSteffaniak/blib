@@ -4,8 +4,8 @@
 
 use std::fmt::Debug;
 
-use bmux_cpu_dispatch::testing::{assert_tiers_equal, for_each_tier};
-use bmux_cpu_dispatch::{Limit, Tier, Tiers, active, dispatch, with_limit};
+use blib_cpu_dispatch::testing::{assert_tiers_equal, for_each_tier};
+use blib_cpu_dispatch::{Limit, Tier, Tiers, active, dispatch, with_limit};
 
 dispatch! {
     tiers: [];
@@ -238,12 +238,12 @@ fn the_portable_version_is_always_in_the_set() {
 }
 
 /// What a tier gains on fog-like arithmetic, and what a dispatched call costs:
-/// `cargo test --release -p bmux_cpu_dispatch --test dispatch -- --ignored --nocapture bench`.
+/// `cargo test --release -p blib_cpu_dispatch --test dispatch -- --ignored --nocapture bench`.
 #[cfg(not(feature = "simulator"))]
 #[test]
 #[ignore = "benchmark"]
 fn bench_dispatch() {
-    use bmux_cpu_dispatch::testing::report_throughput;
+    use blib_cpu_dispatch::testing::report_throughput;
     use std::hint::black_box;
 
     let mut color = vec![[10_u8, 100, 200]; 1 << 16];

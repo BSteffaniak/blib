@@ -7,7 +7,7 @@ use std::sync::{
     atomic::{AtomicU32, Ordering},
 };
 
-use switchy_async::{
+use blib_async::{
     RuntimeFlavor,
     simulator::{
         runtime::{Handle, Runtime},

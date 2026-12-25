@@ -1,12 +1,12 @@
-//! Firebase Cloud Messaging as a push provider for `hyperchad_notifications`,
+//! Firebase Cloud Messaging as a push provider for `blib_ui_notifications`,
 //! on Android.
 //!
 //! Depending on the crate is all an app does in Rust: `hyperchad-app` puts
 //! its Kotlin in the app, where it registers with the notifications plugin,
-//! so [`hyperchad_notifications::register_push`] registers the device with
-//! Firebase and [`hyperchad_notifications::Event::Registered`] brings the
+//! so [`blib_ui_notifications::register_push`] registers the device with
+//! Firebase and [`blib_ui_notifications::Event::Registered`] brings the
 //! token, under the provider [`PROVIDER`]. The app's server sends to it with
-//! `hyperchad_push`'s FCM backend.
+//! `blib_ui_push`'s FCM backend.
 //!
 //! The app gives Firebase its project in its manifest's
 //! `[package.metadata.hyperchad.app.android.strings]`, the values from the
@@ -17,7 +17,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-pub use hyperchad_notifications;
+pub use blib_ui_notifications;
 
-/// The provider's name in registrations, as `hyperchad_push` knows it.
+/// The provider's name in registrations, as `blib_ui_push` knows it.
 pub const PROVIDER: &str = "fcm";

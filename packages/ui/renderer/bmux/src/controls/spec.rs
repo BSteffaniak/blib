@@ -1,7 +1,7 @@
 //! Canonical control descriptions, deliberately separate from mutable state.
 
 use bmux_tui_components::select_dropdown::SelectOption;
-use hyperchad_transformer::{Container, Element, Input};
+use blib_ui_transformer::{Container, Element, Input};
 
 use crate::layout::node_key;
 

@@ -8,8 +8,8 @@
 use std::{any::TypeId, collections::BTreeMap};
 
 use bytes::Bytes;
-use switchy_http_models::Method;
-use switchy_web_server::{
+use blib_http_models::Method;
+use blib_web_server::{
     PathParams,
     request::{ErasedState, HttpRequestTrait},
 };

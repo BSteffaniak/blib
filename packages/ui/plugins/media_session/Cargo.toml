@@ -5,7 +5,7 @@ description = "HyperChad platform plugin: the phone's media controls (notificati
 edition     = { workspace = true }
 keywords    = ["android", "ios", "media", "plugin"]
 license     = { workspace = true }
-name        = "hyperchad_media_session"
+name        = "blib_ui_media_session"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.1.0"
@@ -36,7 +36,7 @@ frameworks       = ["AVFAudio", "MediaPlayer"]
 source           = "ios"
 
 [dependencies]
-hyperchad_platform = { workspace = true }
+blib_ui_platform = { workspace = true }
 serde              = { workspace = true, features = ["derive", "std"] }
 
 [dev-dependencies]
@@ -45,4 +45,4 @@ serde_json = { workspace = true, features = ["std"] }
 [features]
 default = []
 
-fail-on-warnings = ["hyperchad_platform/fail-on-warnings"]
+fail-on-warnings = ["blib_ui_platform/fail-on-warnings"]

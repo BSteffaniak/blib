@@ -12,12 +12,12 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseError, DatabaseValue,
     schema::{Column, DataType},
 };
-use switchy_schema::migration::Migration;
-use switchy_schema_test_utils::{create_empty_in_memory, verify_migrations_with_state};
+use blib_schema::migration::Migration;
+use blib_schema_test_utils::{create_empty_in_memory, verify_migrations_with_state};
 
 /// Migration that adds a new column to existing users table
 struct AddUsersBioColumn;
@@ -34,7 +34,7 @@ impl Migration<'static> for AddUsersBioColumn {
     ///
     /// * Returns an error if the ALTER TABLE statement fails
     /// * Returns an error if the database connection fails
-    async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
         // Add bio column with default value for existing users
         db.alter_table("users")
             .add_column(
@@ -53,7 +53,7 @@ impl Migration<'static> for AddUsersBioColumn {
     /// # Errors
     ///
     /// This implementation does not return errors, but the signature returns Result for consistency with the Migration trait.
-    async fn down(&self, _db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn down(&self, _db: &dyn Database) -> blib_schema::Result<()> {
         // For this example, we'll just note that the column would be removed
         // In a real scenario, you might recreate the table without the bio column
         // but for simplicity in this test example, we'll do nothing
@@ -81,7 +81,7 @@ impl Migration<'static> for AddEmailIndex {
     /// * Returns an error if the CREATE INDEX statement fails
     /// * Returns an error if an index with the same name already exists
     /// * Returns an error if the database connection fails
-    async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
         db.create_index("idx_users_email_migration")
             .table("users")
             .column("email")
@@ -96,7 +96,7 @@ impl Migration<'static> for AddEmailIndex {
     ///
     /// * Returns an error if the DROP INDEX statement fails
     /// * Returns an error if the database connection fails
-    async fn down(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn down(&self, db: &dyn Database) -> blib_schema::Result<()> {
         db.drop_index("idx_users_email_migration", "users")
             .execute(db)
             .await?;
@@ -175,7 +175,7 @@ async fn setup_initial_data(db: &dyn Database) -> std::result::Result<(), Databa
     Ok(())
 }
 
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     println!("State Migration Test Example");
     println!("============================");
@@ -245,10 +245,10 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use switchy_database::query::FilterableQuery;
-    use switchy_schema_test_utils::TestError;
+    use blib_database::query::FilterableQuery;
+    use blib_schema_test_utils::TestError;
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_bio_column_migration() -> std::result::Result<(), TestError> {
         let db = create_empty_in_memory().await?;
 
@@ -270,7 +270,7 @@ mod tests {
         Ok(())
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_email_index_migration() -> std::result::Result<(), TestError> {
         let db = create_empty_in_memory().await?;
 
@@ -290,7 +290,7 @@ mod tests {
         Ok(())
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_state_migrations_with_test_utils() -> std::result::Result<(), TestError> {
         let db = create_empty_in_memory().await?;
 
@@ -305,7 +305,7 @@ mod tests {
         Ok(())
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_data_preservation() -> std::result::Result<(), TestError> {
         let db = create_empty_in_memory().await?;
 
@@ -313,7 +313,7 @@ mod tests {
         setup_initial_data(db.as_ref()).await?;
 
         // Count initial users using query builder
-        let initial_results = switchy_database::query::select("users")
+        let initial_results = blib_database::query::select("users")
             .columns(&["*"])
             .execute(db.as_ref())
             .await?;
@@ -324,7 +324,7 @@ mod tests {
         migration.up(db.as_ref()).await?;
 
         // Verify user count is preserved using query builder
-        let after_results = switchy_database::query::select("users")
+        let after_results = blib_database::query::select("users")
             .columns(&["*"])
             .execute(db.as_ref())
             .await?;
@@ -332,7 +332,7 @@ mod tests {
         assert_eq!(initial_count, after_count);
 
         // Verify specific user data is preserved using query builder
-        let alice_results = switchy_database::query::select("users")
+        let alice_results = blib_database::query::select("users")
             .columns(&["id"])
             .where_eq("name", "Alice Johnson")
             .where_eq("email", "alice@example.com")

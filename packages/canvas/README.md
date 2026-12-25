@@ -1,17 +1,17 @@
-# bmux_canvas
+# blib_canvas
 
 An owned, pure-Rust implementation of the HTML Canvas 2D rendering context model
 (`CanvasRenderingContext2D`, `Path2D`, `CanvasGradient`, `CanvasPattern`,
 `ImageData`, `TextMetrics`): the drawing state machine, without script bindings.
-Geometry is rasterized by `bmux_raster::path`, colours and the `font` / `filter`
-values are parsed by `bmux_css`, and text is shaped and outlined by `bmux_fonts`.
+Geometry is rasterized by `blib_raster::path`, colours and the `font` / `filter`
+values are parsed by `blib_css`, and text is shaped and outlined by `blib_fonts`.
 It has no third-party dependencies and is meant to replace `vello_cpu` for
 canvases.
 
 ## Model
 
 `Canvas2d` owns a premultiplied RGBA8 bitmap (`surface()`, a
-`bmux_raster::path::Pixmap`) and the context. Drawing is immediate: every call
+`blib_raster::path::Pixmap`) and the context. Drawing is immediate: every call
 runs the HTML Standard's drawing model and updates the bitmap.
 
 1. The shape (fill, stroke outline, text outlines or the `drawImage` rectangle)
@@ -42,7 +42,7 @@ runs the HTML Standard's drawing model and updates the bitmap.
 | Text | `set_font` (CSS `font` shorthand), `text_align`, `text_baseline`, `direction` (with `set_element_direction` for `inherit`), `letter_spacing`, `word_spacing`, `font_kerning`, `font_stretch`, `font_variant_caps`, `text_rendering`, `fill_text` / `stroke_text` (with `max_width`), `measure_text` (every `TextMetrics` field) |
 | Images | `Image` (premultiplied; `from_straight`, `decode` for PNG, and JPEG / GIF / BMP with `formats`), `to_image` (canvas snapshots), `draw_image`, `draw_image_scaled`, `draw_image_rect` |
 | Pixels | `create_image_data`, `get_image_data`, `put_image_data`, `put_image_data_dirty` (`ImageData`, straight alpha) |
-| Encoding | `to_data_url`, `to_blob` (PNG through `bmux_raster`) |
+| Encoding | `to_data_url`, `to_blob` (PNG through `blib_raster`) |
 
 Errors are `CanvasError` values named after the exception a binding throws
 (`IndexSizeError`, `SyntaxError`, `InvalidStateError`, `TypeError`,
@@ -57,8 +57,8 @@ back as transparent black).
 bundled diagram face for every family, deterministic), `FontSet` (faces
 registered by family, as `@font-face` adds them, over a fallback provider) and,
 with the `system` feature, `SystemFonts` (platform fonts through
-`bmux_fonts::system::FontDatabase`: CSS font matching and per-character
-fallback). Text is shaped with `bmux_fonts::shape` (GSUB / GPOS, kerning unless
+`blib_fonts::system::FontDatabase`: CSS font matching and per-character
+fallback). Text is shaped with `blib_fonts::shape` (GSUB / GPOS, kerning unless
 `fontKerning` is `none`) and drawn as glyph outlines through the same drawing
 model as paths. Hanging and ideographic baselines come from the `BASE` table
 when the font has one.
@@ -82,7 +82,7 @@ resources (`tests/wpt/images/`, `tests/wpt/fonts/CanvasTest.ttf`; BSD-3-Clause,
 `tests/wpt/LICENSE.md`). A small JavaScript subset interpreter
 (`tests/wpt/js.rs`) runs each script; its host objects (`tests/wpt/host.rs`)
 map the canvas API onto this crate and the testharness helpers onto Rust
-checks. `cargo test -p bmux_canvas --test wpt` prints the table below and fails
+checks. `cargo test -p blib_canvas --test wpt` prints the table below and fails
 when a test listed in `tests/wpt/expected-pass.txt` stops passing.
 
 | Category | Pass | Fail | Unsupported | Total |
@@ -104,7 +104,7 @@ when a test listed in `tests/wpt/expected-pass.txt` stops passing.
 That is 649 of 678 (95.7%), and 649 of the 650 tests the harness can run.
 
 - The failure, `2d.gradient.relativecolor`, uses CSS relative colour syntax,
-  which `bmux_css` does not parse yet.
+  which `blib_css` does not parse yet.
 - Unsupported tests need features outside this crate or the harness: image
   elements that load asynchronously or change `src` (`new Image`,
   `deferTest`), `currentColor` from element styles (`canvas.setAttribute`,
@@ -114,16 +114,16 @@ That is 649 of 678 (95.7%), and 649 of the 650 tests the harness can run.
 
 To refresh: check out WPT (a sparse checkout of `html/canvas/element` and
 `fonts/CanvasTest.ttf` is enough), run
-`WPT_CANVAS_ELEMENT=<wpt>/html/canvas/element cargo test -p bmux_canvas --test wpt -- --ignored`
+`WPT_CANVAS_ELEMENT=<wpt>/html/canvas/element cargo test -p blib_canvas --test wpt -- --ignored`
 to regenerate `tests/wpt/canvas-2d.txt`, copy any new `/images/` resources the
 tests name into `tests/wpt/images/`, then
-`UPDATE_WPT=1 cargo test -p bmux_canvas --test wpt` to rewrite
+`UPDATE_WPT=1 cargo test -p blib_canvas --test wpt` to rewrite
 `expected-pass.txt` and `results.md`, and update the commit above.
 
 ### Against `vello_cpu`
 
-`tests/vello.rs` replays traces of the `bmux_html` `Canvas2d` calls (recorded when
-`bmux_html` drew canvases with `vello_cpu`)
+`tests/vello.rs` replays traces of the `blib_html` `Canvas2d` calls (recorded when
+`blib_html` drew canvases with `vello_cpu`)
 (`tests/fixtures/vello/*.trace`) through the mapping below and compares the
 result with the bitmap `vello_cpu` drew for the same calls (`*.png`). Both are
 composited over white and smoothed with a 3×3 box (absorbing sub-pixel
@@ -134,21 +134,21 @@ anti-aliasing differences) before comparing per-pixel channel differences:
 | `chartjs` (Chart.js 4.4.1 bar and line chart, 800×400) | 0.21 / 255 | 0.002% |
 | `shapes` (gradients, arcs, dashes, clip, text, `arcTo`, even-odd) | 1.8 / 255 | 0.43% |
 
-The `chartjs` trace is the last animation frame of `bmux_html`'s
+The `chartjs` trace is the last animation frame of `blib_html`'s
 `chart_js_draws_a_responsive_canvas` test; `shapes` is hand-written. To
-regenerate the PNGs, log the `Canvas2d` calls of a page from `bmux_html`
+regenerate the PNGs, log the `Canvas2d` calls of a page from `blib_html`
 (features `simulator,vello` of a revision before `vello_cpu` was removed) in the trace format (one call per line, tab
 separated: `new w h`, `set property T|G value`,
 `gradient kind args offset=colour|…`, `call method args text`), replay them
-through that `Canvas2d` and encode `image()` with `bmux_raster::encode_png`.
+through that `Canvas2d` and encode `image()` with `blib_raster::encode_png`.
 
-## In bmux_html
+## In blib_html
 
-`bmux_html`'s `canvas` feature draws scripted canvases with this crate:
+`blib_html`'s `canvas` feature draws scripted canvases with this crate:
 `packages/html/src/canvas.rs` maps the bindings' string-dispatched calls onto
 `Canvas2d` as `tests/vello.rs` does. Still stubs in the script prelude:
 `createPattern`, `isPointInPath` / `isPointInStroke`, `measureText` (measured by
-`bmux_html`'s `text_metrics` in the same face), `Path2D` objects (replayed as
+`blib_html`'s `text_metrics` in the same face), `Path2D` objects (replayed as
 operations), and `toDataURL` / `toBlob`.
 
 ## Known gaps

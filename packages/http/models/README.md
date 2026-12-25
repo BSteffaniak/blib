@@ -40,10 +40,10 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_http_models = { path = "../http/models" }
+blib_http_models = { path = "../http/models" }
 
 # With specific features (default includes actix, reqwest, serde)
-switchy_http_models = {
+blib_http_models = {
     path = "../http/models",
     default-features = false,
     features = ["actix", "reqwest", "serde"]
@@ -55,7 +55,7 @@ switchy_http_models = {
 ### HTTP Methods
 
 ```rust
-use switchy_http_models::Method;
+use blib_http_models::Method;
 use std::str::FromStr;
 
 // Create methods
@@ -84,7 +84,7 @@ match method {
 ### HTTP Status Codes
 
 ```rust
-use switchy_http_models::StatusCode;
+use blib_http_models::StatusCode;
 
 // Create status codes
 let ok = StatusCode::Ok;
@@ -110,7 +110,7 @@ println!("{}", StatusCode::NotFound); // "NOT_FOUND"
 ### Status Code Categories
 
 ```rust
-use switchy_http_models::StatusCode;
+use blib_http_models::StatusCode;
 
 // Informational (1xx)
 assert!(StatusCode::Continue.is_informational());
@@ -140,7 +140,7 @@ assert!(StatusCode::ServiceUnavailable.is_server_error());
 ### Serde Integration
 
 ```rust
-use switchy_http_models::{Method, StatusCode};
+use blib_http_models::{Method, StatusCode};
 use serde::{Serialize, Deserialize};
 
 #[derive(Serialize, Deserialize)]
@@ -174,7 +174,7 @@ let json = serde_json::to_string(&response)?;
 ### Actix Web Integration
 
 ```rust
-use switchy_http_models::StatusCode;
+use blib_http_models::StatusCode;
 use actix_web::{HttpResponse, Result};
 
 async fn handler() -> Result<HttpResponse> {
@@ -194,7 +194,7 @@ async fn handler() -> Result<HttpResponse> {
 ### Reqwest Integration
 
 ```rust
-use switchy_http_models::{Method, StatusCode};
+use blib_http_models::{Method, StatusCode};
 
 async fn make_request() -> Result<(), Box<dyn std::error::Error>> {
     let client = reqwest::Client::new();
@@ -300,7 +300,7 @@ async fn make_request() -> Result<(), Box<dyn std::error::Error>> {
 ## Error Handling
 
 ```rust
-use switchy_http_models::{Method, StatusCode, InvalidMethod};
+use blib_http_models::{Method, StatusCode, InvalidMethod};
 use std::str::FromStr;
 
 // Method parsing errors

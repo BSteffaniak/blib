@@ -66,9 +66,9 @@ async fn wake_contract() {
 
 #[cfg(all(feature = "io", feature = "_any_backend"))]
 async fn io_contract() {
-    use switchy_async::io::{AsyncReadExt as _, AsyncWrite as _};
+    use blib_async::io::{AsyncReadExt as _, AsyncWrite as _};
 
-    let (mut reader, mut writer) = switchy_async::io::duplex(1);
+    let (mut reader, mut writer) = blib_async::io::duplex(1);
     let (start, registered) = mpsc::channel();
     let producer = thread::spawn(move || {
         registered.recv().unwrap();
@@ -112,5 +112,5 @@ fn baseline() {
 #[cfg(feature = "owned-driver")]
 #[test]
 fn owned() {
-    bounded(|| switchy_async::owned::block_on(contracts()));
+    bounded(|| blib_async::owned::block_on(contracts()));
 }

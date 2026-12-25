@@ -27,7 +27,7 @@
 //! ```rust
 //! # #[cfg(any(feature = "simulator", feature = "std"))]
 //! # {
-//! use switchy_time::now;
+//! use blib_time::now;
 //! use std::time::SystemTime;
 //!
 //! let current_time = now();

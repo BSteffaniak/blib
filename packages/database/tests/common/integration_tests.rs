@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use switchy_database::{Database, DatabaseValue, Row, query::FilterableQuery as _};
+use blib_database::{Database, DatabaseValue, Row, query::FilterableQuery as _};
 
 #[allow(unused)]
 pub trait IntegrationTestSuite {
@@ -485,7 +485,7 @@ pub trait IntegrationTestSuite {
 
         assert!(result.is_err());
         match result.unwrap_err() {
-            switchy_database::DatabaseError::QueryFailed(_) => {}
+            blib_database::DatabaseError::QueryFailed(_) => {}
             other => panic!("Expected QueryFailed error, got: {:?}", other),
         }
     }

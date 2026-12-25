@@ -15,7 +15,7 @@
 //!
 //! ```rust,no_run
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
-//! switchy_mdns::register_service("my-server", "192.168.1.100", 8080).await?;
+//! blib_mdns::register_service("my-server", "192.168.1.100", 8080).await?;
 //! # Ok(())
 //! # }
 //! ```
@@ -76,8 +76,8 @@ fn get_service_daemon() -> Result<Box<dyn MdnsServiceDaemon>, mdns_sd::Error> {
 /// # Examples
 ///
 /// ```rust,no_run
-/// # async fn example() -> Result<(), switchy_mdns::RegisterServiceError> {
-/// switchy_mdns::register_service("living-room", "192.168.1.42", 6600).await?;
+/// # async fn example() -> Result<(), blib_mdns::RegisterServiceError> {
+/// blib_mdns::register_service("living-room", "192.168.1.42", 6600).await?;
 /// # Ok(())
 /// # }
 /// ```
@@ -118,7 +118,7 @@ pub async fn register_service(
 mod tests {
     use super::*;
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_register_service_with_simulator() {
         let result = register_service("test-server", "192.168.1.100", 8080).await;
         assert!(
@@ -127,7 +127,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_register_service_with_different_ports() {
         let result1 = register_service("test-server-1", "192.168.1.100", 8080).await;
         assert!(
@@ -148,7 +148,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_register_service_with_different_instance_names() {
         let result1 = register_service("my-server", "192.168.1.100", 8080).await;
         assert!(
@@ -169,7 +169,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_register_service_with_different_ips() {
         let result1 = register_service("test-server", "192.168.1.100", 8080).await;
         assert!(
@@ -190,7 +190,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_register_service_creates_correct_service_type() {
         // This test verifies the service uses the correct mDNS service type
         // by ensuring registration succeeds with the expected SERVICE_TYPE constant

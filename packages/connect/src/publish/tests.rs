@@ -5,10 +5,10 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use pretty_assertions::assert_eq;
-use switchy_async::io::duplex;
-use switchy_async::task::spawn;
-use switchy_p2p::simulator::{SimEndpoint, SimEndpointConfig, simulate};
-use switchy_p2p::{Connection as _, EndpointConfig, Incoming as _, SecretKey};
+use blib_async::io::duplex;
+use blib_async::task::spawn;
+use blib_p2p::simulator::{SimEndpoint, SimEndpointConfig, simulate};
+use blib_p2p::{Connection as _, EndpointConfig, Incoming as _, SecretKey};
 
 use super::*;
 use crate::forward::{Destination, ForwardLimits, Refusal, Resolver};
@@ -106,7 +106,7 @@ fn control_messages_are_a_length_and_json() {
     );
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn control_messages_read_back_until_the_stream_ends() {
     let config = PublishConfig::new();
     let (mut near, mut far) = duplex(4096);
@@ -238,7 +238,7 @@ impl Resolver for Echo {
 fn minimal_relay(
     endpoint: SimEndpoint,
     asks: Vec<&'static [u8]>,
-) -> switchy_async::task::JoinHandle<Vec<Result<Vec<u8>, Refusal>>> {
+) -> blib_async::task::JoinHandle<Vec<Result<Vec<u8>, Refusal>>> {
     spawn(async move {
         let connection = endpoint.accept().await.unwrap().accept().await.unwrap();
         let session = P2pSession::new(connection.clone());
@@ -270,7 +270,7 @@ fn minimal_relay(
         }
         for target in asks {
             let (send, recv) = session.open_bi().await.unwrap();
-            let stream = switchy_async::io::join(recv, send);
+            let stream = blib_async::io::join(recv, send);
             match crate::forward::request(stream, target, &config.forward)
                 .await
                 .unwrap()

@@ -27,7 +27,7 @@
 //! Creating a view with primary content and fragments:
 //!
 //! ```rust
-//! use hyperchad_renderer::{View, transformer::Container};
+//! use blib_ui_renderer::{View, transformer::Container};
 //!
 //! # fn main() {
 //! let view = View::builder()
@@ -49,12 +49,12 @@ pub mod viewport;
 
 use async_trait::async_trait;
 use bytes::Bytes;
-pub use hyperchad_color::Color;
-pub use hyperchad_transformer::element_defaults::{ElementDefaults, ElementKind};
-use hyperchad_transformer::{Container, ResponsiveTrigger, html::ParseError, models::Selector};
-pub use switchy_async::runtime::Handle;
+pub use blib_ui_color::Color;
+pub use blib_ui_transformer::element_defaults::{ElementDefaults, ElementKind};
+use blib_ui_transformer::{Container, ResponsiveTrigger, html::ParseError, models::Selector};
+pub use blib_async::runtime::Handle;
 
-pub use hyperchad_transformer as transformer;
+pub use blib_ui_transformer as transformer;
 
 /// The media type of a view serialized for a native client (`serde` JSON).
 ///
@@ -939,7 +939,7 @@ mod tests {
     #[cfg(all(feature = "serde", feature = "json"))]
     #[test]
     fn a_view_survives_serialization_for_a_remote_client() {
-        use hyperchad_transformer::{ConfigOverride, OverrideCondition, OverrideItem};
+        use blib_ui_transformer::{ConfigOverride, OverrideCondition, OverrideItem};
 
         let mut primary: Container = r##"<div id="page" sx-padding="12" sx-background="#ff0000" hx-get="/next" hx-trigger="click"><span sx-color="#00ff00">hello</span></div>"##
             .parse()

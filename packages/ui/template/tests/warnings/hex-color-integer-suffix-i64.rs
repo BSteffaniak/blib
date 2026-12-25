@@ -7,7 +7,7 @@
 //! Our parser extracts the base digits and suffix separately, then validates
 //! that both are hex-valid. The 'i' in "i64" will cause validation to fail.
 
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 fn main() {
     // This should fail because 'i' in the suffix "i64" is not a hex digit

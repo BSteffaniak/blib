@@ -4,11 +4,11 @@ mod common;
 
 use std::sync::Arc;
 
-use bmux_layout::fragment::{Fragment, FragmentKind};
-use bmux_layout::geom::{Sides, Size};
-use bmux_layout::input::NodeKey;
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_layout::{LayoutTree, Page, PageRequest, PageSpec, markup};
+use blib_layout::fragment::{Fragment, FragmentKind};
+use blib_layout::geom::{Sides, Size};
+use blib_layout::input::NodeKey;
+use blib_layout::text::MonospaceMeasurer;
+use blib_layout::{LayoutTree, Page, PageRequest, PageSpec, markup};
 use common::{assert_xywh, layout};
 
 /// The border boxes of `node`'s box fragments on `page` (page coordinates).

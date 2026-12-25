@@ -14,9 +14,9 @@
 //! content box, root offset and the frame document's extent), so hosts route wheel input
 //! over it the way they do for panes ([`crate::LayoutEngine::scroll_frame`]).
 
-use bmux_html_models::{CellPoint, FrameId, NodeId};
+use blib_html_models::{CellPoint, FrameId, NodeId};
 #[cfg(feature = "native")]
-use bmux_html_models::{CellRect, LayoutSnapshot, ScrollContainer};
+use blib_html_models::{CellRect, LayoutSnapshot, ScrollContainer};
 
 use crate::seams::SharedPage;
 
@@ -171,7 +171,7 @@ pub(crate) fn merge(
     parent: &mut LayoutSnapshot,
     child: &LayoutSnapshot,
     place: Placement,
-) -> Vec<bmux_html_models::Focusable> {
+) -> Vec<blib_html_models::Focusable> {
     let links = merge_links(parent, child, place);
     merge_painted(parent, child, place, &links);
     merge_targets(parent, child, place)
@@ -247,15 +247,15 @@ fn merge_painted(
             continue;
         };
         let span = match rule.axis {
-            bmux_html_models::RuleAxis::Horizontal => {
+            blib_html_models::RuleAxis::Horizontal => {
                 CellRect::new(start.col, start.row, rule.length, 1)
             }
-            bmux_html_models::RuleAxis::Vertical => {
+            blib_html_models::RuleAxis::Vertical => {
                 CellRect::new(start.col, start.row, 1, rule.length)
             }
         };
         if place.shows(span, clip) {
-            rules.push(bmux_html_models::Rule {
+            rules.push(blib_html_models::Rule {
                 start,
                 clip,
                 ..*rule
@@ -305,7 +305,7 @@ fn merge_targets(
     parent: &mut LayoutSnapshot,
     child: &LayoutSnapshot,
     place: Placement,
-) -> Vec<bmux_html_models::Focusable> {
+) -> Vec<blib_html_models::Focusable> {
     let mut focusables = Vec::new();
     let shows = |rect: CellRect| {
         place

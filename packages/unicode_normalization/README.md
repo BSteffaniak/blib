@@ -10,7 +10,7 @@ shaping) and anything else that compares text.
 ```rust
 use std::borrow::Cow;
 
-use switchy_unicode_normalization::{
+use blib_unicode_normalization::{
     Form, IsNormalized, NormalizeExt, case_fold, is_nfc, nfc, nfd, normalize, normalize_utf16,
     quick_check, to_nfkc_casefold,
 };
@@ -79,11 +79,11 @@ every code point against `DerivedNormalizationProps.txt`.
 | `DerivedNormalizationProps.txt` (quick-check values, `NFKC_CF`, `NFKC_SCF`, `CWKCF` for every code point) | all pass |
 | `CaseFolding.txt` (full and simple folding for every code point) | all pass |
 
-Run them with `cargo test -p switchy_unicode_normalization -- --nocapture`.
+Run them with `cargo test -p blib_unicode_normalization -- --nocapture`.
 
 ## Performance
 
-`cargo test --release -p switchy_unicode_normalization --test throughput -- --ignored
+`cargo test --release -p blib_unicode_normalization --test throughput -- --ignored
 --nocapture` prints throughput in MB/s of UTF-8 input. On one desktop core (a loaded
 machine, so treat these as rough):
 
@@ -111,7 +111,7 @@ then run
 
 ```sh
 SWITCHY_UNICODE_NORMALIZATION_UCD_DIR=/path/to/dir \
-    cargo test -p switchy_unicode_normalization --test generate_tables -- --ignored
+    cargo test -p blib_unicode_normalization --test generate_tables -- --ignored
 ```
 
 and refresh `tests/data` to the same version (see `tests/data/README.md`).
@@ -120,5 +120,5 @@ and refresh `tests/data` to the same version (see `tests/data/README.md`).
 
 ```toml
 [dependencies]
-switchy_unicode_normalization = "0.6.0"
+blib_unicode_normalization = "0.6.0"
 ```

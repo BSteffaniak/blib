@@ -1,11 +1,11 @@
 //! Disposable spools use only typed operations and release files before cleanup.
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
-use switchy_database::{
+use blib_database::{
     Database, DatabaseError,
     schema::{Column, DataType},
 };
-use switchy_database_connection::open_sqlite_rusqlite_spool;
+use blib_database_connection::open_sqlite_rusqlite_spool;
 
 #[tokio::test]
 async fn disposable_spool_releases_before_directory_cleanup() {

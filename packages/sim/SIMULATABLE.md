@@ -12,16 +12,16 @@ std or tokio natively, at no cost, and simulated under their `simulator` feature
 
 | Instead of | Use |
 | --- | --- |
-| `std::time::{Instant, SystemTime}::now`, tokio's `time` | `switchy_time`, `switchy_async::time` |
-| `std::thread::spawn`, std's locks, condvars, atomics in shared state | `switchy_thread` |
-| tokio's runtime, `spawn`, `select!`, channels and locks | `switchy_async` |
-| `std::fs` | `switchy_fs` |
-| `std::env::var` | `switchy_env` |
-| `std::process::Command`, tokio's `process` | `switchy_process`, `switchy_async::process` |
-| Unix sockets, Windows named pipes | `switchy_local_socket` |
-| `rand`, `Uuid::new_v4` | `switchy_random`, `switchy_uuid` |
+| `std::time::{Instant, SystemTime}::now`, tokio's `time` | `blib_time`, `blib_async::time` |
+| `std::thread::spawn`, std's locks, condvars, atomics in shared state | `blib_thread` |
+| tokio's runtime, `spawn`, `select!`, channels and locks | `blib_async` |
+| `std::fs` | `blib_fs` |
+| `std::env::var` | `blib_env` |
+| `std::process::Command`, tokio's `process` | `blib_process`, `blib_async::process` |
+| Unix sockets, Windows named pipes | `blib_local_socket` |
+| `rand`, `Uuid::new_v4` | `blib_random`, `blib_uuid` |
 | `HashMap`, `HashSet` (iteration order follows a per-process seed) | `BTreeMap`, `BTreeSet` |
-| `static` caches, registries and counters | per-run state (`switchy_simulation::state`) |
+| `static` caches, registries and counters | per-run state (`blib_sim_context::state`) |
 
 There are no simulation hooks or simulation-only `cfg` branches in product code: the facades
 are the only requirement. A std lock that guards plain data and is never held across a switch
@@ -40,7 +40,7 @@ backtrace at that point. `=1` replays in the same process, more cheaply.
 
 ### Everything a simulation links, checked
 
-`switchy_cargo` walks a simulation's dependency graph (`cargo metadata`, normal dependencies,
+`blib_cargo` walks a simulation's dependency graph (`cargo metadata`, normal dependencies,
 for the host):
 
 - **Local crates** are parsed and scanned: every compiled file, `cfg`s evaluated for a
@@ -71,12 +71,12 @@ for the host):
 - **Claims that code never runs** (local `runs = false`, files `only` leaves out, `native`
   files, external `not-run`) are checked
   against coverage: build the simulation with `-C instrument-coverage`, run it, export the
-  merged profile (`llvm-cov export -summary-only`), and `switchy_cargo --coverage EXPORT`
+  merged profile (`llvm-cov export -summary-only`), and `blib_cargo --coverage EXPORT`
   fails if such a file ran. Coverage of the fleets is also the quickest way to
   find which external crates need reading: most a simulation links never run.
 
 - **Real clock reads that slipped through** are counted at run time:
-  `switchy_clock_probe`, loaded into the simulation's process, stands in for the C library's
+  `blib_clock_probe`, loaded into the simulation's process, stands in for the C library's
   clock functions, and `SIMULATOR_CLOCK_READS=report` (or `fail`) lists every call site that
   read the real clock inside a run, by its caller (the simulators' own reads are allowed;
   `SIMULATOR_CLOCK_READS_ALLOW` names others whose reads never reach a run).
@@ -86,26 +86,26 @@ for the host):
 - **Randomness.** Build simulations with `--cfg getrandom_backend="custom"` (in the simulation
   workspace's `.cargo/config.toml` only, never a real build). `getrandom` 0.3 and 0.4, and so
   `uuid`, `rand`'s OS generator and hashers seeded through them, then draw from the run's
-  seed (`switchy_random`'s custom backend), and panic outside a run. `getrandom` 0.2 cannot be
+  seed (`blib_random`'s custom backend), and panic outside a run. `getrandom` 0.2 cannot be
   redirected on systems it supports; its callers stay forbidden. Hashers seeded from addresses
   (`ahash` without `runtime-rng`, `foldhash`) cannot be intercepted either: never iterate their
   maps.
-- **The environment.** Inside a run, `switchy_env` serves the run's own environment: the
+- **The environment.** Inside a run, `blib_env` serves the run's own environment: the
   host's `SIMULATOR_*` variables, those the simulation lets through
-  (`switchy_env::simulator::pass_through`), and the defaults; or exactly what the run set with
+  (`blib_env::simulator::pass_through`), and the defaults; or exactly what the run set with
   `isolate`. A run reads the same environment wherever it executes, and runs never see each
-  other's changes. Processes simulated on a terminal (`switchy_pty`) start from a fixed
-  environment; those started without one (`switchy_process`) from the run's.
+  other's changes. Processes simulated on a terminal (`blib_pty`) start from a fixed
+  environment; those started without one (`blib_process`) from the run's.
 - **Identifiers.** Task, runtime and lock identifiers are counted per run
-  (`switchy_simulation::next_id`), so they never depend on what ran before in the process.
+  (`blib_sim_context::next_id`), so they never depend on what ran before in the process.
 
 ### Tripwires
 
 - **Threads outside the scheduler.** Once simvar starts, a thread that reaches a switchy
   simulator without a context (a `std::thread::spawn` in simulated code, a dependency's thread
   pool) panics at that call, naming the problem, instead of running unscheduled with a clock
-  and seed of its own. Start threads with `switchy_thread` (or `switchy_async`); a harness's
-  own threads install a context with `switchy_simulation::set_current`.
+  and seed of its own. Start threads with `blib_thread` (or `blib_async`); a harness's
+  own threads install a context with `blib_sim_context::set_current`.
 - **Randomness outside a run** panics (see above).
 
 ## Exemptions

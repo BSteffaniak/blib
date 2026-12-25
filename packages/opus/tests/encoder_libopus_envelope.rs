@@ -16,8 +16,8 @@
     clippy::cast_sign_loss
 )]
 
-use moosicbox_opus_native::encoder::{EncoderControl, EncoderMode};
-use moosicbox_opus_native::{
+use blib_opus::encoder::{EncoderControl, EncoderMode};
+use blib_opus::{
     Bandwidth, Channels, Decoder, Encoder, EncoderConfig, Error, SampleRate,
 };
 use std::io::Write;

@@ -9,7 +9,7 @@ pub fn data(name: &str) -> String {
         .join("tests/data")
         .join(format!("{name}.gz"));
     let packed = std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-    let bytes = switchy_deflate::gunzip(&packed, 64 << 20).expect("gunzip");
+    let bytes = blib_deflate::gunzip(&packed, 64 << 20).expect("gunzip");
     String::from_utf8(bytes).expect("UTF-8")
 }
 

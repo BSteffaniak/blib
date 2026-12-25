@@ -185,7 +185,7 @@ pub fn load_scenarios<T: DeserializeOwned>(file: &str) -> Vec<T> {
     let path = vectors_dir().join(file);
     let text = std::fs::read_to_string(&path)
         .unwrap_or_else(|error| panic!("read {}: {error}", path.display()));
-    bmux_toml::from_str::<ScenarioFile<T>>(&text)
+    blib_toml::from_str::<ScenarioFile<T>>(&text)
         .unwrap_or_else(|error| panic!("parse {}: {error}", path.display()))
         .scenario
 }

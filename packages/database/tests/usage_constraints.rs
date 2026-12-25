@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database,
     query::{FilterableQuery, where_not_like},
     rusqlite::RusqliteDatabase,
@@ -21,7 +21,7 @@ fn column(name: &str, data_type: DataType) -> Column {
 #[tokio::test]
 async fn auto_increment_does_not_reuse_deleted_ids() {
     let connection = rusqlite::Connection::open_in_memory().unwrap();
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(connection))]);
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(connection))]);
     let mut id = column("id", DataType::BigInt);
     id.auto_increment = true;
     db.create_table("events")
@@ -59,7 +59,7 @@ async fn auto_increment_does_not_reuse_deleted_ids() {
             .primary_key("id")
             .execute(&db)
             .await,
-        Err(switchy_database::DatabaseError::InvalidSchema(_))
+        Err(blib_database::DatabaseError::InvalidSchema(_))
     ));
     db.close().await.unwrap();
 }
@@ -67,7 +67,7 @@ async fn auto_increment_does_not_reuse_deleted_ids() {
 #[tokio::test]
 async fn usage_constraints_and_bounded_discovery() {
     let connection = rusqlite::Connection::open_in_memory().unwrap();
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(connection))]);
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(connection))]);
     db.create_table("usage_meta")
         .column(column("id", DataType::BigInt))
         .check_integer_equals("id", 1)

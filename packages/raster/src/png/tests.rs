@@ -1,5 +1,5 @@
 use super::*;
-use switchy_deflate::checksum::crc32;
+use blib_deflate::checksum::crc32;
 
 /// A PNG from raw parts: IHDR fields, extra chunks before the image data, and scanlines
 /// (each with its filter byte).
@@ -23,9 +23,9 @@ pub(crate) fn assemble(
     for (kind, data) in chunks {
         put(kind, data);
     }
-    let zlib = switchy_deflate::compress(
-        switchy_deflate::Format::Zlib,
-        switchy_deflate::Level::Fast,
+    let zlib = blib_deflate::compress(
+        blib_deflate::Format::Zlib,
+        blib_deflate::Level::Fast,
         scanlines,
     );
     put(b"IDAT", &zlib);
@@ -155,7 +155,7 @@ mod reference {
     }
 
     fn digest(data: &[u8]) -> String {
-        switchy_digest::sha256_hex(data)[..DIGEST].to_owned()
+        blib_digest::sha256_hex(data)[..DIGEST].to_owned()
     }
 
     /// `tools/codec-reference`'s `mutate`.

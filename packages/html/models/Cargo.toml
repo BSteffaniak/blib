@@ -1,11 +1,11 @@
 [package]
 authors     = { workspace = true }
 categories  = ["rendering", "web-programming"]
-description = "Engine-neutral page, layout snapshot and policy models for bmux_html"
+description = "Engine-neutral page, layout snapshot and policy models for blib_html"
 edition     = { workspace = true }
 keywords    = ["bmux", "html", "layout", "models", "terminal"]
 license     = { workspace = true }
-name        = "bmux_html_models"
+name        = "blib_html_models"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }

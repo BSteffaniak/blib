@@ -5,17 +5,17 @@ description = "GIF decoding, compositing and compact animation encoding"
 edition     = { workspace = true }
 keywords    = ["animation", "decoder", "encoder", "gif", "quantization"]
 license     = { workspace = true }
-name        = "bmux_gif"
+name        = "blib_gif"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-switchy_thread = { workspace = true, features = ["std"] }
+blib_thread = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
 # Fixtures record decoded and encoded outputs as SHA-256 digests.
-switchy_digest = { workspace = true }
+blib_digest = { workspace = true }
 
 [features]
 default          = []
@@ -27,7 +27,7 @@ name = "gif_oracle"
 [[example]]
 name = "gif_codec_benchmark"
 
-# What simulations run of this crate (see switchy_cargo; `cargo sim NAME --check`).
+# What simulations run of this crate (see blib_cargo; `cargo sim NAME --check`).
 [package.metadata.switchy.simulation]
-reason = "GIF codec behind bmux_raster's `gif` feature; no simulation decodes or encodes GIF."
+reason = "GIF codec behind blib_raster's `gif` feature; no simulation decodes or encodes GIF."
 runs   = false

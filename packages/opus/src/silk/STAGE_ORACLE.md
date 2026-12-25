@@ -11,7 +11,7 @@ Example from the repository root:
 
 ```sh
 python3 packages/opus_native/src/silk/stage_oracle.py \
-  --build target/debug/build/moosicbox_opus_native_libopus-f3d2ff998a04d366/out/build \
+  --build target/debug/build/blib_opus_libopus-f3d2ff998a04d366/out/build \
   --rate 12000 --channels 2 \
   packages/opus_native/src/silk/reference/mb_mixed_stereo.packet
 ```
@@ -72,10 +72,10 @@ identities. Reproduce without changing expectations:
 
 ```sh
 python3 packages/opus_native/src/silk/resampler_oracle.py \
-  --build target/debug/build/moosicbox_opus_native_libopus-f3d2ff998a04d366/out/build
-CARGO_BUILD_JOBS=2 cargo test --offline -p moosicbox_opus_native --lib \
+  --build target/debug/build/blib_opus_libopus-f3d2ff998a04d366/out/build
+CARGO_BUILD_JOBS=2 cargo test --offline -p blib_opus --lib \
   --no-default-features --features silk silk::
-CARGO_BUILD_JOBS=2 cargo clippy --offline -p moosicbox_opus_native --lib \
+CARGO_BUILD_JOBS=2 cargo clippy --offline -p blib_opus --lib \
   --no-default-features --features silk -- -D warnings
 ```
 
@@ -180,9 +180,9 @@ module). Build explicit binaries against that archive and the freshly built
 native library, then run without `--create` to preserve stored packets:
 
 ```sh
-CARGO_BUILD_JOBS=2 cargo build --locked --offline -p moosicbox_opus_native --no-default-features --features silk
-rustc --edition=2024 packages/opus_native/src/silk/matrix_native.rs --extern moosicbox_opus_native=target/debug/libmoosicbox_opus_native.rlib -L dependency=target/debug/deps -o /tmp/a10-native
-python3 packages/opus_native/src/silk/matrix.py --native /tmp/a10-native --generate /tmp/a10-generate --reference /tmp/a10-cdecode --archive target/debug/build/moosicbox_opus_native_libopus-4d7c577870a89d38/out/build/libopus.a --streams packages/opus_native/src/silk/reference/a10
+CARGO_BUILD_JOBS=2 cargo build --locked --offline -p blib_opus --no-default-features --features silk
+rustc --edition=2024 packages/opus_native/src/silk/matrix_native.rs --extern blib_opus=target/debug/libmoosicbox_opus_native.rlib -L dependency=target/debug/deps -o /tmp/a10-native
+python3 packages/opus_native/src/silk/matrix.py --native /tmp/a10-native --generate /tmp/a10-generate --reference /tmp/a10-cdecode --archive target/debug/build/blib_opus_libopus-4d7c577870a89d38/out/build/libopus.a --streams packages/opus_native/src/silk/reference/a10
 ```
 
 The separate `transition.packets` forces two coded channels; identical low-rate
@@ -255,9 +255,9 @@ A10 encoded streams and reference hashes**:
 Validation commands use `CARGO_BUILD_JOBS=2`:
 
 ```sh
-cargo test --locked --offline -p moosicbox_opus_native --lib --no-default-features --features silk silk::
-cargo clippy --locked --offline -p moosicbox_opus_native --lib --no-default-features --features silk -- -D warnings
-cargo run --locked --offline -p moosicbox_opus_native_test_runner -- --diagnostic
+cargo test --locked --offline -p blib_opus --lib --no-default-features --features silk silk::
+cargo clippy --locked --offline -p blib_opus --lib --no-default-features --features silk -- -D warnings
+cargo run --locked --offline -p blib_opus_test_runner -- --diagnostic
 ```
 
 The A10 matrix reproduction command works unchanged with `/tmp/a11-native` and

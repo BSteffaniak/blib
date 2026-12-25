@@ -8,8 +8,8 @@ mod sizing;
 
 use std::sync::Arc;
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::values::{
+use blib_css::properties::ComputedValues;
+use blib_css::properties::values::{
     AlignKeyword, Gap, GridLine, GridTemplate, GridTemplateAreas, RepeatCount, Size as CssSize,
     TrackBreadth, TrackListItem, TrackSize,
 };

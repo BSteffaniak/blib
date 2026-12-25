@@ -1,6 +1,6 @@
 # Static Migrations Example
 
-This example demonstrates how to use `switchy_schema` with static lifetime migrations, covering multiple migration discovery methods and patterns.
+This example demonstrates how to use `blib_schema` with static lifetime migrations, covering multiple migration discovery methods and patterns.
 
 ## What This Example Shows
 
@@ -15,7 +15,7 @@ This example demonstrates how to use `switchy_schema` with static lifetime migra
 - **Static Lifetimes**: Migrations defined with `'static` lifetime that own their data
 - **Custom Migration Sources**: Build your own migration source implementations
 - **Code Migrations**: Define migrations programmatically with `CodeMigrationSource`
-- **Query Builders**: Create migrations using type-safe query builders from `switchy_database`
+- **Query Builders**: Create migrations using type-safe query builders from `blib_database`
 - **Multiple Discovery Methods**: Examples of custom, directory, and code-based approaches
 
 ## Running the Example
@@ -57,7 +57,7 @@ The example demonstrates:
 
 ### 4. Code Migration Source (Query Builders)
 
-- Using `create_table()` query builder from `switchy_database`
+- Using `create_table()` query builder from `blib_database`
 - Type-safe schema definitions with `Column` and `DataType`
 - Example migration: products table with multiple columns and primary key
 
@@ -65,9 +65,9 @@ The example demonstrates:
 
 Based on `Cargo.toml`:
 
-- `switchy_schema` with features: `code`, `directory`, `embedded`
-- `switchy_database` for query builders
-- `switchy_async` with `macros` and `tokio` features
+- `blib_schema` with features: `code`, `directory`, `embedded`
+- `blib_database` for query builders
+- `blib_async` with `macros` and `tokio` features
 - `async-trait` for async trait implementations
 
 ## Use Cases

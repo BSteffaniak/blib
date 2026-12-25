@@ -24,8 +24,8 @@
 //! # Example
 //!
 //! ```rust
-//! use hyperchad_renderer_vanilla_js::VanillaJsTagRenderer;
-//! use hyperchad_renderer::HtmlTagRenderer;
+//! use blib_ui_vanilla_js::VanillaJsTagRenderer;
+//! use blib_ui_renderer::HtmlTagRenderer;
 //!
 //! let renderer = VanillaJsTagRenderer::default();
 //! // Use renderer to convert HyperChad containers to HTML
@@ -39,13 +39,13 @@ use std::{collections::BTreeMap, io::Write, sync::LazyLock};
 
 use async_trait::async_trait;
 use const_format::concatcp;
-use hyperchad_renderer::{Color, HtmlTagRenderer, RendererEvent, View, canvas};
-use hyperchad_renderer_html::{
+use blib_ui_renderer::{Color, HtmlTagRenderer, RendererEvent, View, canvas};
+use blib_ui_html::{
     DefaultHtmlTagRenderer,
     extend::{ExtendHtmlRenderer, HtmlRendererEventPub},
     html::write_attr,
 };
-use hyperchad_transformer::{
+use blib_ui_transformer::{
     Container, ResponsiveTrigger,
     actions::{
         ActionEffect, ActionTrigger, ActionType, ElementTarget, InputActionType, LogLevel,
@@ -655,10 +655,10 @@ fn action_to_js(action: &ActionType, trigger_action: bool) -> (String, Option<St
         ActionType::NoOp => (String::new(), None),
         ActionType::UiState { key, action } => (
             match action {
-                hyperchad_transformer::actions::UiStateAction::Set(value) => {
+                blib_ui_transformer::actions::UiStateAction::Set(value) => {
                     format!("ctx.us({},{});", js_string(key), js_string(value))
                 }
-                hyperchad_transformer::actions::UiStateAction::Toggle(first, second) => format!(
+                blib_ui_transformer::actions::UiStateAction::Toggle(first, second) => format!(
                     "ctx.ust({},{},{});",
                     js_string(key),
                     js_string(first),
@@ -890,7 +890,7 @@ impl HtmlTagRenderer for VanillaJsTagRenderer {
         self.default.responsive_triggers.clone()
     }
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         self.default.element_defaults = defaults;
     }
 
@@ -952,7 +952,7 @@ impl HtmlTagRenderer for VanillaJsTagRenderer {
                 } => {
                     // Output hx-target (WHERE) if not SelfTarget
                     match target {
-                        hyperchad_transformer::models::Selector::SelfTarget => {
+                        blib_ui_transformer::models::Selector::SelfTarget => {
                             // No hx-target attribute needed
                         }
                         target => {
@@ -1172,9 +1172,9 @@ impl HtmlTagRenderer for VanillaJsTagRenderer {
             .unwrap();
         let responsive_css = std::str::from_utf8(&responsive_css).unwrap();
         let element_defaults_css =
-            hyperchad_renderer_html::html::element_defaults_css(&self.default.element_defaults);
+            blib_ui_html::html::element_defaults_css(&self.default.element_defaults);
         let ui_state_script =
-            hyperchad_renderer_html::html::ui_state_script(&self.default.ui_state);
+            blib_ui_html::html::ui_state_script(&self.default.ui_state);
 
         let background = background.map(|x| format!("background:rgb({},{},{})", x.r, x.g, x.b));
         let background = background.as_deref().unwrap_or("");
@@ -1361,7 +1361,7 @@ impl ExtendHtmlRenderer for VanillaJsRenderer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyperchad_transformer::{
+    use blib_ui_transformer::{
         actions::{
             ActionEffect, ActionType, ElementTarget, InputActionType, Key, LogLevel, StyleAction,
             Target,
@@ -1609,7 +1609,7 @@ mod tests {
     #[cfg(test)]
     mod value_to_js_tests {
         use super::*;
-        use hyperchad_transformer::models::LayoutDirection;
+        use blib_ui_transformer::models::LayoutDirection;
         use pretty_assertions::assert_eq;
 
         #[test_log::test]
@@ -2306,7 +2306,7 @@ mod tests {
             );
             assert_eq!(toggle, "ctx.ust('sidebar','expanded','collapsed');");
 
-            let read = hyperchad_transformer::actions::logic::get_ui_state("sidebar");
+            let read = blib_ui_transformer::actions::logic::get_ui_state("sidebar");
             assert_eq!(calc_value_to_js(&read, false), "ctx.gus('sidebar')");
         }
 
@@ -2779,7 +2779,7 @@ mod tests {
     #[cfg(test)]
     mod integration_tests {
         use super::*;
-        use hyperchad_transformer::{Number, ResponsiveTrigger};
+        use blib_ui_transformer::{Number, ResponsiveTrigger};
         use pretty_assertions::assert_eq;
 
         #[test_log::test]
@@ -2812,9 +2812,9 @@ mod tests {
     #[cfg(test)]
     mod element_attrs_to_html_tests {
         use super::*;
-        use hyperchad_renderer::HtmlTagRenderer;
-        use hyperchad_transformer::models::{Route, Selector, SwapStrategy};
-        use hyperchad_transformer::{
+        use blib_ui_renderer::HtmlTagRenderer;
+        use blib_ui_transformer::models::{Route, Selector, SwapStrategy};
+        use blib_ui_transformer::{
             Container,
             actions::{Action, ActionEffect, ActionTrigger, ActionType, LogLevel},
         };
@@ -3361,7 +3361,7 @@ mod tests {
     #[cfg(test)]
     mod additional_calc_value_tests {
         use super::*;
-        use hyperchad_transformer::actions::Key;
+        use blib_ui_transformer::actions::Key;
         use pretty_assertions::assert_eq;
 
         #[test_log::test]
@@ -3466,8 +3466,8 @@ mod tests {
     #[cfg(test)]
     mod html_generation_tests {
         use super::*;
-        use hyperchad_renderer::{Color, HtmlTagRenderer};
-        use hyperchad_transformer::Container;
+        use blib_ui_renderer::{Color, HtmlTagRenderer};
+        use blib_ui_transformer::Container;
         use std::collections::BTreeMap;
 
         #[test_log::test]

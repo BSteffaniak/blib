@@ -611,10 +611,10 @@ pub fn derive_config_doc(input: TokenStream) -> TokenStream {
                 .unwrap_or_else(|| "<key>".to_string());
             if nested_doc_config.nested {
                 quote! {
-                    Some(hyperchad_docs_config::NestedFieldDoc::Map {
+                    Some(blib_docs_config::NestedFieldDoc::Map {
                         key_placeholder: #key_placeholder,
-                        value_fields: <#value_ty as hyperchad_docs_config::ConfigDocSchema>::field_docs(),
-                        value_defaults: <#value_ty as hyperchad_docs_config::ConfigDocSchema>::default_values(),
+                        value_fields: <#value_ty as blib_docs_config::ConfigDocSchema>::field_docs(),
+                        value_defaults: <#value_ty as blib_docs_config::ConfigDocSchema>::default_values(),
                     })
                 }
             } else if nested_doc_config.map_key.is_some() || nested_doc_config.value_type.is_some()
@@ -647,7 +647,7 @@ pub fn derive_config_doc(input: TokenStream) -> TokenStream {
                     },
                 );
                 quote! {
-                    Some(hyperchad_docs_config::NestedFieldDoc::MapValue {
+                    Some(blib_docs_config::NestedFieldDoc::MapValue {
                         key_placeholder: #key_placeholder,
                         value_type_display: #value_type_display,
                         value_description: #value_description,
@@ -672,10 +672,10 @@ pub fn derive_config_doc(input: TokenStream) -> TokenStream {
                 .unwrap_or_else(|| "<index>".to_string());
             if nested_doc_config.nested {
                 quote! {
-                    Some(hyperchad_docs_config::NestedFieldDoc::List {
+                    Some(blib_docs_config::NestedFieldDoc::List {
                         index_placeholder: #index_placeholder,
-                        item_fields: <#item_ty as hyperchad_docs_config::ConfigDocSchema>::field_docs(),
-                        item_defaults: <#item_ty as hyperchad_docs_config::ConfigDocSchema>::default_values(),
+                        item_fields: <#item_ty as blib_docs_config::ConfigDocSchema>::field_docs(),
+                        item_defaults: <#item_ty as blib_docs_config::ConfigDocSchema>::default_values(),
                     })
                 }
             } else if nested_doc_config.list_index.is_some()
@@ -709,7 +709,7 @@ pub fn derive_config_doc(input: TokenStream) -> TokenStream {
                     },
                 );
                 quote! {
-                    Some(hyperchad_docs_config::NestedFieldDoc::ListValue {
+                    Some(blib_docs_config::NestedFieldDoc::ListValue {
                         index_placeholder: #index_placeholder,
                         item_type_display: #item_type_display,
                         item_description: #item_description,
@@ -731,9 +731,9 @@ pub fn derive_config_doc(input: TokenStream) -> TokenStream {
 
             let nested_ty = option_inner_type(&field.ty).unwrap_or(&field.ty);
             quote! {
-                Some(hyperchad_docs_config::NestedFieldDoc::Inline {
-                    fields: <#nested_ty as hyperchad_docs_config::ConfigDocSchema>::field_docs(),
-                    defaults: <#nested_ty as hyperchad_docs_config::ConfigDocSchema>::default_values(),
+                Some(blib_docs_config::NestedFieldDoc::Inline {
+                    fields: <#nested_ty as blib_docs_config::ConfigDocSchema>::field_docs(),
+                    defaults: <#nested_ty as blib_docs_config::ConfigDocSchema>::default_values(),
                 })
             }
         } else if nested_doc_config.map_key.is_some() || nested_doc_config.list_index.is_some() {
@@ -748,7 +748,7 @@ pub fn derive_config_doc(input: TokenStream) -> TokenStream {
         };
 
         field_doc_entries.push(quote! {
-            hyperchad_docs_config::FieldDoc {
+            blib_docs_config::FieldDoc {
                 toml_key: #field_name,
                 type_display: #type_display,
                 description: #doc_comment,
@@ -789,7 +789,7 @@ pub fn derive_config_doc(input: TokenStream) -> TokenStream {
     }
 
     let expanded = quote! {
-        impl hyperchad_docs_config::ConfigDocSchema for #name {
+        impl blib_docs_config::ConfigDocSchema for #name {
             fn section_name() -> &'static str {
                 #section
             }
@@ -798,7 +798,7 @@ pub fn derive_config_doc(input: TokenStream) -> TokenStream {
                 #struct_doc
             }
 
-            fn field_docs() -> ::std::vec::Vec<hyperchad_docs_config::FieldDoc> {
+            fn field_docs() -> ::std::vec::Vec<blib_docs_config::FieldDoc> {
                 ::std::vec![#(#field_doc_entries),*]
             }
 

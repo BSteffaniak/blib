@@ -20,7 +20,7 @@
 //! # Integration Example
 //!
 //! ```rust,ignore
-//! use hyperchad_actions::handler::{ActionHandler, BTreeMapStyleManager, utils};
+//! use blib_ui_actions::handler::{ActionHandler, BTreeMapStyleManager, utils};
 //!
 //! // Create style managers for different properties
 //! let visibility_mgr = BTreeMapStyleManager::default();
@@ -45,8 +45,8 @@ use std::{collections::BTreeMap, fmt::Debug, time::Instant};
 use crate::{
     ActionEffect, ActionTrigger, ActionType, ElementTarget, StyleAction, Target, logic::Value,
 };
-use hyperchad_color::Color;
-use hyperchad_transformer_models::Visibility;
+use blib_ui_color::Color;
+use blib_ui_transformer_models::Visibility;
 
 /// Trait for managing style overrides with different triggers
 pub trait StyleManager<T> {
@@ -130,11 +130,11 @@ pub trait ElementFinder {
 ///
 /// ## Implementation Example
 ///
-/// To integrate with an existing Container type from `hyperchad_transformer`:
+/// To integrate with an existing Container type from `blib_ui_transformer`:
 ///
 /// ```ignore
-/// use hyperchad_actions::handler::ActionContainer;
-/// use hyperchad_transformer::Container;
+/// use blib_ui_actions::handler::ActionContainer;
+/// use blib_ui_transformer::Container;
 ///
 /// impl ActionContainer for Container {
 ///     fn find_element_by_id(&self, id: usize) -> Option<&Self> {
@@ -477,7 +477,7 @@ impl ActionTimingManager {
     /// Checks if an action should be throttled based on timing
     pub fn should_throttle(&mut self, element_id: usize, throttle_ms: u64) -> bool {
         if let Some((instant, throttle)) = self.throttle.get(&element_id) {
-            let ms = switchy_time::instant_now()
+            let ms = blib_time::instant_now()
                 .duration_since(*instant)
                 .as_millis();
             if ms < u128::from(*throttle) {
@@ -486,21 +486,21 @@ impl ActionTimingManager {
         }
 
         self.throttle
-            .insert(element_id, (switchy_time::instant_now(), throttle_ms));
+            .insert(element_id, (blib_time::instant_now(), throttle_ms));
         false
     }
 
     /// Starts a delay-off timer for an element
     pub fn start_delay_off(&mut self, element_id: usize, delay_ms: u64) {
         self.delay_off
-            .insert(element_id, (switchy_time::instant_now(), delay_ms));
+            .insert(element_id, (blib_time::instant_now(), delay_ms));
     }
 
     /// Checks if the delay-off timer has expired for an element
     #[must_use]
     pub fn is_delay_off_expired(&self, element_id: usize) -> bool {
         if let Some((instant, delay)) = self.delay_off.get(&element_id) {
-            let ms = switchy_time::instant_now()
+            let ms = blib_time::instant_now()
                 .duration_since(*instant)
                 .as_millis();
             ms >= u128::from(*delay)

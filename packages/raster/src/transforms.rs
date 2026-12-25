@@ -155,7 +155,7 @@ pub fn lanczos3(
     )
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// Add the rows starting `stride` apart in `rows`, each times its weight, to `sums`: in row
     /// order for every sample, so the rounding does not depend on how many go at a time.
@@ -183,7 +183,7 @@ bmux_cpu_dispatch::dispatch! {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// One output row from a row of vertical sums.
     fn resample_row(row: &[f32], columns: &Weights, out: &mut [f32]) {
@@ -233,7 +233,7 @@ fn add_tap(sum: &mut [f32; 4], pixel: [f32; 4], weight: f32) {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// Samples clamped and rounded to bytes.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // Clamped to bytes.
@@ -426,7 +426,7 @@ fn interrupted() -> Error {
 
 #[cfg(test)]
 mod resize_cancellation_tests {
-    use bmux_cpu_dispatch::testing::for_each_tier;
+    use blib_cpu_dispatch::testing::for_each_tier;
 
     use super::*;
 

@@ -172,7 +172,7 @@ impl<'de> serde::Deserialize<'de> for SecretKey {
 pub struct SecretKey(ed25519_dalek::SigningKey);
 
 impl SecretKey {
-    /// A new random secret key, from `switchy_random`'s secure bytes: the
+    /// A new random secret key, from `blib_random`'s secure bytes: the
     /// operating system's entropy, or a simulation run's seed when built
     /// for simulations (never the general-purpose generator, whose output
     /// other code shows peers).
@@ -193,7 +193,7 @@ impl SecretKey {
     /// * [`KeyError::NoRandomness`] when the operating system has none to give
     pub fn try_generate() -> Result<Self, KeyError> {
         let mut bytes = [0_u8; KEY_LENGTH];
-        switchy_random::secure_fill_bytes(&mut bytes)
+        blib_random::secure_fill_bytes(&mut bytes)
             .map_err(|error| KeyError::NoRandomness(error.to_string()))?;
         let key = Self::from_bytes(&bytes);
         bytes.fill(0);

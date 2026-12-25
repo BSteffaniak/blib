@@ -2,8 +2,8 @@
 //! sharing, from your own code.
 //!
 //! A host behind NAT or a firewall dials the relay and publishes apps on
-//! its connection (`switchy_connect`'s `publish` feature,
-//! [`switchy_connect::publish::Publisher`]); the relay answers each publish
+//! its connection (`blib_connect`'s `publish` feature,
+//! [`blib_connect::publish::Publisher`]); the relay answers each publish
 //! with a link, `https://<slug>.<domain>/`. Anyone who opens the link
 //! reaches the relay's public port, which routes the request by its host
 //! name to the host's connection, opens a stream to the slug there, and
@@ -11,7 +11,7 @@
 //! slug still reaches anything, so expiry and revocation stop new visits
 //! at once; streams already joined end when the host's resolver joined
 //! them with a stop signal
-//! ([`switchy_connect::forward::Destination::stream_until`]).
+//! ([`blib_connect::forward::Destination::stream_until`]).
 //!
 //! * [`ShareRelay`] is the core: it serves hosts' connections
 //!   ([`ShareRelay::serve_host`], or [`accept_hosts`] on an endpoint),
@@ -29,7 +29,7 @@
 //!   page, say), wrapping responses (scoping cookies), and the text of its
 //!   pages.
 //! * With the `server` feature, `server::Server` runs a whole relay:
-//!   hosts accepted on any `switchy_p2p` endpoint, visitors on any listener,
+//!   hosts accepted on any `blib_p2p` endpoint, visitors on any listener,
 //!   a blocklist file read again every 30 seconds, every task on the
 //!   application's spawner.
 //! * [`load_or_create_key`] keeps the relay's key in a file, so the address
@@ -43,15 +43,15 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "server")]
 //! # async fn run(
-//! #     endpoint: switchy_p2p::iroh::IrohEndpoint,
-//! #     listener: switchy_tcp::TcpListener,
+//! #     endpoint: blib_p2p::iroh::IrohEndpoint,
+//! #     listener: blib_tcp::TcpListener,
 //! # ) -> std::io::Result<()> {
 //! use std::sync::Arc;
 //! use std::time::Duration;
-//! use switchy_connect::publish::PublishConfig;
-//! use switchy_share_relay::front::{DefaultSite, load_tls};
-//! use switchy_share_relay::server::Server;
-//! use switchy_share_relay::{PublicBase, ShareRelay};
+//! use blib_connect::publish::PublishConfig;
+//! use blib_share_relay::front::{DefaultSite, load_tls};
+//! use blib_share_relay::server::Server;
+//! use blib_share_relay::{PublicBase, ShareRelay};
 //!
 //! let relay = ShareRelay::new(PublicBase::new("https", "share.example.com"), PublishConfig::new());
 //! let site = DefaultSite {
@@ -68,14 +68,14 @@
 //!
 //! # Runtime
 //!
-//! Tasks and timers go through `switchy_async`, on whichever runtime the
+//! Tasks and timers go through `blib_async`, on whichever runtime the
 //! build selects there; the `bin` feature's binary runs on Tokio over an
 //! iroh endpoint.
 //!
 //! # Features
 //!
-//! * `front`: the public HTTP(S) front (`switchy_share_relay::front`).
-//! * `server`: a whole relay (`switchy_share_relay::server`).
+//! * `front`: the public HTTP(S) front (`blib_share_relay::front`).
+//! * `server`: a whole relay (`blib_share_relay::server`).
 //! * `bin`: the `switchy-share-relay` binary.
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]

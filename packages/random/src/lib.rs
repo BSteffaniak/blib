@@ -21,7 +21,7 @@
 //! ```rust
 //! # #[cfg(feature = "rand")]
 //! # {
-//! use switchy_random::Rng;
+//! use blib_random::Rng;
 //!
 //! let rng = Rng::new();
 //! let random_value: u32 = rng.next_u32();
@@ -34,7 +34,7 @@
 //! ```rust
 //! # #[cfg(feature = "rand")]
 //! # {
-//! use switchy_random::Rng;
+//! use blib_random::Rng;
 //!
 //! let rng = Rng::from_seed(12345);
 //! let value1 = rng.next_u32();
@@ -456,7 +456,7 @@ macro_rules! impl_rng {
             /// ```rust
             /// # #[cfg(feature = "rand")]
             /// # {
-            /// use switchy_random::Rng;
+            /// use blib_random::Rng;
             ///
             /// let rng = Rng::from_seed(42_u64);
             /// let value: u32 = rng.gen_range_dist(1..=100, 2.0);
@@ -487,7 +487,7 @@ macro_rules! impl_rng {
             /// ```rust
             /// # #[cfg(feature = "rand")]
             /// # {
-            /// use switchy_random::Rng;
+            /// use blib_random::Rng;
             ///
             /// let rng = Rng::from_seed(42_u64);
             /// let value: i32 = rng.gen_range_disti(-100..=100, 2);
@@ -618,7 +618,7 @@ impl_f64_round_convertible!(i128);
 /// ```rust
 /// # #[cfg(feature = "rand")]
 /// # {
-/// use switchy_random::{Rng, non_uniform_distribute_f64};
+/// use blib_random::{Rng, non_uniform_distribute_f64};
 ///
 /// let rng = Rng::from_seed(42_u64);
 /// let distributed = non_uniform_distribute_f64(100.0, 2.0, &rng);
@@ -643,7 +643,7 @@ pub fn non_uniform_distribute_f64(value: f64, pow: f64, rng: &Rng) -> f64 {
 /// ```rust
 /// # #[cfg(feature = "rand")]
 /// # {
-/// use switchy_random::{Rng, non_uniform_distribute_i32};
+/// use blib_random::{Rng, non_uniform_distribute_i32};
 ///
 /// let rng = Rng::from_seed(42_u64);
 /// let distributed = non_uniform_distribute_i32(100.0, 2, &rng);
@@ -712,7 +712,7 @@ pub fn os_fill_bytes(dest: &mut [u8]) -> std::io::Result<()> {
 /// # #[cfg(any(feature = "rand", feature = "simulator"))]
 /// # {
 /// let mut bytes = [0_u8; 21];
-/// switchy_random::secure_fill_bytes(&mut bytes)?;
+/// blib_random::secure_fill_bytes(&mut bytes)?;
 /// # }
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```

@@ -4,7 +4,7 @@
 //!
 //! ```sh
 //! # An extracted tzdata release (africa, antarctica, asia, ..., backward, version).
-//! BMUX_JS_TZDATA_DIR=/path/to/tzdata cargo test -p bmux_js --test generate_tz -- --ignored
+//! BMUX_JS_TZDATA_DIR=/path/to/tzdata cargo test -p blib_js --test generate_tz -- --ignored
 //! # Optionally check every zone against the host's compiled zoneinfo (ignored test below).
 //! ```
 
@@ -699,14 +699,14 @@ fn check_against_host() {
     );
     let mut zones = 0;
     let mut bad = Vec::new();
-    for name in bmux_js::intl::tz::available() {
+    for name in blib_js::intl::tz::available() {
         let Ok(bytes) = std::fs::read(dir.join(&name)) else {
             continue;
         };
         let Some((times, offs, first)) = read_tzif(&bytes) else {
             continue;
         };
-        let Some((_, zone)) = bmux_js::intl::tz::lookup(&name) else {
+        let Some((_, zone)) = blib_js::intl::tz::lookup(&name) else {
             bad.push(format!("{name}: missing"));
             continue;
         };

@@ -1,4 +1,4 @@
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 #[test]
 fn test_basic_match() {
@@ -25,7 +25,7 @@ fn test_basic_match() {
     assert_eq!(containers.len(), 1);
     let container = &containers[0];
 
-    let hyperchad_transformer::Element::Text { value } = &container.element else {
+    let blib_ui_transformer::Element::Text { value } = &container.element else {
         panic!("Expected Text element");
     };
 
@@ -59,7 +59,7 @@ fn test_basic_match_with_div_child() {
     assert_eq!(container.children.len(), 1);
     let container = &container.children[0];
 
-    let hyperchad_transformer::Element::Text { value } = &container.element else {
+    let blib_ui_transformer::Element::Text { value } = &container.element else {
         panic!("Expected Text element");
     };
 
@@ -92,13 +92,13 @@ fn test_basic_match_with_struct_enums() {
     // Verify that the srcset was concatenated correctly
     assert_eq!(containers.len(), 2);
 
-    let hyperchad_transformer::Element::Text { value } = &containers[0].element else {
+    let blib_ui_transformer::Element::Text { value } = &containers[0].element else {
         panic!("Expected Text element");
     };
 
     assert_eq!(value, "A: ");
 
-    let hyperchad_transformer::Element::Text { value } = &containers[1].element else {
+    let blib_ui_transformer::Element::Text { value } = &containers[1].element else {
         panic!("Expected Text element");
     };
 
@@ -132,13 +132,13 @@ fn test_basic_match_with_struct_enums_with_ellipses() {
     // Verify that the srcset was concatenated correctly
     assert_eq!(containers.len(), 2);
 
-    let hyperchad_transformer::Element::Text { value } = &containers[0].element else {
+    let blib_ui_transformer::Element::Text { value } = &containers[0].element else {
         panic!("Expected Text element");
     };
 
     assert_eq!(value, "A: ");
 
-    let hyperchad_transformer::Element::Text { value } = &containers[1].element else {
+    let blib_ui_transformer::Element::Text { value } = &containers[1].element else {
         panic!("Expected Text element");
     };
 
@@ -168,7 +168,7 @@ fn test_basic_match_with_direct_div() {
     assert_eq!(container.children.len(), 1);
     let container = &container.children[0];
 
-    let hyperchad_transformer::Element::Text { value } = &container.element else {
+    let blib_ui_transformer::Element::Text { value } = &container.element else {
         panic!("Expected Text element");
     };
 
@@ -210,6 +210,6 @@ fn test_empty_braces_in_elements() {
     // Verify it's a div element
     assert!(matches!(
         container.element,
-        hyperchad_transformer::Element::Div
+        blib_ui_transformer::Element::Div
     ));
 }

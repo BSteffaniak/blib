@@ -11,11 +11,11 @@ use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
 
-use bmux_html_models::{
+use blib_html_models::{
     Borders, ComputedStyle, FocusRole, IslandId, IslandKind, IslandSource, LineStyle, NodeId,
     PixelSize, Rgba, TextStyle,
 };
-use bmux_layout::geom::Rect;
+use blib_layout::geom::Rect;
 
 /// A document's display list.
 #[derive(Debug, Clone, Default)]
@@ -123,7 +123,7 @@ impl DisplayList {
     /// (focus targets, anchors, links), in tree order: projections add the document's
     /// metadata from these in this order.
     #[must_use]
-    pub fn meta_order(&self, tree: &bmux_layout::tree::FragmentTree) -> &[usize] {
+    pub fn meta_order(&self, tree: &blib_layout::tree::FragmentTree) -> &[usize] {
         self.meta_order
             .0
             .get_or_init(|| crate::build::meta_order(self, tree))
@@ -269,7 +269,7 @@ pub struct NodeItems {
 
 /// [`NodeItems::hint`]: (key, memo generation, metadata) of the slot's last build.
 #[derive(Debug, Clone, Copy, Default)]
-pub struct MetaHint(pub Option<(bmux_layout::input::NodeKey, u64, bool)>);
+pub struct MetaHint(pub Option<(blib_layout::input::NodeKey, u64, bool)>);
 
 impl PartialEq for MetaHint {
     /// A cache: items that are the same are equal whatever it remembers.
@@ -282,7 +282,7 @@ impl DisplayList {
     /// Every item in paint order (built from `tree`), with its fragment index.
     pub fn items<'a>(
         &'a self,
-        tree: &bmux_layout::tree::FragmentTree,
+        tree: &blib_layout::tree::FragmentTree,
     ) -> impl Iterator<Item = (usize, &'a DisplayItem)> {
         tree.paint_order()
             .into_iter()

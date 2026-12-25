@@ -46,7 +46,7 @@ fn create_modified_migrations(dir: &TempDir) -> Result<(), std::io::Error> {
     Ok(())
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_cli_flag_enables_strict_mode() {
     let temp_dir = TempDir::new().expect("Failed to create temp directory");
     create_test_migrations(&temp_dir).expect("Failed to create migrations");
@@ -91,7 +91,7 @@ async fn test_cli_flag_enables_strict_mode() {
     );
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_env_var_enables_strict_mode() {
     let temp_dir = TempDir::new().expect("Failed to create temp directory");
     create_test_migrations(&temp_dir).expect("Failed to create migrations");
@@ -136,7 +136,7 @@ async fn test_env_var_enables_strict_mode() {
     );
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_cli_flag_overrides_env_var() {
     let temp_dir = TempDir::new().expect("Failed to create temp directory");
     create_test_migrations(&temp_dir).expect("Failed to create migrations");
@@ -190,7 +190,7 @@ async fn test_cli_flag_overrides_env_var() {
     );
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_error_message_shows_all_mismatches() {
     let temp_dir = TempDir::new().expect("Failed to create temp directory");
     let migrations_dir = temp_dir.path().join("migrations");

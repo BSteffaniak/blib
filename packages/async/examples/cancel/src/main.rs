@@ -2,7 +2,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-//! Cancellation example for the `switchy_async` runtime.
+//! Cancellation example for the `blib_async` runtime.
 //!
 //! This example demonstrates how to use `CancellationToken` to gracefully shut down
 //! an async runtime when Ctrl+C is pressed. The example creates a long-running task
@@ -10,7 +10,7 @@
 
 use std::{sync::LazyLock, time::Duration};
 
-use switchy_async::{Error, runtime::Runtime, time, util::CancellationToken};
+use blib_async::{Error, runtime::Runtime, time, util::CancellationToken};
 
 static TOKEN: LazyLock<CancellationToken> = LazyLock::new(CancellationToken::new);
 

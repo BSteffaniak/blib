@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use anyhow::{Context, Result, bail};
-use sshenv_vault_models::{UnlockFactorKindV2, UnlockFactorV2};
+use blib_vault_models::{UnlockFactorKindV2, UnlockFactorV2};
 use zeroize::Zeroizing;
 
 const PASSPHRASE_FACTOR_ID: &str = "passphrase:default";

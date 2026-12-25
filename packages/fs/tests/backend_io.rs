@@ -1,17 +1,17 @@
-//! The Tokio files work with `switchy_async::io` whichever backend it selected (its traits are
+//! The Tokio files work with `blib_async::io` whichever backend it selected (its traits are
 //! its own under the simulator).
 
 #![cfg(all(feature = "async", feature = "tokio", not(feature = "simulator")))]
 #![allow(clippy::unwrap_used)]
 
-use switchy_async::io::{AsyncReadExt as _, AsyncSeekExt as _, AsyncWriteExt as _, BufWriter};
+use blib_async::io::{AsyncReadExt as _, AsyncSeekExt as _, AsyncWriteExt as _, BufWriter};
 
 #[tokio::test]
 async fn tokio_files_take_switchy_async_buffers_and_seeks() {
     let dir = std::env::temp_dir().join(format!("switchy-fs-backend-io-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("file");
-    let file = switchy_fs::unsync::OpenOptions::new()
+    let file = blib_fs::unsync::OpenOptions::new()
         .create(true)
         .write(true)
         .truncate(true)
@@ -25,7 +25,7 @@ async fn tokio_files_take_switchy_async_buffers_and_seeks() {
     writer.flush().await.unwrap();
     drop(writer);
 
-    let mut file = switchy_fs::unsync::OpenOptions::new()
+    let mut file = blib_fs::unsync::OpenOptions::new()
         .read(true)
         .open(&path)
         .await

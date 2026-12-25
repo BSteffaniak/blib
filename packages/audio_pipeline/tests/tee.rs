@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     BranchOptions, BranchPolicy, Data, ErrorKind, FormatInfo, Item, Negotiated, PipelineBuilder,
     PipelineError, PipelineOptions, Result, Sink,
     models::{
@@ -15,7 +15,7 @@ use moosicbox_audio_pipeline::{
     segment::sink_descriptor,
 };
 use pretty_assertions::assert_eq;
-use switchy_thread::sync::{Arc, Mutex};
+use blib_thread::sync::{Arc, Mutex};
 
 fn counting(frames: usize) -> MemorySource {
     #[allow(clippy::cast_precision_loss)]

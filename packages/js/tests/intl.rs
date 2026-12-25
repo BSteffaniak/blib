@@ -1,6 +1,6 @@
 //! `Intl` end to end (the conformance suite is test262's intl402 in `tests/test262.rs`).
 
-use bmux_js::{Runtime, RuntimeOptions};
+use blib_js::{Runtime, RuntimeOptions};
 
 fn eval_with(options: RuntimeOptions, src: &str) -> String {
     let mut rt = Runtime::new(options);

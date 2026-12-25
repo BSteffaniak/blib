@@ -1,14 +1,14 @@
 //! Connect to hosts by identity, over whatever reaches them.
 //!
-//! `switchy_connect` gives one interface for reaching another host, whether
+//! `blib_connect` gives one interface for reaching another host, whether
 //! the way there is a hole-punched peer-to-peer path, a relay, a LAN socket,
 //! or a networking stack that does not exist yet:
 //!
-//! * A host is its public key ([`switchy_p2p::PeerId`]); addresses are hints.
+//! * A host is its public key ([`blib_p2p::PeerId`]); addresses are hints.
 //! * [`backend::Backend`]s are the ways of reaching hosts. The least a backend
 //!   provides is an ordered byte pipe; this crate supplies identity proof,
 //!   encryption and stream multiplexing over it. Backends with their own
-//!   (QUIC-like ones, any `switchy_p2p` endpoint) pass them through.
+//!   (QUIC-like ones, any `blib_p2p` endpoint) pass them through.
 //! * A [`link::Link`] is one logical connection to a peer. It carries
 //!   independent streams (and datagrams when the route does), scores the
 //!   routes it could use by a [`policy::RoutePolicy`], and moves to a better
@@ -51,12 +51,12 @@
 //!   named targets on a public relay it dials: the relay gives each a link
 //!   (`https://<slug>.<domain>/`), and answers visitors' streams as
 //!   forwards the host resolves (`publish::Publisher`; the relay's side is
-//!   the `switchy_share_relay` crate).
+//!   the `blib_share_relay` crate).
 //! * A [`fed::FedBackend`] is a backend that never dials, fed the channels
 //!   another component accepted (a listener that owns its endpoint).
 //! * Routes, decisions, link events, throttle evidence and connector and
 //!   resumable stream reports have text forms for logs and status output
-//!   (`Display`); with the `switchy_log` feature, `logging::LinkLog` logs a
+//!   (`Display`); with the `blib_log` feature, `logging::LinkLog` logs a
 //!   link's events as structured records under the caller's target.
 //!
 //! See the crate's README for a tour, and `examples/two_nodes.rs` for two
@@ -65,27 +65,27 @@
 //! # Runtimes
 //!
 //! Connectors, links and [`P2pBackend`] spawn tasks and set timers through
-//! `switchy_async`, so they run on whichever runtime the build selects
-//! there: the simulator over Tokio, Tokio over `switchy_async`'s own native
+//! `blib_async`, so they run on whichever runtime the build selects
+//! there: the simulator over Tokio, Tokio over `blib_async`'s own native
 //! runtime. With no feature of this crate (or of anything else in the build)
 //! selecting one, that is the **native** runtime, and a connect must run
 //! inside it: called from a Tokio runtime instead, its first spawn panics
 //! (no native runtime is running).
 //!
-//! * no feature: `switchy_async`'s native runtime, unless something else in
-//!   the build enables `switchy_async/tokio` or `switchy_async/simulator`.
+//! * no feature: `blib_async`'s native runtime, unless something else in
+//!   the build enables `blib_async/tokio` or `blib_async/simulator`.
 //! * `tokio`: Tokio. Enable it when driving connectors from a Tokio
 //!   runtime.
 //! * `tcp`: Tokio as well (`TcpBackend`'s sockets are Tokio's). So does a
-//!   `switchy_p2p` iroh endpoint (its `iroh` feature).
+//!   `blib_p2p` iroh endpoint (its `iroh` feature).
 //! * `simulator`: the switchy simulator, for simulations only (it also makes
 //!   keys and nonces come from the simulation's seed).
 //!
 //! An image with no runtime of its own (a plugin loaded as a dynamic library)
-//! enables `switchy_async/injected` and installs its host's executor with
-//! `switchy_async::injected::install`: connectors, links, the Noise upgrade
+//! enables `blib_async/injected` and installs its host's executor with
+//! `blib_async::injected::install`: connectors, links, the Noise upgrade
 //! and the multiplexer only spawn tasks, set timers and read the clock, all of
-//! which that backend delegates to the executor (`switchy_time`'s wall clock
+//! which that backend delegates to the executor (`blib_time`'s wall clock
 //! needs no runtime). Only `TcpBackend` (the `tcp` feature) needs sockets.
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
@@ -100,7 +100,7 @@ pub mod fed;
 pub mod forward;
 pub mod homes;
 pub mod link;
-#[cfg(feature = "switchy_log")]
+#[cfg(feature = "blib_log")]
 pub mod logging;
 mod mux;
 pub mod node;

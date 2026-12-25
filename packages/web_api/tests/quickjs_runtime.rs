@@ -4,4 +4,4 @@
 
 mod contract;
 
-contract_tests!(bmux_web_api::quickjs::QuickJsEngine);
+contract_tests!(blib_web_api::quickjs::QuickJsEngine);

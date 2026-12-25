@@ -1,7 +1,7 @@
-# bmux_layout
+# blib_layout
 
 An owned CSS layout engine for BMUX, replacing Taffy in the native web engine. It turns a
-styled document (`bmux_css` computed values) into a fragment tree in f32 CSS px, then snaps it
+styled document (`blib_css` computed values) into a fragment tree in f32 CSS px, then snaps it
 to a terminal cell grid for painting. No third-party runtime dependencies; layout is sans-IO
 and deterministic.
 
@@ -15,7 +15,7 @@ is written for this engine (no Taffy dependency).
    carry `&ComputedValues`, an `ElementKind` (normal, replaced with natural size / ratio,
    line break) and an optional pseudo-element kind; text nodes carry their string. `simple`
    provides an owned `SimpleTree` and `style_from_css`; `markup` is a tiny HTML-like reader for
-   tests. `tests/dom_adapter.rs` shows a `bmux_dom` document styled by a `bmux_css` `Stylist`
+   tests. `tests/dom_adapter.rs` shows a `blib_dom` document styled by a `blib_css` `Stylist`
    flowing in. Hosts whose root is a document's root element opt into viewport `overflow`
    propagation (`propagates_overflow`, `body`; CSS Overflow 3 §3.3): the root's, or the
    body's when the root's is `visible`, moves to the viewport
@@ -174,7 +174,7 @@ is written for this engine (no Taffy dependency).
    - Multi-column layout fragments its column content (percentage block sizes in columns
      resolve against the container's height); `LayoutTree::paginate_with(measurer, spec)`
      lays a document out for paged media: `spec` gives each page's box and margins for its
-     index, named page and side (from `bmux_css`'s `@page` resolution, `Stylist::page_box`),
+     index, named page and side (from `blib_css`'s `@page` resolution, `Stylist::page_box`),
      a forced `left` / `right` break onto the wrong side inserts a blank page, a page of
      another inline size lays the content out again at it (see below), and each page comes
      back with its fragment (physical for vertical documents). Boxes fixed to the viewport
@@ -336,13 +336,13 @@ children's extents (`children_reaching`, `children_right`). The main entry point
 hanging white space), cluster widths for emergency breaks, and optional bidi levels.
 `MonospaceMeasurer` is the built-in implementation (fixed advance, breaks after spaces, ZWSP,
 hyphens and wide characters; `ahem()` for the test font). With the `text` feature,
-`text_engine::TextEngineMeasurer` adapts `bmux_text` (UAX #14 with CSS tailorings, shaped
+`text_engine::TextEngineMeasurer` adapts `blib_text` (UAX #14 with CSS tailorings, shaped
 advances, UAX #9 levels).
 
 Vertical text (CSS Writing Modes 4 §5.1): in `vertical-rl` / `-lr` lines whose
 `text-orientation` is `mixed` or `upright` (`text::upright_orientation`), clusters set
-upright (UAX #50 `U` / `Tu` in mixed lines, all in upright ones; `bmux_text::vertical`)
-advance down the line by their vertical advance (`bmux_text::shape::shape_upright`: `vert`
+upright (UAX #50 `U` / `Tu` in mixed lines, all in upright ones; `blib_text::vertical`)
+advance down the line by their vertical advance (`blib_text::shape::shape_upright`: `vert`
 alternates and `vmtx` with a real font, the em box's height otherwise) and the others by
 their horizontal advance, turned with the line; such lines measure about the central
 baseline (`FontMetrics::central`), and `upright` text runs left to right (no bidi
@@ -391,8 +391,8 @@ Known failing categories:
 
 Refresh: check out Taffy's repository, copy `tests/xml/<suite>/*__border_box_ltr.xml`,
 concatenate each suite into `tests/taffy/<suite>.xml` inside `<suite name="...">`, run
-`TAFFY_SRC=<taffy checkout> cargo test -p bmux_layout --test taffy_fixtures -- --ignored` to
-regenerate the variant expectations, then `TAFFY_WRITE_FAILURES=1 cargo test -p bmux_layout
+`TAFFY_SRC=<taffy checkout> cargo test -p blib_layout --test taffy_fixtures -- --ignored` to
+regenerate the variant expectations, then `TAFFY_WRITE_FAILURES=1 cargo test -p blib_layout
 --test taffy_fixtures` to regenerate the expected failures. `TAFFY_FILTER=<suite/name>` and
 `TAFFY_VERBOSE=1` help debugging.
 
@@ -420,8 +420,8 @@ and 13 MiB in debug ones.
   is laid out from the exact text offset (`Engine::resume`: the inline content before it
   goes, inline boxes still open around it stay), so nothing repeats or is lost; a box
   sliced mid-way goes on from the same offset into it. Page-margin boxes (`@top-center` and the like) are not boxes of this tree:
-  `bmux_css` resolves them per page (`PageBox::margin_boxes`, `MarginBoxKind::rect`) and
-  hosts paint them (`bmux_html`'s print path draws their text).
+  `blib_css` resolves them per page (`PageBox::margin_boxes`, `MarginBoxKind::rect`) and
+  hosts paint them (`blib_html`'s print path draws their text).
 - Masonry, `text-wrap: balance`, `text-transform` widths, `shape-outside` (ignored by design),
   containing blocks formed by positioned inline boxes.
 - Table captions share the table fragment's border box (painters should not draw the table

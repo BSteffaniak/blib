@@ -4,11 +4,11 @@
 //! gapless boundaries (same rate, and across a rate change), track events, seeking within
 //! a track, and replacing the queue, deterministically by seed.
 //!
-//! Run: `cargo test -p moosicbox_audio_pipeline --features simulator --test sequencer_simulated`
+//! Run: `cargo test -p blib_audio_pipeline --features simulator --test sequencer_simulated`
 
 use std::{sync::Arc, time::Duration};
 
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     Data, Emitter, ErrorKind, FormatInfo, Negotiated, PipelineBuilder, PipelineError,
     PipelineHandle, PipelineOptions, Processor,
     models::{
@@ -19,14 +19,14 @@ use moosicbox_audio_pipeline::{
         StartAt, TrackFeed,
     },
 };
-use switchy_thread::{simulator, thread};
+use blib_thread::{simulator, thread};
 
 const DEVICE_RATE: u32 = 48_000;
 const SEEDS: u64 = 15;
 
 fn simulate<R>(seed: u64, f: impl FnOnce() -> R) -> R {
     let outcome = simulator::run(seed, || {
-        switchy_time::simulator::set_step_multiplier(1);
+        blib_time::simulator::set_step_multiplier(1);
         f()
     });
     assert!(
@@ -385,7 +385,7 @@ fn rapid_skips_seeks_and_pauses_end_in_the_last_requested_state() {
             );
             assert_eq!(
                 session.handle.snapshot().state,
-                moosicbox_audio_pipeline::models::PipelineState::Running,
+                blib_audio_pipeline::models::PipelineState::Running,
                 "seed {seed}"
             );
             handle.stop();
@@ -508,14 +508,14 @@ struct BreaksAfter {
 
 impl Processor for BreaksAfter {
     fn descriptor(&self) -> NodeDescriptor {
-        moosicbox_audio_pipeline::segment::processor_descriptor(
+        blib_audio_pipeline::segment::processor_descriptor(
             "breaks_after",
             PortKind::Pcm,
             PortKind::Pcm,
         )
     }
 
-    fn negotiate(&mut self, input: &FormatInfo) -> moosicbox_audio_pipeline::Result<Negotiated> {
+    fn negotiate(&mut self, input: &FormatInfo) -> blib_audio_pipeline::Result<Negotiated> {
         Ok(Negotiated::accept(input))
     }
 
@@ -523,7 +523,7 @@ impl Processor for BreaksAfter {
         &mut self,
         data: Data,
         out: &mut Emitter<'_>,
-    ) -> moosicbox_audio_pipeline::Result<()> {
+    ) -> blib_audio_pipeline::Result<()> {
         if self.blocks == 0 {
             return Err(PipelineError::new(
                 ErrorKind::Decode,
@@ -623,7 +623,7 @@ fn seeking_a_seekable_track_reuses_feed_in_place() {
 /// A track that opens only once `opened` is told to (a remote track the server is still
 /// resolving), playing `value(i)` like [`track`].
 fn gated(tag: u64, frames: usize, value: fn(usize) -> f32, opened: GateReceiver) -> SequencedTrack {
-    let opened = Arc::new(switchy_thread::sync::Mutex::new(opened));
+    let opened = Arc::new(blib_thread::sync::Mutex::new(opened));
     SequencedTrack {
         tag: TrackTag(tag),
         start: Duration::ZERO,
@@ -642,7 +642,7 @@ fn gated(tag: u64, frames: usize, value: fn(usize) -> f32, opened: GateReceiver)
     }
 }
 
-type GateReceiver = switchy_thread::sync::mpsc::Receiver<()>;
+type GateReceiver = blib_thread::sync::mpsc::Receiver<()>;
 
 /// The next track opens on its own thread: the current one plays while the next is still
 /// opening (a server resolving a `YouTube` stream takes seconds), and the boundary stays
@@ -651,7 +651,7 @@ type GateReceiver = switchy_thread::sync::mpsc::Receiver<()>;
 fn the_next_track_opens_while_the_current_one_plays() {
     for seed in 0..SEEDS {
         simulate(seed, || {
-            let (open, opened) = switchy_thread::sync::mpsc::channel();
+            let (open, opened) = blib_thread::sync::mpsc::channel();
             let session = session(vec![
                 track(1, DEVICE_RATE, 48_000, ramp_a),
                 gated(2, 24_000, ramp_b, opened),

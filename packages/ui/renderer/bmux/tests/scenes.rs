@@ -4,12 +4,12 @@
 mod support;
 
 use bmux_tui::geometry::Size;
-use hyperchad_renderer::View;
-use hyperchad_renderer_bmux::{
+use blib_ui_renderer::View;
+use blib_ui_bmux::{
     layout::{DefaultLeafMeasure, LayoutOptions, layout},
     state::ViewState,
 };
-use hyperchad_transformer::{Container, Element};
+use blib_ui_transformer::{Container, Element};
 use support::{Workflow, document};
 
 fn options(width: u16, height: u16) -> LayoutOptions {

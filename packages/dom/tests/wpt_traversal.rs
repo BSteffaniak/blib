@@ -6,8 +6,8 @@ mod support {
     pub mod wpt;
 }
 
-use bmux_dom::traversal::show;
-use bmux_dom::{Dom, FilterResult, NodeId, TreeWalker};
+use blib_dom::traversal::show;
+use blib_dom::{Dom, FilterResult, NodeId, TreeWalker};
 use support::wpt::{by_id, page};
 
 /// The tree from TreeWalker-traversal-*.html:

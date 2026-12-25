@@ -7,7 +7,7 @@
 | `CaseFolding.txt.gz` | `https://www.unicode.org/Public/UCD/latest/ucd/CaseFolding.txt` (18.0.0) | Unicode |
 
 Fetched 2026-12-20. Each file is stored without its comments (except the first line, which
-names the version) and gzip-compressed; the tests read them through `switchy_deflate`. To
+names the version) and gzip-compressed; the tests read them through `blib_deflate`. To
 refresh, download the same files and run, for each:
 
 ```sh

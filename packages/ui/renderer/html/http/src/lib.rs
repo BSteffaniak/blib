@@ -14,9 +14,9 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! # use hyperchad_renderer_html_http::{HttpApp, http::Response};
-//! # use hyperchad_renderer::HtmlTagRenderer;
-//! # use hyperchad_router::{Router, RouteRequest, RequestInfo};
+//! # use blib_ui_html_http::{HttpApp, http::Response};
+//! # use blib_ui_renderer::HtmlTagRenderer;
+//! # use blib_ui_router::{Router, RouteRequest, RequestInfo};
 //! # async fn example<R: HtmlTagRenderer + Sync>(renderer: R) -> Result<(), Box<dyn std::error::Error>> {
 //! let router = Router::new();
 //! let app = HttpApp::new(renderer, router)
@@ -35,10 +35,10 @@
 use std::{collections::BTreeMap, sync::LazyLock};
 
 use http::Response;
-use hyperchad_color::Color;
-use hyperchad_renderer::{Content, HtmlTagRenderer};
-use hyperchad_renderer_html::html::{container_element_to_html, container_to_html};
-use hyperchad_router::{RouteRequest, Router};
+use blib_ui_color::Color;
+use blib_ui_renderer::{Content, HtmlTagRenderer};
+use blib_ui_html::html::{container_element_to_html, container_to_html};
+use blib_ui_router::{RouteRequest, Router};
 
 /// Re-export of the `http` crate for constructing HTTP requests and responses.
 ///
@@ -77,7 +77,7 @@ pub enum Error {
     Recv(#[from] flume::RecvError),
     /// Router navigation error.
     #[error(transparent)]
-    Navigate(#[from] hyperchad_router::NavigateError),
+    Navigate(#[from] blib_ui_router::NavigateError),
     /// JSON serialization error (requires `json` feature).
     #[cfg(feature = "_json")]
     #[error(transparent)]
@@ -98,19 +98,19 @@ pub struct HttpApp<R: HtmlTagRenderer + Sync> {
     pub action_tx: Option<
         flume::Sender<(
             String,
-            Option<hyperchad_renderer::transformer::actions::logic::Value>,
+            Option<blib_ui_renderer::transformer::actions::logic::Value>,
         )>,
     >,
     /// Static asset routes for serving files.
     #[cfg(feature = "assets")]
-    pub static_asset_routes: Vec<hyperchad_renderer::assets::StaticAssetRoute>,
+    pub static_asset_routes: Vec<blib_ui_renderer::assets::StaticAssetRoute>,
     /// Custom handlers for resolving static asset paths.
     #[cfg(feature = "assets")]
     #[allow(clippy::type_complexity)]
     pub static_asset_route_handlers: Vec<
         std::sync::Arc<
             Box<
-                dyn Fn(&RouteRequest) -> Option<hyperchad_renderer::assets::AssetPathTarget>
+                dyn Fn(&RouteRequest) -> Option<blib_ui_renderer::assets::AssetPathTarget>
                     + Send
                     + Sync,
             >,
@@ -118,7 +118,7 @@ pub struct HttpApp<R: HtmlTagRenderer + Sync> {
     >,
     /// Default behavior when a requested asset file is not found.
     #[cfg(feature = "assets")]
-    pub asset_not_found_behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+    pub asset_not_found_behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     background: Option<Color>,
     title: Option<String>,
     description: Option<String>,
@@ -169,10 +169,10 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
     /// # Examples
     ///
     /// ```rust,no_run
-    /// use hyperchad_renderer_html::DefaultHtmlTagRenderer;
-    /// use hyperchad_renderer_html_http::HttpApp;
-    /// use hyperchad_router::{RequestInfo, RouteRequest, Router};
-    /// use switchy::http::models::Method;
+    /// use blib_ui_html::DefaultHtmlTagRenderer;
+    /// use blib_ui_html_http::HttpApp;
+    /// use blib_ui_router::{RequestInfo, RouteRequest, Router};
+    /// use blib::http::models::Method;
     ///
     /// # async fn run() -> Result<(), Box<dyn std::error::Error>> {
     /// let app = HttpApp::new(DefaultHtmlTagRenderer::default(), Router::new());
@@ -198,7 +198,7 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
 
         #[cfg(feature = "actions")]
         {
-            let route = hyperchad_router::RoutePath::from("/$action");
+            let route = blib_ui_router::RoutePath::from("/$action");
 
             if route.matches(&req.path) {
                 let Some(tx) = &self.action_tx else {
@@ -216,10 +216,10 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
                 str::FromStr as _,
             };
 
-            use hyperchad_renderer::assets::{
+            use blib_ui_renderer::assets::{
                 AssetNotFoundBehavior, AssetPathTarget, StaticAssetRoute,
             };
-            use switchy_async::io::AsyncReadExt as _;
+            use blib_async::io::AsyncReadExt as _;
 
             fn content_type_from_path(path: &Path) -> String {
                 mime_guess::from_path(path)
@@ -291,7 +291,7 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
                             target.display()
                         );
 
-                        let mut file = switchy_fs::unsync::OpenOptions::new()
+                        let mut file = blib_fs::unsync::OpenOptions::new()
                             .read(true)
                             .open(target)
                             .await?;
@@ -328,10 +328,10 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
 
                 let route_path = match target {
                     AssetPathTarget::File(..) | AssetPathTarget::FileContents(..) => {
-                        hyperchad_router::RoutePath::from(route)
+                        blib_ui_router::RoutePath::from(route)
                     }
                     AssetPathTarget::Directory(..) => {
-                        hyperchad_router::RoutePath::LiteralPrefix(directory_route_prefix(route))
+                        blib_ui_router::RoutePath::LiteralPrefix(directory_route_prefix(route))
                     }
                 };
 
@@ -390,11 +390,11 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
 
         #[cfg(feature = "native-views")]
         if let Content::View(view) = &content
-            && hyperchad_renderer::accepts_native_view(&req.headers)
+            && blib_ui_renderer::accepts_native_view(&req.headers)
         {
             return Ok(Response::builder()
                 .status(200)
-                .header("Content-Type", hyperchad_renderer::NATIVE_VIEW_MEDIA_TYPE)
+                .header("Content-Type", blib_ui_renderer::NATIVE_VIEW_MEDIA_TYPE)
                 .body(serde_json::to_vec(&**view)?)?);
         }
 
@@ -506,8 +506,8 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
 
         if let Some(title) = title {
             response = response.header(
-                hyperchad_renderer_html::TITLE_HEADER,
-                hyperchad_renderer_html::encode_title_header(&title),
+                blib_ui_html::TITLE_HEADER,
+                blib_ui_html::encode_title_header(&title),
             );
         }
 
@@ -533,7 +533,7 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
             #[cfg(feature = "assets")]
             static_asset_route_handlers: vec![],
             #[cfg(feature = "assets")]
-            asset_not_found_behavior: hyperchad_renderer::assets::AssetNotFoundBehavior::NotFound,
+            asset_not_found_behavior: blib_ui_renderer::assets::AssetNotFoundBehavior::NotFound,
             background: None,
             title: None,
             description: None,
@@ -625,7 +625,7 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
         mut self,
         tx: flume::Sender<(
             String,
-            Option<hyperchad_renderer::transformer::actions::logic::Value>,
+            Option<blib_ui_renderer::transformer::actions::logic::Value>,
         )>,
     ) -> Self {
         self.action_tx = Some(tx);
@@ -637,7 +637,7 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
     #[must_use]
     pub fn with_static_asset_route_handler(
         mut self,
-        handler: impl Fn(&RouteRequest) -> Option<hyperchad_renderer::assets::AssetPathTarget>
+        handler: impl Fn(&RouteRequest) -> Option<blib_ui_renderer::assets::AssetPathTarget>
         + Send
         + Sync
         + 'static,
@@ -652,7 +652,7 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
     #[must_use]
     pub const fn with_asset_not_found_behavior(
         mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) -> Self {
         self.asset_not_found_behavior = behavior;
         self
@@ -662,7 +662,7 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
     #[cfg(feature = "assets")]
     pub const fn set_asset_not_found_behavior(
         &mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) {
         self.asset_not_found_behavior = behavior;
     }
@@ -673,7 +673,7 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
         &mut self,
         tx: flume::Sender<(
             String,
-            Option<hyperchad_renderer::transformer::actions::logic::Value>,
+            Option<blib_ui_renderer::transformer::actions::logic::Value>,
         )>,
     ) {
         self.action_tx = Some(tx);
@@ -692,7 +692,7 @@ mod tests {
         let err = Error::from(io_err);
         assert!(err.to_string().contains("test file"));
 
-        let nav_err = hyperchad_router::NavigateError::InvalidPath;
+        let nav_err = blib_ui_router::NavigateError::InvalidPath;
         let err = Error::from(nav_err);
         assert_eq!(err.to_string(), "Invalid path");
     }
@@ -716,7 +716,7 @@ mod tests {
 
     #[test_log::test]
     fn test_error_from_navigate_error() {
-        let nav_err = hyperchad_router::NavigateError::InvalidPath;
+        let nav_err = blib_ui_router::NavigateError::InvalidPath;
         let err = Error::from(nav_err);
         assert!(matches!(err, Error::Navigate(_)));
         assert_eq!(err.to_string(), "Invalid path");
@@ -745,7 +745,7 @@ mod tests {
     mod safe_join_path_tests {
         use std::fs::{self, File};
         use std::path::PathBuf;
-        use switchy_fs::tempdir;
+        use blib_fs::tempdir;
 
         // Import safe_join_path - it's defined inside the process() method's #[cfg(feature = "assets")] block
         // We need to test it by recreating the same function here since it's not accessible
@@ -857,11 +857,11 @@ mod tests {
         use super::*;
         use bytes::Bytes;
         #[cfg(feature = "assets")]
-        use hyperchad_renderer::assets::{AssetPathTarget, StaticAssetRoute};
-        use hyperchad_renderer::{Content, View, transformer::models::Selector};
-        use hyperchad_renderer_html::DefaultHtmlTagRenderer;
-        use hyperchad_router::{Container, Element, RequestInfo, RouteRequest, Router};
-        use switchy::http::models::Method;
+        use blib_ui_renderer::assets::{AssetPathTarget, StaticAssetRoute};
+        use blib_ui_renderer::{Content, View, transformer::models::Selector};
+        use blib_ui_html::DefaultHtmlTagRenderer;
+        use blib_ui_router::{Container, Element, RequestInfo, RouteRequest, Router};
+        use blib::http::models::Method;
 
         fn create_route_request(path: &str) -> RouteRequest {
             RouteRequest {
@@ -891,7 +891,7 @@ mod tests {
         }
 
         #[cfg(feature = "actions")]
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_action_route_without_action_tx_returns_204() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new();
@@ -905,7 +905,7 @@ mod tests {
             assert_eq!(response.body().len(), 0);
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_no_matching_route_returns_navigate_error() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new();
@@ -919,7 +919,7 @@ mod tests {
             assert!(matches!(result, Err(Error::Navigate(_))));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_raw_content_response() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/raw", |_req| async {
@@ -942,7 +942,7 @@ mod tests {
         }
 
         #[cfg(feature = "json")]
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_json_content_response() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/json", |_req| async {
@@ -963,7 +963,7 @@ mod tests {
             assert!(body_str.contains("value"));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_view_content_returns_html() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/page", |_req| async {
@@ -988,7 +988,7 @@ mod tests {
         }
 
         #[cfg(feature = "native-views")]
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn a_native_client_gets_the_view_itself() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/page", |_req| async {
@@ -1003,7 +1003,7 @@ mod tests {
             let mut headers = BTreeMap::new();
             headers.insert(
                 "accept".to_string(),
-                hyperchad_renderer::NATIVE_VIEW_MEDIA_TYPE.to_string(),
+                blib_ui_renderer::NATIVE_VIEW_MEDIA_TYPE.to_string(),
             );
             let response = app
                 .process(&create_route_request_with_headers("/page", headers))
@@ -1011,9 +1011,9 @@ mod tests {
                 .unwrap();
             assert_eq!(
                 response.headers().get("Content-Type").unwrap(),
-                hyperchad_renderer::NATIVE_VIEW_MEDIA_TYPE
+                blib_ui_renderer::NATIVE_VIEW_MEDIA_TYPE
             );
-            let view: hyperchad_renderer::View = serde_json::from_slice(response.body()).unwrap();
+            let view: blib_ui_renderer::View = serde_json::from_slice(response.body()).unwrap();
             assert_eq!(view.primary.unwrap().str_id.as_deref(), Some("page"));
 
             // A browser still gets HTML.
@@ -1024,7 +1024,7 @@ mod tests {
             );
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_htmx_request_returns_partial_html() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/partial", |_req| async {
@@ -1046,7 +1046,7 @@ mod tests {
             assert!(!body_str.contains("<!DOCTYPE html>"));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn view_titles_name_full_pages_and_travel_with_partial_responses() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/albums", |_req| async {
@@ -1067,13 +1067,13 @@ mod tests {
             assert_eq!(
                 partial
                     .headers()
-                    .get(hyperchad_renderer_html::TITLE_HEADER)
+                    .get(blib_ui_html::TITLE_HEADER)
                     .unwrap(),
                 "Albums%20%E2%80%93%20MoosicBox"
             );
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_view_with_fragments_sets_header() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/fragments", |_req| async {
@@ -1103,7 +1103,7 @@ mod tests {
             assert!(body_str.contains("id=\"target\""));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_view_with_primary_and_fragments_returns_both() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/primary-and-fragments", |_req| async {
@@ -1139,7 +1139,7 @@ mod tests {
             assert!(body_str.contains("id=\"target\""));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_view_with_delete_selectors_sets_header() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/delete", |_req| async {
@@ -1168,7 +1168,7 @@ mod tests {
         }
 
         #[cfg(feature = "assets")]
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_static_asset_file_contents() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new();
@@ -1188,7 +1188,7 @@ mod tests {
         }
 
         #[cfg(feature = "assets")]
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_static_asset_handler() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new();
@@ -1216,7 +1216,7 @@ mod tests {
             assert_eq!(response.body(), b"console.log('test');");
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_view_without_primary_returns_empty_html() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/empty", |_req| async {
@@ -1238,7 +1238,7 @@ mod tests {
             assert_eq!(body_str.len(), 0);
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_route_returning_none_returns_204() {
             let renderer = DefaultHtmlTagRenderer::default();
             // Use with_no_content_result to create a route that returns None on success
@@ -1255,7 +1255,7 @@ mod tests {
             assert_eq!(response.body().len(), 0);
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_includes_css_urls_in_response() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/styled", |_req| async {
@@ -1277,7 +1277,7 @@ mod tests {
             assert!(body_str.contains("https://example.com/another.css"));
         }
 
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_with_viewport_meta() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new().with_route("/mobile", |_req| async {
@@ -1298,7 +1298,7 @@ mod tests {
         }
 
         #[cfg(feature = "actions")]
-        #[test_log::test(switchy_async::test)]
+        #[test_log::test(blib_async::test)]
         async fn test_process_action_route_with_tx_delegates_to_handler() {
             let renderer = DefaultHtmlTagRenderer::default();
             let router = Router::new();

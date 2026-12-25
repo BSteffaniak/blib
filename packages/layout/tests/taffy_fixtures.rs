@@ -13,12 +13,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
-use bmux_css::properties::ComputedValues;
-use bmux_layout::geom::{AvailableSpace, Rect, Size};
-use bmux_layout::input::NodeKey;
-use bmux_layout::simple::{SimpleTree, style_from_css};
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_layout::{LayoutConfig, LayoutTree};
+use blib_css::properties::ComputedValues;
+use blib_layout::geom::{AvailableSpace, Rect, Size};
+use blib_layout::input::NodeKey;
+use blib_layout::simple::{SimpleTree, style_from_css};
+use blib_layout::text::MonospaceMeasurer;
+use blib_layout::{LayoutConfig, LayoutTree};
 
 #[derive(Debug, Clone)]
 struct XmlNode {
@@ -338,7 +338,7 @@ fn compare(
     exp: &Expectations,
     keys: &[NodeKey],
     next: &mut usize,
-    tree: &bmux_layout::tree::FragmentTree,
+    tree: &blib_layout::tree::FragmentTree,
     parent_abs: (f32, f32),
     check: Check,
     errors: &mut Vec<String>,
@@ -558,7 +558,7 @@ fn run_variant(variant: Variant) {
     println!("{report}");
     if std::env::var("TAFFY_WRITE_FAILURES").is_ok() && filter.is_none() {
         let mut list = format!(
-            "# Taffy fixtures ({}) bmux_layout does not pass yet (suite/test). Regenerate with\n# TAFFY_WRITE_FAILURES=1 cargo test -p bmux_layout --test taffy_fixtures.\n",
+            "# Taffy fixtures ({}) blib_layout does not pass yet (suite/test). Regenerate with\n# TAFFY_WRITE_FAILURES=1 cargo test -p blib_layout --test taffy_fixtures.\n",
             variant.name()
         );
         for name in &failing_names {
@@ -600,7 +600,7 @@ fn taffy_fixtures_content_box_rtl() {
 }
 
 /// Regenerates `tests/taffy/variants/*/<suite>.txt` from a Taffy checkout:
-/// `TAFFY_SRC=/path/to/taffy cargo test -p bmux_layout --test taffy_fixtures -- --ignored`.
+/// `TAFFY_SRC=/path/to/taffy cargo test -p blib_layout --test taffy_fixtures -- --ignored`.
 #[test]
 #[ignore = "needs TAFFY_SRC pointing at a Taffy checkout"]
 fn generate_variant_expectations() {

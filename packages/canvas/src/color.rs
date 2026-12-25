@@ -1,8 +1,8 @@
-//! CSS colours for styles and shadows: parsing through `bmux_css` and the canvas
+//! CSS colours for styles and shadows: parsing through `blib_css` and the canvas
 //! serialization (`#rrggbb` when opaque, `rgba(r, g, b, a)` otherwise).
 
-use bmux_css::syntax::{Cursor, parse_component_values, preprocess};
-use bmux_css::values::color::{AbsoluteColor, Color as CssColor, ColorContext};
+use blib_css::syntax::{Cursor, parse_component_values, preprocess};
+use blib_css::values::color::{AbsoluteColor, Color as CssColor, ColorContext};
 
 /// A straight-alpha sRGB colour with 8-bit channels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -73,7 +73,7 @@ impl Rgba {
     /// The premultiplied RGBA bytes.
     #[must_use]
     pub fn premultiplied(self) -> [u8; 4] {
-        bmux_raster::path::composite::premultiply([self.r, self.g, self.b, self.a])
+        blib_raster::path::composite::premultiply([self.r, self.g, self.b, self.a])
     }
 
     /// The colour with its alpha scaled by `alpha` (0..=1).

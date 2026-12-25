@@ -27,7 +27,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "schema")]
 //! # {
-//! # use switchy_database::{Database, DatabaseError};
+//! # use blib_database::{Database, DatabaseError};
 //! # async fn example(db: &dyn Database) -> Result<(), DatabaseError> {
 //! // Check if a table exists before creating it
 //! if !db.table_exists("users").await? {
@@ -95,7 +95,7 @@
 //! (`[1,2,3]`) in a text column (`MySQL` uses its `JSON` type).
 //!
 //! ```rust
-//! use switchy_database::DatabaseValue;
+//! use blib_database::DatabaseValue;
 //!
 //! // Bind with `From<Vec<T>>`...
 //! let value = DatabaseValue::from(vec![1i32, 2, 3]);
@@ -138,7 +138,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "schema")]
 //! # {
-//! # use switchy_database::{Database, DatabaseError, schema::RelationRef};
+//! # use blib_database::{Database, DatabaseError, schema::RelationRef};
 //! # async fn example(db: &dyn Database) -> Result<(), DatabaseError> {
 //! for schema in db.list_schemas().await? {
 //!     if schema.is_system {
@@ -171,7 +171,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "schema")]
 //! # {
-//! use switchy_database::{Database, DatabaseError, schema::{create_table, Column, DataType}};
+//! use blib_database::{Database, DatabaseError, schema::{create_table, Column, DataType}};
 //!
 //! async fn ensure_users_table(db: &dyn Database) -> Result<(), DatabaseError> {
 //!     // Check if table exists first
@@ -1795,7 +1795,7 @@ impl Row {
 /// # Example
 ///
 /// ```rust,ignore
-/// use switchy_database::{Database, DatabaseError};
+/// use blib_database::{Database, DatabaseError};
 ///
 /// async fn example(db: &dyn Database) -> Result<(), DatabaseError> {
 ///     // Query with builder
@@ -1828,25 +1828,25 @@ impl Row {
 Caller-supplied SQL is excluded without `raw-sql`:
 
 ```compile_fail
-use switchy_database::Database;
+use blib_database::Database;
 async fn raw(db: &dyn Database) {
     db.exec_raw("DELETE FROM items").await.unwrap();
 }
 ```
 
 ```compile_fail
-use switchy_database::Database;
+use blib_database::Database;
 async fn raw(db: &dyn Database) {
     db.query_raw_params("SELECT ?", &[]).await.unwrap();
 }
 ```
 
 ```compile_fail
-use switchy_database::query::literal;
+use blib_database::query::literal;
 ```
 
 ```compile_fail
-use switchy_database::Executable;
+use blib_database::Executable;
 fn require<T: Executable>(_: T) {}
 require("DELETE FROM items");
 ```
@@ -3363,7 +3363,7 @@ pub trait Savepoint: Send + Sync {
 /// # Complete Transaction Lifecycle Example
 ///
 /// ```rust,ignore
-/// use switchy_database::{Database, DatabaseError};
+/// use blib_database::{Database, DatabaseError};
 ///
 /// async fn transfer_funds(
 ///     db: &dyn Database,
@@ -3685,7 +3685,7 @@ pub trait DatabaseTransaction: Database + Send + Sync {
 /// # Example
 ///
 /// ```rust,ignore
-/// use switchy_database::{TryFromDb, Database, DatabaseError, Row};
+/// use blib_database::{TryFromDb, Database, DatabaseError, Row};
 /// use std::sync::Arc;
 ///
 /// struct User {
@@ -3767,7 +3767,7 @@ where
 /// # Example
 ///
 /// ```rust,ignore
-/// use switchy_database::{TryIntoDb, Database, DatabaseError};
+/// use blib_database::{TryIntoDb, Database, DatabaseError};
 /// use std::sync::Arc;
 ///
 /// struct User {

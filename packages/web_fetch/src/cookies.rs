@@ -4,8 +4,8 @@
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
-use switchy_http_cookie::{Api, Context, CookieJar};
-use switchy_url::Url;
+use blib_http_cookie::{Api, Context, CookieJar};
+use blib_url::Url;
 
 use crate::request::{Destination, Mode, Request};
 use crate::site::same_site;
@@ -42,7 +42,7 @@ impl<T: CookieStore + ?Sized> CookieStore for Arc<T> {
     }
 }
 
-/// A shared jar, as `switchy_http`'s client takes one.
+/// A shared jar, as `blib_http`'s client takes one.
 #[must_use]
 pub fn shared_jar() -> Arc<Mutex<CookieJar>> {
     Arc::new(Mutex::new(CookieJar::new()))
@@ -83,7 +83,7 @@ pub fn context_for(request: &Request) -> Context {
 
 #[cfg(test)]
 mod tests {
-    use switchy_url::Url;
+    use blib_url::Url;
 
     use super::context_for;
     use crate::request::{FetchClient, Request};

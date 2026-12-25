@@ -1,4 +1,4 @@
-use bmux_config_composition::*;
+use blib_config_composition::*;
 use serde::Deserialize;
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
@@ -13,7 +13,7 @@ fn context(root: &Path) -> LoadContext {
     LoadContext::new(root.to_owned(), BTreeMap::new()).unwrap()
 }
 fn capture_texts(layers: &[(&str, &str)]) -> Captured {
-    let root = switchy_fs::standard::temp_dir::tempdir().unwrap();
+    let root = blib_fs::standard::temp_dir::tempdir().unwrap();
     layers
         .iter()
         .fold(Loader::builder(), |builder, (name, text)| {
@@ -108,7 +108,7 @@ fn parse_errors_report_line_column_and_capturing_source() {
 }
 #[test]
 fn invalid_utf8_reports_first_invalid_byte() {
-    let root = switchy_fs::standard::temp_dir::tempdir().unwrap();
+    let root = blib_fs::standard::temp_dir::tempdir().unwrap();
     std::fs::write(root.path().join("a.toml"), b"a = 1\nb = \"\xc3\xa9\xff\"\n").unwrap();
     let captured = Loader::builder()
         .text("inline", Some("ok = 1"))
@@ -328,7 +328,7 @@ struct Everything {
     tuple: (i64, String),
     map: HashMap<String, Mode>,
     keyed: BTreeMap<Mode, bool>,
-    when: bmux_toml::Datetime,
+    when: blib_toml::Datetime,
     when_text: String,
     shapes: Vec<Shape>,
     unit: Mode,
@@ -396,5 +396,5 @@ fn decode_located_matches_decode_on_success_and_failure_kinds() {
 #[derive(Deserialize, Debug, PartialEq)]
 struct ConfigValueShadowRoot {
     #[serde(flatten)]
-    all: BTreeMap<String, bmux_toml::Value>,
+    all: BTreeMap<String, blib_toml::Value>,
 }

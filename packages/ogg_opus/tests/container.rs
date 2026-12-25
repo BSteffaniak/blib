@@ -1,4 +1,4 @@
-use moosicbox_ogg_opus::{OggOpusReader, OggOpusWriter, OpusHead, OpusTags, packet_duration};
+use blib_ogg_opus::{OggOpusReader, OggOpusWriter, OpusHead, OpusTags, packet_duration};
 use std::io::{self, Cursor, Read};
 use std::process::{Command, Stdio};
 

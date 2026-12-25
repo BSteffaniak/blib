@@ -1,5 +1,5 @@
 //! Subresource Integrity (W3C SRI): parsing metadata, choosing the strongest hashes and
-//! matching bytes. SHA-256 comes from `switchy_digest`; SHA-384 and SHA-512 from
+//! matching bytes. SHA-256 comes from `blib_digest`; SHA-384 and SHA-512 from
 //! [`crate::sha512`].
 
 /// An SRI hash algorithm.
@@ -29,7 +29,7 @@ impl Algorithm {
     #[must_use]
     pub fn digest(self, bytes: &[u8]) -> Vec<u8> {
         match self {
-            Self::Sha256 => switchy_digest::sha256(bytes).to_vec(),
+            Self::Sha256 => blib_digest::sha256(bytes).to_vec(),
             Self::Sha384 => crate::sha512::sha384(bytes).to_vec(),
             Self::Sha512 => crate::sha512::sha512(bytes).to_vec(),
         }

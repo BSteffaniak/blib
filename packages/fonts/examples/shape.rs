@@ -2,8 +2,8 @@
 //! against HarfBuzz: `shape FONT TEXT [SCRIPT] [LANG] [FEATURES...]` (`DIRECTION=ttb` for
 //! vertical text).
 
-use bmux_fonts::Face;
-use bmux_fonts::shape::{Direction, Feature, Language, Script, ShapeOptions, shape_with};
+use blib_fonts::Face;
+use blib_fonts::shape::{Direction, Feature, Language, Script, ShapeOptions, shape_with};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -14,11 +14,11 @@ fn main() {
     let data = std::fs::read(&args[1]).expect("read font");
     let mut face = Face::parse(&data, 0).expect("parse font");
     if let Ok(vars) = std::env::var("FONT_VARIATIONS") {
-        let settings: Vec<(bmux_fonts::Tag, f32)> = vars
+        let settings: Vec<(blib_fonts::Tag, f32)> = vars
             .split(',')
             .filter_map(|v| {
                 let (tag, value) = v.split_once('=')?;
-                Some((bmux_fonts::Tag::from_str_padded(tag), value.parse().ok()?))
+                Some((blib_fonts::Tag::from_str_padded(tag), value.parse().ok()?))
             })
             .collect();
         face.set_variations(&settings);

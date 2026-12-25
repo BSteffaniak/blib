@@ -1,6 +1,6 @@
 # MoosicBox Web Server Simulator
 
-In-memory HTTP request/response simulation for deterministic testing. This package provides the core simulation types and server implementation used by the switchy_web_server testing framework.
+In-memory HTTP request/response simulation for deterministic testing. This package provides the core simulation types and server implementation used by the blib_web_server testing framework.
 
 ## Features
 
@@ -22,11 +22,11 @@ In-memory HTTP request/response simulation for deterministic testing. This packa
 ## Usage
 
 ```rust
-use switchy_web_server_simulator::{
+use blib_web_server_simulator::{
     SimulationWebServer, SimulatedRequest, SimulatedResponse, RouteHandler,
     handlers,
 };
-use switchy_http_models::Method as HttpMethod;
+use blib_http_models::Method as HttpMethod;
 
 // Create server
 let server = SimulationWebServer::new();
@@ -64,4 +64,4 @@ The `handlers` module provides convenience functions for common response pattern
 
 ## Integration
 
-This package is typically used through the `switchy_web_server` crate's simulator backend feature, which provides higher-level integration with `WebServerBuilder`, `Scope`, and routing APIs.
+This package is typically used through the `blib_web_server` crate's simulator backend feature, which provides higher-level integration with `WebServerBuilder`, `Scope`, and routing APIs.

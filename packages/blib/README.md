@@ -15,22 +15,22 @@ The Switchy package provides:
 
 ### Available Modules
 
-- **`async`**: Async runtime utilities (exposed under `switchy::unsync`, via `switchy_async`)
-- **`async-macros`**: Async macro utilities (via `switchy_async_macros`)
-- **`database`**: Database abstraction layer (via `switchy_database`)
-- **`database-connection`**: Database connection management (via `switchy_database_connection`)
-- **`fs`**: Filesystem operations (via `switchy_fs`)
-- **`mdns`**: mDNS service discovery (via `switchy_mdns`)
-- **`random`**: Random number generation (via `switchy_random`)
-- **`tcp`**: TCP networking (via `switchy_tcp`)
-- **`network`**: Deterministic simulated network with partitions, link faults and node crashes (via `switchy_network`)
-- **`telemetry`**: Telemetry and monitoring (via `switchy_telemetry`)
-- **`time`**: Time utilities (via `switchy_time`)
-- **`upnp`**: UPnP device discovery (via `switchy_upnp`)
-- **`uuid`**: UUID generation utilities (via `switchy_uuid`)
-- **`web-server`**: Web server abstractions (via `switchy_web_server`)
-- **`web-server-core`**: Core web server types and traits (via `switchy_web_server_core`)
-- **`http`**: HTTP client/server (via `switchy_http` and `switchy_http_models`)
+- **`async`**: Async runtime utilities (exposed under `blib::unsync`, via `blib_async`)
+- **`async-macros`**: Async macro utilities (via `blib_async_macros`)
+- **`database`**: Database abstraction layer (via `blib_database`)
+- **`database-connection`**: Database connection management (via `blib_database_connection`)
+- **`fs`**: Filesystem operations (via `blib_fs`)
+- **`mdns`**: mDNS service discovery (via `blib_mdns`)
+- **`random`**: Random number generation (via `blib_random`)
+- **`tcp`**: TCP networking (via `blib_tcp`)
+- **`network`**: Deterministic simulated network with partitions, link faults and node crashes (via `blib_network_sim`)
+- **`telemetry`**: Telemetry and monitoring (via `blib_telemetry`)
+- **`time`**: Time utilities (via `blib_time`)
+- **`upnp`**: UPnP device discovery (via `blib_upnp`)
+- **`uuid`**: UUID generation utilities (via `blib_uuid`)
+- **`web-server`**: Web server abstractions (via `blib_web_server`)
+- **`web-server-core`**: Core web server types and traits (via `blib_web_server_core`)
+- **`http`**: HTTP client/server (via `blib_http` and `blib_http_models`)
 
 ### Module Structure
 
@@ -73,10 +73,10 @@ switchy = { path = "../switchy", features = [
 
 ```rust
 // Enable with features = ["async", "async-time"]
-use switchy::unsync;
+use blib::unsync;
 
-// Primary async entry points are under switchy::unsync
-use switchy::unsync::time::{sleep, Duration};
+// Primary async entry points are under blib::unsync
+use blib::unsync::time::{sleep, Duration};
 
 // Runtime-agnostic sleep (Tokio or simulator backend based on features)
 sleep(Duration::from_secs(1)).await;
@@ -84,16 +84,16 @@ sleep(Duration::from_secs(1)).await;
 
 When `async-macros` is enabled, these main async macros are also available:
 
-- `switchy::unsync::select!`
-- `switchy::unsync::join!`
-- `switchy::unsync::try_join!`
-- `#[switchy::unsync::main]`
+- `blib::unsync::select!`
+- `blib::unsync::join!`
+- `blib::unsync::try_join!`
+- `#[blib::unsync::main]`
 
 ### Database Operations
 
 ```rust
 // Enable with features = ["database", "database-connection"]
-use switchy::{database, database_connection};
+use blib::{database, database_connection};
 
 // Use database functionality
 ```
@@ -102,7 +102,7 @@ use switchy::{database, database_connection};
 
 ```rust
 // Enable with features = ["fs"]
-use switchy::fs;
+use blib::fs;
 
 // Use filesystem operations
 ```
@@ -111,7 +111,7 @@ use switchy::fs;
 
 ```rust
 // Enable with features = ["tcp", "mdns", "upnp"]
-use switchy::{tcp, mdns, upnp};
+use blib::{tcp, mdns, upnp};
 
 // Use networking functionality
 ```
@@ -120,8 +120,8 @@ use switchy::{tcp, mdns, upnp};
 
 ```rust
 // Enable with features = ["http", "http-models"]
-use switchy::http;
-use switchy::http::models;
+use blib::http;
+use blib::http::models;
 
 // Use HTTP functionality
 ```
@@ -130,7 +130,7 @@ use switchy::http::models;
 
 ```rust
 // Enable with features = ["telemetry"]
-use switchy::telemetry;
+use blib::telemetry;
 
 // Use telemetry functionality
 ```
@@ -139,7 +139,7 @@ use switchy::telemetry;
 
 ```rust
 // Enable with features = ["time"]
-use switchy::time;
+use blib::time;
 
 // Use time utilities
 ```
@@ -148,7 +148,7 @@ use switchy::time;
 
 ```rust
 // Enable with features = ["random"]
-use switchy::random;
+use blib::random;
 
 // Use random number generation
 ```
@@ -237,23 +237,23 @@ Each module has additional sub-features for fine-grained control:
 
 This package re-exports functionality from:
 
-- `switchy_async` - Async runtime utilities
-- `switchy_async_macros` - Async macro utilities
-- `switchy_database` - Database abstraction
-- `switchy_database_connection` - Database connections
-- `switchy_fs` - Filesystem operations
-- `switchy_mdns` - mDNS service discovery
-- `switchy_network` - Simulated network faults
-- `switchy_random` - Random number generation
-- `switchy_tcp` - TCP networking
-- `switchy_telemetry` - Telemetry and monitoring
-- `switchy_time` - Time utilities
-- `switchy_upnp` - UPnP device discovery
-- `switchy_uuid` - UUID generation utilities
-- `switchy_web_server` - Web server abstractions
-- `switchy_web_server_core` - Core web server types
-- `switchy_http` - HTTP client/server
-- `switchy_http_models` - HTTP model types
+- `blib_async` - Async runtime utilities
+- `blib_async_macros` - Async macro utilities
+- `blib_database` - Database abstraction
+- `blib_database_connection` - Database connections
+- `blib_fs` - Filesystem operations
+- `blib_mdns` - mDNS service discovery
+- `blib_network_sim` - Simulated network faults
+- `blib_random` - Random number generation
+- `blib_tcp` - TCP networking
+- `blib_telemetry` - Telemetry and monitoring
+- `blib_time` - Time utilities
+- `blib_upnp` - UPnP device discovery
+- `blib_uuid` - UUID generation utilities
+- `blib_web_server` - Web server abstractions
+- `blib_web_server_core` - Core web server types
+- `blib_http` - HTTP client/server
+- `blib_http_models` - HTTP model types
 
 ## Use Cases
 

@@ -5,7 +5,7 @@
 //!
 //! `committed_tables_are_current` fails if the committed files differ from what the
 //! RFC text produces; regenerate them with
-//! `cargo test -p switchy_brotli --test generate -- --ignored`.
+//! `cargo test -p blib_brotli --test generate -- --ignored`.
 
 use std::fmt::Write as _;
 use std::path::PathBuf;

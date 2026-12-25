@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     query::{FilterableQuery as _, select},
     rusqlite::{RusqliteDatabase, select_on_connection},
@@ -10,7 +10,7 @@ use switchy_database::{
 
 #[tokio::test]
 async fn borrowed_selection_uses_the_existing_transaction_and_does_not_commit() {
-    let connection = Arc::new(switchy_async::sync::Mutex::new(
+    let connection = Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ));
     let db = RusqliteDatabase::new(vec![Arc::clone(&connection)]);
@@ -42,7 +42,7 @@ async fn borrowed_selection_uses_the_existing_transaction_and_does_not_commit() 
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].get("id"), Some(DatabaseValue::Int64(7)));
     assert!(!transaction.is_autocommit());
-    switchy_database::rusqlite::relax_integer_nullability_on_connection(
+    blib_database::rusqlite::relax_integer_nullability_on_connection(
         &transaction,
         "attempts",
         "id",
@@ -58,7 +58,7 @@ async fn borrowed_selection_uses_the_existing_transaction_and_does_not_commit() 
     drop(db);
     let mut guard = connection.lock().await;
     let transaction = guard.transaction().unwrap();
-    switchy_database::rusqlite::relax_integer_nullability_on_connection(
+    blib_database::rusqlite::relax_integer_nullability_on_connection(
         &transaction,
         "attempts",
         "id",

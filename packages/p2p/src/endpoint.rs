@@ -22,7 +22,7 @@ use std::pin::Pin;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_async::io::{AsyncRead, AsyncWrite};
+use blib_async::io::{AsyncRead, AsyncWrite};
 
 use crate::addr::{AddrHint, IncomingAddr, PeerAddr};
 use crate::error::{CloseReason, ConnectError, DatagramError};
@@ -47,7 +47,7 @@ pub struct TransportLimits {
     ///
     /// The contract has no unidirectional stream API, so this only matters
     /// to backends whose peers may open them anyway (a QUIC peer outside
-    /// `switchy_p2p`, speaking the same protocol). `None` keeps the backend's
+    /// `blib_p2p`, speaking the same protocol). `None` keeps the backend's
     /// default, which for QUIC backends is zero. Backends without
     /// unidirectional streams (the simulator) ignore it.
     pub max_concurrent_uni_streams: Option<u32>,

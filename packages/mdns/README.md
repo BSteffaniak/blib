@@ -1,4 +1,4 @@
-# switchy_mdns
+# blib_mdns
 
 mDNS service registration for MoosicBox servers.
 
@@ -18,10 +18,10 @@ mDNS service registration for MoosicBox servers.
 
 ```toml
 [dependencies]
-switchy_mdns = "0.1.4"
+blib_mdns = "0.1.4"
 
 # Or disable default features (disables the simulator)
-switchy_mdns = { version = "0.1.4", default-features = false }
+blib_mdns = { version = "0.1.4", default-features = false }
 ```
 
 ## Usage
@@ -29,9 +29,9 @@ switchy_mdns = { version = "0.1.4", default-features = false }
 ### Registering a Service
 
 ```rust,no_run
-use switchy_mdns::register_service;
+use blib_mdns::register_service;
 
-async fn example() -> Result<(), switchy_mdns::RegisterServiceError> {
+async fn example() -> Result<(), blib_mdns::RegisterServiceError> {
     register_service("my-server", "192.168.1.100", 8080).await?;
     Ok(())
 }
@@ -44,9 +44,9 @@ async fn example() -> Result<(), switchy_mdns::RegisterServiceError> {
 - `RegisterServiceError`: Error type returned by `register_service`
     - `RegisterServiceError::MdnsSd`: Underlying `mdns_sd` daemon or registration error
     - `RegisterServiceError::IO`: Hostname lookup I/O error
-- `switchy_mdns::service::MdnsServiceDaemon`: Trait abstraction for service daemon implementations
-- `switchy_mdns::service::MdnsSdServiceDaemon`: Wrapper for real `mdns_sd::ServiceDaemon`
-- `switchy_mdns::service::simulator::SimulatorServiceDaemon`: Simulator daemon (available with `simulator` feature)
+- `blib_mdns::service::MdnsServiceDaemon`: Trait abstraction for service daemon implementations
+- `blib_mdns::service::MdnsSdServiceDaemon`: Wrapper for real `mdns_sd::ServiceDaemon`
+- `blib_mdns::service::simulator::SimulatorServiceDaemon`: Simulator daemon (available with `simulator` feature)
 
 ## License
 

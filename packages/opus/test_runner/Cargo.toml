@@ -3,7 +3,7 @@ authors     = { workspace = true }
 description = "Reference-vector integration tests for the native Opus decoder"
 edition     = { workspace = true }
 license     = { workspace = true }
-name        = "moosicbox_opus_native_test_runner"
+name        = "blib_opus_test_runner"
 publish     = false
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -16,8 +16,8 @@ name              = "native_oracle"
 required-features = ["hybrid"]
 
 [dependencies]
-moosicbox_opus_native              = { workspace = true }
-moosicbox_opus_native_test_vectors = { workspace = true }
+blib_opus              = { workspace = true }
+blib_opus_test_vectors = { workspace = true }
 serde_json                         = { workspace = true, features = ["std"] }
 sha2                               = { workspace = true }
 
@@ -25,10 +25,10 @@ sha2                               = { workspace = true }
 default = ["celt", "hybrid", "silk"]
 
 fail-on-warnings = [
-    "moosicbox_opus_native/fail-on-warnings",
-    "moosicbox_opus_native_test_vectors/fail-on-warnings",
+    "blib_opus/fail-on-warnings",
+    "blib_opus_test_vectors/fail-on-warnings",
 ]
 
-celt   = ["moosicbox_opus_native/celt"]
-hybrid = ["celt", "moosicbox_opus_native/hybrid", "silk"]
-silk   = ["moosicbox_opus_native/silk"]
+celt   = ["blib_opus/celt"]
+hybrid = ["celt", "blib_opus/hybrid", "silk"]
+silk   = ["blib_opus/silk"]

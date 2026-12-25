@@ -170,7 +170,7 @@ fn run(utf8: bool) -> (usize, String) {
         ran += 1;
         let pattern = &test.patterns[0];
         let outcome = if utf8 {
-            let built = switchy_regex::RegexBuilder::new(pattern)
+            let built = blib_regex::RegexBuilder::new(pattern)
                 .case_insensitive(test.case_insensitive)
                 .unicode(test.unicode)
                 .build();
@@ -199,7 +199,7 @@ fn run(utf8: bool) -> (usize, String) {
                     .collect(),
             }
         } else {
-            let built = switchy_regex::bytes::RegexBuilder::new(pattern)
+            let built = blib_regex::bytes::RegexBuilder::new(pattern)
                 .case_insensitive(test.case_insensitive)
                 .unicode(test.unicode)
                 .build();

@@ -1,5 +1,5 @@
-//! Stable benchmark metrics shared by the engine benches (`bmux_web_api`'s workloads and
-//! `bmux_html`'s page gates): instructions retired and allocator calls for one measured region,
+//! Stable benchmark metrics shared by the engine benches (`blib_web_api`'s workloads and
+//! `blib_html`'s page gates): instructions retired and allocator calls for one measured region,
 //! peak and private resident memory, collection pauses, and a committed baseline that fails a
 //! run regressing instructions or allocations by more than [`TOLERANCE`].
 //!
@@ -96,7 +96,7 @@ fn proc_field(path: &str, field: &str) -> u64 {
         .unwrap_or(0)
 }
 
-/// Collection pauses observed in this process (`bmux_js` only).
+/// Collection pauses observed in this process (`blib_js` only).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Pauses {
     /// Collections.
@@ -122,13 +122,13 @@ fn pauses() -> std::sync::MutexGuard<'static, Vec<Duration>> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-#[cfg(feature = "bmux_js")]
-fn observe(event: bmux_web_api::bmux_js::CollectionEvent) {
+#[cfg(feature = "blib_js")]
+fn observe(event: blib_web_api::blib_js::CollectionEvent) {
     match event {
-        bmux_web_api::bmux_js::CollectionEvent::Started => {
+        blib_web_api::blib_js::CollectionEvent::Started => {
             PAUSE_START.with(|s| s.set(Some(Instant::now())));
         }
-        bmux_web_api::bmux_js::CollectionEvent::Finished { .. } => {
+        blib_web_api::blib_js::CollectionEvent::Finished { .. } => {
             if let Some(start) = PAUSE_START.with(std::cell::Cell::take) {
                 let pause = start.elapsed();
                 pauses().push(pause);
@@ -137,10 +137,10 @@ fn observe(event: bmux_web_api::bmux_js::CollectionEvent) {
     }
 }
 
-/// Starts timing `bmux_js` collections (a no-op in builds without it).
+/// Starts timing `blib_js` collections (a no-op in builds without it).
 pub fn observe_pauses() {
-    #[cfg(feature = "bmux_js")]
-    let _ = bmux_web_api::bmux_js::set_collection_observer(observe);
+    #[cfg(feature = "blib_js")]
+    let _ = blib_web_api::blib_js::set_collection_observer(observe);
 }
 
 /// The pauses observed since the last call (and forgets them).
@@ -533,7 +533,7 @@ pub fn group_profile(samples: &[(String, u64)]) -> Vec<(&'static str, f64)> {
 /// The subsystem a profiled symbol belongs to.
 fn subsystem(symbol: &str) -> &'static str {
     // First match wins. `Runtime` methods live in several modules but demangle as
-    // `<bmux_js::runtime::Runtime>::name`, so they are matched by name.
+    // `<blib_js::runtime::Runtime>::name`, so they are matched by name.
     const RULES: &[(&str, &[&str])] = &[
         (
             "allocator",
@@ -558,26 +558,26 @@ fn subsystem(symbol: &str) -> &'static str {
         ),
         (
             "parse",
-            &["bmux_js::parser", "bmux_js::lexer", "bmux_js::ast"],
+            &["blib_js::parser", "blib_js::lexer", "blib_js::ast"],
         ),
-        ("compile", &["bmux_js::compiler", "bmux_js::bytecode"]),
-        ("code cache", &["bmux_js::code_cache"]),
+        ("compile", &["blib_js::compiler", "blib_js::bytecode"]),
+        ("code cache", &["blib_js::code_cache"]),
         (
             "gc",
             &[
-                "bmux_js::heap",
+                "blib_js::heap",
                 "sweep_names",
                 "Runtime>::gc",
                 "Runtime>::mark_roots",
                 "Object>::trim",
             ],
         ),
-        ("regexp", &["bmux_js::regexp", "builtins::regexp"]),
+        ("regexp", &["blib_js::regexp", "builtins::regexp"]),
         (
             "strings",
             &[
-                "bmux_js::string",
-                "bmux_js::atoms",
+                "blib_js::string",
+                "blib_js::atoms",
                 "builtins::string",
                 "Value>::str",
             ],
@@ -585,16 +585,16 @@ fn subsystem(symbol: &str) -> &'static str {
         (
             "value representation",
             &[
-                "bmux_js::value::",
-                "[bmux_js::value::Val]",
-                "bmux_js::host::Slot",
+                "blib_js::value::",
+                "[blib_js::value::Val]",
+                "blib_js::host::Slot",
             ],
         ),
         (
             "property access",
             &[
-                "bmux_js::object",
-                "bmux_js::shape",
+                "blib_js::object",
+                "blib_js::shape",
                 "get_with_receiver",
                 "ordinary_get",
                 "ordinary_set",
@@ -623,34 +623,34 @@ fn subsystem(symbol: &str) -> &'static str {
         (
             "native calls",
             &[
-                "bmux_js::builtins",
+                "blib_js::builtins",
                 "call_native",
                 "Runtime>::call",
                 "Runtime>::construct",
                 "host_fn",
             ],
         ),
-        ("runtime (other)", &["bmux_js::"]),
+        ("runtime (other)", &["blib_js::"]),
         (
             "quickjs",
             &["JS_", "js_", "rquickjs", "__JS_", "lre_", "dbuf_"],
         ),
-        ("dom bridge", &["bmux_web_api"]),
-        ("dom", &["bmux_dom"]),
-        ("html parse", &["bmux_html_parser"]),
-        ("style", &["bmux_css"]),
-        ("layout", &["bmux_layout", "bmux_text"]),
+        ("dom bridge", &["blib_web_api"]),
+        ("dom", &["blib_dom"]),
+        ("html parse", &["blib_html_parser"]),
+        ("style", &["blib_css"]),
+        ("layout", &["blib_layout", "blib_text"]),
         (
             "paint",
             &[
-                "bmux_paint",
-                "bmux_raster",
-                "bmux_canvas",
-                "bmux_svg",
+                "blib_paint",
+                "blib_raster",
+                "blib_canvas",
+                "blib_svg",
                 "PaintSource",
             ],
         ),
-        ("fonts", &["bmux_fonts", "std::path", "std::fs"]),
+        ("fonts", &["blib_fonts", "std::path", "std::fs"]),
         (
             "worker handoff",
             &[
@@ -660,7 +660,7 @@ fn subsystem(symbol: &str) -> &'static str {
                 "Document>::next_wake",
             ],
         ),
-        ("html host", &["bmux_html"]),
+        ("html host", &["blib_html"]),
         (
             "hashing / collections",
             &["hashbrown", "core::hash", "alloc::collections"],
@@ -674,13 +674,13 @@ fn subsystem(symbol: &str) -> &'static str {
     "other"
 }
 
-/// A `CODE` line with `bmux_js`'s compiled code counters for this process (empty without
-/// `bmux_js`): functions, instructions, instruction bytes, wide instructions, the rest of
+/// A `CODE` line with `blib_js`'s compiled code counters for this process (empty without
+/// `blib_js`): functions, instructions, instruction bytes, wide instructions, the rest of
 /// the compiled form, and inline cache bytes allocated.
 pub fn code_line(name: &str) -> String {
-    #[cfg(feature = "bmux_js")]
+    #[cfg(feature = "blib_js")]
     {
-        let s = bmux_web_api::bmux_js::code_stats::read();
+        let s = blib_web_api::blib_js::code_stats::read();
         format!(
             "CODE {name} {} {} {} {} {} {} {} {}",
             s.functions,
@@ -693,7 +693,7 @@ pub fn code_line(name: &str) -> String {
             s.placeholder_bytes
         )
     }
-    #[cfg(not(feature = "bmux_js"))]
+    #[cfg(not(feature = "blib_js"))]
     {
         let _ = name;
         String::new()

@@ -130,8 +130,8 @@ impl TryCurrentError {
 impl fmt::Display for TryCurrentError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(
-            "switchy_async's injected backend has no executor: call \
-             `switchy_async::injected::install` first",
+            "blib_async's injected backend has no executor: call \
+             `blib_async::injected::install` first",
         )
     }
 }

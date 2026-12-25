@@ -5,7 +5,7 @@ description = "HyperChad template actions DSL macros package"
 edition     = { workspace = true }
 keywords    = ["async", "dsl"]
 license     = { workspace = true }
-name        = "hyperchad_template_actions_dsl"
+name        = "blib_ui_template_actions_dsl"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -20,7 +20,7 @@ group = "hyperchad"
 proc-macro = true
 
 [dependencies]
-hyperchad_actions = { workspace = true }
+blib_ui_actions = { workspace = true }
 
 proc-macro-crate = { workspace = true }
 proc-macro2      = { workspace = true }
@@ -33,4 +33,4 @@ test-log = { workspace = true }
 [features]
 default = []
 
-fail-on-warnings = ["hyperchad_actions/fail-on-warnings"]
+fail-on-warnings = ["blib_ui_actions/fail-on-warnings"]

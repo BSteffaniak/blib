@@ -4,12 +4,12 @@
 
 use std::collections::BTreeMap;
 
-use bmux_css::page::{MarginBox, PageBox, margin_box_rects, margin_text};
-use bmux_layout::boxtree::BoxTree;
-use bmux_layout::geom::{AvailableSpace, Rect, Size};
-use bmux_layout::snap::CellSize;
-use bmux_layout::tree::{FragmentTree, ScrollState};
-use bmux_paint::raster::Decoration;
+use blib_css::page::{MarginBox, PageBox, margin_box_rects, margin_text};
+use blib_layout::boxtree::BoxTree;
+use blib_layout::geom::{AvailableSpace, Rect, Size};
+use blib_layout::snap::CellSize;
+use blib_layout::tree::{FragmentTree, ScrollState};
+use blib_paint::raster::Decoration;
 
 use super::{IslandMap, NativePage, cells_of, paint};
 use crate::models::{
@@ -20,7 +20,7 @@ use crate::snapshot::{DEFAULT_BAND_ROWS, index_bands};
 
 /// A printed page's paint, kept for drawing it in pixels once its images are drawn.
 pub(super) struct PrintedPaint {
-    list: bmux_paint::DisplayList,
+    list: blib_paint::DisplayList,
     tree: FragmentTree,
     decorations: Vec<Decoration>,
 }
@@ -68,7 +68,7 @@ fn wrap(text: &str, columns: usize) -> Vec<String> {
 
 /// Whether a margin box sits on the page's left or right side (its size runs down the side).
 const fn on_vertical_side(b: &MarginBox) -> bool {
-    use bmux_css::page::MarginBoxKind as K;
+    use blib_css::page::MarginBoxKind as K;
     matches!(
         b.kind,
         K::LeftTop | K::LeftMiddle | K::LeftBottom | K::RightTop | K::RightMiddle | K::RightBottom
@@ -279,7 +279,7 @@ impl NativePage {
     /// `count`), and its paint kept for pixels when `keep` (see [`Self::print_raster`]).
     pub(super) fn print_page(
         &mut self,
-        page: &bmux_layout::Page,
+        page: &blib_layout::Page,
         boxes: &BoxTree,
         (page_box, count): (Option<&PageBox>, usize),
         cell: CellSize,
@@ -295,7 +295,7 @@ impl NativePage {
             ),
             &ScrollState::default(),
         );
-        let list = bmux_paint::build(
+        let list = blib_paint::build(
             &tree,
             &paint::PageSource {
                 page: &self.native,
@@ -305,7 +305,7 @@ impl NativePage {
                 frames: None,
             },
         );
-        let mut snapshot = bmux_paint::cells::project_all(&list, &tree, cell).snapshot;
+        let mut snapshot = blib_paint::cells::project_all(&list, &tree, cell).snapshot;
         let margin_boxes = page_box.map_or_else(Vec::new, |page_box| {
             lay_margin_boxes(page_box, page.index + 1, count, cell)
         });
@@ -346,7 +346,7 @@ impl NativePage {
             .list
             .items(&paint.tree)
             .filter_map(|(_, item)| match item {
-                bmux_paint::DisplayItem::Island(island) => Some((
+                blib_paint::DisplayItem::Island(island) => Some((
                     island.island,
                     PixelSize::new(pixels(island.rect.width), pixels(island.rect.height)),
                 )),
@@ -359,7 +359,7 @@ impl NativePage {
     pub(super) fn printed_shows(&self, island: IslandId) -> bool {
         self.printed.iter().any(|paint| {
             paint.list.all_items().any(
-                |item| matches!(item, bmux_paint::DisplayItem::Island(found) if found.island == island),
+                |item| matches!(item, blib_paint::DisplayItem::Island(found) if found.island == island),
             )
         })
     }
@@ -373,13 +373,13 @@ impl NativePage {
         islands: &BTreeMap<IslandId, RasterImage>,
     ) -> Option<RasterImage> {
         let paint = self.printed.get(index)?;
-        let options = bmux_paint::raster::RasterOptions {
+        let options = blib_paint::raster::RasterOptions {
             scale,
             background: Rgba::new(255, 255, 255, 255),
             foreground: Rgba::new(0, 0, 0, 255),
-            ..bmux_paint::raster::RasterOptions::default()
+            ..blib_paint::raster::RasterOptions::default()
         };
-        let pixmap = bmux_paint::raster::rasterize_decorated(
+        let pixmap = blib_paint::raster::rasterize_decorated(
             &paint.list,
             &paint.tree,
             &options,

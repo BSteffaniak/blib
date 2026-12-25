@@ -247,7 +247,7 @@ impl Gradient {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// [`Gradient::row`].
     fn color_row(gradient: &Gradient, x: f32, y: f32, out: &mut [[u8; 4]]) {
@@ -296,7 +296,7 @@ fn premultiplied(c: [f32; 4]) -> [u8; 4] {
 
 #[cfg(test)]
 mod tests {
-    use bmux_cpu_dispatch::testing::assert_tiers_equal;
+    use blib_cpu_dispatch::testing::assert_tiers_equal;
 
     use super::*;
 

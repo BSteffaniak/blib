@@ -2,10 +2,10 @@
 
 use std::num::NonZeroU32;
 
-use moosicbox_audio_pipeline_models::{
+use blib_audio_pipeline_models::{
     Epoch, Format, MediaPos, NodeDescriptor, PortKind, StreamSpec,
 };
-use switchy_thread::sync::{Arc, Mutex, PoisonError};
+use blib_thread::sync::{Arc, Mutex, PoisonError};
 
 use crate::{
     buffer::AudioBlock,
@@ -258,7 +258,7 @@ impl Source for MixSource {
 
 #[cfg(all(test, feature = "resample"))]
 mod tests {
-    use moosicbox_audio_pipeline_models::{ChannelLayout, SampleFormat};
+    use blib_audio_pipeline_models::{ChannelLayout, SampleFormat};
 
     use super::*;
     use crate::nodes::{CaptureSink, MemorySource};

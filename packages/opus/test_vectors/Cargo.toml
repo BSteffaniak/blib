@@ -1,11 +1,11 @@
 [package]
 authors     = { workspace = true }
 categories  = ["development-tools::testing", "encoding"]
-description = "Test vectors for moosicbox_opus_native decoder validation"
+description = "Test vectors for blib_opus decoder validation"
 edition     = { workspace = true }
 keywords    = ["audio", "codec", "opus", "testing", "vectors"]
 license     = { workspace = true }
-name        = "moosicbox_opus_native_test_vectors"
+name        = "blib_opus_test_vectors"
 publish     = false
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -20,9 +20,9 @@ sha2       = { workspace = true }
 
 [build-dependencies]
 libm                          = { workspace = true }
-moosicbox_opus_native_libopus = { workspace = true }
+blib_opus_libopus = { workspace = true }
 serde_json                    = { workspace = true, features = ["std"] }
 sha2                          = { workspace = true }
 
 [features]
-fail-on-warnings = ["moosicbox_opus_native_libopus/fail-on-warnings"]
+fail-on-warnings = ["blib_opus_libopus/fail-on-warnings"]

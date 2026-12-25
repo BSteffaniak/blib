@@ -5,7 +5,7 @@ description = "Switchy mdns service discovery package"
 edition     = { workspace = true }
 keywords    = ["discovery", "dns", "mdns", "multicast", "service"]
 license     = { workspace = true }
-name        = "switchy_mdns"
+name        = "blib_mdns"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -25,7 +25,7 @@ mdns-sd     = { workspace = true }
 thiserror   = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
-switchy_async = { workspace = true, features = ["macros", "sync", "tokio"] }
+blib_async = { workspace = true, features = ["macros", "sync", "tokio"] }
 test-log      = { workspace = true }
 tokio         = { workspace = true }
 

@@ -5,7 +5,7 @@
 //! ```rust
 //! # #[cfg(feature = "rand")]
 //! # {
-//! use switchy_random::rand::rng;
+//! use blib_random::rand::rng;
 //!
 //! let random_gen = rng();
 //! let value = random_gen.next_u32();

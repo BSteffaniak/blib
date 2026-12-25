@@ -4,8 +4,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use switchy_http_cache::{HttpCache, Lookup, MemoryStorage, Policy as CachePolicy, Storage as _};
-use switchy_url::{Origin, Url};
+use blib_http_cache::{HttpCache, Lookup, MemoryStorage, Policy as CachePolicy, Storage as _};
+use blib_url::{Origin, Url};
 
 use crate::body::{Body, BoxFuture, LimitedStream};
 use crate::cookies::{CookieStore, context_for};
@@ -814,8 +814,8 @@ impl<T: Transport> Fetcher<T> {
                 && request.use_url_credentials
                 && includes_credentials(&url)
             {
-                let user = switchy_url::percent::decode(url.username().as_bytes()).into_owned();
-                let pass = switchy_url::percent::decode(url.password().as_bytes()).into_owned();
+                let user = blib_url::percent::decode(url.username().as_bytes()).into_owned();
+                let pass = blib_url::percent::decode(url.password().as_bytes()).into_owned();
                 let mut pair = user;
                 pair.push(b':');
                 pair.extend_from_slice(&pass);
@@ -829,14 +829,14 @@ impl<T: Transport> Fetcher<T> {
         wire_url.set_username("");
         wire_url.set_password("");
         let cache_key = wire_url.without_fragment().to_string();
-        let cache_request = switchy_http_cache::Request {
+        let cache_request = blib_http_cache::Request {
             method: request.method.clone(),
             url: cache_key.clone(),
             headers: headers.to_wire(),
         };
 
         let mut stored: Option<Response> = None;
-        let mut revalidate: Option<switchy_http_cache::Entry> = None;
+        let mut revalidate: Option<blib_http_cache::Entry> = None;
         if let Some(cache) = &self.inner.cache
             && !matches!(cache_mode, CacheMode::NoStore | CacheMode::Reload)
         {
@@ -858,7 +858,7 @@ impl<T: Transport> Fetcher<T> {
                     Lookup::Fresh(entry) | Lookup::StaleWhileRevalidate(entry, _)
                         if cache_mode == CacheMode::NoCache =>
                     {
-                        let conditional = switchy_http_cache::policy::conditional_headers(&entry);
+                        let conditional = blib_http_cache::policy::conditional_headers(&entry);
                         if !conditional.is_empty() {
                             for (name, value) in conditional.iter() {
                                 headers.set(name, value.to_vec());
@@ -910,7 +910,7 @@ impl<T: Transport> Fetcher<T> {
             let response_time = self.inner.host.now();
             let mut result = None;
             if let Some(cache) = &self.inner.cache {
-                let head = switchy_http_cache::Response {
+                let head = blib_http_cache::Response {
                     status: forward.status,
                     headers: forward.header_list.to_wire(),
                 };
@@ -952,7 +952,7 @@ impl<T: Transport> Fetcher<T> {
                 }
                 if result.is_none()
                     && cache_mode != CacheMode::NoStore
-                    && switchy_http_cache::policy::is_storable(
+                    && blib_http_cache::policy::is_storable(
                         lock(cache).policy(),
                         &cache_request,
                         &head,
@@ -1043,7 +1043,7 @@ fn is_local_url(url: &Url) -> bool {
 }
 
 fn response_from_entry(
-    entry: switchy_http_cache::Entry,
+    entry: blib_http_cache::Entry,
     state: CacheState,
     now: std::time::SystemTime,
 ) -> Response {

@@ -31,9 +31,9 @@
 //! ## Usage
 //!
 //! ```rust,no_run
-//! use switchy_schema::runner::MigrationRunner;
+//! use blib_schema::runner::MigrationRunner;
 //!
-//! # async fn example(db: &dyn switchy_database::Database) -> switchy_schema::Result<()> {
+//! # async fn example(db: &dyn blib_database::Database) -> blib_schema::Result<()> {
 //! // Create migration runner for directory-based migrations
 //! let runner = MigrationRunner::new_directory("./migrations");
 //!
@@ -112,7 +112,7 @@ impl Migration<'static> for FileMigration {
         &self.id
     }
 
-    async fn up(&self, db: &dyn switchy_database::Database) -> Result<()> {
+    async fn up(&self, db: &dyn blib_database::Database) -> Result<()> {
         if let Some(up_sql) = &self.up_sql
             && !up_sql.trim().is_empty()
         {
@@ -127,7 +127,7 @@ impl Migration<'static> for FileMigration {
         Ok(())
     }
 
-    async fn down(&self, db: &dyn switchy_database::Database) -> Result<()> {
+    async fn down(&self, db: &dyn blib_database::Database) -> Result<()> {
         if let Some(down_sql) = &self.down_sql
             && !down_sql.trim().is_empty()
         {
@@ -177,7 +177,7 @@ impl Migration<'static> for FileMigration {
 /// ## Example
 ///
 /// ```rust,no_run
-/// use switchy_schema::{
+/// use blib_schema::{
 ///     runner::MigrationRunner,
 ///     discovery::directory::DirectoryMigrationSource
 /// };
@@ -254,7 +254,7 @@ impl DirectoryMigrationSource {
         let mut migrations = BTreeMap::new();
 
         // Read all entries in the migrations directory
-        let entries = switchy_fs::unsync::read_dir_sorted(&self.migrations_path).await?;
+        let entries = blib_fs::unsync::read_dir_sorted(&self.migrations_path).await?;
 
         for entry in entries {
             let entry_path = entry.path();
@@ -278,10 +278,10 @@ impl DirectoryMigrationSource {
             let down_sql_path = entry_path.join("down.sql");
 
             // Read up.sql (optional)
-            let up_sql = switchy_fs::unsync::read_to_string(&up_sql_path).await.ok();
+            let up_sql = blib_fs::unsync::read_to_string(&up_sql_path).await.ok();
 
             // Read down.sql (optional)
-            let down_sql = switchy_fs::unsync::read_to_string(&down_sql_path)
+            let down_sql = blib_fs::unsync::read_to_string(&down_sql_path)
                 .await
                 .ok();
 
@@ -313,7 +313,7 @@ mod tests {
 
     use super::*;
 
-    #[switchy_async::test(real_fs)]
+    #[blib_async::test(real_fs)]
     async fn test_directory_migration_source() {
         let test_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("test_migrations_dir");
 
@@ -329,7 +329,7 @@ mod tests {
         assert_eq!(migrations[2].id(), "003_empty_migration");
     }
 
-    #[switchy_async::test(real_fs)]
+    #[blib_async::test(real_fs)]
     async fn test_file_migration_with_content() {
         let test_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("test_migrations_dir");
 
@@ -373,7 +373,7 @@ mod tests {
         assert!(!migration_map.contains_key("004_no_sql_files"));
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_file_migration_execution() {
         let migration = FileMigration::new(
             "test".to_string(),
@@ -389,7 +389,7 @@ mod tests {
         assert_eq!(migration.path(), &PathBuf::from("/test"));
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_empty_sql_handling() {
         let migration = FileMigration::new(
             "empty".to_string(),
@@ -402,7 +402,7 @@ mod tests {
         assert_eq!(migration.id(), "empty");
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_migration_with_no_sql_files() {
         let migration =
             FileMigration::new("no_sql".to_string(), PathBuf::from("/no_sql"), None, None);
@@ -411,7 +411,7 @@ mod tests {
         assert_eq!(migration.id(), "no_sql");
     }
 
-    #[switchy_async::test(real_fs)]
+    #[blib_async::test(real_fs)]
     async fn test_file_modification_changes_checksum() {
         use std::fs;
         use tempfile::TempDir;

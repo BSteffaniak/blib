@@ -11,7 +11,7 @@
 //!
 //! ```rust
 //! use bytes::Bytes;
-//! use moosicbox_stream_utils::stalled_monitor::StalledReadMonitor;
+//! use blib_stream::stalled_monitor::StalledReadMonitor;
 //! use std::time::Duration;
 //!
 //! # async fn example() {
@@ -38,8 +38,8 @@ use thiserror::Error;
 pub struct StalledReadMonitor<T, R: futures::Stream<Item = T>> {
     #[pin]
     inner: R,
-    sleeper: Option<switchy_async::time::Interval>,
-    throttler: Option<switchy_async::time::Interval>,
+    sleeper: Option<blib_async::time::Interval>,
+    throttler: Option<blib_async::time::Interval>,
 }
 
 impl<T, R: futures::Stream<Item = T>> StalledReadMonitor<T, R> {
@@ -63,7 +63,7 @@ impl<T, R: futures::Stream<Item = T>> StalledReadMonitor<T, R> {
     /// The timeout is reset each time data is successfully received.
     #[must_use]
     pub fn with_timeout(self, timeout_duration: Duration) -> Self {
-        let mut sleeper = switchy_async::time::interval(timeout_duration);
+        let mut sleeper = blib_async::time::interval(timeout_duration);
         sleeper.reset();
 
         Self {
@@ -80,7 +80,7 @@ impl<T, R: futures::Stream<Item = T>> StalledReadMonitor<T, R> {
     /// the stream consumption.
     #[must_use]
     pub fn with_throttle(self, throttle_duration: Duration) -> Self {
-        let mut throttler = switchy_async::time::interval(throttle_duration);
+        let mut throttler = blib_async::time::interval(throttle_duration);
         throttler.reset();
 
         Self {
@@ -156,7 +156,7 @@ mod tests {
     use futures::stream::{self, StreamExt};
     use std::time::{Duration, Instant};
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_stalled_monitor_no_timeout_or_throttle() {
         // Test that monitor passes through data without timeout or throttle
         let data = vec![1, 2, 3, 4, 5];
@@ -171,7 +171,7 @@ mod tests {
         assert_eq!(results, data);
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_stalled_monitor_with_timeout() {
         // Test that monitor times out when stream stalls
         let stream = stream::pending::<i32>(); // Stream that never produces data
@@ -184,7 +184,7 @@ mod tests {
         assert_eq!(error.kind(), ErrorKind::TimedOut);
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_stalled_monitor_timeout_reset_on_data() {
         // Test that timeout is reset when data is received
         // We use a simple stream that should complete quickly to verify timeout doesn't fire
@@ -202,7 +202,7 @@ mod tests {
         assert_eq!(results, vec![1, 2, 3]);
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_stalled_monitor_with_throttle() {
         // Test that throttle limits data consumption rate
         let data = vec![1, 2, 3];
@@ -225,7 +225,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_stalled_monitor_with_timeout_and_throttle() {
         // Test that both timeout and throttle work together
         let data = vec![1, 2, 3];
@@ -242,7 +242,7 @@ mod tests {
         assert_eq!(results, data);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_stalled_monitor_empty_stream() {
         // Test monitor with empty stream
         let stream = stream::iter(Vec::<i32>::new());
@@ -252,7 +252,7 @@ mod tests {
         assert!(result.is_none(), "Empty stream should return None");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_stalled_monitor_single_item() {
         // Test monitor with single item
         let stream = stream::iter(vec![42]);
@@ -265,14 +265,14 @@ mod tests {
         assert!(end.is_none());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_stalled_monitor_error_display() {
         // Test that StalledReadMonitorError displays correctly
         let error = StalledReadMonitorError::Stalled;
         assert_eq!(format!("{error}"), "Stalled");
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_stalled_monitor_throttle_then_timeout() {
         // Test that throttle and timeout work correctly when throttle is configured first
         // This tests the builder pattern ordering doesn't affect functionality
@@ -290,7 +290,7 @@ mod tests {
         assert_eq!(results, data);
     }
 
-    #[test_log::test(switchy_async::test(real_time))]
+    #[test_log::test(blib_async::test(real_time))]
     async fn test_stalled_monitor_timeout_during_throttle_wait() {
         // Test that timeout can fire even when waiting for throttle
         // This tests the interaction between throttle and timeout:
@@ -307,7 +307,7 @@ mod tests {
         assert_eq!(error.kind(), ErrorKind::TimedOut);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_stalled_monitor_stream_yields_error() {
         // Test that monitor correctly handles errors from the underlying stream
         // by wrapping them in Ok (since monitor's Item is Result<T>)

@@ -4,9 +4,9 @@
 
 use std::time::Instant;
 
-use moosicbox_fft::{Complex, Fft, RealFft};
+use blib_fft::{Complex, Fft, RealFft};
 
-fn main() -> Result<(), moosicbox_fft::FftError> {
+fn main() -> Result<(), blib_fft::FftError> {
     println!("{:>8}  {:>12}  {:>12}", "length", "complex µs", "real µs");
     for len in [256, 1000, 1024, 4096, 4097, 44_100, 65_536] {
         let iterations = (4_000_000 / len).max(10);

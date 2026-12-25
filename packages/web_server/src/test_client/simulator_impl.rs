@@ -15,9 +15,9 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use switchy_web_server::test_client::simulator_impl::SimulatorTestClient;
-//! use switchy_web_server::simulator::SimulatorWebServer;
-//! use switchy_web_server::test_client::{TestClient, TestResponseExt};
+//! use blib_web_server::test_client::simulator_impl::SimulatorTestClient;
+//! use blib_web_server::simulator::SimulatorWebServer;
+//! use blib_web_server::test_client::{TestClient, TestResponseExt};
 //!
 //! let server = SimulatorWebServer::with_test_routes();
 //! let client = SimulatorTestClient::new(server);
@@ -35,7 +35,7 @@ use crate::{
     simulator::{SimulationRequest, SimulatorWebServer},
 };
 use bytes::Bytes;
-use switchy_http_models::Method;
+use blib_http_models::Method;
 
 /// Test client implementation for `SimulatorWebServer`
 pub struct SimulatorTestClient {
@@ -179,7 +179,7 @@ mod tests {
 
         // Register a simple GET route
         server.register_route(
-            switchy_http_models::Method::Get,
+            blib_http_models::Method::Get,
             "/test",
             Box::new(|_req| {
                 Box::pin(async { Ok(crate::HttpResponse::ok().with_body("Hello, World!")) })
@@ -214,7 +214,7 @@ mod tests {
 
         // Register a POST route that echoes JSON
         server.register_route(
-            switchy_http_models::Method::Post,
+            blib_http_models::Method::Post,
             "/echo",
             Box::new(|req| {
                 let body_str = req.body().map_or_else(
@@ -251,7 +251,7 @@ mod tests {
 
         // Register a route that returns the authorization header
         server.register_route(
-            switchy_http_models::Method::Get,
+            blib_http_models::Method::Get,
             "/auth",
             Box::new(|req| {
                 let auth_header = req
@@ -295,7 +295,7 @@ mod tests {
 
         // Register a POST route that processes form data
         server.register_route(
-            switchy_http_models::Method::Post,
+            blib_http_models::Method::Post,
             "/form",
             Box::new(|req| {
                 let body_str = req.body().map_or_else(String::new, |body| {

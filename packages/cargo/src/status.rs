@@ -255,7 +255,7 @@ impl Status {
     #[must_use]
     pub fn record(&self) -> String {
         let mut text = String::from(
-            "# The crates simulations run, which may only grow (switchy_cargo's status).\n",
+            "# The crates simulations run, which may only grow (blib_cargo's status).\n",
         );
         for (name, krate) in &self.crates {
             if krate.state >= State::Partial {
@@ -436,10 +436,10 @@ mod tests {
     #[test]
     fn a_workspace_is_covered_by_what_its_simulations_link() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../Cargo.toml");
-        let status = Status::of(&root, &root, &["switchy_simulation".to_owned()], &[]).unwrap();
+        let status = Status::of(&root, &root, &["blib_sim_context".to_owned()], &[]).unwrap();
         assert_eq!(
-            status.crates["switchy_simulation"].simulations,
-            BTreeSet::from(["switchy_simulation".to_owned()])
+            status.crates["blib_sim_context"].simulations,
+            BTreeSet::from(["blib_sim_context".to_owned()])
         );
         let uncovered = &status.crates["moosicbox_server"];
         assert_eq!(uncovered.state, State::Uncovered);

@@ -1,6 +1,6 @@
 use super::*;
-use hyperchad_actions::{Action, ActionEffect, ActionTrigger};
-use hyperchad_renderer::{ReplaceContainer, ResponseCookie, ResponseMetadata};
+use blib_ui_actions::{Action, ActionEffect, ActionTrigger};
+use blib_ui_renderer::{ReplaceContainer, ResponseCookie, ResponseMetadata};
 
 fn config() -> BmuxConfig {
     BmuxConfig::default()
@@ -161,7 +161,7 @@ fn nested_numbers_in_style_and_overrides_are_bounded() {
     config.max_depth = 16;
     assert!(validate_tree(&root, &config).is_err());
     let root = Container {
-        overrides: vec![hyperchad_transformer::ConfigOverride {
+        overrides: vec![blib_ui_transformer::ConfigOverride {
             condition: OverrideCondition::ResponsiveTarget { name: "n".into() },
             overrides: vec![OverrideItem::Width(root.width.unwrap())],
             default: None,

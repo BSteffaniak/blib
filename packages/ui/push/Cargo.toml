@@ -5,7 +5,7 @@ description = "HyperChad push: send notifications to the phones of a HyperChad a
 edition     = { workspace = true }
 keywords    = ["apns", "fcm", "notifications", "push"]
 license     = { workspace = true }
-name        = "hyperchad_push"
+name        = "blib_ui_push"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.1.0"
@@ -26,18 +26,18 @@ thiserror   = { workspace = true }
 base64       = { workspace = true, optional = true, features = ["std"] }
 ring         = { workspace = true, optional = true }
 serde_json   = { workspace = true, optional = true, features = ["std"] }
-switchy_http = { workspace = true, optional = true, features = ["json"] }
-switchy_time = { workspace = true, optional = true, features = ["std"] }
+blib_http = { workspace = true, optional = true, features = ["json"] }
+blib_time = { workspace = true, optional = true, features = ["std"] }
 
 [dev-dependencies]
-switchy_async = { workspace = true, features = ["macros", "tokio"] }
+blib_async = { workspace = true, features = ["macros", "tokio"] }
 
 [features]
 default = ["fcm", "reqwest"]
 
 fail-on-warnings = [
-    "switchy_http?/fail-on-warnings",
-    "switchy_time?/fail-on-warnings",
+    "blib_http?/fail-on-warnings",
+    "blib_time?/fail-on-warnings",
 ]
 
 # Firebase Cloud Messaging (`fcm::Fcm`).
@@ -45,11 +45,11 @@ fcm = [
     "dep:base64",
     "dep:ring",
     "dep:serde_json",
-    "dep:switchy_http",
-    "dep:switchy_time",
+    "dep:blib_http",
+    "dep:blib_time",
 ]
 
-# The HTTP client sends go through (`switchy_http`'s): reqwest, or the
+# The HTTP client sends go through (`blib_http`'s): reqwest, or the
 # simulator's for deterministic tests.
-reqwest   = ["switchy_http?/reqwest"]
-simulator = ["switchy_http?/simulator", "switchy_time?/simulator"]
+reqwest   = ["blib_http?/reqwest"]
+simulator = ["blib_http?/simulator", "blib_time?/simulator"]

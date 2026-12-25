@@ -5,7 +5,7 @@ mod support;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use bmux_js_host::{Host, Limits, Stop};
+use blib_js_host::{Host, Limits, Stop};
 use support::{Run, run_with};
 
 /// Runs `inputs`, letting timers pass between them when an input is `wait`.

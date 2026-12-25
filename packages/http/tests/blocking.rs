@@ -10,8 +10,8 @@ use std::{
     time::Duration,
 };
 
-use switchy_http::blocking::{Client, Error};
-use switchy_http_wire::{Limits, Parsed, Request, parse_request, redirect::Refusal};
+use blib_http::blocking::{Client, Error};
+use blib_http_wire::{Limits, Parsed, Request, parse_request, redirect::Refusal};
 
 /// Read one request head and its Content-Length body from `stream`.
 fn read_request(stream: &mut impl Read) -> Option<(Request, Vec<u8>)> {
@@ -277,7 +277,7 @@ fn error_statuses_and_bad_responses() {
     assert!(matches!(
         client.get(&format!("{base}/conflict")).send(),
         Err(Error::Protocol(
-            switchy_http_wire::Error::InvalidContentLength
+            blib_http_wire::Error::InvalidContentLength
         ))
     ));
     server.join().unwrap();
@@ -299,7 +299,7 @@ fn body_limits_hold_without_reading_past_them() {
         .unwrap_err();
     assert!(matches!(
         error,
-        Error::Protocol(switchy_http_wire::Error::BodyTooLarge)
+        Error::Protocol(blib_http_wire::Error::BodyTooLarge)
     ));
     server.join().unwrap();
 }
@@ -317,7 +317,7 @@ fn truncated_bodies_are_errors() {
         .unwrap_err();
     assert!(matches!(
         error,
-        Error::Protocol(switchy_http_wire::Error::IncompleteBody)
+        Error::Protocol(blib_http_wire::Error::IncompleteBody)
     ));
     server.join().unwrap();
 }

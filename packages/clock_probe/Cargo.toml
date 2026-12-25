@@ -5,7 +5,7 @@ description = "Counts the real clock reads a simulation run makes, loaded into i
 edition     = { workspace = true }
 keywords    = ["clock", "deterministic", "simulation", "testing"]
 license     = { workspace = true }
-name        = "switchy_clock_probe"
+name        = "blib_clock_probe"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

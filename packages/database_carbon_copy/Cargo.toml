@@ -1,11 +1,11 @@
 [package]
 authors     = { workspace = true }
 categories  = ["database"]
-description = "Copy a database's tables, indexes and rows to another switchy_database connection"
+description = "Copy a database's tables, indexes and rows to another blib_database connection"
 edition     = { workspace = true }
 keywords    = ["clone", "copy", "database", "migration", "switchy"]
 license     = { workspace = true }
-name        = "switchy_database_carbon_copy"
+name        = "blib_database_carbon_copy"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -16,15 +16,15 @@ group = "switchy"
 [dependencies]
 futures          = { workspace = true }
 log              = { workspace = true }
-switchy_database = { workspace = true, features = ["schema"] }
+blib_database = { workspace = true, features = ["schema"] }
 thiserror        = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }
 rusqlite = { workspace = true }
 sqlx = { workspace = true, features = ["runtime-tokio", "sqlite"] }
-switchy_async = { workspace = true, features = ["sync", "tokio"] }
-switchy_database = { workspace = true, features = [
+blib_async = { workspace = true, features = ["sync", "tokio"] }
+blib_database = { workspace = true, features = [
     "schema",
     "sqlite-rusqlite",
     "sqlite-sqlx",
@@ -35,4 +35,4 @@ tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 [features]
 default = []
 
-fail-on-warnings = ["switchy_database/fail-on-warnings"]
+fail-on-warnings = ["blib_database/fail-on-warnings"]

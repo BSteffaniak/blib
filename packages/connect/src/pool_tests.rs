@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use pretty_assertions::assert_eq;
-use switchy_async::time::{sleep, timeout};
+use blib_async::time::{sleep, timeout};
 
 use crate::admission::{Admitted, PeerInfo, Refusal};
 use crate::link_tests::{Host, PROTOCOL, pair};
@@ -38,7 +38,7 @@ fn recording() -> (
 
 /// Callers asking for one key while it is being dialed share the dial: one
 /// channel, one link on both sides.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn concurrent_callers_share_one_dial() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -50,7 +50,7 @@ async fn concurrent_callers_share_one_dial() {
     let callers: Vec<_> = (0..4)
         .map(|_| {
             let (pool, dial) = (Arc::clone(&pool), dial(&b));
-            switchy_async::task::spawn(async move { pool.link(KEY, dial).await })
+            blib_async::task::spawn(async move { pool.link(KEY, dial).await })
         })
         .collect();
     let mut ids = Vec::new();
@@ -75,7 +75,7 @@ async fn concurrent_callers_share_one_dial() {
 /// A closed link is dropped from the pool, and the next caller gets a new
 /// one; a forgotten one is dialed again too, and closing the pool closes
 /// what it holds.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn closed_links_are_evicted_and_redialed() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -119,7 +119,7 @@ async fn closed_links_are_evicted_and_redialed() {
 /// A peer that does not take the protocol ends the dial as unsupported,
 /// the fallback hears it, and the pool answers so without dialing while it
 /// remembers.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn an_unsupported_protocol_reaches_the_fallback_and_is_remembered() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -159,7 +159,7 @@ async fn an_unsupported_protocol_reaches_the_fallback_and_is_remembered() {
 
 /// A peer whose admission refuses the dial fails it with the refusal, and
 /// the fallback hears the code and reason.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_refusal_reaches_the_fallback_with_its_code() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -183,7 +183,7 @@ async fn a_refusal_reaches_the_fallback_with_its_code() {
 }
 
 /// A dial past its timeout fails as timed out.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_slow_dial_times_out() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -202,7 +202,7 @@ async fn a_slow_dial_times_out() {
 
 /// A refusal of the protocol on one route ends the dial at once, though
 /// another route's dial is still under way.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_refusal_on_one_route_ends_the_dial() {
     let _clock = Clock::drive();
     let (a, b) = pair(
@@ -214,7 +214,7 @@ async fn a_refusal_on_one_route_ends_the_dial() {
         &[("two", 600_000)],
     );
     let pool = LinkPool::new(a.connector.clone());
-    let started = switchy_async::time::Instant::now();
+    let started = blib_async::time::Instant::now();
     let error = pool
         .link(KEY, Dial::new(b.connector.addr(), b"other/1".to_vec()))
         .await

@@ -3,8 +3,8 @@ use crate::{
     document::{Document, ViewOrigin},
     widgets::WidgetAdapter,
 };
-use hyperchad_renderer::View;
-use hyperchad_transformer::{Container, Element, Input};
+use blib_ui_renderer::View;
+use blib_ui_transformer::{Container, Element, Input};
 use std::time::{Duration, Instant};
 
 fn fixture() -> (Document, FormsAdapter, FileRequest) {

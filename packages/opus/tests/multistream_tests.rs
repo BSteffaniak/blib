@@ -1,7 +1,7 @@
 //! Container-independent multistream framing and native channel routing tests.
 #[cfg(feature = "celt")]
-use moosicbox_opus_native::{Channels, Decoder};
-use moosicbox_opus_native::{
+use blib_opus::{Channels, Decoder};
+use blib_opus::{
     SampleRate,
     framing::parse_frames,
     multistream::{MultistreamDecoder, MultistreamLayout, join_packets, split_packet},
@@ -134,7 +134,7 @@ fn initial_loss_is_silence_and_reset_preserves_gain() {
 
 #[cfg(feature = "celt")]
 fn encoded_fixture() -> (MultistreamLayout, Vec<u8>) {
-    use moosicbox_opus_native::{encoder::EncoderConfig, multistream::MultistreamEncoder};
+    use blib_opus::{encoder::EncoderConfig, multistream::MultistreamEncoder};
     let layout = MultistreamLayout::new(2, 1, vec![2, 0, 1, 255]).unwrap();
     let configs = vec![
         EncoderConfig {
@@ -262,7 +262,7 @@ fn encoding_routes_distinct_channels_and_reset_reproduces_packet() {
 #[cfg(feature = "celt")]
 #[test]
 fn lookahead_is_exact_at_every_rate_and_stable_through_lifecycle() {
-    use moosicbox_opus_native::{encoder::EncoderConfig, multistream::MultistreamEncoder};
+    use blib_opus::{encoder::EncoderConfig, multistream::MultistreamEncoder};
     for (rate, delay) in [
         (SampleRate::Hz8000, 20),
         (SampleRate::Hz12000, 30),
@@ -298,7 +298,7 @@ fn lookahead_is_exact_at_every_rate_and_stable_through_lifecycle() {
 #[cfg(feature = "celt")]
 #[test]
 fn constructor_rejects_unequal_rates_or_frames_before_use() {
-    use moosicbox_opus_native::{encoder::EncoderConfig, multistream::MultistreamEncoder};
+    use blib_opus::{encoder::EncoderConfig, multistream::MultistreamEncoder};
     let layout = MultistreamLayout::new(2, 0, vec![0, 1]).unwrap();
     let first = EncoderConfig {
         channels: Channels::Mono,
@@ -322,7 +322,7 @@ fn constructor_rejects_unequal_rates_or_frames_before_use() {
 #[cfg(feature = "celt")]
 #[test]
 fn encoder_rejects_unmapped_coded_channels() {
-    use moosicbox_opus_native::{encoder::EncoderConfig, multistream::MultistreamEncoder};
+    use blib_opus::{encoder::EncoderConfig, multistream::MultistreamEncoder};
     let layout = MultistreamLayout::new(1, 1, vec![0, 255]).unwrap();
     assert!(
         MultistreamEncoder::new(

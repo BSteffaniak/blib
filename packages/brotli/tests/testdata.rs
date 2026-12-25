@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use switchy_brotli::{Decoder, Error, decompress};
+use blib_brotli::{Decoder, Error, decompress};
 
 fn dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/testdata")

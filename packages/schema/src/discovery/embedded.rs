@@ -31,13 +31,13 @@
 //! ## Usage
 //!
 //! ```rust,ignore
-//! use switchy_schema::runner::MigrationRunner;
+//! use blib_schema::runner::MigrationRunner;
 //! use include_dir::{Dir, include_dir};
 //!
 //! // Include the migrations directory at compile time
 //! static MIGRATIONS: Dir<'static> = include_dir!("migrations");
 //!
-//! # async fn example(db: &dyn switchy_database::Database) -> switchy_schema::Result<()> {
+//! # async fn example(db: &dyn blib_database::Database) -> blib_schema::Result<()> {
 //! // Create and run embedded migrations (recommended approach)
 //! let runner = MigrationRunner::new_embedded(&MIGRATIONS);
 //! runner.run(db).await?;
@@ -105,7 +105,7 @@ impl Migration<'static> for EmbeddedMigration {
         &self.id
     }
 
-    async fn up(&self, db: &dyn switchy_database::Database) -> Result<()> {
+    async fn up(&self, db: &dyn blib_database::Database) -> Result<()> {
         match &self.up_content {
             Some(sql) if !sql.is_empty() => {
                 #[cfg(feature = "raw-sql")]
@@ -126,7 +126,7 @@ impl Migration<'static> for EmbeddedMigration {
         Ok(())
     }
 
-    async fn down(&self, db: &dyn switchy_database::Database) -> Result<()> {
+    async fn down(&self, db: &dyn blib_database::Database) -> Result<()> {
         match &self.down_content {
             Some(sql) if !sql.is_empty() => {
                 #[cfg(feature = "raw-sql")]
@@ -182,7 +182,7 @@ impl Migration<'static> for EmbeddedMigration {
 /// ## Example
 ///
 /// ```rust,ignore
-/// use switchy_schema::{
+/// use blib_schema::{
 ///     runner::MigrationRunner,
 ///     discovery::embedded::EmbeddedMigrationSource
 /// };
@@ -268,7 +268,7 @@ mod tests {
 
     static TEST_MIGRATIONS: Dir<'static> = include_dir!("$CARGO_MANIFEST_DIR/test_migrations");
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_extract_migrations() {
         let source = EmbeddedMigrationSource::new(&TEST_MIGRATIONS);
         let migration_map = source.extract_migrations();
@@ -283,7 +283,7 @@ mod tests {
         assert!(migration_map.contains_key("2023-10-16-150000_up_only"));
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_migration_content_loading() {
         let source = EmbeddedMigrationSource::new(&TEST_MIGRATIONS);
         let migration_map = source.extract_migrations();
@@ -310,7 +310,7 @@ mod tests {
         assert!(empty.up_content.as_ref().unwrap().is_empty());
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_migrations_source_trait() {
         let source = EmbeddedMigrationSource::new(&TEST_MIGRATIONS);
         let migrations = source.migrations().await.unwrap();
@@ -342,7 +342,7 @@ mod tests {
         assert_eq!(migration.down_content, down_content);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_embedded_migration_checksums() {
         let migration = EmbeddedMigration::new(
             "test_migration".to_string(),

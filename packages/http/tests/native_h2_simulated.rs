@@ -1,12 +1,12 @@
 //! The async client's HTTP/2 (prior knowledge) under the switchy simulator: simulated
-//! TCP from `switchy_tcp`, the simulator runtime and clock. The server is an async task
-//! on a simulated listener running the sans-IO `switchy_http_wire::h2::Connection`.
+//! TCP from `blib_tcp`, the simulator runtime and clock. The server is an async task
+//! on a simulated listener running the sans-IO `blib_http_wire::h2::Connection`.
 //!
 //! Run it in a cargo invocation of its own (the simulator backend applies to the whole
 //! build):
 //!
 //! ```sh
-//! cargo test -p switchy_http --no-default-features \
+//! cargo test -p blib_http --no-default-features \
 //!     --features net-simulator,http2 --test native_h2_simulated
 //! ```
 #![cfg(all(
@@ -25,16 +25,16 @@ use std::{
     },
 };
 
-use switchy_async::{
+use blib_async::{
     io::{AsyncReadExt as _, AsyncWriteExt as _},
     runtime, task,
 };
-use switchy_http::native::Client;
-use switchy_http_wire::{
+use blib_http::native::Client;
+use blib_http_wire::{
     Headers,
     h2::{Config, Connection, Event, RequestHead, request_head, response_fields},
 };
-use switchy_tcp::{GenericTcpListener as _, SimulatorTcpListener, SimulatorTcpStream};
+use blib_tcp::{GenericTcpListener as _, SimulatorTcpListener, SimulatorTcpStream};
 
 /// Serve HTTP/2 on one simulated connection: echo the path (GET) or the body (POST).
 async fn serve_h2(mut stream: SimulatorTcpStream) {

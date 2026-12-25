@@ -1,6 +1,6 @@
 # Basic Usage Example
 
-This example demonstrates the core functionality of `switchy_schema` using type-safe schema builders instead of raw SQL.
+This example demonstrates the core functionality of `blib_schema` using type-safe schema builders instead of raw SQL.
 
 ## What This Example Shows
 
@@ -23,7 +23,7 @@ This example demonstrates the core functionality of `switchy_schema` using type-
 1. **Zero Raw SQL**: All operations use type-safe builders
 2. **Migration Tracking**: Automatic tracking in custom table (`__example_migrations`)
 3. **Error Handling**: Proper error propagation with `MigrationError`
-4. **Database Abstraction**: Uses `switchy_database` for database-agnostic operations (demonstrated with SQLite)
+4. **Database Abstraction**: Uses `blib_database` for database-agnostic operations (demonstrated with SQLite)
 
 ## Running the Example
 
@@ -115,12 +115,12 @@ async fn up(&self, db: &dyn Database) -> Result<(), MigrationError> {
 - **Code-Based Migrations**: Migrations defined as Rust structs implementing `Migration` trait
 - **Custom Migration Source**: `BasicUsageMigrations` implements `MigrationSource` trait
 - **Type Safety**: All schema operations use strongly-typed builders
-- **Database Agnostic**: Uses `switchy_database` abstraction layer
+- **Database Agnostic**: Uses `blib_database` abstraction layer
 
 ## Rollback Support
 
 Uncomment the rollback section at the end of `main()` to see rollback in action:
 
 ```rust
-runner.rollback(db, switchy_schema::runner::RollbackStrategy::Steps(1)).await?;
+runner.rollback(db, blib_schema::runner::RollbackStrategy::Steps(1)).await?;
 ```

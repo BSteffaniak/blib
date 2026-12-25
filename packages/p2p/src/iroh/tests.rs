@@ -1,11 +1,11 @@
-//! The iroh backend against the `switchy_p2p` contract: connect and accept,
+//! The iroh backend against the `blib_p2p` contract: connect and accept,
 //! streams, close codes and reasons, reset, stopped, refusal before the
 //! handshake, protocols, datagrams, routes and, with local relay servers
 //! (`test-utils`), relayed routes and fallback relays.
 
 use std::time::Duration;
 
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 use super::test_utils::{bind_local, bind_local_pair, local_addr};
 use super::*;
@@ -19,7 +19,7 @@ const ALPN: &[u8] = b"test/iroh/1";
 fn within<F: std::future::Future>(future: F) -> impl std::future::Future<Output = F::Output> {
     let caller = std::panic::Location::caller();
     async move {
-        switchy_async::tokio::time::timeout(Duration::from_secs(20), future)
+        blib_async::tokio::time::timeout(Duration::from_secs(20), future)
             .await
             .unwrap_or_else(|_| panic!("iroh step at {caller} timed out"))
     }
@@ -52,7 +52,7 @@ async fn the_endpoint_contract_holds_over_direct_paths() {
     // Connect, accept, and a stream both ways.
     let accepting = {
         let server = server.clone();
-        switchy_async::tokio::task::spawn(async move {
+        blib_async::tokio::task::spawn(async move {
             let incoming = server.accept().await.expect("an incoming connection");
             assert!(matches!(incoming.remote(), IncomingAddr::Direct(_)));
             let connection = incoming.accept().await.unwrap();
@@ -156,7 +156,7 @@ async fn the_endpoint_contract_holds_over_direct_paths() {
     // Refusal before the handshake costs the dialer its connect.
     let refusing = {
         let server = server.clone();
-        switchy_async::tokio::task::spawn(async move {
+        blib_async::tokio::task::spawn(async move {
             server.accept().await.expect("incoming").refuse();
         })
     };
@@ -170,7 +170,7 @@ async fn the_endpoint_contract_holds_over_direct_paths() {
     // `no_application_protocol`, on both sides.
     let failing = {
         let server = server.clone();
-        switchy_async::tokio::task::spawn(async move {
+        blib_async::tokio::task::spawn(async move {
             server.accept().await.expect("incoming").accept().await
         })
     };
@@ -193,7 +193,7 @@ async fn the_endpoint_contract_holds_over_direct_paths() {
         .unwrap();
     let accepting = {
         let server = server.clone();
-        switchy_async::tokio::task::spawn(async move {
+        blib_async::tokio::task::spawn(async move {
             server.accept().await.unwrap().accept().await.unwrap()
         })
     };
@@ -214,7 +214,7 @@ async fn the_endpoint_contract_holds_over_direct_paths() {
 
     // Without relays the endpoint never reports online.
     assert!(
-        switchy_async::tokio::time::timeout(Duration::from_millis(200), client.online())
+        blib_async::tokio::time::timeout(Duration::from_millis(200), client.online())
             .await
             .is_err()
     );
@@ -238,7 +238,7 @@ async fn limits_apply_to_dialed_and_accepted_connections() {
     let client = bind_local(Vec::new()).await.unwrap();
     let accepting = {
         let server = server.clone();
-        switchy_async::tokio::task::spawn(async move {
+        blib_async::tokio::task::spawn(async move {
             server.accept().await.unwrap().accept().await.unwrap()
         })
     };
@@ -277,7 +277,7 @@ async fn peers_may_open_no_unidirectional_streams() {
     let client = bind_local(Vec::new()).await.unwrap();
     let accepting = {
         let server = server.clone();
-        switchy_async::tokio::task::spawn(async move {
+        blib_async::tokio::task::spawn(async move {
             server.accept().await.unwrap().accept().await.unwrap()
         })
     };
@@ -291,7 +291,7 @@ async fn peers_may_open_no_unidirectional_streams() {
     send.write_all(b"x").await.unwrap();
     let _ = within(accepted.accept_bi()).await.unwrap();
     for (side, other) in [(&connection, &accepted), (&accepted, &connection)] {
-        let open = switchy_async::tokio::time::timeout(
+        let open = blib_async::tokio::time::timeout(
             Duration::from_millis(300),
             side.as_iroh().open_uni(),
         )
@@ -314,7 +314,7 @@ async fn a_set_unidirectional_stream_limit_gives_the_peer_that_credit() {
     let client = bind_local(Vec::new()).await.unwrap();
     let accepting = {
         let server = server.clone();
-        switchy_async::tokio::task::spawn(async move {
+        blib_async::tokio::task::spawn(async move {
             server.accept().await.unwrap().accept().await.unwrap()
         })
     };
@@ -336,7 +336,7 @@ async fn a_set_unidirectional_stream_limit_gives_the_peer_that_credit() {
         let mut uni = within(connection.as_iroh().open_uni()).await.unwrap();
         uni.write_all(b"u").await.unwrap();
     }
-    let third = switchy_async::tokio::time::timeout(
+    let third = blib_async::tokio::time::timeout(
         Duration::from_millis(300),
         connection.as_iroh().open_uni(),
     )
@@ -345,7 +345,7 @@ async fn a_set_unidirectional_stream_limit_gives_the_peer_that_credit() {
     // The server opens the dial's one, and no second.
     let mut uni = within(accepted.as_iroh().open_uni()).await.unwrap();
     uni.write_all(b"u").await.unwrap();
-    let second = switchy_async::tokio::time::timeout(
+    let second = blib_async::tokio::time::timeout(
         Duration::from_millis(300),
         accepted.as_iroh().open_uni(),
     )
@@ -360,7 +360,7 @@ async fn stream_errors_carry_the_io_kind_of_their_stream_error() {
     let (server, client) = bind_local_pair(vec![ALPN.to_vec()]).await.unwrap();
     let accepting = {
         let server = server.clone();
-        switchy_async::tokio::task::spawn(async move {
+        blib_async::tokio::task::spawn(async move {
             server.accept().await.unwrap().accept().await.unwrap()
         })
     };
@@ -494,7 +494,7 @@ async fn a_pair_of_local_endpoints_dial_each_other() {
     for (dialer, listener) in [(&left, &right), (&right, &left)] {
         let accepting = {
             let listener = listener.clone();
-            switchy_async::tokio::task::spawn(async move {
+            blib_async::tokio::task::spawn(async move {
                 listener.accept().await.unwrap().accept().await.unwrap()
             })
         };
@@ -568,7 +568,7 @@ async fn a_bad_relay_url_fails_the_bind() {
 mod relayed {
     use std::time::Duration;
 
-    use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
     use super::super::test_utils::{LocalRelay, local_config, local_relay};
     use super::super::*;
@@ -630,7 +630,7 @@ mod relayed {
         // Only the relay is known to the dialer: the connection starts there.
         let accepting = {
             let server = server.clone();
-            switchy_async::tokio::task::spawn(async move {
+            blib_async::tokio::task::spawn(async move {
                 let incoming = server.accept().await.unwrap();
                 let remote = incoming.remote();
                 (remote, incoming.accept().await.unwrap())
@@ -656,7 +656,7 @@ mod relayed {
         assert_eq!(relayed.remote, relay.url());
 
         // Traffic, while the endpoints find their direct path (loopback).
-        let echo = switchy_async::tokio::task::spawn(async move {
+        let echo = blib_async::tokio::task::spawn(async move {
             while let Ok((mut send, mut recv)) = accepted.accept_bi().await {
                 let mut data = Vec::new();
                 recv.read_to_end(&mut data).await.unwrap();
@@ -679,7 +679,7 @@ mod relayed {
                 {
                     break (direct.clone(), routes);
                 }
-                switchy_async::tokio::time::sleep(Duration::from_millis(50)).await;
+                blib_async::tokio::time::sleep(Duration::from_millis(50)).await;
             }
         })
         .await;
@@ -747,7 +747,7 @@ mod relayed {
         let after = Duration::from_secs(5);
         let endpoint = watched(&[own.url()], &fallback, after).await;
         assert_eq!(home(&endpoint).await, [own.url()]);
-        switchy_async::tokio::time::sleep(after + Duration::from_secs(1)).await;
+        blib_async::tokio::time::sleep(after + Duration::from_secs(1)).await;
         assert!(!endpoint.remove_relay(fallback.url()).await.unwrap());
         endpoint.close().await;
     }

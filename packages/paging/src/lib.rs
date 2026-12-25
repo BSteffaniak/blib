@@ -17,7 +17,7 @@
 //! Creating and using a page with known total:
 //!
 //! ```rust
-//! use moosicbox_paging::Page;
+//! use blib_paging::Page;
 //!
 //! let page = Page::WithTotal {
 //!     items: vec![1, 2, 3],
@@ -34,7 +34,7 @@
 //! Fetching all remaining pages:
 //!
 //! ```rust,no_run
-//! use moosicbox_paging::{Page, PagingResponse};
+//! use blib_paging::{Page, PagingResponse};
 //!
 //! # async fn example() -> Result<(), String> {
 //! # let initial_page = Page::WithTotal {
@@ -62,7 +62,7 @@ use std::{ops::Deref, pin::Pin, sync::Arc};
 
 use futures::Future;
 use serde::{Deserialize, Serialize};
-use switchy_async::sync::Mutex;
+use blib_async::sync::Mutex;
 
 /// A page of items from a paginated result.
 ///
@@ -355,7 +355,7 @@ impl<T> Page<T> {
     /// # Examples
     ///
     /// ```rust
-    /// use moosicbox_paging::Page;
+    /// use blib_paging::Page;
     ///
     /// let page = Page::WithTotal {
     ///     items: vec![1, 2, 3],
@@ -731,7 +731,7 @@ impl<T: Send, E: Send> PagingResponse<T, E> {
     /// # Examples
     ///
     /// ```rust,no_run
-    /// use moosicbox_paging::{Page, PagingResponse};
+    /// use blib_paging::{Page, PagingResponse};
     ///
     /// # async fn example() -> Result<(), String> {
     /// let response = PagingResponse::new(
@@ -1560,7 +1560,7 @@ mod tests {
 
     // ===== PagingResponse Tests =====
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_empty() {
         let response: PagingResponse<i32, String> = PagingResponse::empty();
 
@@ -1571,7 +1571,7 @@ mod tests {
         assert!(!response.has_more());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_basic_properties() {
         let page = Page::WithTotal {
             items: vec![1, 2, 3],
@@ -1591,7 +1591,7 @@ mod tests {
         assert!(response.has_more());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_into_items() {
         let page = Page::WithTotal {
             items: vec![1, 2, 3],
@@ -1608,7 +1608,7 @@ mod tests {
         assert_eq!(items, vec![1, 2, 3]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_rest_of_pages_sequential() {
         let page1 = Page::WithTotal {
             items: vec![1, 2],
@@ -1669,7 +1669,7 @@ mod tests {
         assert_eq!(pages[1].items(), &[5, 6]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_with_rest_of_pages() {
         let page = Page::WithTotal {
             items: vec![1, 2],
@@ -1698,7 +1698,7 @@ mod tests {
         assert_eq!(pages[1].items(), &[3, 4]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_rest_of_items() {
         let page = Page::WithTotal {
             items: vec![1, 2],
@@ -1725,7 +1725,7 @@ mod tests {
         assert_eq!(items, vec![3, 4]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_with_rest_of_items() {
         let page = Page::WithTotal {
             items: vec![1, 2],
@@ -1752,7 +1752,7 @@ mod tests {
         assert_eq!(items, vec![1, 2, 3, 4]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_rest_of_pages_in_batches() {
         let page = Page::WithTotal {
             items: vec![1, 2],
@@ -1801,7 +1801,7 @@ mod tests {
         assert!(all_items.contains(&6));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_with_rest_of_items_in_batches() {
         let page = Page::WithTotal {
             items: vec![1, 2],
@@ -1841,7 +1841,7 @@ mod tests {
         assert_eq!(&items[0..2], &[1, 2]); // Initial page is first
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_map() {
         let page = Page::WithTotal {
             items: vec![1, 2, 3],
@@ -1872,7 +1872,7 @@ mod tests {
         assert_eq!(all_items, vec![2, 4, 6, 8, 10, 12]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_map_err() {
         let page = Page::WithTotal {
             items: vec![1, 2],
@@ -1892,7 +1892,7 @@ mod tests {
         assert_eq!(result.unwrap_err(), "wrapped: original error");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_transpose_success() {
         let page = Page::WithTotal {
             items: vec![Ok(1), Ok(2)],
@@ -1923,7 +1923,7 @@ mod tests {
         assert_eq!(all, vec![1, 2, 3, 4]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_transpose_failure() {
         let page = Page::WithTotal {
             items: vec![Ok(1), Err("error")],
@@ -1942,7 +1942,7 @@ mod tests {
         assert_eq!(result.unwrap_err(), "error");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_ok_into() {
         {
             #[derive(Debug, PartialEq)]
@@ -1972,7 +1972,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_err_into() {
         {
             #[derive(Debug, PartialEq)]
@@ -2008,7 +2008,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_deref() {
         let page = Page::WithTotal {
             items: vec![1, 2, 3],
@@ -2026,7 +2026,7 @@ mod tests {
         assert_eq!(page_ref.items(), &[1, 2, 3]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_into_page() {
         let page = Page::WithTotal {
             items: vec![1, 2, 3],
@@ -2044,7 +2044,7 @@ mod tests {
         assert_eq!(converted_page.total(), Some(5));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_rest_of_pages_with_has_more() {
         // Test that cursor-based pagination (WithHasMore) uses sequential fetch
         let page = Page::WithHasMore {
@@ -2077,7 +2077,7 @@ mod tests {
         assert_eq!(pages[0].items(), &[3, 4]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_error_propagation() {
         let page = Page::WithTotal {
             items: vec![1, 2],
@@ -2257,7 +2257,7 @@ mod tests {
 
     // ===== Additional PagingResponse Tests =====
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_rest_of_items_in_batches() {
         let page = Page::WithTotal {
             items: vec![1, 2],
@@ -2303,7 +2303,7 @@ mod tests {
         assert!(!items.contains(&2));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_with_rest_of_pages_in_batches() {
         let page = Page::WithTotal {
             items: vec![1, 2],
@@ -2353,7 +2353,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_inner_into() {
         {
             #[derive(Debug, PartialEq, Clone)]
@@ -2409,7 +2409,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_inner_into_error_conversion() {
         {
             #[derive(Debug, PartialEq, Clone)]
@@ -2445,7 +2445,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_inner_try_into_success() {
         {
             #[derive(Debug, Clone)]
@@ -2513,7 +2513,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_inner_try_into_failure() {
         {
             #[derive(Debug, Clone)]
@@ -2548,7 +2548,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_inner_try_into_map_err_success() {
         {
             #[derive(Debug, Clone)]
@@ -2595,7 +2595,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_inner_try_into_map_err_failure() {
         {
             #[derive(Debug, Clone)]
@@ -2644,7 +2644,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_ok_try_into_success() {
         {
             #[derive(Debug, Clone)]
@@ -2698,7 +2698,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_ok_try_into_failure() {
         {
             #[derive(Debug, Clone)]
@@ -2733,7 +2733,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_ok_try_into_map_err_success() {
         {
             #[derive(Debug, Clone)]
@@ -2789,7 +2789,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_ok_try_into_map_err_failure() {
         {
             #[derive(Debug, Clone)]
@@ -2826,7 +2826,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_batches_falls_back_to_sequential_for_has_more() {
         // When total is not known (WithHasMore), batch methods should fall back to sequential
         let page = Page::WithHasMore {
@@ -2860,7 +2860,7 @@ mod tests {
         assert_eq!(pages[0].items(), &[3, 4]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_batches_no_more_pages() {
         // Test batch fetching when there are no more pages to fetch
         let page = Page::WithTotal {
@@ -2879,7 +2879,7 @@ mod tests {
         assert!(pages.is_empty());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_batches_error_propagation() {
         let page = Page::WithTotal {
             items: vec![1, 2],
@@ -2913,7 +2913,7 @@ mod tests {
 
     // ===== Additional Edge Case Tests =====
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_transpose_fetch_error_propagation() {
         // Test that errors from the underlying fetch are correctly propagated through transpose
         let page = Page::WithTotal {
@@ -2939,7 +2939,7 @@ mod tests {
         assert_eq!(result.unwrap_err(), "fetch error");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_transpose_subsequent_page_item_error() {
         // Test that Err items in subsequent pages are correctly handled by transpose
         let page = Page::WithTotal {
@@ -3032,7 +3032,7 @@ mod tests {
         assert!(page.has_more());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_map_fetch_error_transformation() {
         // Test that map's fetch transformation correctly applies to both success and error paths
         let page = Page::WithTotal {
@@ -3064,7 +3064,7 @@ mod tests {
         assert_eq!(all, vec![3, 6, 9, 12]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_sequential_multiple_pages() {
         // Test sequential fetching across more than 2 pages using WithHasMore
         let page = Page::WithHasMore {
@@ -3212,7 +3212,7 @@ mod tests {
 
     // ===== PagingResponse map_err Transformation Chain Tests =====
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_map_err_transforms_subsequent_page_inner_errors() {
         {
             #[derive(Debug, PartialEq, Clone)]
@@ -3308,7 +3308,7 @@ mod tests {
 
     // ===== Dynamic Limit Update Tests =====
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_sequential_uses_updated_limit_from_responses() {
         // Test that rest_of_pages_inner correctly uses the limit from each response
         // rather than the initial limit, as the server may adjust page sizes
@@ -3377,7 +3377,7 @@ mod tests {
 
     // ===== Additional Map Tests for Complete Transformation Chain =====
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_chained_map_operations() {
         // Test that multiple map operations are correctly composed
         let page = Page::WithTotal {
@@ -3413,7 +3413,7 @@ mod tests {
 
     // ===== Empty Results Edge Cases =====
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_empty_items_with_has_more_true() {
         // Edge case: server returns empty page but says has_more is true
         // This is unusual but should be handled gracefully
@@ -3451,7 +3451,7 @@ mod tests {
         assert_eq!(rest, vec![1, 2, 3]);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_rest_of_pages_always_fetches_at_least_once() {
         // rest_of_pages_inner always enters the loop at least once to check has_more
         // from the response. This is intentional behavior - we need to ask the server
@@ -3489,7 +3489,7 @@ mod tests {
         assert!(fetch_called.load(std::sync::atomic::Ordering::SeqCst));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_with_rest_of_pages_single_page() {
         // Single page should return just that page
         let page = Page::WithTotal {
@@ -3511,7 +3511,7 @@ mod tests {
 
     // ===== ok_into Subsequent Page Transformation =====
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_paging_response_ok_into_transforms_subsequent_pages() {
         {
             #[derive(Debug, PartialEq)]

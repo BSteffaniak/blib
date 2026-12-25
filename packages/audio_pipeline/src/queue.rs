@@ -14,8 +14,8 @@ use std::{
     task::{Context, Poll, Waker},
 };
 
-use moosicbox_audio_pipeline_models::{CostUnit, Epoch, PortKind, QueueId, QueueStats};
-use switchy_thread::sync::{Condvar, Mutex, MutexGuard, PoisonError};
+use blib_audio_pipeline_models::{CostUnit, Epoch, PortKind, QueueId, QueueStats};
+use blib_thread::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 
 use crate::{
     error::{PipelineError, Result},
@@ -504,7 +504,7 @@ mod tests {
     use std::num::NonZeroU32;
 
     use bytes::Bytes;
-    use moosicbox_audio_pipeline_models::{ByteFormat, Format};
+    use blib_audio_pipeline_models::{ByteFormat, Format};
 
     use super::*;
     use crate::item::{ByteChunk, FormatInfo};
@@ -595,15 +595,15 @@ mod tests {
 
     #[test]
     fn frames_are_the_unit_for_audio() {
-        let spec = moosicbox_audio_pipeline_models::StreamSpec::new(
+        let spec = blib_audio_pipeline_models::StreamSpec::new(
             48_000,
-            moosicbox_audio_pipeline_models::ChannelLayout::Stereo,
-            moosicbox_audio_pipeline_models::SampleFormat::F32,
+            blib_audio_pipeline_models::ChannelLayout::Stereo,
+            blib_audio_pipeline_models::SampleFormat::F32,
         );
         let block = crate::buffer::AudioBlock::from_planes(
             spec,
             &[vec![0.0; 480], vec![0.0; 480]],
-            moosicbox_audio_pipeline_models::MediaPos::zero(NonZeroU32::new(48_000).unwrap()),
+            blib_audio_pipeline_models::MediaPos::zero(NonZeroU32::new(48_000).unwrap()),
         );
         let queue = BoundedQueue::new(QueueId(0), unit_for(PortKind::Pcm), 960);
         queue

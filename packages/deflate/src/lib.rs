@@ -14,7 +14,7 @@
 //! Compression: [`compress`] in one call, or [`Deflater`] fed in pieces, at a [`Level`].
 //!
 //! ```rust
-//! use switchy_deflate::{Format, Level, compress, decompress};
+//! use blib_deflate::{Format, Level, compress, decompress};
 //!
 //! let data = b"hello hello hello hello";
 //! let packed = compress(Format::Gzip, Level::Balanced, data);
@@ -22,7 +22,7 @@
 //!
 //! // "hello" as a stored DEFLATE block.
 //! let raw = [0x01, 0x05, 0x00, 0xFA, 0xFF, b'h', b'e', b'l', b'l', b'o'];
-//! assert_eq!(switchy_deflate::inflate(&raw, 1024).unwrap(), b"hello");
+//! assert_eq!(blib_deflate::inflate(&raw, 1024).unwrap(), b"hello");
 //! ```
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]

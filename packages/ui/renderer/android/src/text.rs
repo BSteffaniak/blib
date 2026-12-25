@@ -11,12 +11,12 @@
 
 use std::sync::Arc;
 
-use hyperchad_renderer_native::scene::normalize_whitespace;
-use hyperchad_transformer::layout::font::{
+use blib_ui_native::scene::normalize_whitespace;
+use blib_ui_transformer::layout::font::{
     FontMetrics, FontMetricsBounds, FontMetricsRow, TextFontFamily, TextFontWeight,
     TextMeasureError, TextMeasureRequest,
 };
-use hyperchad_transformer::models::WhiteSpace;
+use blib_ui_transformer::models::WhiteSpace;
 use jni::objects::{JClass, JFloatArray, JValue};
 use jni::refs::Global;
 use jni::{JavaVM, jni_sig, jni_str};

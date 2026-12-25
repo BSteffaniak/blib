@@ -51,17 +51,17 @@ Add this to your `Cargo.toml`:
 ```toml
 [dependencies]
 # Default features include: form, format, json, serde, static-routes
-hyperchad_router = "0.1.4"
+blib_ui_router = "0.1.4"
 
 # Disable default features and select specific ones
-hyperchad_router = {
+blib_ui_router = {
     version = "0.1.4",
     default-features = false,
     features = ["serde", "json"]
 }
 
 # Enable additional features beyond defaults
-hyperchad_router = {
+blib_ui_router = {
     version = "0.1.4",
     features = ["syntax-highlighting", "simd"]
 }
@@ -72,8 +72,8 @@ hyperchad_router = {
 ### Basic Router Setup
 
 ```rust
-use hyperchad_router::{Router, RouteRequest, RoutePath};
-use hyperchad_renderer::Content;
+use blib_ui_router::{Router, RouteRequest, RoutePath};
+use blib_ui_renderer::Content;
 
 // Create router
 let router = Router::new()
@@ -91,7 +91,7 @@ let content = router.navigate("/").await?;
 ### Route Patterns
 
 ```rust
-use hyperchad_router::RoutePath;
+use blib_ui_router::RoutePath;
 
 // Literal route
 let home_route = RoutePath::Literal("/".to_string());
@@ -112,7 +112,7 @@ let routes: RoutePath = &["/api", "/v1", "/users"][..].into();
 ### Request Information
 
 ```rust
-use hyperchad_router::{RouteRequest, RequestInfo, ClientInfo, ClientOs};
+use blib_ui_router::{RouteRequest, RequestInfo, ClientInfo, ClientOs};
 
 // Create request with client info
 let client_info = ClientInfo {
@@ -133,7 +133,7 @@ println!("OS: {}", request.info.client.os.name);
 
 ```rust
 use serde::Deserialize;
-use switchy::http::models::Method;
+use blib::http::models::Method;
 
 #[derive(Deserialize)]
 struct LoginForm {
@@ -193,7 +193,7 @@ let router = Router::new()
 ### Static Routes
 
 ```rust
-use hyperchad_renderer::Content;
+use blib_ui_renderer::Content;
 use bytes::Bytes;
 
 // Static routes (compiled at build time)
@@ -237,7 +237,7 @@ if let Some(content) = router.wait_for_navigation().await {
 ### Error Handling
 
 ```rust
-use hyperchad_router::{NavigateError, ParseError};
+use blib_ui_router::{NavigateError, ParseError};
 
 match router.navigate("/api/endpoint").await {
     Ok(Some(content)) => {
@@ -265,7 +265,7 @@ match router.navigate("/api/endpoint").await {
 
 ### Content Types
 
-The `Content` enum (from `hyperchad_renderer`) supports:
+The `Content` enum (from `blib_ui_renderer`) supports:
 
 - **View(Box\<View\>)**: HTML view content (created from strings, Containers, or Views)
 - **Json(serde_json::Value)**: JSON responses (requires `json` feature)

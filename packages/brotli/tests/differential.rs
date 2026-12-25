@@ -4,7 +4,7 @@
 
 use std::io::{Read, Write};
 
-use switchy_brotli::{Decoder, decompress};
+use blib_brotli::{Decoder, decompress};
 
 fn compress(data: &[u8], quality: u32, lgwin: u32) -> Vec<u8> {
     let mut out = Vec::new();
@@ -169,8 +169,8 @@ fn corrupt_streams_never_panic_and_agree_with_the_reference() {
                 }
                 (Err(_), None) => agreed += 1,
                 // The reference stops at the end of the stream and ignores what follows.
-                (Err(switchy_brotli::Error::TrailingData), Some(_)) => agreed += 1,
-                (Ok(_), None) => panic!("only switchy_brotli accepted a corrupt stream"),
+                (Err(blib_brotli::Error::TrailingData), Some(_)) => agreed += 1,
+                (Ok(_), None) => panic!("only blib_brotli accepted a corrupt stream"),
                 (Err(e), Some(_)) => panic!("only the reference accepted a stream ({e})"),
             }
         }

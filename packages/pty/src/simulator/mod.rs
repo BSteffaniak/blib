@@ -1,7 +1,7 @@
 //! A simulated kernel: terminals, pipes, processes and signals, for deterministic simulation.
 //!
-//! Each simulation run (a `switchy_simulation` context) has its own [`Kernel`]. Every
-//! operation on it is a `switchy_thread` switch point, and anything that has to wait blocks on
+//! Each simulation run (a `blib_sim_context` context) has its own [`Kernel`]. Every
+//! operation on it is a `blib_thread` switch point, and anything that has to wait blocks on
 //! the run's scheduler, so the interleaving of terminal readers, writers and simulated programs
 //! is decided by the run's seed. Timeouts use the run's simulated clock.
 //!
@@ -50,7 +50,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use switchy_thread::simulator::{self as scheduler, Op, WaitKey};
+use blib_thread::simulator::{self as scheduler, Op, WaitKey};
 
 use crate::{ChildExit, PtySize, Signal, SpawnCommand, Stdio};
 
@@ -160,7 +160,7 @@ impl Config {
                 panic!("SIMULATOR_PTY_PERSONALITY must be linux|macos|windows, got '{other}'")
             }
             Err(_) => {
-                let draw = lock(&switchy_simulation::stream("switchy_pty_personality")).below(3);
+                let draw = lock(&blib_sim_context::stream("switchy_pty_personality")).below(3);
                 match draw {
                     0 => Personality::Linux,
                     1 => Personality::MacOs,
@@ -631,7 +631,7 @@ fn report_shape(bytes: &[u8]) -> Option<bool> {
 /// A run's simulated kernel.
 pub struct Kernel {
     key: u64,
-    rng: Arc<Mutex<switchy_simulation::Rng>>,
+    rng: Arc<Mutex<blib_sim_context::Rng>>,
     state: Mutex<State>,
     /// Tasks waiting for the kernel to change.
     wakers: Mutex<Vec<Waker>>,
@@ -651,7 +651,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 /// [`configure`] chose another configuration first.
 #[must_use]
 pub fn kernel() -> Arc<Kernel> {
-    switchy_simulation::state_with(|| Kernel::new(Config::from_env()))
+    blib_sim_context::state_with(|| Kernel::new(Config::from_env()))
 }
 
 /// The current run's personality.
@@ -667,7 +667,7 @@ pub fn personality() -> Personality {
 /// * If the run's kernel already exists
 pub fn configure(config: Config) {
     let mut fresh = false;
-    let _ = switchy_simulation::state_with(|| {
+    let _ = blib_sim_context::state_with(|| {
         fresh = true;
         Kernel::new(config)
     });
@@ -691,29 +691,29 @@ pub fn register_program(name: &str, program: impl Fn(&mut Process) -> i32 + Send
         .insert(name.to_owned(), Arc::new(program));
 }
 
-/// Observe what the run's kernel ended with (see [`switchy_simulation::digest`]): every
+/// Observe what the run's kernel ended with (see [`blib_sim_context::digest`]): every
 /// signal delivered, every byte each terminal and pipe was written, and the processes left.
 fn observe_run_end() {
-    let Some(kernel) = switchy_simulation::existing_state::<Kernel>() else {
+    let Some(kernel) = blib_sim_context::existing_state::<Kernel>() else {
         return;
     };
     let state = lock(&kernel.state);
-    switchy_simulation::observe_debug("pty.signals", "every signal delivered", &state.signal_log);
+    blib_sim_context::observe_debug("pty.signals", "every signal delivered", &state.signal_log);
     for (id, terminal) in &state.terminals {
-        switchy_simulation::observe(
+        blib_sim_context::observe(
             "pty.terminal",
             &format!("{} (terminal {id}) written", terminal.name),
             &terminal.written,
         );
     }
     for (id, pipe) in &state.pipes {
-        switchy_simulation::observe("pty.pipe", &format!("pipe {id} written"), &pipe.written);
+        blib_sim_context::observe("pty.pipe", &format!("pipe {id} written"), &pipe.written);
     }
     if !state.inherited.is_empty() {
-        switchy_simulation::observe("pty.inherited", "inherited streams", &state.inherited);
+        blib_sim_context::observe("pty.inherited", "inherited streams", &state.inherited);
     }
     drop(state);
-    switchy_simulation::observe_debug("pty.processes", "processes left", &kernel.snapshot());
+    blib_sim_context::observe_debug("pty.processes", "processes left", &kernel.snapshot());
 }
 
 /// A read-only view of the current run's kernel.
@@ -992,8 +992,8 @@ impl Kernel {
     }
 
     fn bare(config: Config) -> Self {
-        switchy_simulation::digest::on_run_end("switchy_pty", observe_run_end);
-        let rng = switchy_simulation::stream("switchy_pty");
+        blib_sim_context::digest::on_run_end("blib_pty", observe_run_end);
+        let rng = blib_sim_context::stream("blib_pty");
         let first = 100 + u32::try_from(lock(&rng).below(900)).unwrap_or(0);
         Self {
             key: scheduler::new_key(),
@@ -1419,7 +1419,7 @@ impl Kernel {
         let Some(process) = state.processes.get_mut(&pid) else {
             return;
         };
-        switchy_simulation::observe_debug(
+        blib_sim_context::observe_debug(
             "pty.exit",
             &format!("pid {pid} (serial {})", process.serial),
             &exit,
@@ -1756,7 +1756,7 @@ impl Kernel {
         }
         let pid = self.allocate_pid(&mut state);
         let serial = Self::new_id(&mut state);
-        switchy_simulation::observe(
+        blib_sim_context::observe(
             "pty.spawn",
             &format!("pid {pid} (serial {serial}) by {parent:?}: {argv:?}"),
             b"",
@@ -1890,7 +1890,7 @@ impl Kernel {
             kernel: Arc::clone(&kernel),
             pid: Some(pid),
         };
-        switchy_thread::thread::Builder::new()
+        blib_thread::thread::Builder::new()
             .name(format!("proc-{pid}-{base}"))
             // A process outlives the threads that started it (a server that crashes, a runtime
             // shut down): its program belongs to no thread group.
@@ -2373,7 +2373,7 @@ pub(crate) mod backend {
         time::Duration,
     };
 
-    use switchy_thread::simulator as scheduler;
+    use blib_thread::simulator as scheduler;
 
     use super::{
         ChildExit, HANGUP_CHECKS, HANGUP_GRACE, Kernel, Origin, ProcessState, PtySize, Signal,
@@ -2939,7 +2939,7 @@ pub(crate) mod backend {
             signal_pid(&self.kernel, self.pid, Signal::Hangup);
             for check in 0..HANGUP_CHECKS {
                 if check > 0 {
-                    switchy_thread::thread::sleep(HANGUP_GRACE);
+                    blib_thread::thread::sleep(HANGUP_GRACE);
                 }
                 if self.exited()? {
                     return Ok(());

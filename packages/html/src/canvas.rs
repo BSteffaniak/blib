@@ -1,14 +1,14 @@
-//! Canvas 2D drawing on `bmux_canvas`.
+//! Canvas 2D drawing on `blib_canvas`.
 //!
-//! A thin string-dispatched facade over `bmux_canvas::Canvas2d` for the script bindings:
+//! A thin string-dispatched facade over `blib_canvas::Canvas2d` for the script bindings:
 //! property names and method names arrive as the bindings send them and map one to one
-//! onto the owned context (see `bmux_canvas`'s README). Drawing is immediate, so nothing
+//! onto the owned context (see `blib_canvas`'s README). Drawing is immediate, so nothing
 //! is ever pending. Text is set in the page fonts (`crate::fonts`), the faces
 //! [`crate::text_metrics`] measures with, so `measureText` agrees with what is painted.
 
 use std::sync::Arc;
 
-use bmux_canvas::{
+use blib_canvas::{
     Direction, FillRule, Image, ImageData, LineCap, LineJoin, MAX_CANVAS_SIDE, Matrix, Path2D,
     Radius, SmoothingQuality, Style, TextAlign, TextBaseline,
 };
@@ -31,7 +31,7 @@ const MAX_PAINTS: usize = 4096;
 /// One `<canvas>` bitmap and its 2D context state.
 pub struct Canvas2d {
     size: PixelSize,
-    context: bmux_canvas::Canvas2d,
+    context: blib_canvas::Canvas2d,
     /// Gradients and patterns scripts created, by index.
     paints: Vec<Style>,
     /// The last image drawn, by pixel buffer, so repeated draws do not re-premultiply it.
@@ -270,7 +270,7 @@ impl Canvas2d {
         Self {
             size,
             context: {
-                let mut context = bmux_canvas::Canvas2d::new(size.width, size.height);
+                let mut context = blib_canvas::Canvas2d::new(size.width, size.height);
                 context.set_font_provider(Arc::new(crate::fonts::CanvasFonts));
                 context
             },

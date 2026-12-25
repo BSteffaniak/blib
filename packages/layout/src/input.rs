@@ -4,7 +4,7 @@
 //! it while building the box tree; afterwards the box tree keeps the [`NodeKey`]s so geometry
 //! queries can be answered per node.
 
-use bmux_css::properties::ComputedValues;
+use blib_css::properties::ComputedValues;
 
 /// An opaque host node identifier.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

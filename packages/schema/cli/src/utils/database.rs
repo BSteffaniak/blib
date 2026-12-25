@@ -5,8 +5,8 @@
 //! on URL scheme detection.
 
 use crate::CliError;
-use switchy_database::Database;
-use switchy_database::duckdb::{DuckDbConfig, DuckDbConsistency, DuckDbMode};
+use blib_database::Database;
+use blib_database::duckdb::{DuckDbConfig, DuckDbConsistency, DuckDbMode};
 
 #[derive(Debug, Clone, Copy, Default)]
 /// Optional `DuckDB` connection overrides supplied by the CLI.
@@ -112,16 +112,16 @@ fn path_from_url<'a>(database_url: &'a str, scheme: &str) -> Option<&'a std::pat
 async fn connect_sqlite(database_url: &str) -> Result<Box<dyn Database>, CliError> {
     let path = path_from_url(database_url, "sqlite");
 
-    switchy_database_connection::init_sqlite_sqlx(path)
+    blib_database_connection::init_sqlite_sqlx(path)
         .await
         .map_err(|e| CliError::Config(format!("SQLite connection error: {e}")))
 }
 
 async fn connect_postgres(database_url: &str) -> Result<Box<dyn Database>, CliError> {
-    let creds = switchy_database_connection::Credentials::from_url(database_url)
+    let creds = blib_database_connection::Credentials::from_url(database_url)
         .map_err(|e| CliError::Config(format!("Failed to parse PostgreSQL URL: {e}")))?;
 
-    switchy_database_connection::init_postgres_sqlx(creds)
+    blib_database_connection::init_postgres_sqlx(creds)
         .await
         .map_err(|e| CliError::Config(format!("PostgreSQL connection error: {e}")))
 }
@@ -133,7 +133,7 @@ fn connect_duckdb(
     let path = path_from_url(database_url, "duckdb");
 
     if duckdb_options.mode.is_none() && duckdb_options.consistency.is_none() {
-        return switchy_database_connection::init_duckdb(path)
+        return blib_database_connection::init_duckdb(path)
             .map_err(|e| CliError::Config(format!("DuckDB connection error: {e}")));
     }
 
@@ -145,15 +145,15 @@ fn connect_duckdb(
         config.consistency = consistency;
     }
 
-    switchy_database_connection::init_duckdb_with_options(path, config)
+    blib_database_connection::init_duckdb_with_options(path, config)
         .map_err(|e| CliError::Config(format!("DuckDB connection error: {e}")))
 }
 
 async fn connect_mysql(database_url: &str) -> Result<Box<dyn Database>, CliError> {
-    let creds = switchy_database_connection::Credentials::from_url(database_url)
+    let creds = blib_database_connection::Credentials::from_url(database_url)
         .map_err(|e| CliError::Config(format!("Failed to parse MySQL URL: {e}")))?;
 
-    switchy_database_connection::init_mysql_sqlx(creds)
+    blib_database_connection::init_mysql_sqlx(creds)
         .await
         .map_err(|e| CliError::Config(format!("MySQL connection error: {e}")))
 }
@@ -161,7 +161,7 @@ async fn connect_mysql(database_url: &str) -> Result<Box<dyn Database>, CliError
 async fn connect_turso(database_url: &str) -> Result<Box<dyn Database>, CliError> {
     let path = path_from_url(database_url, "turso");
 
-    switchy_database_connection::init_turso_local(path)
+    blib_database_connection::init_turso_local(path)
         .await
         .map_err(|e| CliError::Config(format!("Turso connection error: {e}")))
 }
@@ -170,7 +170,7 @@ async fn connect_turso(database_url: &str) -> Result<Box<dyn Database>, CliError
 mod tests {
     use super::*;
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_invalid_database_scheme() {
         let result = connect("mongodb://localhost/test").await;
 
@@ -182,7 +182,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_invalid_database_url_format() {
         let result = connect("invalid-url").await;
 
@@ -223,7 +223,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_sqlite_memory_database() {
         let result = connect("sqlite://:memory:").await;
         assert!(
@@ -244,7 +244,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_duckdb_memory_database() {
         let result = connect("duckdb://:memory:").await;
         assert!(
@@ -265,7 +265,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_duckdb_with_explicit_connect_options() {
         let options = DuckDbConnectOptions {
             mode: Some(DuckDbMode::Pooled),
@@ -279,7 +279,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_turso_memory_database() {
         let result = connect("turso://:memory:").await;
         assert!(result.is_ok(), "Should connect to in-memory Turso database");
@@ -297,7 +297,7 @@ mod tests {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_sqlite_url_parsing_variations() {
         let urls = vec!["sqlite://test.db", "sqlite:test.db", "sqlite://./test.db"];
 
@@ -312,7 +312,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_duckdb_url_parsing_variations() {
         let urls = vec![
             "duckdb://test.duckdb",
@@ -331,7 +331,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_turso_url_parsing_variations() {
         let urls = vec!["turso://test.db", "turso:test.db", "turso://./test.db"];
 
@@ -346,7 +346,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_postgres_url_parsing_error() {
         let result = connect("postgresql://").await;
 
@@ -362,7 +362,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_mysql_url_parsing_error() {
         let result = connect("mysql://").await;
 
@@ -378,7 +378,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_missing_url_scheme() {
         let result = connect("notascheme").await;
 
@@ -416,7 +416,7 @@ mod tests {
         }
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_case_sensitive_scheme_handling() {
         let result = connect("SQLITE://test.db").await;
 

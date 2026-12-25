@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use actix_web::App;
 use futures_util::StreamExt as _;
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     PipelineBuilder, PipelineHandle, PipelineOptions,
     models::{ChannelLayout, SampleFormat, StreamSpec},
     nodes::{ClockedSink, Signal, ToneSource},
@@ -47,7 +47,7 @@ fn app() -> App<
         InitError = (),
     >,
 > {
-    App::new().service(moosicbox_audio_pipeline::api::bind_services(
+    App::new().service(blib_audio_pipeline::api::bind_services(
         actix_web::web::scope("/audio-pipeline"),
     ))
 }

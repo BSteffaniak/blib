@@ -7,7 +7,7 @@ edition     = { workspace = true }
 exclude    = ["data/", "tests/"]
 keywords   = ["bmux", "text", "bidi", "line-breaking", "layout"]
 license    = { workspace = true }
-name       = "bmux_text"
+name       = "blib_text"
 readme     = "README.md"
 repository = { workspace = true }
 version    = { workspace = true }
@@ -17,8 +17,8 @@ harness = false
 name    = "line_breaking"
 
 [dependencies]
-bmux_cell_geometry        = { workspace = true }
-bmux_unicode_segmentation = { workspace = true }
+blib_cell_geometry        = { workspace = true }
+blib_unicode_segmentation = { workspace = true }
 
 [features]
 default = ["dictionaries"]
@@ -36,12 +36,12 @@ dictionary-lao = []
 dictionary-myanmar = []
 dictionary-thai = []
 fail-on-warnings = [
-    "bmux_cell_geometry/fail-on-warnings",
-    "bmux_unicode_segmentation/fail-on-warnings",
+    "blib_cell_geometry/fail-on-warnings",
+    "blib_unicode_segmentation/fail-on-warnings",
 ]
 
 [dev-dependencies]
 # The vendored Unicode conformance suites are stored gzip-compressed.
-switchy_deflate = { workspace = true }
+blib_deflate = { workspace = true }
 # Every Unicode table in the stack must match the normalization data version.
-switchy_unicode_normalization = { workspace = true }
+blib_unicode_normalization = { workspace = true }

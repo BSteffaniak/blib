@@ -1,4 +1,4 @@
-//! `switchy_async`'s tasks, timers, clock, synchronization and macros on the injected backend,
+//! `blib_async`'s tasks, timers, clock, synchronization and macros on the injected backend,
 //! run by the test executor (no runtime of any backend).
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
@@ -14,13 +14,13 @@ use std::{
     time::Duration,
 };
 
-use switchy_async::{
+use blib_async::{
     sync::{Mutex, Notify, mpsc, oneshot, watch},
     task::{self, JoinSet},
     time::{self, Instant},
     util::CancellationToken,
 };
-use switchy_async_injected_tests::{TestExecutor, install, polling, selected};
+use blib_async_injected_tests::{TestExecutor, install, polling, selected};
 
 /// Runs `future` on the calling thread (its spawned tasks on the test executor), with the
 /// executor installed. `None` when the backend is not selected.
@@ -29,7 +29,7 @@ fn run<F: Future>(future: F) -> Option<(F::Output, &'static TestExecutor)> {
         return None;
     }
     let executor = install();
-    let runtime = switchy_async::Builder::new().build().expect("runtime");
+    let runtime = blib_async::Builder::new().build().expect("runtime");
     Some((runtime.block_on(future), executor))
 }
 
@@ -52,14 +52,14 @@ fn spawned_tasks_run_on_the_installed_executor() {
     assert_eq!(sum, (0..16).map(|index| index * 2).sum::<u64>());
     assert!(executor.counters.spawned.load(Ordering::SeqCst) >= before + 16);
     assert!(executor.counters.polls.load(Ordering::SeqCst) >= 16);
-    assert!(switchy_async::runtime::Handle::try_current().is_ok());
+    assert!(blib_async::runtime::Handle::try_current().is_ok());
 }
 
 /// Each spawned task is polled with an id of its own, a task spawned from a task included.
 ///
 /// The ids are read through the executor ([`polling`]) rather than `task::try_id`, and the
 /// whole file sticks to what every backend has, so it still compiles when a whole-workspace
-/// build unifies `simulator` into `switchy_async` (the tests then skip). That the id is the
+/// build unifies `simulator` into `blib_async` (the tests then skip). That the id is the
 /// one the task's `JoinHandle` reports is checked by [`a_panicking_task_reports_its_panic`].
 #[test]
 fn tasks_spawned_from_tasks_and_their_ids() {
@@ -257,16 +257,16 @@ fn yield_now_select_and_join() {
                 }
             })
         };
-        let (a, b) = switchy_async::join!(async { 1 }, async {
+        let (a, b) = blib_async::join!(async { 1 }, async {
             time::sleep(Duration::from_millis(5)).await;
             2
         });
-        let selected = switchy_async::select! {
+        let selected = blib_async::select! {
             () = time::sleep(Duration::from_secs(30)) => "sleep",
             value = async { 3 } => if value == 3 { "ready" } else { "wrong" },
         };
         let tried: Result<(u8, u8), &str> =
-            switchy_async::try_join!(async { Ok(1) }, async { Err("no") });
+            blib_async::try_join!(async { Ok(1) }, async { Err("no") });
         spinner.await.expect("joined");
         (a + b, selected, tried, counter.load(Ordering::SeqCst))
     }) else {

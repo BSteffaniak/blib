@@ -1,6 +1,6 @@
 //! Host objects (an internal slot the embedder reads) and the embedder's weak table.
 
-use bmux_js::{Runtime, RuntimeOptions, Value};
+use blib_js::{Runtime, RuntimeOptions, Value};
 
 #[test]
 fn host_objects_carry_their_slot_and_behave_as_objects() {

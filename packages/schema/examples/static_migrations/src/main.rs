@@ -10,11 +10,11 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use switchy_database::{
+use blib_database::{
     Database,
     schema::{Column, DataType, create_table},
 };
-use switchy_schema::{
+use blib_schema::{
     Result,
     discovery::code::{CodeMigration, CodeMigrationSource},
     migration::{Migration, MigrationSource},
@@ -147,7 +147,7 @@ impl MigrationSource<'static> for CustomMigrationSource {
 /// # Errors
 ///
 /// * Returns an error if migration discovery or execution fails
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<()> {
     println!("Static Migrations Example");
     println!("=========================");
@@ -260,7 +260,7 @@ mod tests {
 
     use super::*;
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_custom_migration() {
         let migration = CustomMigration::new(
             "test_migration",
@@ -272,7 +272,7 @@ mod tests {
         assert_eq!(migration.description(), Some("Custom migration example"));
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_custom_migration_source() {
         let source = CustomMigrationSource::new();
         let migrations = source.migrations().await.unwrap();
@@ -283,7 +283,7 @@ mod tests {
         assert_eq!(migrations[2].id(), "003_add_indexes");
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_code_migration_source() {
         let mut source = CodeMigrationSource::new();
 

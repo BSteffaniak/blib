@@ -1,4 +1,4 @@
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 #[test]
 fn test_srcset_concatenation() {
@@ -15,7 +15,7 @@ fn test_srcset_concatenation() {
     assert_eq!(containers.len(), 1);
     let container = &containers[0];
 
-    if let hyperchad_transformer::Element::Image { source_set, .. } = &container.element {
+    if let blib_ui_transformer::Element::Image { source_set, .. } = &container.element {
         assert!(source_set.is_some());
         let srcset_value = source_set.as_ref().unwrap();
         assert_eq!(
@@ -46,7 +46,7 @@ fn test_srcset_with_expressions() {
     assert_eq!(containers.len(), 1);
     let container = &containers[0];
 
-    if let hyperchad_transformer::Element::Image { source_set, .. } = &container.element {
+    if let blib_ui_transformer::Element::Image { source_set, .. } = &container.element {
         assert!(source_set.is_some());
         let srcset_value = source_set.as_ref().unwrap();
         assert_eq!(
@@ -69,7 +69,7 @@ fn test_srcset_simple_string() {
     assert_eq!(containers.len(), 1);
     let container = &containers[0];
 
-    if let hyperchad_transformer::Element::Image { source_set, .. } = &container.element {
+    if let blib_ui_transformer::Element::Image { source_set, .. } = &container.element {
         assert!(source_set.is_some());
         let srcset_value = source_set.as_ref().unwrap();
         assert_eq!(srcset_value, "showcase.webp 1x, showcase-2x.webp 2x");
@@ -90,7 +90,7 @@ fn test_srcset_expression() {
     assert_eq!(containers.len(), 1);
     let container = &containers[0];
 
-    if let hyperchad_transformer::Element::Image { source_set, .. } = &container.element {
+    if let blib_ui_transformer::Element::Image { source_set, .. } = &container.element {
         assert!(source_set.is_some());
         let srcset_value = source_set.as_ref().unwrap();
         assert_eq!(
@@ -104,14 +104,14 @@ fn test_srcset_expression() {
 
 #[test]
 fn test_srcset_from_source_set_builder() {
-    use hyperchad_transformer::models::SourceSet;
+    use blib_ui_transformer::models::SourceSet;
 
     let cover = |width: u32| format!("/covers/7/{width}x{width}");
     let containers = container! {
         image src=(cover(200)) srcset=(SourceSet::densities(200, [1.0, 2.0], cover)) width=200;
     };
 
-    let hyperchad_transformer::Element::Image {
+    let blib_ui_transformer::Element::Image {
         source, source_set, ..
     } = &containers[0].element
     else {
@@ -130,7 +130,7 @@ fn test_image_placeholder() {
         image src="/cover.jpg" placeholder="/album.svg";
     };
 
-    let hyperchad_transformer::Element::Image {
+    let blib_ui_transformer::Element::Image {
         source,
         placeholder,
         ..
@@ -152,7 +152,7 @@ fn test_image_placeholder_expression() {
         image src="/cover.jpg" placeholder=(public_img("album.svg"));
     };
 
-    let hyperchad_transformer::Element::Image { placeholder, .. } = &containers[0].element else {
+    let blib_ui_transformer::Element::Image { placeholder, .. } = &containers[0].element else {
         panic!("Expected Image element");
     };
     assert_eq!(placeholder.as_deref(), Some("/public/img/album.svg"));

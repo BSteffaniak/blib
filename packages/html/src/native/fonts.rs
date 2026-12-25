@@ -1,6 +1,6 @@
 //! Real font metrics for script geometry: each style's font is matched in the system font
 //! database (CSS Fonts 4 matching over the platform's fonts, generic families mapped as
-//! browsers do), and text is measured and shaped with it through `bmux_text`, so
+//! browsers do), and text is measured and shaped with it through `blib_text`, so
 //! `getBoundingClientRect` widths and `line-height: normal` follow the fonts a browser on
 //! this machine would use.
 //!
@@ -14,13 +14,13 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::sync::{Mutex, OnceLock, PoisonError};
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::values::{FontFamily, FontStyle, GenericFamily};
-use bmux_fonts::Face;
-use bmux_fonts::system::{Family, FontQuery, Style};
-use bmux_fonts::text::TextFace;
-use bmux_layout::text::{FontMetrics, TextMeasurer, TextSegment};
-use bmux_layout::text_engine::{ShapeCache, TextEngineMeasurer};
+use blib_css::properties::ComputedValues;
+use blib_css::properties::values::{FontFamily, FontStyle, GenericFamily};
+use blib_fonts::Face;
+use blib_fonts::system::{Family, FontQuery, Style};
+use blib_fonts::text::TextFace;
+use blib_layout::text::{FontMetrics, TextMeasurer, TextSegment};
+use blib_layout::text_engine::{ShapeCache, TextEngineMeasurer};
 
 /// Text faces parsed from the page fonts, by font data and index.
 fn text_faces() -> &'static Mutex<BTreeMap<(usize, u32), &'static TextFace<'static>>> {
@@ -33,7 +33,7 @@ fn bundled() -> &'static TextFace<'static> {
     static BUNDLED: OnceLock<TextFace<'static>> = OnceLock::new();
     BUNDLED.get_or_init(|| {
         TextFace::new(
-            Face::parse(bmux_fonts::DIAGRAM_FONT, 0).expect("the bundled diagram font parses"),
+            Face::parse(blib_fonts::DIAGRAM_FONT, 0).expect("the bundled diagram font parses"),
         )
     })
 }

@@ -1,15 +1,15 @@
 //! Paragraph layout: line breaking, alignment, bidi, metrics, cell snapping and fallback.
 
-use bmux_text::bidi::Direction;
-use bmux_text::case::{CaseTransform, TextTransform};
-use bmux_text::font::{FontId, FontList, FontMetrics, GlyphId, MonospaceFont, ShapingFont};
-use bmux_text::layout::{
+use blib_text::bidi::Direction;
+use blib_text::case::{CaseTransform, TextTransform};
+use blib_text::font::{FontId, FontList, FontMetrics, GlyphId, MonospaceFont, ShapingFont};
+use blib_text::layout::{
     CellGrid, FragmentKind, InlineItem, LineBox, LineHeight, Paragraph, ParagraphStyle, TabSize,
     TextAlign, TextIndent, TextJustify, TextStyle, VerticalAlign,
 };
-use bmux_text::linebreak::{OverflowWrap, WordBreakMode};
-use bmux_text::shape::{ShapeRequest, basic_shape};
-use bmux_text::whitespace::WhiteSpace;
+use blib_text::linebreak::{OverflowWrap, WordBreakMode};
+use blib_text::shape::{ShapeRequest, basic_shape};
+use blib_text::whitespace::WhiteSpace;
 
 const MONO: MonospaceFont = MonospaceFont {
     advance: 0.6,
@@ -282,7 +282,7 @@ fn soft_hyphen_shows_a_hyphen() {
     assert!(lines[0].hyphenated);
     assert!((lines[0].width - 42.0).abs() < 0.01, "{}", lines[0].width);
     let none = TextStyle {
-        hyphens: bmux_text::linebreak::Hyphens::None,
+        hyphens: blib_text::linebreak::Hyphens::None,
         ..style()
     };
     let (texts, _) = layout_one("hyphen\u{AD}ation", &none, ParagraphStyle::default(), 48.0);
@@ -497,7 +497,7 @@ fn font_fallback_and_kerning() {
 
     let request = ShapeRequest {
         text: "AVA\u{301}",
-        script: bmux_text::props::Script::Latin,
+        script: blib_text::props::Script::Latin,
         direction: Direction::Ltr,
         language: None,
         size: 10.0,
@@ -708,10 +708,10 @@ fn random_paragraphs_lay_out() {
 /// grapheme in a monospace face, centred across the line either way.
 #[test]
 fn upright_runs_advance_down_the_line() {
-    use bmux_text::shape::shape_upright;
+    use blib_text::shape::shape_upright;
     let request = |text| ShapeRequest {
         text,
-        script: bmux_text::props::Script::Latin,
+        script: blib_text::props::Script::Latin,
         direction: Direction::Ltr,
         language: None,
         size: 10.0,

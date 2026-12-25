@@ -1,27 +1,27 @@
-# hyperchad_notifications
+# blib_ui_notifications
 
 Notifications for a HyperChad app on Android and iOS, shown by the app or
 pushed to the phone by its server.
 
 ```rust
-use hyperchad_notifications::{Channel, Event, Importance, Notification};
+use blib_ui_notifications::{Channel, Event, Importance, Notification};
 
-hyperchad_notifications::define_channel(&Channel {
+blib_ui_notifications::define_channel(&Channel {
     id: "messages".into(),
     name: "Messages".into(),
     importance: Importance::High,
     ..Channel::default()
 });
-hyperchad_notifications::on_event(|event| match event {
+blib_ui_notifications::on_event(|event| match event {
     // Hand the registration to the app's server, which pushes to it with
-    // `hyperchad_push`.
+    // `blib_ui_push`.
     Event::Registered(registration) => { /* … */ }
     _ => {}
 });
-hyperchad_notifications::request_permission();
-hyperchad_notifications::register_push();
+blib_ui_notifications::request_permission();
+blib_ui_notifications::register_push();
 
-hyperchad_notifications::show(&Notification {
+blib_ui_notifications::show(&Notification {
     id: "chat-7".into(),
     title: "New message".into(),
     page: Some("/chats/7".into()), // its tap opens this page
@@ -34,7 +34,7 @@ hyperchad_notifications::show(&Notification {
 
 Push reaches the phone through a provider. On iOS that's Apple's push service,
 built in (`apns`). On Android, the app depends on a provider plugin, such as
-`hyperchad_notifications_fcm` (Firebase Cloud Messaging); a provider is a
+`blib_ui_notifications_fcm` (Firebase Cloud Messaging); a provider is a
 plugin whose Kotlin implements `com.hyperchad.notifications.PushProvider` and
 names this plugin in its `plugins`.
 
@@ -44,7 +44,7 @@ and `group`, the fields of a `Notification`.
 
 ## On the phone
 
-The crate is a platform plugin (`hyperchad_platform`): its `android` and `ios`
+The crate is a platform plugin (`blib_ui_platform`): its `android` and `ios`
 folders hold the Kotlin and Swift, which `hyperchad-app` puts in the apps that
 depend on it. An Android app gives notifications their status bar icon with
 `notification-icon` (an SVG or PNG, white on transparent) under

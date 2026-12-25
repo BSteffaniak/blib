@@ -1,14 +1,14 @@
 //! Parsing into and serializing from the DOM.
 //!
-//! Building the DOM with `bmux_html_parser` ([`DomSink`] implements its `TreeSink`), the HTML
+//! Building the DOM with `blib_html_parser` ([`DomSink`] implements its `TreeSink`), the HTML
 //! serialization algorithm (natively, and through the parser's `SerializeTree`), `innerHTML` /
 //! `outerHTML` / `insertAdjacentHTML` / `setHTMLUnsafe` / `getHTML`, declarative shadow roots,
 //! and the `option` / `select` children-parsed steps that keep `selectedcontent` in sync.
 
 use std::fmt::Write as _;
 
-use bmux_html_parser::serialize::{SerializeNode, SerializeTree};
-use bmux_html_parser::{
+use blib_html_parser::serialize::{SerializeNode, SerializeTree};
+use blib_html_parser::{
     Attribute as PAttribute, ElementFlags, ParseError, ParseOpts, ParseStatus, Parser,
     QualName as PQualName, TreeBuilderOpts, TreeSink,
 };
@@ -273,7 +273,7 @@ impl TreeSink for DomSink<'_> {
         }
     }
 
-    fn set_quirks_mode(&mut self, mode: bmux_html_parser::QuirksMode) {
+    fn set_quirks_mode(&mut self, mode: blib_html_parser::QuirksMode) {
         self.dom.set_quirks_mode(self.document, mode);
     }
 
@@ -680,7 +680,7 @@ impl Dom {
         let context_document = self.node(context).owner;
         let (is_html, quirks) = self
             .document_data(context_document)
-            .map_or((true, bmux_html_parser::QuirksMode::NoQuirks), |d| {
+            .map_or((true, blib_html_parser::QuirksMode::NoQuirks), |d| {
                 (d.is_html, d.quirks_mode)
             });
         let temp = self.create_document(is_html);
@@ -736,10 +736,10 @@ impl Dom {
             return (PQualName::html("body"), Vec::new());
         };
         let ns = match data.name.ns {
-            Ns::Svg => bmux_html_parser::Namespace::Svg,
-            Ns::MathMl => bmux_html_parser::Namespace::MathMl,
-            Ns::Html => bmux_html_parser::Namespace::Html,
-            _ => bmux_html_parser::Namespace::None,
+            Ns::Svg => blib_html_parser::Namespace::Svg,
+            Ns::MathMl => blib_html_parser::Namespace::MathMl,
+            Ns::Html => blib_html_parser::Namespace::Html,
+            _ => blib_html_parser::Namespace::None,
         };
         let name = PQualName::new(ns, self.atom(data.name.local));
         let attrs = data
@@ -936,7 +936,7 @@ impl Dom {
 }
 
 /// A view of a subtree in the parser's name and attribute types, so the parser's own
-/// serializer (`bmux_html_parser::serialize`) can walk the DOM through [`SerializeTree`].
+/// serializer (`blib_html_parser::serialize`) can walk the DOM through [`SerializeTree`].
 #[derive(Debug)]
 pub struct SerializeView<'a> {
     dom: &'a Dom,
@@ -952,19 +952,19 @@ impl<'a> SerializeView<'a> {
         while let Some(node) = stack.pop() {
             if let Some(data) = dom.element_data(node) {
                 let ns = match data.name.ns {
-                    Ns::Svg => bmux_html_parser::Namespace::Svg,
-                    Ns::MathMl => bmux_html_parser::Namespace::MathMl,
-                    Ns::Html => bmux_html_parser::Namespace::Html,
-                    Ns::XLink => bmux_html_parser::Namespace::XLink,
-                    Ns::Xml => bmux_html_parser::Namespace::Xml,
-                    Ns::Xmlns => bmux_html_parser::Namespace::Xmlns,
-                    Ns::None | Ns::Other(_) => bmux_html_parser::Namespace::None,
+                    Ns::Svg => blib_html_parser::Namespace::Svg,
+                    Ns::MathMl => blib_html_parser::Namespace::MathMl,
+                    Ns::Html => blib_html_parser::Namespace::Html,
+                    Ns::XLink => blib_html_parser::Namespace::XLink,
+                    Ns::Xml => blib_html_parser::Namespace::Xml,
+                    Ns::Xmlns => blib_html_parser::Namespace::Xmlns,
+                    Ns::None | Ns::Other(_) => blib_html_parser::Namespace::None,
                 };
                 let attrs = data
                     .attrs
                     .iter()
                     .map(|a| PAttribute {
-                        name: bmux_html_parser::AttrName {
+                        name: blib_html_parser::AttrName {
                             prefix: match a.name.ns {
                                 Ns::XLink => Some("xlink"),
                                 Ns::Xml => Some("xml"),
@@ -972,10 +972,10 @@ impl<'a> SerializeView<'a> {
                                 _ => None,
                             },
                             ns: match a.name.ns {
-                                Ns::XLink => bmux_html_parser::Namespace::XLink,
-                                Ns::Xml => bmux_html_parser::Namespace::Xml,
-                                Ns::Xmlns => bmux_html_parser::Namespace::Xmlns,
-                                _ => bmux_html_parser::Namespace::None,
+                                Ns::XLink => blib_html_parser::Namespace::XLink,
+                                Ns::Xml => blib_html_parser::Namespace::Xml,
+                                Ns::Xmlns => blib_html_parser::Namespace::Xmlns,
+                                _ => blib_html_parser::Namespace::None,
                             },
                             local: match a.name.ns {
                                 Ns::Other(_) => dom.attr_qualified_name(a),
@@ -1052,10 +1052,10 @@ mod tests {
         );
         let view = SerializeView::new(&dom, doc);
         assert_eq!(
-            bmux_html_parser::serialize::serialize_children(
+            blib_html_parser::serialize::serialize_children(
                 &view,
                 doc,
-                bmux_html_parser::serialize::SerializeOpts::default()
+                blib_html_parser::serialize::SerializeOpts::default()
             ),
             dom.inner_html(doc)
         );
@@ -1167,7 +1167,7 @@ mod tests {
         let dom = parse("<p>no doctype");
         assert_eq!(
             dom.document_data(dom.document()).unwrap().quirks_mode,
-            bmux_html_parser::QuirksMode::Quirks
+            blib_html_parser::QuirksMode::Quirks
         );
     }
 

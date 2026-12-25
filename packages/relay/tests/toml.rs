@@ -8,8 +8,8 @@ use std::net::SocketAddr;
 use std::num::NonZeroU32;
 
 use pretty_assertions::assert_eq;
-use switchy_p2p::SecretKey;
-use switchy_relay::{Access, CertMode, RateLimit, RelayConfig, TlsConfig};
+use blib_p2p::SecretKey;
+use blib_relay::{Access, CertMode, RateLimit, RelayConfig, TlsConfig};
 
 /// A relay behind a TLS-terminating proxy, open to everyone, limiting
 /// each client.

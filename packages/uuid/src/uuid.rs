@@ -17,13 +17,13 @@ use crate::Uuid;
 /// # Examples
 ///
 /// ```
-/// let uuid = switchy_uuid::uuid::new_v4();
+/// let uuid = blib_uuid::uuid::new_v4();
 /// assert_eq!(uuid.get_version_num(), 4);
 /// ```
 #[must_use]
 pub fn new_v4() -> Uuid {
     let mut bytes = [0; 16];
-    switchy_random::os_fill_bytes(&mut bytes).expect("native UUID generation requires OS entropy");
+    blib_random::os_fill_bytes(&mut bytes).expect("native UUID generation requires OS entropy");
     Uuid::from_random_bytes(bytes)
 }
 
@@ -39,7 +39,7 @@ pub fn new_v4() -> Uuid {
 /// # Examples
 ///
 /// ```
-/// let uuid_string = switchy_uuid::uuid::new_v4_string();
+/// let uuid_string = blib_uuid::uuid::new_v4_string();
 /// assert_eq!(uuid_string.len(), 36);
 /// assert!(uuid_string.chars().filter(|c| *c == '-').count() == 4);
 /// ```

@@ -655,7 +655,7 @@ pub enum IslandContent {
 #[derive(Clone)]
 pub struct PreparedSvg {
     #[cfg(feature = "svg-raster")]
-    pub(crate) tree: Arc<bmux_svg::Tree>,
+    pub(crate) tree: Arc<blib_svg::Tree>,
     /// The document's own size in CSS px.
     pub(crate) size: (f32, f32),
 }

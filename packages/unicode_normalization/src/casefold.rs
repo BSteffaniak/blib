@@ -9,7 +9,7 @@ use crate::props::fold;
 /// The full case folding (statuses C + F) of `c`, as an iterator of one to three `char`s.
 ///
 /// ```
-/// use switchy_unicode_normalization::case_fold_char;
+/// use blib_unicode_normalization::case_fold_char;
 ///
 /// assert_eq!(case_fold_char('A').collect::<String>(), "a");
 /// assert_eq!(case_fold_char('\u{df}').collect::<String>(), "ss");
@@ -27,7 +27,7 @@ pub fn case_fold_char(c: char) -> Mapping {
 /// ECMAScript regular expressions use with the `u` and `v` flags.
 ///
 /// ```
-/// use switchy_unicode_normalization::simple_case_fold;
+/// use blib_unicode_normalization::simple_case_fold;
 ///
 /// assert_eq!(simple_case_fold('A'), 'a');
 /// assert_eq!(simple_case_fold('\u{1e9e}'), '\u{df}');
@@ -69,7 +69,7 @@ fn case_fold_generic<E: Encoding>(s: &E::Slice, simple: bool) -> Option<E::Buf> 
 /// Applies full case folding (C + F) to `s`. Borrows `s` when nothing changes.
 ///
 /// ```
-/// use switchy_unicode_normalization::case_fold;
+/// use blib_unicode_normalization::case_fold;
 ///
 /// assert_eq!(case_fold("Stra\u{df}e"), "strasse");
 /// assert!(matches!(case_fold("already"), std::borrow::Cow::Borrowed(_)));

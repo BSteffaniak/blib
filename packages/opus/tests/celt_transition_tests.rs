@@ -3,12 +3,12 @@
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
-use moosicbox_opus_native::{
+use blib_opus::{
     Channels, SampleRate,
     celt::{CeltDecoder, smooth_transition},
     range::RangeDecoder,
 };
-use moosicbox_opus_native::{Error, Result};
+use blib_opus::{Error, Result};
 use std::process::Command;
 
 #[test]

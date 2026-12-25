@@ -13,7 +13,7 @@
 //! # Example
 //!
 //! ```rust
-//! use switchy_http_models::{Method, StatusCode};
+//! use blib_http_models::{Method, StatusCode};
 //!
 //! let method = Method::Get;
 //! assert_eq!(method.to_string(), "GET");

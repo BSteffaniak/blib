@@ -73,10 +73,10 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_renderer_fltk = { path = "../hyperchad/renderer/fltk" }
+blib_ui_fltk = { path = "../hyperchad/renderer/fltk" }
 
 # With debug features
-hyperchad_renderer_fltk = {
+blib_ui_fltk = {
     path = "../hyperchad/renderer/fltk",
     features = ["debug"]
 }
@@ -109,10 +109,10 @@ sudo apt-get install libfltk1.3-dev libxinerama-dev libxft-dev libxcursor-dev
 ### Basic Desktop Application
 
 ```rust
-use hyperchad_renderer_fltk::FltkRenderer;
-use hyperchad_template::container;
-use hyperchad_renderer::{View, Renderer, ToRenderRunner};
-use hyperchad_actions::logic::Value;
+use blib_ui_fltk::FltkRenderer;
+use blib_ui_template::container;
+use blib_ui_renderer::{View, Renderer, ToRenderRunner};
+use blib_ui_actions::logic::Value;
 use flume::unbounded;
 
 #[tokio::main]
@@ -129,7 +129,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         600.0,    // height
         Some(100), // x position
         Some(100), // y position
-        Some(hyperchad_color::Color::from_hex("#f0f0f0")), // background
+        Some(blib_ui_color::Color::from_hex("#f0f0f0")), // background
         Some("FLTK App"), // title
         Some("My HyperChad FLTK App"), // description
         None,     // viewport
@@ -193,7 +193,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     renderer.render(View::from(view)).await?;
 
     // Convert to runner and start event loop
-    let mut runner = renderer.to_runner(hyperchad_renderer::Handle::current())?;
+    let mut runner = renderer.to_runner(blib_ui_renderer::Handle::current())?;
     runner.run()?;
 
     Ok(())
@@ -203,7 +203,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Button Layout Application
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 let button_view = container! {
     div
@@ -275,7 +275,7 @@ renderer.render(View::from(button_view)).await?;
 ### Image Gallery
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 let gallery_view = container! {
     div
@@ -340,7 +340,7 @@ renderer.render(View::from(gallery_view)).await?;
 ### Scrollable Content
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 let scrollable_view = container! {
     div
@@ -396,7 +396,7 @@ tokio::spawn({
 ### Navigation Between Views
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 // Main menu view
 let menu_view = container! {
@@ -524,16 +524,16 @@ if let Some(href) = renderer.wait_for_navigation().await {
 ### Core Dependencies
 
 - **fltk**: Fast Light Toolkit GUI library (with ninja build support)
-- **hyperchad_renderer**: Core renderer traits and utilities (with canvas and viewport-retained features)
-- **hyperchad_transformer**: Template transformation and layout engine (with html and layout features)
-- **hyperchad_actions**: Action system and logic (with logic feature)
+- **blib_ui_renderer**: Core renderer traits and utilities (with canvas and viewport-retained features)
+- **blib_ui_transformer**: Template transformation and layout engine (with html and layout features)
+- **blib_ui_actions**: Action system and logic (with logic feature)
 - **moosicbox_app_native_image**: Native image asset handling
 
 ### Runtime Dependencies
 
 - **image**: Image processing and format support
-- **switchy_async**: Async runtime and task utilities (with sync and tokio features)
-- **switchy_http**: HTTP client for remote image loading (reqwest backend)
+- **blib_async**: Async runtime and task utilities (with sync and tokio features)
+- **blib_http**: HTTP client for remote image loading (reqwest backend)
 - **flume**: Multi-producer, multi-consumer channels
 - **bytes**: Byte buffer utilities
 

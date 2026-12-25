@@ -1,12 +1,12 @@
 //! Fuzz-style compression round trips: many seeded inputs mixing literals, short and long
 //! repeats (some right at the 32 KiB window edge), runs and noise, past several window
-//! slides, written in random pieces at every level, then decoded by switchy_deflate and by
+//! slides, written in random pieces at every level, then decoded by blib_deflate and by
 //! flate2 (miniz_oxide).
 #![allow(clippy::unwrap_used)]
 
 use std::io::Read as _;
 
-use switchy_deflate::{Deflater, Format, Level, decompress};
+use blib_deflate::{Deflater, Format, Level, decompress};
 
 struct Rng(u64);
 

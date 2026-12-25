@@ -59,10 +59,10 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_renderer_vanilla_js = { path = "../hyperchad/renderer/vanilla_js" }
+blib_ui_vanilla_js = { path = "../hyperchad/renderer/vanilla_js" }
 
 # With specific plugins
-hyperchad_renderer_vanilla_js = {
+blib_ui_vanilla_js = {
     path = "../hyperchad/renderer/vanilla_js",
     features = [
         "plugin-nav",
@@ -74,7 +74,7 @@ hyperchad_renderer_vanilla_js = {
 }
 
 # With action plugins
-hyperchad_renderer_vanilla_js = {
+blib_ui_vanilla_js = {
     path = "../hyperchad/renderer/vanilla_js",
     features = [
         "plugin-actions-click",
@@ -89,9 +89,9 @@ hyperchad_renderer_vanilla_js = {
 ### Basic HTML Integration
 
 ```rust
-use hyperchad_renderer_vanilla_js::VanillaJsTagRenderer;
-use hyperchad_renderer_html::{HtmlRenderer, stub::StubApp};
-use hyperchad_template::container;
+use blib_ui_vanilla_js::VanillaJsTagRenderer;
+use blib_ui_html::{HtmlRenderer, stub::StubApp};
+use blib_ui_template::container;
 
 // Create vanilla JS tag renderer
 let tag_renderer = VanillaJsTagRenderer::default();
@@ -151,7 +151,7 @@ let view = container! {
 };
 
 // The generated HTML will include the vanilla JS script
-renderer.render(hyperchad_renderer::View::from(view)).await?;
+renderer.render(blib_ui_renderer::View::from(view)).await?;
 ```
 
 ### Renderer Event Publishing API
@@ -163,7 +163,7 @@ When you need to publish updates to connected clients (for example with SSE), us
 - `render(publisher, view)` publishes `RendererEvent::View`
 - `render_canvas(publisher, update)` publishes `RendererEvent::CanvasUpdate`
 
-`VanillaJsRenderer` implements `hyperchad_renderer_html::extend::ExtendHtmlRenderer`, so bring that trait into scope when calling these methods.
+`VanillaJsRenderer` implements `blib_ui_html::extend::ExtendHtmlRenderer`, so bring that trait into scope when calling these methods.
 
 ### JavaScript Asset Constants
 
@@ -176,8 +176,8 @@ Use these public constants when serving the embedded runtime asset:
 ### Form Handling
 
 ```rust
-use hyperchad_template::container;
-use hyperchad_actions::ActionType;
+use blib_ui_template::container;
+use blib_ui_actions::ActionType;
 
 let form_view = container! {
     form class="user-form" {
@@ -237,8 +237,8 @@ let form_view = container! {
 
 ```rust
 // With plugin-nav feature enabled
-use hyperchad_template::container;
-use hyperchad_actions::ActionType;
+use blib_ui_template::container;
+use blib_ui_actions::ActionType;
 
 let navigation_view = container! {
     div class="app" {
@@ -281,8 +281,8 @@ let navigation_view = container! {
 ### Working with Background Colors
 
 ```rust
-use hyperchad_template::container;
-use hyperchad_actions::ActionType;
+use blib_ui_template::container;
+use blib_ui_actions::ActionType;
 
 let interactive_view = container! {
     div class="interactive-demo" {
@@ -371,7 +371,7 @@ For literal string action names, include JS quotes in `action` (for example `"'i
 ### Combining Actions
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 // Chain multiple actions using fx syntax
 let view = container! {
@@ -499,9 +499,9 @@ The renderer automatically includes the appropriate JavaScript:
 
 ## Dependencies
 
-- **hyperchad_renderer**: Core renderer with canvas and HTML features
-- **hyperchad_renderer_html**: HTML generation and rendering with assets and extension support
-- **hyperchad_transformer**: Transformer with HTML and logic features
+- **blib_ui_renderer**: Core renderer with canvas and HTML features
+- **blib_ui_html**: HTML generation and rendering with assets and extension support
+- **blib_ui_transformer**: Transformer with HTML and logic features
 - **async-trait**: Async trait support
 - **const_format**: Compile-time string formatting
 - **convert_case**: String case conversion for JavaScript generation

@@ -1,12 +1,12 @@
-//! The page as `bmux_layout` sees it: elements with their prepared styles, text nodes,
+//! The page as `blib_layout` sees it: elements with their prepared styles, text nodes,
 //! generated content (`::marker`, `::before`, `::after`), replaced elements with natural
 //! sizes, line breaks and table spans.
 
 use std::collections::BTreeMap;
 
-use bmux_css::properties::ComputedValues;
-use bmux_dom::{Dom as Arena, NodeData as ArenaData, NodeId as Id};
-use bmux_layout::input::{
+use blib_css::properties::ComputedValues;
+use blib_dom::{Dom as Arena, NodeData as ArenaData, NodeId as Id};
+use blib_layout::input::{
     ElementData, ElementKind, LayoutSource, NodeData, NodeKey, PseudoKind, ReplacedContent,
     TableSpans,
 };

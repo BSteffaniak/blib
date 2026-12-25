@@ -5,7 +5,7 @@ description = "MoosicBox channel utils package"
 edition     = { workspace = true }
 keywords    = ["async", "channel", "receiver", "sender", "utility"]
 license     = { workspace = true }
-name        = "moosicbox_channel_utils"
+name        = "blib_channel"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -14,7 +14,7 @@ version     = "0.6.0"
 examples = true
 
 [dependencies]
-moosicbox_assert = { workspace = true }
+blib_assert = { workspace = true }
 
 # Futures Channel
 futures-channel = { workspace = true, optional = true }
@@ -24,7 +24,7 @@ log = { workspace = true }
 
 [dev-dependencies]
 futures-util = { workspace = true }
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "macros",
     "sync",
     "time",
@@ -36,6 +36,6 @@ tokio = { workspace = true }
 [features]
 default = ["futures-channel"]
 
-fail-on-warnings = ["moosicbox_assert/fail-on-warnings"]
+fail-on-warnings = ["blib_assert/fail-on-warnings"]
 
 futures-channel = ["dep:futures-channel", "dep:futures-core"]

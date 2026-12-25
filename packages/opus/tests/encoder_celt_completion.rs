@@ -1,7 +1,7 @@
 //! CELT transient and practical low-rate stereo completion contracts.
 #![cfg(feature = "celt")]
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
-use moosicbox_opus_native::{Channels, Decoder, Encoder, EncoderConfig};
+use blib_opus::{Channels, Decoder, Encoder, EncoderConfig};
 use std::io::Write;
 use std::process::{Command, Stdio};
 

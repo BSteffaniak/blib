@@ -1,8 +1,8 @@
 //! Generates `src/properties.rs` from the vendored UCD files in `data/<version>/`.
 //!
 //! ```sh
-//! cargo test -p bmux_unicode_segmentation --test generate_properties                       # check freshness
-//! cargo test -p bmux_unicode_segmentation --test generate_properties -- --ignored regenerate  # rewrite
+//! cargo test -p blib_unicode_segmentation --test generate_properties                       # check freshness
+//! cargo test -p blib_unicode_segmentation --test generate_properties -- --ignored regenerate  # rewrite
 //! ```
 
 use std::collections::BTreeMap;
@@ -138,7 +138,7 @@ fn properties_are_fresh() {
     let committed = std::fs::read_to_string(output_path()).unwrap_or_default();
     assert!(
         committed == generate(),
-        "src/properties.rs is stale; run `cargo test -p bmux_unicode_segmentation --test \
+        "src/properties.rs is stale; run `cargo test -p blib_unicode_segmentation --test \
          generate_properties -- --ignored regenerate`"
     );
 }

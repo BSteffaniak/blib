@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use bmux_raster::path::{FillRule, LineCap, LineJoin, Path, Transform};
+use blib_raster::path::{FillRule, LineCap, LineJoin, Path, Transform};
 
 pub use crate::values::{AspectRatio, Color, Rect};
 

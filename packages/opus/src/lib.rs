@@ -18,7 +18,7 @@
 //! ```rust
 //! # #[cfg(feature = "celt")]
 //! # {
-//! use moosicbox_opus_native::{Decoder, SampleRate, Channels};
+//! use blib_opus::{Decoder, SampleRate, Channels};
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! let mut decoder = Decoder::new(SampleRate::Hz48000, Channels::Stereo)?;
@@ -36,7 +36,7 @@
 //! ```rust
 //! # #[cfg(feature = "silk")]
 //! # {
-//! use moosicbox_opus_native::{Decoder, SampleRate, Channels};
+//! use blib_opus::{Decoder, SampleRate, Channels};
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! let mut decoder = Decoder::new(SampleRate::Hz16000, Channels::Stereo)?;

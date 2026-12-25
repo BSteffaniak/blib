@@ -5,25 +5,25 @@ description = "Unix socket addresses for socket paths of any length"
 edition     = { workspace = true }
 keywords    = ["bmux", "ipc", "socket", "unix"]
 license     = { workspace = true }
-name        = "bmux_socket_path"
+name        = "blib_socket_path"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-switchy_digest = { workspace = true }
+blib_digest = { workspace = true }
 
 [target.'cfg(unix)'.dependencies]
 libc = { workspace = true }
 
 [dev-dependencies]
-bmux_test_tmp = { workspace = true }
+blib_test_tmp = { workspace = true }
 
 [features]
 default          = []
 fail-on-warnings = []
 
-# What simulations run of this crate (see switchy_cargo; `cargo sim NAME --check`).
+# What simulations run of this crate (see blib_cargo; `cargo sim NAME --check`).
 [package.metadata.switchy.simulation]
 # Linked by code the simulations run, but not exercised by them: before a simulation runs
 # it, remove this table so the check scans it.

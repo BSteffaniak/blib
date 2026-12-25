@@ -2,7 +2,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     query::identifier,
     rusqlite::RusqliteDatabase,
@@ -10,7 +10,7 @@ use switchy_database::{
 };
 
 async fn seeded_db() -> RusqliteDatabase {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     db.create_table("items")

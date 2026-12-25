@@ -14,7 +14,7 @@
 //! # Basic Usage
 //!
 //! ```rust
-//! use hyperchad_template::{container, to_html};
+//! use blib_ui_template::{container, to_html};
 //!
 //! // Create a simple template
 //! let containers = container! {
@@ -31,7 +31,7 @@
 //! # Styling with Attributes
 //!
 //! ```rust
-//! use hyperchad_template::container;
+//! use blib_ui_template::container;
 //!
 //! let containers = container! {
 //!     div width=100% height=vh(100) background=rgb(240, 240, 240) {
@@ -43,7 +43,7 @@
 //! # Interactive Actions
 //!
 //! ```rust
-//! use hyperchad_template::container;
+//! use blib_ui_template::container;
 //!
 //! let containers = container! {
 //!     button fx-click=fx { show("modal") } {
@@ -60,7 +60,7 @@
 //! Implement [`RenderContainer`] to create reusable components:
 //!
 //! ```rust
-//! use hyperchad_template::{container, Containers, RenderContainer};
+//! use blib_ui_template::{container, Containers, RenderContainer};
 //! use core::convert::Infallible;
 //!
 //! struct Alert {
@@ -97,7 +97,7 @@
 #![allow(clippy::multiple_crate_versions)]
 
 extern crate alloc;
-extern crate self as hyperchad_template;
+extern crate self as blib_ui_template;
 
 use alloc::string::ToString;
 use alloc::{borrow::Cow, boxed::Box, string::String, sync::Arc, vec::Vec};
@@ -107,44 +107,44 @@ use core::fmt::{Arguments, Write};
 ///
 /// This macro provides the DSL syntax for building UIs. See the crate-level
 /// documentation for usage examples.
-pub use hyperchad_template_macros::container;
+pub use blib_ui_template_macros::container;
 
 /// The core container type that represents a single UI element.
 ///
 /// Containers are created by the [`container!`] macro and can be converted to HTML.
-pub use hyperchad_transformer::Container;
+pub use blib_ui_transformer::Container;
 
 /// Re-export of the actions module for defining interactive behaviors.
 ///
 /// Use this to access action-related types when implementing custom actions.
-pub use hyperchad_actions as actions;
+pub use blib_ui_actions as actions;
 
 /// Re-export of the color module for working with colors.
 ///
 /// Use this to access color utilities like `Color::from_hex()`.
-pub use hyperchad_color as color;
+pub use blib_ui_color as color;
 
 /// Re-export of the template actions DSL module.
 ///
 /// This module provides the DSL parser for action expressions used in templates.
-pub use hyperchad_template_actions_dsl as template_actions_dsl;
+pub use blib_ui_template_actions_dsl as template_actions_dsl;
 
 /// Re-export of the transformer module for container manipulation.
 ///
 /// This module provides the core transformation and rendering logic.
-pub use hyperchad_transformer as transformer;
+pub use blib_ui_transformer as transformer;
 
 /// Re-export of transformer model types.
 ///
 /// This module provides the data structures used in container transformations.
-pub use hyperchad_transformer_models as transformer_models;
+pub use blib_ui_transformer_models as transformer_models;
 
 /// Prelude module that re-exports commonly used traits.
 ///
-/// This module is automatically imported when you use `hyperchad_template::container`,
+/// This module is automatically imported when you use `blib_ui_template::container`,
 /// so you don't need to manually import these traits.
 ///
-/// This module is designed to be imported via `use hyperchad_template::prelude::*`
+/// This module is designed to be imported via `use blib_ui_template::prelude::*`
 /// to bring all commonly needed traits and types into scope.
 #[allow(clippy::mixed_attributes_style)]
 pub mod prelude {
@@ -163,10 +163,10 @@ pub mod prelude {
     };
 
     pub use crate::{
-        self as hyperchad_template, ContainerVecExt, ContainerVecMethods, IntoActionEffect,
-        IntoBorder, ToBool, actions as hyperchad_actions, calc, color as hyperchad_color, fx,
-        template_actions_dsl as hyperchad_template_actions_dsl,
-        transformer as hyperchad_transformer, transformer_models as hyperchad_transformer_models,
+        self as blib_ui_template, ContainerVecExt, ContainerVecMethods, IntoActionEffect,
+        IntoBorder, ToBool, actions as blib_ui_actions, calc, color as blib_ui_color, fx,
+        template_actions_dsl as blib_ui_template_actions_dsl,
+        transformer as blib_ui_transformer, transformer_models as blib_ui_transformer_models,
     };
 }
 
@@ -246,7 +246,7 @@ impl ContainerVecMethods for Vec<Container> {
 ///
 /// # Example
 /// ```rust
-/// use hyperchad_template::{container, to_html};
+/// use blib_ui_template::{container, to_html};
 ///
 /// let containers = container! {
 ///     div { "Hello World" }
@@ -267,7 +267,7 @@ pub fn to_html(containers: &[Container]) -> String {
 ///
 /// # Example
 /// ```rust
-/// use hyperchad_template::{container, into_html};
+/// use blib_ui_template::{container, into_html};
 ///
 /// let containers = container! {
 ///     div { "Hello World" }
@@ -360,7 +360,7 @@ impl ContainerVecExt for Vec<Container> {
 /// # Example
 ///
 /// ```rust
-/// use hyperchad_template::{container, Containers, RenderContainer};
+/// use blib_ui_template::{container, Containers, RenderContainer};
 ///
 /// use core::convert::Infallible;
 ///
@@ -437,7 +437,7 @@ impl RenderContainer for &str {
             return Ok(());
         }
         containers.push(Container {
-            element: hyperchad_transformer::Element::Text {
+            element: blib_ui_transformer::Element::Text {
                 value: (*self).to_string(),
             },
             ..Default::default()
@@ -454,7 +454,7 @@ impl RenderContainer for String {
             return Ok(());
         }
         containers.push(Container {
-            element: hyperchad_transformer::Element::Text {
+            element: blib_ui_transformer::Element::Text {
                 value: self.clone(),
             },
             ..Default::default()
@@ -481,7 +481,7 @@ impl RenderContainer for Arguments<'_> {
         let mut s = String::new();
         s.write_fmt(*self)?;
         containers.push(Container {
-            element: hyperchad_transformer::Element::Text { value: s },
+            element: blib_ui_transformer::Element::Text { value: s },
             ..Default::default()
         });
         Ok(())
@@ -698,14 +698,14 @@ impl core::ops::DerefMut for ContainerList {
 ///
 /// This includes types like `Element`, `Attribute`, and other core data structures
 /// used in the template system.
-pub use hyperchad_transformer_models::*;
+pub use blib_ui_transformer_models::*;
 
 /// Re-export logic types for responsive and conditional rendering (requires `logic` feature).
 ///
 /// This includes `IfExpression` for conditional logic, `Responsive` for responsive design,
 /// and the `if_responsive` helper function.
 #[cfg(feature = "logic")]
-pub use hyperchad_actions::logic::{IfExpression, Responsive, if_responsive, if_ui_state};
+pub use blib_ui_actions::logic::{IfExpression, Responsive, if_responsive, if_ui_state};
 
 /// How `container!` tells a conditional attribute value (an
 /// [`IfExpression`] from `if_responsive`/`if_ui_state`, however it's
@@ -869,236 +869,236 @@ pub trait IntoBorder {
     /// The color can be specified as a `Color` instance, hex string (`&str`),
     /// or `String`, while the width accepts various numeric types.
     #[must_use]
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number);
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number);
 }
 
 /// A conditional border starts as its `or_else` value, else none (see
 /// [`ToBool`] for flags).
 #[cfg(feature = "logic")]
 impl<T: IntoBorder> IntoBorder for IfExpression<T, Responsive> {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         self.default.map_or(
             (
-                hyperchad_color::Color::TRANSPARENT,
-                hyperchad_transformer::Number::Integer(0),
+                blib_ui_color::Color::TRANSPARENT,
+                blib_ui_transformer::Number::Integer(0),
             ),
             IntoBorder::into_border,
         )
     }
 }
 
-impl IntoBorder for (hyperchad_color::Color, hyperchad_transformer::Number) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+impl IntoBorder for (blib_ui_color::Color, blib_ui_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         self
     }
 }
 
-impl IntoBorder for (hyperchad_color::Color, i32) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+impl IntoBorder for (blib_ui_color::Color, i32) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
             self.0,
-            hyperchad_transformer::Number::Integer(i64::from(self.1)),
+            blib_ui_transformer::Number::Integer(i64::from(self.1)),
         )
     }
 }
 
-impl IntoBorder for (hyperchad_color::Color, u16) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+impl IntoBorder for (blib_ui_color::Color, u16) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
             self.0,
-            hyperchad_transformer::Number::Integer(i64::from(self.1)),
+            blib_ui_transformer::Number::Integer(i64::from(self.1)),
         )
     }
 }
 
-impl IntoBorder for (hyperchad_color::Color, f32) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
-        (self.0, hyperchad_transformer::Number::Real(self.1))
+impl IntoBorder for (blib_ui_color::Color, f32) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
+        (self.0, blib_ui_transformer::Number::Real(self.1))
     }
 }
 
-impl IntoBorder for (hyperchad_color::Color, f64) {
+impl IntoBorder for (blib_ui_color::Color, f64) {
     #[allow(clippy::cast_possible_truncation)]
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
-        (self.0, hyperchad_transformer::Number::Real(self.1 as f32))
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
+        (self.0, blib_ui_transformer::Number::Real(self.1 as f32))
     }
 }
 
-impl IntoBorder for (i32, hyperchad_color::Color) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+impl IntoBorder for (i32, blib_ui_color::Color) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
             self.1,
-            hyperchad_transformer::Number::Integer(i64::from(self.0)),
+            blib_ui_transformer::Number::Integer(i64::from(self.0)),
         )
     }
 }
 
-impl IntoBorder for (u16, hyperchad_color::Color) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+impl IntoBorder for (u16, blib_ui_color::Color) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
             self.1,
-            hyperchad_transformer::Number::Integer(i64::from(self.0)),
+            blib_ui_transformer::Number::Integer(i64::from(self.0)),
         )
     }
 }
 
-impl IntoBorder for (f32, hyperchad_color::Color) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
-        (self.1, hyperchad_transformer::Number::Real(self.0))
+impl IntoBorder for (f32, blib_ui_color::Color) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
+        (self.1, blib_ui_transformer::Number::Real(self.0))
     }
 }
 
-impl IntoBorder for (f64, hyperchad_color::Color) {
+impl IntoBorder for (f64, blib_ui_color::Color) {
     #[allow(clippy::cast_possible_truncation)]
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
-        (self.1, hyperchad_transformer::Number::Real(self.0 as f32))
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
+        (self.1, blib_ui_transformer::Number::Real(self.0 as f32))
     }
 }
 
 impl IntoBorder for (i32, &str) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(self.1),
-            hyperchad_transformer::Number::Integer(i64::from(self.0)),
+            blib_ui_color::Color::from_hex(self.1),
+            blib_ui_transformer::Number::Integer(i64::from(self.0)),
         )
     }
 }
 
 impl IntoBorder for (u16, &str) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(self.1),
-            hyperchad_transformer::Number::Integer(i64::from(self.0)),
+            blib_ui_color::Color::from_hex(self.1),
+            blib_ui_transformer::Number::Integer(i64::from(self.0)),
         )
     }
 }
 
 impl IntoBorder for (f32, &str) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(self.1),
-            hyperchad_transformer::Number::Real(self.0),
+            blib_ui_color::Color::from_hex(self.1),
+            blib_ui_transformer::Number::Real(self.0),
         )
     }
 }
 
 impl IntoBorder for (f64, &str) {
     #[allow(clippy::cast_possible_truncation)]
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(self.1),
-            hyperchad_transformer::Number::Real(self.0 as f32),
+            blib_ui_color::Color::from_hex(self.1),
+            blib_ui_transformer::Number::Real(self.0 as f32),
         )
     }
 }
 
 impl IntoBorder for (&str, i32) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(self.0),
-            hyperchad_transformer::Number::Integer(i64::from(self.1)),
+            blib_ui_color::Color::from_hex(self.0),
+            blib_ui_transformer::Number::Integer(i64::from(self.1)),
         )
     }
 }
 
 impl IntoBorder for (&str, u16) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(self.0),
-            hyperchad_transformer::Number::Integer(i64::from(self.1)),
+            blib_ui_color::Color::from_hex(self.0),
+            blib_ui_transformer::Number::Integer(i64::from(self.1)),
         )
     }
 }
 
 impl IntoBorder for (&str, f32) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(self.0),
-            hyperchad_transformer::Number::Real(self.1),
+            blib_ui_color::Color::from_hex(self.0),
+            blib_ui_transformer::Number::Real(self.1),
         )
     }
 }
 
 impl IntoBorder for (&str, f64) {
     #[allow(clippy::cast_possible_truncation)]
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(self.0),
-            hyperchad_transformer::Number::Real(self.1 as f32),
+            blib_ui_color::Color::from_hex(self.0),
+            blib_ui_transformer::Number::Real(self.1 as f32),
         )
     }
 }
 
 impl IntoBorder for (i32, String) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(&self.1),
-            hyperchad_transformer::Number::Integer(i64::from(self.0)),
+            blib_ui_color::Color::from_hex(&self.1),
+            blib_ui_transformer::Number::Integer(i64::from(self.0)),
         )
     }
 }
 
 impl IntoBorder for (u16, String) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(&self.1),
-            hyperchad_transformer::Number::Integer(i64::from(self.0)),
+            blib_ui_color::Color::from_hex(&self.1),
+            blib_ui_transformer::Number::Integer(i64::from(self.0)),
         )
     }
 }
 
 impl IntoBorder for (f32, String) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(&self.1),
-            hyperchad_transformer::Number::Real(self.0),
+            blib_ui_color::Color::from_hex(&self.1),
+            blib_ui_transformer::Number::Real(self.0),
         )
     }
 }
 
 impl IntoBorder for (f64, String) {
     #[allow(clippy::cast_possible_truncation)]
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(&self.1),
-            hyperchad_transformer::Number::Real(self.0 as f32),
+            blib_ui_color::Color::from_hex(&self.1),
+            blib_ui_transformer::Number::Real(self.0 as f32),
         )
     }
 }
 
 impl IntoBorder for (String, i32) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(&self.0),
-            hyperchad_transformer::Number::Integer(i64::from(self.1)),
+            blib_ui_color::Color::from_hex(&self.0),
+            blib_ui_transformer::Number::Integer(i64::from(self.1)),
         )
     }
 }
 
 impl IntoBorder for (String, u16) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(&self.0),
-            hyperchad_transformer::Number::Integer(i64::from(self.1)),
+            blib_ui_color::Color::from_hex(&self.0),
+            blib_ui_transformer::Number::Integer(i64::from(self.1)),
         )
     }
 }
 
 impl IntoBorder for (String, f32) {
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(&self.0),
-            hyperchad_transformer::Number::Real(self.1),
+            blib_ui_color::Color::from_hex(&self.0),
+            blib_ui_transformer::Number::Real(self.1),
         )
     }
 }
 
 impl IntoBorder for (String, f64) {
     #[allow(clippy::cast_possible_truncation)]
-    fn into_border(self) -> (hyperchad_color::Color, hyperchad_transformer::Number) {
+    fn into_border(self) -> (blib_ui_color::Color, blib_ui_transformer::Number) {
         (
-            hyperchad_color::Color::from_hex(&self.0),
-            hyperchad_transformer::Number::Real(self.1 as f32),
+            blib_ui_color::Color::from_hex(&self.0),
+            blib_ui_transformer::Number::Real(self.1 as f32),
         )
     }
 }
@@ -1110,8 +1110,8 @@ impl IntoBorder for (String, f64) {
 /// The calc module enables mathematical expressions in attributes:
 ///
 /// ```rust
-/// use hyperchad_template::container;
-/// use hyperchad_transformer::Number;
+/// use blib_ui_template::container;
+/// use blib_ui_transformer::Number;
 ///
 /// // Basic calc expressions
 /// let containers = container! {
@@ -1148,7 +1148,7 @@ impl IntoBorder for (String, f64) {
 pub mod calc {
     //! Provides helpers for `calc(...)` expressions and `Number` math.
 
-    use hyperchad_transformer::Number;
+    use blib_ui_transformer::Number;
 
     /// Converts any type that can be converted to `Number` into a `Number`.
     ///
@@ -1489,7 +1489,7 @@ pub mod calc {
 /// # Examples
 ///
 /// ```rust
-/// use hyperchad_template::container;
+/// use blib_ui_template::container;
 ///
 /// let containers = container! {
 ///     div width=vw(50) height=vh(100) {
@@ -1501,7 +1501,7 @@ pub mod calc {
 pub mod unit_functions {
     //! Provides function-style constructors for viewport-relative `Number` values.
 
-    use hyperchad_transformer::Number;
+    use blib_ui_transformer::Number;
 
     /// Helper function to convert Number to f32 for fallback cases.
     ///
@@ -1568,7 +1568,7 @@ pub mod unit_functions {
 ///
 /// **Single action:**
 /// ```rust
-/// use hyperchad_template::container;
+/// use blib_ui_template::container;
 ///
 /// let containers = container! {
 ///     button fx-click=fx { hide("search") } {
@@ -1579,7 +1579,7 @@ pub mod unit_functions {
 ///
 /// **Multiple actions:**
 /// ```rust
-/// use hyperchad_template::container;
+/// use blib_ui_template::container;
 ///
 /// let containers = container! {
 ///     button fx-click=fx {
@@ -1593,7 +1593,7 @@ pub mod unit_functions {
 ///
 /// **Conditional actions:**
 /// ```rust
-/// use hyperchad_template::container;
+/// use blib_ui_template::container;
 ///
 /// let containers = container! {
 ///     button fx-click=fx {
@@ -1629,7 +1629,7 @@ where
 /// The `color_functions` module enables CSS-style color functions in attributes:
 ///
 /// ```rust
-/// use hyperchad_template::container;
+/// use blib_ui_template::container;
 ///
 /// // RGB color functions
 /// let containers = container! {
@@ -1661,7 +1661,7 @@ pub mod color_functions {
     //! Provides CSS-style color helper functions and conversion traits.
 
     use alloc::string::String;
-    use hyperchad_color::Color;
+    use blib_ui_color::Color;
 
     /// Create an RGB color from red, green, and blue values (0-255)
     ///
@@ -1671,8 +1671,8 @@ pub mod color_functions {
     ///
     /// # Examples
     /// ```rust
-    /// use hyperchad_template::color_functions::rgb;
-    /// use hyperchad_color::Color;
+    /// use blib_ui_template::color_functions::rgb;
+    /// use blib_ui_color::Color;
     ///
     /// // RGB format (3 arguments)
     /// let red_color = rgb(255, 0, 0);
@@ -1704,8 +1704,8 @@ pub mod color_functions {
     ///
     /// # Examples
     /// ```rust
-    /// use hyperchad_template::color_functions::rgb_alpha;
-    /// use hyperchad_color::Color;
+    /// use blib_ui_template::color_functions::rgb_alpha;
+    /// use blib_ui_color::Color;
     ///
     /// // Float alpha (0.0 - 1.0)
     /// let semi_transparent_red = rgb_alpha(255, 0, 0, 0.5);
@@ -1743,8 +1743,8 @@ pub mod color_functions {
     ///
     /// # Examples
     /// ```rust
-    /// use hyperchad_template::color_functions::rgba;
-    /// use hyperchad_color::Color;
+    /// use blib_ui_template::color_functions::rgba;
+    /// use blib_ui_color::Color;
     ///
     /// // Float alpha (0.0 - 1.0)
     /// let semi_transparent_red = rgba(255, 0, 0, 0.5);

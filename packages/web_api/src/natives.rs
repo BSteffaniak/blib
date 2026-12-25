@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use bmux_html_models::{
+use blib_html_models::{
     ColorScheme, ConsoleLevel, DispatchFlags, DispatchInit, EventTargetId, ListenOptions, NodeId,
 };
 
@@ -401,7 +401,7 @@ impl<'a, 'js, R: JsRuntime<'js>> Args<'a, 'js, R> {
     }
 }
 
-fn url_parts(url: &switchy_url::Url) -> Vec<String> {
+fn url_parts(url: &blib_url::Url) -> Vec<String> {
     vec![
         url.href().to_string(),
         url.protocol().to_string(),
@@ -421,17 +421,17 @@ fn url_parts(url: &switchy_url::Url) -> Vec<String> {
 /// to parse.
 fn parse_url(href: &str, base: Option<&str>) -> Option<Vec<String>> {
     let base = match base {
-        Some(base) => Some(switchy_url::Url::parse(base).ok()?),
+        Some(base) => Some(blib_url::Url::parse(base).ok()?),
         None => None,
     };
-    switchy_url::Url::parse_with_base(href, base.as_ref())
+    blib_url::Url::parse_with_base(href, base.as_ref())
         .ok()
         .map(|url| url_parts(&url))
 }
 
 /// A `URL` setter applied to `href` (`href` itself fails on invalid input).
 fn set_url(href: &str, part: &str, value: &str) -> Option<Vec<String>> {
-    let mut url = switchy_url::Url::parse(href).ok()?;
+    let mut url = blib_url::Url::parse(href).ok()?;
     match part {
         "href" => url.set_href(value).ok()?,
         "protocol" => url.set_protocol(value),
@@ -451,7 +451,7 @@ fn set_url(href: &str, part: &str, value: &str) -> Option<Vec<String>> {
 /// `application/x-www-form-urlencoded` pairs, flattened (`[name, value, ...]`).
 fn form_parse(input: &str) -> Vec<String> {
     let input = input.strip_prefix('?').unwrap_or(input);
-    switchy_url::form_urlencoded_parse(input.as_bytes())
+    blib_url::form_urlencoded_parse(input.as_bytes())
         .into_iter()
         .flat_map(<[String; 2]>::from)
         .collect()
@@ -460,7 +460,7 @@ fn form_parse(input: &str) -> Vec<String> {
 /// Serialize flattened pairs (`[name, value, ...]`) as
 /// `application/x-www-form-urlencoded`.
 fn form_serialize(flat: &[String]) -> String {
-    switchy_url::form_urlencoded_serialize(
+    blib_url::form_urlencoded_serialize(
         flat.chunks(2)
             .map(|pair| (pair[0].as_str(), pair.get(1).map_or("", String::as_str))),
     )
@@ -1131,7 +1131,7 @@ pub fn install<'js, R: JsRuntime<'js>>(rt: &R, state: &Rc<State>) -> JsResult<()
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         // Checked to lie in 0..=65536.
         let mut bytes = vec![0; count as usize];
-        switchy_random::secure_fill_bytes(&mut bytes).map_err(|error| {
+        blib_random::secure_fill_bytes(&mut bytes).map_err(|error| {
             rt.throw_dom_exception(
                 "OperationError",
                 &format!("no random source available: {error}"),

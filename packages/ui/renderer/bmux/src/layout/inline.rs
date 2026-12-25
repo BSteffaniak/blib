@@ -152,7 +152,7 @@ fn resolve_radius_px(number: Option<&Number>, min_px: f32) -> u16 {
     clippy::cast_sign_loss,
     clippy::cast_precision_loss
 )]
-fn resolve_border_side(spec: Option<&(hyperchad_color::Color, Number)>) -> Option<BorderSide> {
+fn resolve_border_side(spec: Option<&(blib_ui_color::Color, Number)>) -> Option<BorderSide> {
     let (color, width) = spec?;
     let width_f = match width {
         Number::Real(v) => *v,

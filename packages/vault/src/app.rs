@@ -7,13 +7,13 @@
 //! device seal according to an [`AppDeviceSealOptions`] policy.
 //!
 //! ```no_run
-//! use sshenv_vault::app::{AppVault, AppVaultConfig};
+//! use blib_vault::app::{AppVault, AppVaultConfig};
 //! use zeroize::Zeroizing;
 //!
 //! let vault = AppVault::new(AppVaultConfig::new("myapp", "/home/me/.local/state/myapp/vault"));
 //! vault.set("openai", "API_KEY", Zeroizing::new("sk-...".to_owned()))?;
 //! let key = vault.get("openai", "API_KEY")?;
-//! # Ok::<(), sshenv_vault::app::AppVaultError>(())
+//! # Ok::<(), blib_vault::app::AppVaultError>(())
 //! ```
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use ssh_key::{Algorithm, LineEnding, PrivateKey, rand_core::OsRng};
-use sshenv_vault_models::{
+use blib_vault_models::{
     ProfileFactorRequirement, UnlockFactorKindV2, UnlockFactorV2, VERSION_V2,
 };
 use zeroize::{Zeroize as _, Zeroizing};

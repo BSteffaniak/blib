@@ -20,10 +20,10 @@ use futures_util::{
     future::{Either, select},
     pin_mut,
 };
-use hyperchad_shared_state_models::{
+use blib_ui_shared_state_models::{
     ChannelId, EventEnvelope, TransportInbound, TransportOutbound,
 };
-use hyperchad_shared_state_transport::{
+use blib_ui_shared_state_transport::{
     AuthenticatedTransportContext, SharedStateTransportDispatcher,
 };
 
@@ -177,7 +177,7 @@ impl WebSharedStateSecurity for CookieCsrfWebSecurity {
             .cookie(&self.config.session_cookie_name)
             .ok_or_else(|| {
                 log::warn!(
-                    target: "hyperchad::shared_state_security",
+                    target: "blib_ui::shared_state_security",
                     "shared_state_auth_rejected request_id={} reason=missing_session_cookie state_changing={is_state_changing}",
                     request_id(request)
                 );
@@ -187,7 +187,7 @@ impl WebSharedStateSecurity for CookieCsrfWebSecurity {
             .cookie(&self.config.csrf_cookie_name)
             .ok_or_else(|| {
                 log::warn!(
-                    target: "hyperchad::shared_state_security",
+                    target: "blib_ui::shared_state_security",
                     "shared_state_auth_rejected request_id={} reason=missing_csrf_cookie state_changing={is_state_changing} header_present={} server_cookie_count={} client_source={} client_cookie_count={} client_meta_match={}",
                     request_id(request),
                     request.headers().contains_key(&self.config.csrf_header_name),
@@ -211,7 +211,7 @@ impl WebSharedStateSecurity for CookieCsrfWebSecurity {
                     "missing_csrf_header"
                 };
                 log::warn!(
-                    target: "hyperchad::shared_state_security",
+                    target: "blib_ui::shared_state_security",
                     "shared_state_auth_rejected request_id={} reason={reason} state_changing=true header_present={} server_cookie_count={} client_source={} client_cookie_count={} client_meta_match={}",
                     request_id(request),
                     csrf_header.is_some(),
@@ -234,7 +234,7 @@ impl WebSharedStateSecurity for CookieCsrfWebSecurity {
                     WebSessionIdentityError::Operation(_) => "session_resolution_failed",
                 };
                 log::warn!(
-                    target: "hyperchad::shared_state_security",
+                    target: "blib_ui::shared_state_security",
                     "shared_state_auth_rejected request_id={} reason={reason} state_changing={is_state_changing}",
                     request_id(request)
                 );
@@ -660,7 +660,7 @@ pub async fn handle_shared_state_transport_post<
         let operation = transport_operation(&outbound);
         let Some(session_id) = session_id_from_request(&req) else {
             log::warn!(
-                target: "hyperchad::shared_state_transport",
+                target: "blib_ui::shared_state_transport",
                 "shared_state_post_rejected request_id={} reason=missing_transport_session operation={operation}",
                 request_id(&req)
             );
@@ -672,7 +672,7 @@ pub async fn handle_shared_state_transport_post<
         };
         let Some(session) = lookup_sse_session(shared_state_transport, &session_id)? else {
             log::warn!(
-                target: "hyperchad::shared_state_transport",
+                target: "blib_ui::shared_state_transport",
                 "shared_state_post_rejected request_id={} reason=unknown_transport_session operation={operation}",
                 request_id(&req)
             );
@@ -699,7 +699,7 @@ pub async fn handle_shared_state_transport_post<
                     _ => "security_adapter_failed",
                 };
                 log::warn!(
-                    target: "hyperchad::shared_state_transport",
+                    target: "blib_ui::shared_state_transport",
                     "shared_state_post_rejected request_id={} reason={diagnostic} operation={operation} status={}",
                     request_id(&req),
                     status.as_u16()
@@ -714,7 +714,7 @@ pub async fn handle_shared_state_transport_post<
             .clone();
         if context != request_context {
             log::warn!(
-                target: "hyperchad::shared_state_transport",
+                target: "blib_ui::shared_state_transport",
                 "shared_state_post_rejected request_id={} reason=transport_identity_mismatch operation={operation}",
                 request_id(&req)
             );
@@ -784,7 +784,7 @@ pub async fn handle_shared_state_transport_sse<
             Ok(receiver) => receiver,
             Err(error) if error.as_response_error().status_code() == StatusCode::BAD_REQUEST => {
                 log::warn!(
-                    target: "hyperchad::shared_state_transport",
+                    target: "blib_ui::shared_state_transport",
                     "shared_state_sse_rejected request_id={} reason=transport_identity_mismatch",
                     request_id(&req)
                 );
@@ -1063,8 +1063,8 @@ mod tests {
     use actix_web::{HttpRequest, HttpResponse, body::to_bytes, http::StatusCode, test, web};
     use async_trait::async_trait;
     use bytes::Bytes;
-    use hyperchad_renderer::RendererEvent;
-    use hyperchad_shared_state::{
+    use blib_ui_renderer::RendererEvent;
+    use blib_ui_shared_state::{
         fanout::InProcessFanoutBus,
         runtime::{RuntimeFanoutTransportDispatcher, SharedStateEngine},
         traits::{
@@ -1072,7 +1072,7 @@ mod tests {
             SnapshotStore,
         },
     };
-    use hyperchad_shared_state_models::{
+    use blib_ui_shared_state_models::{
         ChannelId, CommandEnvelope, CommandId, EventEnvelope, EventId, IdempotencyKey,
         ParticipantId, PayloadBlob, Revision, SnapshotEnvelope, TransportInbound,
         TransportOutbound, TransportPing, TransportSubscribe,
@@ -1146,19 +1146,19 @@ mod tests {
     struct PrivateProjectionPolicy;
 
     #[async_trait]
-    impl hyperchad_shared_state_transport::SharedStateTransportPolicy for PrivateProjectionPolicy {
+    impl blib_ui_shared_state_transport::SharedStateTransportPolicy for PrivateProjectionPolicy {
         async fn authorize_channel(
             &self,
             context: &AuthenticatedTransportContext,
             channel_id: &ChannelId,
-            _access: hyperchad_shared_state_transport::ChannelAccess,
-        ) -> Result<(), hyperchad_shared_state_transport::TransportAuthorizationError> {
+            _access: blib_ui_shared_state_transport::ChannelAccess,
+        ) -> Result<(), blib_ui_shared_state_transport::TransportAuthorizationError> {
             let expected = format!("private:{}", context.participant_id);
             if channel_id.as_str() == "public-game" || channel_id.as_str() == expected {
                 Ok(())
             } else {
                 Err(
-                    hyperchad_shared_state_transport::TransportAuthorizationError::Denied(
+                    blib_ui_shared_state_transport::TransportAuthorizationError::Denied(
                         "participant cannot access this private channel".to_string(),
                     ),
                 )
@@ -1210,7 +1210,7 @@ mod tests {
 
         async fn to_body(
             &self,
-            _content: hyperchad_renderer::Content,
+            _content: blib_ui_renderer::Content,
             _data: (),
         ) -> Result<(Bytes, String), actix_web::Error> {
             Ok((Bytes::from_static(b""), "text/plain".to_string()))
@@ -1218,7 +1218,7 @@ mod tests {
 
         async fn to_fragment_body(
             &self,
-            _fragment: &hyperchad_renderer::ReplaceContainer,
+            _fragment: &blib_ui_renderer::ReplaceContainer,
             _data: (),
         ) -> Result<(Bytes, String), actix_web::Error> {
             Ok((Bytes::from_static(b""), "text/plain".to_string()))
@@ -1235,8 +1235,8 @@ mod tests {
     }
 
     impl MemoryStore {
-        fn lock_poison_error(context: &str) -> hyperchad_shared_state::SharedStateError {
-            hyperchad_shared_state::SharedStateError::Conversion(format!(
+        fn lock_poison_error(context: &str) -> blib_ui_shared_state::SharedStateError {
+            blib_ui_shared_state::SharedStateError::Conversion(format!(
                 "{context}: lock poisoned"
             ))
         }
@@ -1247,7 +1247,7 @@ mod tests {
         async fn begin_command(
             &self,
             command: &CommandEnvelope,
-        ) -> Result<BeginCommandResult, hyperchad_shared_state::SharedStateError> {
+        ) -> Result<BeginCommandResult, blib_ui_shared_state::SharedStateError> {
             let key = (
                 command.channel_id.to_string(),
                 command.idempotency_key.to_string(),
@@ -1297,7 +1297,7 @@ mod tests {
             &self,
             command_id: &CommandId,
             resulting_revision: Revision,
-        ) -> Result<(), hyperchad_shared_state::SharedStateError> {
+        ) -> Result<(), blib_ui_shared_state::SharedStateError> {
             self.command_results
                 .lock()
                 .map_err(|_| Self::lock_poison_error("command_results lock"))?
@@ -1309,7 +1309,7 @@ mod tests {
             &self,
             command_id: &CommandId,
             reason: &str,
-        ) -> Result<(), hyperchad_shared_state::SharedStateError> {
+        ) -> Result<(), blib_ui_shared_state::SharedStateError> {
             self.command_results
                 .lock()
                 .map_err(|_| Self::lock_poison_error("command_results lock"))?
@@ -1321,7 +1321,7 @@ mod tests {
             &self,
             channel_id: &ChannelId,
             idempotency_key: &IdempotencyKey,
-        ) -> Result<Option<CommandEnvelope>, hyperchad_shared_state::SharedStateError> {
+        ) -> Result<Option<CommandEnvelope>, blib_ui_shared_state::SharedStateError> {
             Ok(self
                 .commands
                 .lock()
@@ -1337,7 +1337,7 @@ mod tests {
             &self,
             command: &CommandEnvelope,
             drafts: &[EventDraft],
-        ) -> Result<AppendEventsResult, hyperchad_shared_state::SharedStateError> {
+        ) -> Result<AppendEventsResult, blib_ui_shared_state::SharedStateError> {
             let mut revisions = self
                 .channel_revisions
                 .lock()
@@ -1372,7 +1372,7 @@ mod tests {
             for (index, draft) in drafts.iter().enumerate() {
                 let revision = command.expected_revision.incremented_by(
                     u64::try_from(index).map_err(|error| {
-                        hyperchad_shared_state::SharedStateError::Conversion(format!(
+                        blib_ui_shared_state::SharedStateError::Conversion(format!(
                             "index conversion failed: {error}"
                         ))
                     })? + 1,
@@ -1411,7 +1411,7 @@ mod tests {
             channel_id: &ChannelId,
             from_exclusive_revision: Option<Revision>,
             limit: u32,
-        ) -> Result<Vec<EventEnvelope>, hyperchad_shared_state::SharedStateError> {
+        ) -> Result<Vec<EventEnvelope>, blib_ui_shared_state::SharedStateError> {
             let events = self
                 .events
                 .lock()
@@ -1424,7 +1424,7 @@ mod tests {
                 .into_iter()
                 .filter(|event| from_exclusive_revision.is_none_or(|from| event.revision > from))
                 .take(usize::try_from(limit).map_err(|error| {
-                    hyperchad_shared_state::SharedStateError::Conversion(format!(
+                    blib_ui_shared_state::SharedStateError::Conversion(format!(
                         "limit conversion failed: {error}"
                     ))
                 })?)
@@ -1436,7 +1436,7 @@ mod tests {
         async fn latest_revision(
             &self,
             channel_id: &ChannelId,
-        ) -> Result<Option<Revision>, hyperchad_shared_state::SharedStateError> {
+        ) -> Result<Option<Revision>, blib_ui_shared_state::SharedStateError> {
             Ok(self
                 .channel_revisions
                 .lock()
@@ -1451,7 +1451,7 @@ mod tests {
         async fn load_latest_snapshot(
             &self,
             channel_id: &ChannelId,
-        ) -> Result<Option<SnapshotEnvelope>, hyperchad_shared_state::SharedStateError> {
+        ) -> Result<Option<SnapshotEnvelope>, blib_ui_shared_state::SharedStateError> {
             Ok(self
                 .snapshots
                 .lock()
@@ -1463,7 +1463,7 @@ mod tests {
         async fn put_snapshot(
             &self,
             snapshot: &SnapshotEnvelope,
-        ) -> Result<(), hyperchad_shared_state::SharedStateError> {
+        ) -> Result<(), blib_ui_shared_state::SharedStateError> {
             self.snapshots
                 .lock()
                 .map_err(|_| Self::lock_poison_error("snapshots lock"))?
@@ -1582,7 +1582,7 @@ mod tests {
         let dispatcher = RuntimeFanoutTransportDispatcher::new(
             engine,
             fanout.clone(),
-            Arc::new(hyperchad_shared_state_transport::AllowAllSharedStateTransportPolicy),
+            Arc::new(blib_ui_shared_state_transport::AllowAllSharedStateTransportPolicy),
         );
 
         let command = CommandEnvelope {
@@ -1999,7 +1999,7 @@ mod tests {
                 &self,
                 _context: &AuthenticatedTransportContext,
                 _outbound: TransportOutbound,
-            ) -> hyperchad_shared_state_transport::SharedStateTransportDispatchResult<
+            ) -> blib_ui_shared_state_transport::SharedStateTransportDispatchResult<
                 Vec<TransportInbound>,
             > {
                 Ok(Vec::new())
@@ -2008,7 +2008,7 @@ mod tests {
                 &self,
                 _context: &AuthenticatedTransportContext,
                 _channel_id: &ChannelId,
-            ) -> hyperchad_shared_state_transport::SharedStateTransportDispatchResult<
+            ) -> blib_ui_shared_state_transport::SharedStateTransportDispatchResult<
                 flume::Receiver<EventEnvelope>,
             > {
                 self.entered.send(())?;
@@ -2081,7 +2081,7 @@ mod tests {
                 &self,
                 _context: &AuthenticatedTransportContext,
                 _outbound: TransportOutbound,
-            ) -> hyperchad_shared_state_transport::SharedStateTransportDispatchResult<
+            ) -> blib_ui_shared_state_transport::SharedStateTransportDispatchResult<
                 Vec<TransportInbound>,
             > {
                 Ok(Vec::new())
@@ -2091,7 +2091,7 @@ mod tests {
                 &self,
                 _context: &AuthenticatedTransportContext,
                 _channel_id: &ChannelId,
-            ) -> hyperchad_shared_state_transport::SharedStateTransportDispatchResult<
+            ) -> blib_ui_shared_state_transport::SharedStateTransportDispatchResult<
                 flume::Receiver<EventEnvelope>,
             > {
                 let (_tx, rx) = flume::unbounded();
@@ -2152,7 +2152,7 @@ mod tests {
                 &self,
                 _context: &AuthenticatedTransportContext,
                 _outbound: TransportOutbound,
-            ) -> hyperchad_shared_state_transport::SharedStateTransportDispatchResult<
+            ) -> blib_ui_shared_state_transport::SharedStateTransportDispatchResult<
                 Vec<TransportInbound>,
             > {
                 Ok(Vec::new())
@@ -2162,7 +2162,7 @@ mod tests {
                 &self,
                 _context: &AuthenticatedTransportContext,
                 _channel_id: &ChannelId,
-            ) -> hyperchad_shared_state_transport::SharedStateTransportDispatchResult<
+            ) -> blib_ui_shared_state_transport::SharedStateTransportDispatchResult<
                 flume::Receiver<EventEnvelope>,
             > {
                 let (_tx, rx) = flume::unbounded();

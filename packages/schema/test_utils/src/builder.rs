@@ -19,10 +19,10 @@
 //!
 //! ### Integration Testing (Default)
 //! ```rust,no_run
-//! use switchy_schema_test_utils::MigrationTestBuilder;
+//! use blib_schema_test_utils::MigrationTestBuilder;
 //! use std::sync::Arc;
 //!
-//! # async fn example(migrations: Vec<Arc<dyn switchy_schema::migration::Migration<'static> + 'static>>, db: &dyn switchy_database::Database) -> Result<(), Box<dyn std::error::Error>> {
+//! # async fn example(migrations: Vec<Arc<dyn blib_schema::migration::Migration<'static> + 'static>>, db: &dyn blib_database::Database) -> Result<(), Box<dyn std::error::Error>> {
 //! MigrationTestBuilder::new(migrations)
 //!     .with_table_name("__test_migrations")
 //!     .run(db)
@@ -34,10 +34,10 @@
 //!
 //! ### Migration Reversibility Testing
 //! ```rust,no_run
-//! use switchy_schema_test_utils::MigrationTestBuilder;
+//! use blib_schema_test_utils::MigrationTestBuilder;
 //! use std::sync::Arc;
 //!
-//! # async fn example(migrations: Vec<Arc<dyn switchy_schema::migration::Migration<'static> + 'static>>, db: &dyn switchy_database::Database) -> Result<(), Box<dyn std::error::Error>> {
+//! # async fn example(migrations: Vec<Arc<dyn blib_schema::migration::Migration<'static> + 'static>>, db: &dyn blib_database::Database) -> Result<(), Box<dyn std::error::Error>> {
 //! MigrationTestBuilder::new(migrations)
 //!     .with_rollback()  // Explicitly enable rollback
 //!     .run(db)
@@ -49,10 +49,10 @@
 //!
 //! ### Data Migration Testing
 //! ```rust,no_run
-//! use switchy_schema_test_utils::MigrationTestBuilder;
+//! use blib_schema_test_utils::MigrationTestBuilder;
 //! use std::sync::Arc;
 //!
-//! # async fn example(migrations: Vec<Arc<dyn switchy_schema::migration::Migration<'static> + 'static>>, db: &dyn switchy_database::Database) -> Result<(), Box<dyn std::error::Error>> {
+//! # async fn example(migrations: Vec<Arc<dyn blib_schema::migration::Migration<'static> + 'static>>, db: &dyn blib_database::Database) -> Result<(), Box<dyn std::error::Error>> {
 //! MigrationTestBuilder::new(migrations)
 //!     .with_data_before("migration_id", |db| {
 //!         Box::pin(async move {
@@ -75,8 +75,8 @@
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use async_trait::async_trait;
-use switchy_database::{Database, DatabaseError};
-use switchy_schema::{
+use blib_database::{Database, DatabaseError};
+use blib_schema::{
     migration::{Migration, MigrationSource},
     runner::MigrationRunner,
     version::{DEFAULT_MIGRATIONS_TABLE, VersionTracker},
@@ -141,7 +141,7 @@ impl<'a> VecMigrationSource<'a> {
 
 #[async_trait]
 impl<'a> MigrationSource<'a> for VecMigrationSource<'a> {
-    async fn migrations(&self) -> switchy_schema::Result<Vec<Arc<dyn Migration<'a> + 'a>>> {
+    async fn migrations(&self) -> blib_schema::Result<Vec<Arc<dyn Migration<'a> + 'a>>> {
         Ok(self.migrations.clone()) // Cheap Arc cloning!
     }
 }
@@ -271,7 +271,7 @@ impl<'a> MigrationTestBuilder<'a> {
                 .iter()
                 .position(|m| m.id() == breakpoint.migration_id)
                 .ok_or_else(|| {
-                    TestError::Migration(switchy_schema::MigrationError::Validation(format!(
+                    TestError::Migration(blib_schema::MigrationError::Validation(format!(
                         "Migration '{}' not found in migration list",
                         breakpoint.migration_id
                     )))
@@ -361,7 +361,7 @@ impl<'a> MigrationTestBuilder<'a> {
             }
 
             runner
-                .rollback(db, switchy_schema::runner::RollbackStrategy::All)
+                .rollback(db, blib_schema::runner::RollbackStrategy::All)
                 .await?;
         }
 
@@ -387,8 +387,8 @@ impl<'a> MigrationTestBuilder<'a> {
 mod tests {
     use super::*;
     use std::sync::Arc;
-    use switchy_database::{query, query::FilterableQuery};
-    use switchy_schema::migration::Migration;
+    use blib_database::{query, query::FilterableQuery};
+    use blib_schema::migration::Migration;
 
     // Mock migration for testing
     struct TestMigration {
@@ -413,12 +413,12 @@ mod tests {
             &self.id
         }
 
-        async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+        async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
             db.exec_raw(&self.up_sql).await?;
             Ok(())
         }
 
-        async fn down(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+        async fn down(&self, db: &dyn Database) -> blib_schema::Result<()> {
             if let Some(ref down_sql) = self.down_sql {
                 db.exec_raw(down_sql).await?;
             }
@@ -431,7 +431,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_migration_test_builder_basic() {
         let db = crate::create_empty_in_memory().await.unwrap();
 
@@ -458,7 +458,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_migration_test_builder_default_persistence() {
         let db = crate::create_empty_in_memory().await.unwrap();
 
@@ -485,7 +485,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_migration_test_builder_custom_table_name() {
         let db = crate::create_empty_in_memory().await.unwrap();
 
@@ -513,7 +513,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_with_data_before_breakpoint() {
         let db = crate::create_empty_in_memory().await.unwrap();
 
@@ -557,12 +557,12 @@ mod tests {
         // email column should exist but be NULL since it was added after the row was inserted
         assert_eq!(
             row.get("email").unwrap(),
-            switchy_database::DatabaseValue::Null
+            blib_database::DatabaseValue::Null
         );
     }
 
     #[cfg(feature = "sqlite")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_with_data_after_breakpoint() {
         let db = crate::create_empty_in_memory().await.unwrap();
 
@@ -612,7 +612,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_multiple_breakpoints_in_sequence() {
         let db = crate::create_empty_in_memory().await.unwrap();
 
@@ -681,7 +681,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_initial_setup_functionality() {
         let db = crate::create_empty_in_memory().await.unwrap();
 
@@ -731,7 +731,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_breakpoint_with_nonexistent_migration_id() {
         let db = crate::create_empty_in_memory().await.unwrap();
 
@@ -753,7 +753,7 @@ mod tests {
     }
 
     #[cfg(feature = "sqlite")]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_rollback_works_with_breakpoints() {
         let db = crate::create_empty_in_memory().await.unwrap();
 

@@ -11,7 +11,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use moosicbox_opus_native::{
+use blib_opus::{
     Bandwidth, Channels, Decoder, Encoder, EncoderConfig, EncoderControl, EncoderMode, SampleRate,
 };
 

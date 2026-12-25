@@ -5,7 +5,7 @@ description = "HyperChad platform plugins: the channel between an app's Rust and
 edition     = { workspace = true }
 keywords    = ["android", "ios", "mobile", "plugin"]
 license     = { workspace = true }
-name        = "hyperchad_platform"
+name        = "blib_ui_platform"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.1.0"

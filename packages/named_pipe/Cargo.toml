@@ -5,7 +5,7 @@ description = "Windows named pipes private to the current user"
 edition     = { workspace = true }
 keywords    = ["bmux", "ipc", "named-pipe", "windows"]
 license     = { workspace = true }
-name        = "bmux_named_pipe"
+name        = "blib_named_pipe"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -30,7 +30,7 @@ windows-sys = { workspace = true, features = [
 default          = []
 fail-on-warnings = []
 
-# What simulations run of this crate (see switchy_cargo; `cargo sim NAME --check`).
+# What simulations run of this crate (see blib_cargo; `cargo sim NAME --check`).
 [package.metadata.switchy.simulation]
 # Linked by code the simulations run, but not exercised by them: before a simulation runs
 # it, remove this table so the check scans it.

@@ -8,7 +8,7 @@
 //! * Every blocking operation (`lock`, `recv`, `join`, `sleep`, `wait`, ...) and every
 //!   non-blocking synchronization operation (`try_recv`, atomic accesses, unlocking, ...) is a
 //!   *switch point* where the scheduler may hand the baton to another thread.
-//! * Timed waits use the simulation run's clock (`switchy_time`); when every thread is blocked
+//! * Timed waits use the simulation run's clock (`blib_time`); when every thread is blocked
 //!   and some wait has a deadline, the clock jumps to the earliest one.
 //! * The order of execution depends only on the run's seed, so a run replays exactly, and its
 //!   decisions are summarized in a trace hash. Deadlocks are detected and reported with the

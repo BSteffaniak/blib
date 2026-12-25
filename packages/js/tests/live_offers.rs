@@ -6,7 +6,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use bmux_js::{ModuleCodeCache, Runtime, RuntimeOptions};
+use blib_js::{ModuleCodeCache, Runtime, RuntimeOptions};
 
 /// A cache of one script that hands out its own copy of the source and answers `latest` by
 /// that copy's address.
@@ -14,7 +14,7 @@ use bmux_js::{ModuleCodeCache, Runtime, RuntimeOptions};
 struct Cache {
     kept: RefCell<Option<Kept>>,
     stores: Cell<usize>,
-    /// Whether it answers `latest` (as `bmux_web_api`'s cache does).
+    /// Whether it answers `latest` (as `blib_web_api`'s cache does).
     tracks: bool,
 }
 
@@ -63,8 +63,8 @@ thread_local! {
     static COMPILES: Cell<usize> = const { Cell::new(0) };
 }
 
-fn count(phase: bmux_js::probe::Phase, start: bool) {
-    if start && phase == bmux_js::probe::Phase::LazyCompile {
+fn count(phase: blib_js::probe::Phase, start: bool) {
+    if start && phase == blib_js::probe::Phase::LazyCompile {
         COMPILES.with(|c| c.set(c.get() + 1));
     }
 }
@@ -87,7 +87,7 @@ fn eval(rt: &mut Runtime, src: &str) -> String {
 
 #[test]
 fn live_runtimes_offer_what_they_compiled_and_others_pick_it_up() {
-    bmux_js::probe::install(count);
+    blib_js::probe::install(count);
     let cache = Rc::new(Cache {
         tracks: true,
         ..Cache::default()
@@ -137,7 +137,7 @@ fn live_runtimes_offer_what_they_compiled_and_others_pick_it_up() {
 
 #[test]
 fn without_latest_bytes_a_runtime_compiles() {
-    bmux_js::probe::install(count);
+    blib_js::probe::install(count);
     let cache = Rc::new(Cache::default());
     let mut first = runtime(&cache);
     let mut second = runtime(&cache);

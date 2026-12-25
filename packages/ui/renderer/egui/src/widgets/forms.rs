@@ -25,11 +25,11 @@ use std::sync::Arc;
 
 use crate::text_layout::{FontRegistry, request_job};
 use eframe::egui::{self, Id, Key, Role, Sense, WidgetInfo};
-use hyperchad_transformer::layout::font::{
+use blib_ui_transformer::layout::font::{
     TextFontFamily, TextFontWeight, TextMeasureRequest, resolve_text_weight,
 };
-use hyperchad_transformer::models::{FontWeight, Route, WhiteSpace};
-use hyperchad_transformer::{Container, Element, Input};
+use blib_ui_transformer::models::{FontWeight, Route, WhiteSpace};
+use blib_ui_transformer::{Container, Element, Input};
 
 use super::WidgetAdapter;
 use crate::{
@@ -37,7 +37,7 @@ use crate::{
     document::{Document, ElementKey, ElementStamp, MutationSummary},
     geometry::NodeGeometry,
 };
-pub use hyperchad_renderer_native::forms::{
+pub use blib_ui_native::forms::{
     FormEntry, FormFile, FormSubmission, FormValue, ValueEvent,
 };
 
@@ -119,7 +119,7 @@ struct EditorStyle {
     families: Option<Vec<String>>,
     weights: Vec<FontWeight>,
     whitespace: Option<WhiteSpace>,
-    color: Option<hyperchad_color::Color>,
+    color: Option<blib_ui_color::Color>,
     authored_size: bool,
     calculated_path: bool,
 }
@@ -1092,7 +1092,7 @@ impl WidgetAdapter for FormsAdapter {
 mod calculated_style_dispatch_tests {
     use super::*;
     use crate::document::ViewOrigin;
-    use hyperchad_renderer::View;
+    use blib_ui_renderer::View;
 
     fn set_path<C: WidgetAdapter>(
         adapter: &mut C,
@@ -1852,7 +1852,7 @@ fn event_value(value: FormValue) -> crate::events::EventValue {
 mod focus_effect_tests {
     use super::*;
     use crate::document::ViewOrigin;
-    use hyperchad_renderer::View;
+    use blib_ui_renderer::View;
 
     fn fixture(
         element: Element,
@@ -2115,7 +2115,7 @@ mod focus_effect_tests {
 mod integration_state_tests {
     use super::*;
     use crate::{document::ViewOrigin, events::EventValue};
-    use hyperchad_renderer::View;
+    use blib_ui_renderer::View;
 
     #[test]
     fn effective_state_is_stamped_and_reset_retires_queued_changes() {

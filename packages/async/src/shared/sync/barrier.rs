@@ -12,22 +12,22 @@ use super::oneshot;
 /// # Examples
 ///
 /// ```rust
-/// use switchy_async::sync::Barrier;
+/// use blib_async::sync::Barrier;
 /// use std::sync::Arc;
 ///
 /// # // No executor is installed for the injected backend here.
 /// # #[cfg(feature = "injected")]
-/// # if switchy_async::injected::is_selected() { return; }
+/// # if blib_async::injected::is_selected() { return; }
 /// # #[cfg(any(feature = "_any_backend", feature = "injected"))]
 /// # {
-/// # switchy_async::Builder::new().build().unwrap().block_on(async {
+/// # blib_async::Builder::new().build().unwrap().block_on(async {
 /// let mut handles = Vec::with_capacity(10);
 /// let barrier = Arc::new(Barrier::new(10));
 /// for _ in 0..10 {
 ///     let c = barrier.clone();
 ///     // The same messages will be printed together.
 ///     // You will NOT see any interleaving.
-///     handles.push(switchy_async::task::spawn(async move {
+///     handles.push(blib_async::task::spawn(async move {
 ///         println!("before wait");
 ///         let wait_result = c.wait().await;
 ///         println!("after wait");

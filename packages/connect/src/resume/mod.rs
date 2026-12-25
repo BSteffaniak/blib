@@ -11,13 +11,13 @@
 //! wrote, in order, with no gap and no repeat.
 //!
 //! ```no_run
-//! # async fn run(link: switchy_connect::Link) -> std::io::Result<()> {
-//! use switchy_async::io::AsyncWriteExt as _;
+//! # async fn run(link: blib_connect::Link) -> std::io::Result<()> {
+//! use blib_async::io::AsyncWriteExt as _;
 //! // The dialing side opens a stream of the default kind.
-//! let mut stream = link.open_resumable(switchy_connect::resume::DEFAULT_KIND).await?;
+//! let mut stream = link.open_resumable(blib_connect::resume::DEFAULT_KIND).await?;
 //! stream.write_all(b"hello").await?;
 //! # Ok(()) }
-//! # async fn serve(link: switchy_connect::Link) {
+//! # async fn serve(link: blib_connect::Link) {
 //! // The accepting side takes each stream with its kind.
 //! while let Some((kind, stream)) = link.accept_resumable().await {
 //!     // dispatch `stream` by `kind`
@@ -130,11 +130,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use switchy_async::io::{
+use blib_async::io::{
     AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _, DuplexStream,
 };
-use switchy_async::sync::{mpsc, watch};
-use switchy_async::time::{Instant, timeout};
+use blib_async::sync::{mpsc, watch};
+use blib_async::time::{Instant, timeout};
 
 pub use self::ledger::Ledger;
 pub(crate) use self::link::LinkStreams;
@@ -470,7 +470,7 @@ impl ResumeConfig {
 /// # Example
 ///
 /// ```
-/// use switchy_connect::resume::{KindOverrides, ResumeConfig, ResumeOverrides, StreamKind};
+/// use blib_connect::resume::{KindOverrides, ResumeConfig, ResumeOverrides, StreamKind};
 ///
 /// let config = ResumeConfig::default().with_kind(StreamKind::new(1, "bulk"));
 /// let overrides = ResumeOverrides {
@@ -654,7 +654,7 @@ pub trait Opener: Send + Sync + 'static {
 
 fn stream_id() -> io::Result<StreamId> {
     let mut id = [0; 16];
-    switchy_random::secure_fill_bytes(&mut id)
+    blib_random::secure_fill_bytes(&mut id)
         .map_err(|error| io::Error::other(format!("no randomness for a stream id: {error}")))?;
     Ok(id)
 }
@@ -702,7 +702,7 @@ pub async fn open(
         events_tx,
     );
     stream.attach(carrier, received, false)?;
-    let (app, ours) = switchy_async::io::duplex(stream::APP_BUFFER);
+    let (app, ours) = blib_async::io::duplex(stream::APP_BUFFER);
     spawn_stream(
         Driven {
             stream,
@@ -1091,7 +1091,7 @@ impl Acceptor {
             lock(&self.inner.streams).remove(&header.id);
             return Err(error);
         }
-        let (app, ours) = switchy_async::io::duplex(stream::APP_BUFFER);
+        let (app, ours) = blib_async::io::duplex(stream::APP_BUFFER);
         let acceptor = self.clone();
         let id = header.id;
         spawn_stream(

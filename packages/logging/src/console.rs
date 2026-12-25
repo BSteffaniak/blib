@@ -28,7 +28,7 @@ pub fn tokio_console_enabled_for(value: Option<&str>) -> bool {
 /// environment.
 #[must_use]
 pub fn tokio_console_enabled() -> bool {
-    tokio_console_enabled_for(switchy_env::var(TOKIO_CONSOLE_ENV).ok().as_deref())
+    tokio_console_enabled_for(blib_env::var(TOKIO_CONSOLE_ENV).ok().as_deref())
 }
 
 /// The tokio console layer, unless `TOKIO_CONSOLE` turns it off.

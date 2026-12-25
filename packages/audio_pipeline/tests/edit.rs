@@ -3,7 +3,7 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     Chain, Data, EditOptions, Emitter, ErrorKind, FormatConstraint, FormatInfo, Negotiated,
     PipelineBuilder, Processor, Pull, Result, Segment,
     models::{
@@ -14,7 +14,7 @@ use moosicbox_audio_pipeline::{
     segment::processor_descriptor,
 };
 use pretty_assertions::assert_eq;
-use switchy_thread::sync::Arc;
+use blib_thread::sync::Arc;
 
 const RATE: u32 = 48_000;
 /// 5 ms at 48 kHz: the default crossfade.
@@ -314,7 +314,7 @@ fn edits_reject_invalid_targets() {
 
 #[cfg(feature = "resample")]
 mod conversion {
-    use moosicbox_audio_pipeline::{Item, node::pcm_spec};
+    use blib_audio_pipeline::{Item, node::pcm_spec};
     use pretty_assertions::assert_eq;
 
     use super::*;
@@ -374,7 +374,7 @@ mod conversion {
 #[test]
 fn pipeline_edits_reach_the_segment_running_the_node() {
     let mut builder = PipelineBuilder::new(ones(48_000, 480)).with_options(
-        moosicbox_audio_pipeline::PipelineOptions {
+        blib_audio_pipeline::PipelineOptions {
             start_paused: true,
             ..Default::default()
         },
@@ -443,7 +443,7 @@ fn pipeline_edits_reach_the_segment_running_the_node() {
 #[test]
 fn a_segment_waiting_for_room_downstream_takes_edits() {
     let mut builder = PipelineBuilder::new(ones(48_000, 480)).with_options(
-        moosicbox_audio_pipeline::PipelineOptions {
+        blib_audio_pipeline::PipelineOptions {
             start_paused: true,
             ..Default::default()
         },

@@ -16,7 +16,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use switchy_url::Url;
+use blib_url::Url;
 
 use crate::csp::{Disposition, Violation};
 use crate::headers::HeaderList;

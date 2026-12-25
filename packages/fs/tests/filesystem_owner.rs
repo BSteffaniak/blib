@@ -7,8 +7,8 @@ fn pending_polls_and_cancellation_restore_scope() {
         sync::Arc,
         task::{Context, Poll, Waker},
     };
-    use switchy_fs::simulator::{Filesystem, scope_filesystem, with_filesystem};
-    use switchy_fs::sync::{read, write};
+    use blib_fs::simulator::{Filesystem, scope_filesystem, with_filesystem};
+    use blib_fs::sync::{read, write};
     struct Cleanup;
     impl Drop for Cleanup {
         fn drop(&mut self) {
@@ -30,9 +30,9 @@ fn pending_polls_and_cancellation_restore_scope() {
         let mut context = Context::from_waker(Waker::noop());
         assert!(scoped.as_mut().poll(&mut context).is_pending());
         assert!(scoped.as_mut().poll(&mut context).is_pending());
-        assert!(!switchy_fs::exists("polls"));
+        assert!(!blib_fs::exists("polls"));
         drop(scoped);
-        assert!(!switchy_fs::exists("cleanup"));
+        assert!(!blib_fs::exists("cleanup"));
     });
     with_filesystem(&owner, || {
         assert_eq!(read("polls").unwrap(), [2]);
@@ -43,15 +43,15 @@ fn pending_polls_and_cancellation_restore_scope() {
 #[test]
 fn namespaces_are_isolated_and_shareable() {
     use std::sync::Arc;
-    use switchy_fs::simulator::{Filesystem, with_filesystem};
-    use switchy_fs::sync::{read, write};
+    use blib_fs::simulator::{Filesystem, with_filesystem};
+    use blib_fs::sync::{read, write};
     let first = Arc::new(Filesystem::new());
     let second = Arc::new(Filesystem::new());
     with_filesystem(&first, || {
         write("data", b"first").unwrap();
         let result = std::panic::catch_unwind(|| {
             with_filesystem(&second, || {
-                assert!(!switchy_fs::exists("data"));
+                assert!(!blib_fs::exists("data"));
                 write("data", b"second").unwrap();
                 panic!("restore scope");
             })

@@ -194,9 +194,9 @@ impl CeltState {
 ///
 /// ```rust,no_run
 /// # #[cfg(feature = "celt")]
-/// # fn example() -> Result<(), moosicbox_opus_native::Error> {
-/// use moosicbox_opus_native::celt::CeltDecoder;
-/// use moosicbox_opus_native::{SampleRate, Channels};
+/// # fn example() -> Result<(), blib_opus::Error> {
+/// use blib_opus::celt::CeltDecoder;
+/// use blib_opus::{SampleRate, Channels};
 ///
 /// let mut decoder = CeltDecoder::new(
 ///     SampleRate::Hz48000,

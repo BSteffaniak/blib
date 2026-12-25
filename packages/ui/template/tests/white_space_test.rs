@@ -1,5 +1,5 @@
-use hyperchad_template::container;
-use hyperchad_transformer_models::WhiteSpace;
+use blib_ui_template::container;
+use blib_ui_transformer_models::WhiteSpace;
 
 #[test_log::test]
 fn test_white_space_with_quoted_string_literals() {

@@ -16,11 +16,11 @@ use std::{
     task::{Context, Poll},
 };
 
-use moosicbox_audio_pipeline_models::{
+use blib_audio_pipeline_models::{
     EdgeDescription, Epoch, ExecutorKind, MediaPos, NodeDescriptor, NodeId, NodeKind, NodeSnapshot,
     PipelineDescription, PortKind, SegmentDescription, SegmentId,
 };
-use switchy_thread::sync::Arc;
+use blib_thread::sync::Arc;
 
 mod edit;
 
@@ -264,13 +264,13 @@ impl Emitter<'_> {
         self.producer.record_out(&data);
 
         let timed = self.timed;
-        let start = timed.then(switchy_time::instant_now);
+        let start = timed.then(blib_time::instant_now);
         let result = if let Some((next, slots)) = self.slots.split_first_mut() {
             let previous = self.current.replace(Some(next.id));
             let epoch = self.epoch;
             let pool = self.pool;
             let mut child = child_emitter!(self, &next.stats, slots);
-            let call_start = timed.then(switchy_time::instant_now);
+            let call_start = timed.then(blib_time::instant_now);
             let mut converting = 0;
             let result = if next.passes_through() {
                 child.emit(data)
@@ -291,7 +291,7 @@ impl Emitter<'_> {
                         let adapter_id = adapter.id();
                         let adapter_stats = Arc::clone(adapter.stats());
                         adapter_stats.record_block_in(&block);
-                        let convert_start = timed.then(switchy_time::instant_now);
+                        let convert_start = timed.then(blib_time::instant_now);
                         let converted = adapter.run(block, pool);
                         converting = elapsed_nanos(convert_start);
                         if timed {
@@ -377,7 +377,7 @@ impl Emitter<'_> {
         }
 
         let timed = self.timed;
-        let start = timed.then(switchy_time::instant_now);
+        let start = timed.then(blib_time::instant_now);
         let result = if let Some((next, slots)) = self.slots.split_first_mut() {
             let previous = self.current.replace(Some(next.id));
             let (epoch, pool, registry, segment) =
@@ -387,7 +387,7 @@ impl Emitter<'_> {
             edit::finish_now(&mut next.transition, &mut next.bypassed, &mut next.removed);
             let passes_through = next.passes_through();
             let mut child = child_emitter!(self, &next.stats, slots);
-            let call_start = timed.then(switchy_time::instant_now);
+            let call_start = timed.then(blib_time::instant_now);
             let result = match &event {
                 _ if passes_through => child.emit_event(event.clone()),
                 StreamEvent::Format(info) => {
@@ -443,7 +443,7 @@ impl Emitter<'_> {
         let sink = &mut *self.sink;
         let previous = self.current.replace(sink.id);
         let timed = self.timed;
-        let call_start = timed.then(switchy_time::instant_now);
+        let call_start = timed.then(blib_time::instant_now);
         let result = match &mut sink.node {
             SinkNode::Tee(outputs) => tee(outputs, item, self.pool, self.epoch),
             SinkNode::Queue {
@@ -691,13 +691,13 @@ fn negotiate_slot(
         }
         Negotiated::Requires(constraint) => constraint,
     };
-    let moosicbox_audio_pipeline_models::Format::Pcm(spec) = &input.format else {
+    let blib_audio_pipeline_models::Format::Pcm(spec) = &input.format else {
         return Err(unmet(name, input, &constraint));
     };
     let (transforms, converted) = Adapter::plan(spec, &constraint)
         .map_err(|e| unmet_because(name, input, &constraint, &e))?;
     let converted_input = FormatInfo {
-        format: moosicbox_audio_pipeline_models::Format::Pcm(converted),
+        format: blib_audio_pipeline_models::Format::Pcm(converted),
         private: input.private.clone(),
     };
     let output = match negotiate(&converted_input)? {
@@ -1112,7 +1112,7 @@ impl Segment {
             downstream_nanos: 0,
             timed,
         };
-        let call_start = timed.then(switchy_time::instant_now);
+        let call_start = timed.then(blib_time::instant_now);
         let result = f(&mut source.node, &mut out);
         let downstream = out.downstream_nanos;
         if timed {
@@ -1363,7 +1363,7 @@ impl Segment {
 
     /// Every node's descriptor and counters (including converters the runtime inserted).
     #[must_use]
-    pub fn snapshot(&self) -> BTreeMap<NodeId, moosicbox_audio_pipeline_models::NodeSnapshot> {
+    pub fn snapshot(&self) -> BTreeMap<NodeId, blib_audio_pipeline_models::NodeSnapshot> {
         self.registry
             .snapshot()
             .into_iter()

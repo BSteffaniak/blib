@@ -5,7 +5,7 @@ description = "Switchy database connection package"
 edition     = { workspace = true }
 keywords    = ["database", "mysql", "postgres", "sqlite"]
 license     = { workspace = true }
-name        = "switchy_database_connection"
+name        = "blib_database_connection"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,8 +17,8 @@ examples = true
 group = "switchy"
 
 [dependencies]
-switchy_database = { workspace = true, default-features = false }
-switchy_env      = { workspace = true, features = ["std"] }
+blib_database = { workspace = true, default-features = false }
+blib_env      = { workspace = true, features = ["std"] }
 
 # DB Dependencies
 duckdb   = { workspace = true, optional = true }
@@ -43,12 +43,12 @@ aws-config  = { workspace = true, optional = true }
 aws-sdk-ssm = { workspace = true, optional = true }
 
 log           = { workspace = true }
-switchy_async = { workspace = true, optional = true }
+blib_async = { workspace = true, optional = true }
 thiserror     = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }
-switchy_async     = { workspace = true, features = ["macros", "tokio"] }
+blib_async     = { workspace = true, features = ["macros", "tokio"] }
 test-log          = { workspace = true }
 tokio             = { workspace = true, features = ["macros", "rt", "rt-multi-thread"] }
 
@@ -63,45 +63,45 @@ default = [
     "sqlite-rusqlite",
     "sqlite-sqlx",
 ]
-raw-sql = ["switchy_database/raw-sql"]
+raw-sql = ["blib_database/raw-sql"]
 
 fail-on-warnings = [
-    "switchy_async?/fail-on-warnings",
-    "switchy_database/fail-on-warnings",
-    "switchy_env/fail-on-warnings",
+    "blib_async?/fail-on-warnings",
+    "blib_database/fail-on-warnings",
+    "blib_env/fail-on-warnings",
 ]
 
 simulator = [
-    "switchy_async?/simulator",
-    "switchy_database/simulator",
-    "switchy_env/simulator",
+    "blib_async?/simulator",
+    "blib_database/simulator",
+    "blib_env/simulator",
 ]
 
-tls = ["sqlx/tls-rustls", "switchy_database/tls"]
+tls = ["sqlx/tls-rustls", "blib_database/tls"]
 
 creds = ["dep:aws-config", "dep:aws-sdk-ssm"]
 
-duckdb         = ["dep:duckdb", "dep:switchy_async", "switchy_database/duckdb"]
-duckdb-bundled = ["duckdb", "duckdb/bundled", "switchy_database/duckdb-bundled"]
+duckdb         = ["dep:duckdb", "dep:blib_async", "blib_database/duckdb"]
+duckdb-bundled = ["duckdb", "duckdb/bundled", "blib_database/duckdb-bundled"]
 
-clickhouse = ["switchy_database/clickhouse"]
-libsql     = ["switchy_database/libsql"]
-mssql      = ["switchy_database/mssql"]
-oracle     = ["switchy_database/oracle"]
+clickhouse = ["blib_database/clickhouse"]
+libsql     = ["blib_database/libsql"]
+mssql      = ["blib_database/mssql"]
+oracle     = ["blib_database/oracle"]
 
-sqlx = ["dep:sqlx", "switchy_database/sqlx"]
+sqlx = ["dep:sqlx", "blib_database/sqlx"]
 
-_sqlite = ["dep:switchy_async"]
-mysql = ["dep:switchy_async", "switchy_database/mysql"]
-mysql-sqlx = ["mysql", "sqlx", "sqlx/mysql", "switchy_database/mysql-sqlx"]
-postgres = ["dep:switchy_async", "switchy_database/postgres"]
+_sqlite = ["dep:blib_async"]
+mysql = ["dep:blib_async", "blib_database/mysql"]
+mysql-sqlx = ["mysql", "sqlx", "sqlx/mysql", "blib_database/mysql-sqlx"]
+postgres = ["dep:blib_async", "blib_database/postgres"]
 postgres-native-tls = ["dep:native-tls", "dep:postgres-native-tls"]
 postgres-openssl = ["dep:openssl", "dep:postgres-openssl"]
 postgres-raw = [
     "dep:deadpool-postgres",
     "dep:tokio-postgres",
     "postgres",
-    "switchy_database/postgres-raw",
+    "blib_database/postgres-raw",
 ]
 postgres-sqlx = [
     "dep:tokio",
@@ -109,15 +109,15 @@ postgres-sqlx = [
     "sqlx",
     "sqlx/postgres",
     "sqlx/tls-rustls",
-    "switchy_database/postgres-sqlx",
+    "blib_database/postgres-sqlx",
 ]
-sqlite = ["_sqlite", "switchy_database/sqlite"]
+sqlite = ["_sqlite", "blib_database/sqlite"]
 sqlite-rusqlite = [
     "_sqlite",
     "dep:rusqlite",
-    "switchy_database/sqlite-rusqlite",
+    "blib_database/sqlite-rusqlite",
 ]
-sqlite-sqlx = ["_sqlite", "sqlx", "sqlx/sqlite", "switchy_database/sqlite-sqlx"]
-turso = ["_sqlite", "switchy_database/turso"]
+sqlite-sqlx = ["_sqlite", "sqlx", "sqlx/sqlite", "blib_database/sqlite-sqlx"]
+turso = ["_sqlite", "blib_database/turso"]
 
 database-connection-turso = ["turso"]

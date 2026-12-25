@@ -11,10 +11,10 @@
 //!   implement `application/x-www-form-urlencoded` and `URLSearchParams`.
 //!
 //! Everything is sans-IO and deterministic. For server-side RFC 3986 URLs, see
-//! `switchy_http_wire::Url`.
+//! `blib_http_wire::Url`.
 //!
 //! ```
-//! use switchy_url::Url;
+//! use blib_url::Url;
 //!
 //! let base = Url::parse("https://example.org/a/b?q#f").unwrap();
 //! let url = base.join("../c?x=1").unwrap();

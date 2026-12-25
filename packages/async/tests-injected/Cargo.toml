@@ -1,23 +1,23 @@
 [package]
 authors     = { workspace = true }
 categories  = ["asynchronous"]
-description = "Tests of switchy_async's injected backend, and of switchy_connect on it"
+description = "Tests of blib_async's injected backend, and of blib_connect on it"
 edition     = { workspace = true }
 keywords    = ["async"]
 license     = { workspace = true }
-name        = "switchy_async_injected_tests"
+name        = "blib_async_injected_tests"
 publish     = false
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
-# Only `injected` selects a backend here (switchy_p2p adds `native`, its floor, which `injected`
+# Only `injected` selects a backend here (blib_p2p adds `native`, its floor, which `injected`
 # takes precedence over), so these tests run on the executor of `src/lib.rs`. Built together with
 # a package enabling `simulator` or `tokio`, they find the injected backend unselected and fail
 # (or skip, with SWITCHY_INJECTED_TESTS_ALLOW_SKIP set). Not a default member, so a plain
 # `cargo test` at the workspace root leaves it out; run it on its own.
 [dependencies]
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "injected",
     "io",
     "macros",
@@ -28,10 +28,10 @@ switchy_async = { workspace = true, features = [
 
 [dev-dependencies]
 async-trait     = { workspace = true }
-switchy_connect = { workspace = true, features = ["resume", "test-utils"] }
-switchy_p2p     = { workspace = true }
+blib_connect = { workspace = true, features = ["resume", "test-utils"] }
+blib_p2p     = { workspace = true }
 
 [features]
 default = []
 
-fail-on-warnings = ["switchy_async/fail-on-warnings"]
+fail-on-warnings = ["blib_async/fail-on-warnings"]

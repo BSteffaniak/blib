@@ -7,7 +7,7 @@
 //! not a pixel.
 //!
 //! ```
-//! bmux_cpu_dispatch::dispatch! {
+//! blib_cpu_dispatch::dispatch! {
 //!     tiers: [Avx2Fma];
 //!     /// Mix every channel of a row toward `target`.
 //!     fn mix_row(row: &mut [f32], target: f32, amount: f32) {

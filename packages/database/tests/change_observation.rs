@@ -1,14 +1,14 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseError,
     rusqlite::RusqliteDatabase,
     schema::{Column, DataType},
 };
 
 fn open(path: &std::path::Path) -> RusqliteDatabase {
-    RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open(path).unwrap(),
     ))])
 }
@@ -90,7 +90,7 @@ async fn observations_are_connection_affine_non_mutating_and_fail_closed() {
     let pool = RusqliteDatabase::new(
         (0..2)
             .map(|_| {
-                Arc::new(switchy_async::sync::Mutex::new(
+                Arc::new(blib_async::sync::Mutex::new(
                     rusqlite::Connection::open(&path).unwrap(),
                 ))
             })

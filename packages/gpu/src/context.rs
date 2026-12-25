@@ -1,13 +1,13 @@
 //! One device and queue on a chosen adapter.
 
 use crate::adapters::{adapters_of, backend_groups, instance};
-use bmux_render_policy::{
+use blib_render_policy::{
     AdapterInfo, AdapterKind, AdapterRequest, GpuClass, GraphicsApi, NoAdapter, choose,
 };
 use std::fmt;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
-use switchy_error_derive::Error;
+use blib_error_derive::Error;
 use wgpu::{Features, Limits};
 
 /// Features asked for whenever the adapter has them.
@@ -319,9 +319,9 @@ impl GpuContext {
             queue,
             faults,
         }));
-        switchy_log::info!("GPU context: {}", context.summary());
+        blib_log::info!("GPU context: {}", context.summary());
         for warning in &context.0.warnings {
-            switchy_log::warn!("GPU context: {warning}");
+            blib_log::warn!("GPU context: {warning}");
         }
         context
     }
@@ -477,7 +477,7 @@ fn request_device(
     let features = options.required_features | (OPTIONAL_FEATURES & adapter.features());
     let request = |features: Features, base: Limits| {
         let immediates = features.contains(Features::IMMEDIATES);
-        switchy_async::owned::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+        blib_async::owned::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
             label: options.label,
             required_features: features,
             required_limits: limits(adapter, immediates, base),

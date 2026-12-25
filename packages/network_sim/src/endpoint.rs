@@ -6,7 +6,7 @@ use std::{
     time::Duration,
 };
 
-use switchy_time::Instant;
+use blib_time::Instant;
 
 use crate::{Datagram, Error, state, state::with_state};
 

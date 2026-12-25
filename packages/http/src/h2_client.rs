@@ -1,10 +1,10 @@
-//! HTTP/2 connections for [`crate::native`]: a [`switchy_http_wire::h2::Connection`]
+//! HTTP/2 connections for [`crate::native`]: a [`blib_http_wire::h2::Connection`]
 //! driven by one task per connection, shared by every request to the origin.
 //!
 //! The driver task owns the transport. Requests and response bodies talk to it through
 //! the shared state: they queue frames on the connection and wake the driver, which
 //! writes them, reads from the transport, and wakes the streams the peer answered. Only
-//! `switchy_async` tasks and timers (those of the sockets' runtime) and std synchronisation
+//! `blib_async` tasks and timers (those of the sockets' runtime) and std synchronisation
 //! are used, so the same code runs on Tokio, switchy's own runtime and the simulator.
 
 use std::{
@@ -16,8 +16,8 @@ use std::{
     time::Duration,
 };
 
-use switchy_async::io::{AsyncRead, AsyncWriteExt as _, ReadBuf};
-use switchy_http_wire::{
+use blib_async::io::{AsyncRead, AsyncWriteExt as _, ReadBuf};
+use blib_http_wire::{
     Headers,
     h2::{self, Config, Connection, ErrorCode, Event, Field, SendError},
 };
@@ -168,7 +168,7 @@ impl H2Connection {
     /// after `idle_timeout` without streams.
     pub fn start<T, G>(transport: T, guard: G, idle_timeout: Option<Duration>) -> Self
     where
-        T: AsyncRead + switchy_async::io::AsyncWrite + Unpin + Send + 'static,
+        T: AsyncRead + blib_async::io::AsyncWrite + Unpin + Send + 'static,
         G: Send + 'static,
     {
         let shared = Arc::new(Shared {
@@ -316,7 +316,7 @@ enum Wake {
 /// Run the connection until it ends, returning why.
 async fn drive<T>(shared: &Arc<Shared>, mut transport: T, idle_timeout: Option<Duration>) -> String
 where
-    T: AsyncRead + switchy_async::io::AsyncWrite + Unpin,
+    T: AsyncRead + blib_async::io::AsyncWrite + Unpin,
 {
     let mut buffer = vec![0; READ_CHUNK];
     loop {

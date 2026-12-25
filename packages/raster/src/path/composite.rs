@@ -494,7 +494,7 @@ pub fn clip_row(cover: &[u8], clip: &Mask, x: usize, y: usize, out: &mut [u8]) {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// The colours of the covered pixels from (`x`, `y`) on.
     fn shade_row<S: Shader + ?Sized>(
@@ -513,7 +513,7 @@ bmux_cpu_dispatch::dispatch! {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// Composite a row of premultiplied colours onto premultiplied pixels, each by its coverage.
     pub fn composite_row(row: &mut [u8], colors: &[[u8; 4]], cover: &[u8], mode: BlendMode) {
@@ -597,7 +597,7 @@ pub fn fill_path(
 
 #[cfg(test)]
 mod tests {
-    use bmux_cpu_dispatch::testing::for_each_tier;
+    use blib_cpu_dispatch::testing::for_each_tier;
 
     use super::*;
     use crate::path::PathSink;

@@ -4,10 +4,10 @@
 //! most other crates get randomness from the operating system. Built with
 //! `--cfg getrandom_backend="custom"` (a simulation workspace's `.cargo/config.toml`, never a
 //! real build), it calls the function below instead, which fills the buffer from the current
-//! run's `getrandom` stream ([`switchy_simulation::stream`]): the same seed gives the same
+//! run's `getrandom` stream ([`blib_sim_context::stream`]): the same seed gives the same
 //! bytes, in any process, and the stream's state is part of the run's digest.
 //!
-//! Outside a run ([`switchy_simulation::in_run`]) nothing seeds the bytes, so a call panics,
+//! Outside a run ([`blib_sim_context::in_run`]) nothing seeds the bytes, so a call panics,
 //! naming what to use instead.
 //!
 //! Only graphs that still link `getrandom` need this (the `getrandom` feature); this crate's
@@ -24,12 +24,12 @@
 /// * Outside a simulation run
 pub fn fill(dest: &mut [u8]) {
     assert!(
-        switchy_simulation::in_run(),
+        blib_sim_context::in_run(),
         "operating-system randomness (getrandom) was requested outside a simulation run, where \
-         no seed controls it: draw from switchy_random (or derive the value from the run) \
+         no seed controls it: draw from blib_random (or derive the value from the run) \
          instead, or move the call into the run"
     );
-    let stream = switchy_simulation::stream("getrandom");
+    let stream = blib_sim_context::stream("getrandom");
     let mut rng = stream
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -66,9 +66,9 @@ mod tests {
     use super::fill;
 
     fn draw(seed: u64, len: usize) -> Vec<u8> {
-        let run = switchy_simulation::Context::new(seed);
+        let run = blib_sim_context::Context::new(seed);
         run.begin_run();
-        switchy_simulation::with_context(run, || {
+        blib_sim_context::with_context(run, || {
             let mut bytes = vec![0; len];
             fill(&mut bytes);
             bytes
@@ -84,12 +84,12 @@ mod tests {
 
     #[test]
     fn draws_come_from_the_runs_getrandom_stream() {
-        let run = switchy_simulation::Context::new(5);
+        let run = blib_sim_context::Context::new(5);
         run.begin_run();
-        switchy_simulation::with_context(Arc::clone(&run), || {
+        blib_sim_context::with_context(Arc::clone(&run), || {
             let mut bytes = [0; 8];
             fill(&mut bytes);
-            let expected = switchy_simulation::Context::new(5)
+            let expected = blib_sim_context::Context::new(5)
                 .stream("getrandom")
                 .lock()
                 .unwrap()
@@ -110,9 +110,9 @@ mod tests {
     #[test]
     fn getrandom_draws_from_the_run() {
         let via_getrandom = {
-            let run = switchy_simulation::Context::new(9);
+            let run = blib_sim_context::Context::new(9);
             run.begin_run();
-            switchy_simulation::with_context(run, || {
+            blib_sim_context::with_context(run, || {
                 let mut bytes = [0; 16];
                 getrandom_04::fill(&mut bytes).unwrap();
                 bytes

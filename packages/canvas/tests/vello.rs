@@ -1,21 +1,21 @@
-//! Pixel comparison against the `vello_cpu` canvas that `bmux_html` draws with today.
+//! Pixel comparison against the `vello_cpu` canvas that `blib_html` draws with today.
 //!
-//! Each fixture in `tests/fixtures/vello/` is a trace of the `bmux_html` `Canvas2d` calls a
+//! Each fixture in `tests/fixtures/vello/` is a trace of the `blib_html` `Canvas2d` calls a
 //! page made (`*.trace`) and the bitmap `vello_cpu` produced for it (`*.png`). The trace is
-//! replayed through the mapping the README documents for the switch to `bmux_canvas`, and
+//! replayed through the mapping the README documents for the switch to `blib_canvas`, and
 //! the result is compared perceptually: both images are composited over white, smoothed
 //! with a 3×3 box (tolerating sub-pixel anti-aliasing differences), and compared by
 //! per-pixel maximum channel difference.
 //!
 //! - `chartjs`: the last animation frame of Chart.js 4.4.1 (a bar and line chart with a
-//!   legend, grid, ticks and labels; 800×400) from `bmux_html`'s `libraries` test.
+//!   legend, grid, ticks and labels; 800×400) from `blib_html`'s `libraries` test.
 //! - `shapes`: a hand-written trace covering gradients, arcs, Béziers, dashes, transforms,
 //!   global alpha, clipping, ellipses, text alignment and baselines, `arcTo` and even-odd
 //!   fills.
 
 use std::sync::Arc;
 
-use bmux_canvas::{
+use blib_canvas::{
     Canvas2d, CanvasGradient, Direction, FillRule, LineCap, LineJoin, Matrix, Radius, Style,
     TextAlign, TextBaseline,
 };
@@ -51,7 +51,7 @@ fn number(text: &str) -> Option<f64> {
     text.trim().parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
-/// `bmux_html::canvas::Canvas2d::set`, mapped onto `bmux_canvas`.
+/// `blib_html::canvas::Canvas2d::set`, mapped onto `blib_canvas`.
 fn set(
     canvas: &mut Canvas2d,
     gradients: &[Arc<CanvasGradient>],
@@ -108,7 +108,7 @@ fn set(
     }
 }
 
-/// `bmux_html::canvas::Canvas2d::create_gradient`, mapped onto `bmux_canvas`.
+/// `blib_html::canvas::Canvas2d::create_gradient`, mapped onto `blib_canvas`.
 fn gradient(canvas: &Canvas2d, kind: &str, args: &[f64], stops: &str) -> Option<CanvasGradient> {
     let arg = |i: usize| args.get(i).copied().unwrap_or(0.0);
     let mut gradient = match kind {
@@ -127,7 +127,7 @@ fn gradient(canvas: &Canvas2d, kind: &str, args: &[f64], stops: &str) -> Option<
     Some(gradient)
 }
 
-/// `bmux_html::canvas::Canvas2d::call`, mapped onto `bmux_canvas`.
+/// `blib_html::canvas::Canvas2d::call`, mapped onto `blib_canvas`.
 fn call(canvas: &mut Canvas2d, method: &str, args: &[f64], text: Option<&str>) {
     let arg = |i: usize| args.get(i).copied().unwrap_or(0.0);
     let rule = || {
@@ -273,7 +273,7 @@ struct Difference {
 fn compare(name: &str) -> Difference {
     let canvas = replay(name);
     let png = std::fs::read(format!("{FIXTURES}/{name}.png")).expect("png");
-    let reference = bmux_raster::decode(&png, 4096, 4096, 1 << 28).expect("decode");
+    let reference = blib_raster::decode(&png, 4096, 4096, 1 << 28).expect("decode");
     assert_eq!(
         (canvas.width(), canvas.height()),
         (reference.width, reference.height)
@@ -301,7 +301,7 @@ fn compare(name: &str) -> Difference {
         diff.over * 100.0
     );
     if let Some(dir) = std::env::var_os("CANVAS_DUMP") {
-        let png = bmux_raster::encode_png(
+        let png = blib_raster::encode_png(
             canvas.width(),
             canvas.height(),
             4,

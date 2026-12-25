@@ -5,7 +5,7 @@
 //! access egui's font system and other context-dependent features.
 
 use eframe::egui::{self};
-use hyperchad_transformer::{Container, layout::Calc};
+use blib_ui_transformer::{Container, layout::Calc};
 
 use crate::geometry::{GeometryError, GeometryViewport};
 
@@ -15,7 +15,7 @@ pub enum LayoutError {
     /// Invalid viewport geometry.
     Viewport(GeometryError),
     /// Shared checked calculator failure, retaining its path and kind.
-    Calculation(hyperchad_transformer::layout::LayoutError),
+    Calculation(blib_ui_transformer::layout::LayoutError),
 }
 
 impl std::fmt::Display for LayoutError {
@@ -66,7 +66,7 @@ pub trait EguiCalc: Calc + Sized {
     #[must_use]
     fn with_element_defaults(
         self,
-        _defaults: &hyperchad_transformer::element_defaults::ElementDefaults,
+        _defaults: &blib_ui_transformer::element_defaults::ElementDefaults,
     ) -> Self {
         self
     }
@@ -85,7 +85,7 @@ mod tests {
         fn try_calc(
             &self,
             tree: &mut Container,
-        ) -> Result<bool, hyperchad_transformer::layout::LayoutError> {
+        ) -> Result<bool, blib_ui_transformer::layout::LayoutError> {
             Ok(self.calc(tree))
         }
         fn calc(&self, tree: &mut Container) -> bool {

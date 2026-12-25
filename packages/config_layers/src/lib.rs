@@ -14,7 +14,7 @@
 //! Lightweight tools load configuration with the same semantics as Bcode itself:
 //!
 //! ```no_run
-//! use bcode_config_layers::{ConfigLoadOverrides, load_layered};
+//! use blib_config_layers::{ConfigLoadOverrides, load_layered};
 //!
 //! let start = std::env::current_dir()?;
 //! let overrides = ConfigLoadOverrides::from_environment();
@@ -94,8 +94,8 @@ pub enum LayersError {
     },
 }
 
-impl From<bmux_config_composition::Error> for LayersError {
-    fn from(error: bmux_config_composition::Error) -> Self {
+impl From<blib_config_composition::Error> for LayersError {
+    fn from(error: blib_config_composition::Error) -> Self {
         Self::Composition {
             message: error.to_string(),
         }
@@ -322,7 +322,7 @@ pub fn discover_config_root(start: &Path) -> Option<PathBuf> {
 /// Panics only if a `toml::Value` cannot round-trip through the composition
 /// engine, which does not happen for values produced by the `toml` crate.
 pub fn merge_config_values(base: &mut toml::Value, overlay: toml::Value) {
-    use bmux_config_composition::TomlCodec;
+    use blib_config_composition::TomlCodec;
     let mut value =
         TomlCodec::from_toml(base.clone()).expect("configuration values are valid TOML");
     value.overlay_replace(
@@ -381,8 +381,8 @@ pub struct Origins {
 }
 
 impl Origins {
-    fn new(resolved: &bmux_config_composition::Resolved) -> Self {
-        use bmux_config_composition::PathSegment;
+    fn new(resolved: &blib_config_composition::Resolved) -> Self {
+        use blib_config_composition::PathSegment;
         let layers: BTreeMap<_, _> = resolved
             .sources
             .iter()
@@ -434,8 +434,8 @@ enum TransformError<E> {
     Hook(E),
 }
 
-impl<E> From<bmux_config_composition::Error> for TransformError<E> {
-    fn from(error: bmux_config_composition::Error) -> Self {
+impl<E> From<blib_config_composition::Error> for TransformError<E> {
+    fn from(error: blib_config_composition::Error) -> Self {
         Self::Layers(error.into())
     }
 }
@@ -465,7 +465,7 @@ pub fn load_raw_layers<E>(
 where
     E: From<LayersError>,
 {
-    use bmux_config_composition::{DuplicatePolicy, LoadContext, Loader, Requirement, TomlCodec};
+    use blib_config_composition::{DuplicatePolicy, LoadContext, Loader, Requirement, TomlCodec};
     let builder = Loader::builder().duplicates(DuplicatePolicy::Allow);
     let builder = if let Some(path) = &overrides.exclusive_config_path {
         builder.file("exclusive", Some(path), Requirement::Required)
@@ -592,7 +592,7 @@ fn resolve_profile_patch(
     requested_profile_id: &str,
     profiles: &BTreeMap<String, CompositionProfile>,
 ) -> Result<toml::Table, LayersError> {
-    use bmux_config_composition::{Profile, ProfileLimits, resolve_profile_cached};
+    use blib_config_composition::{Profile, ProfileLimits, resolve_profile_cached};
     let profiles = profiles
         .iter()
         .map(|(name, profile)| {

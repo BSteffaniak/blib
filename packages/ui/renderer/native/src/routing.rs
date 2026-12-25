@@ -30,10 +30,10 @@ use std::{
     task::Poll,
 };
 
-use hyperchad_renderer::{Content, ResponseNavigation, View};
-use hyperchad_router::{Origin, RequestInfo, RouteRequest};
-use hyperchad_transformer::models::{Selector, SwapStrategy};
-pub use switchy_http_models::Method;
+use blib_ui_renderer::{Content, ResponseNavigation, View};
+use blib_ui_router::{Origin, RequestInfo, RouteRequest};
+use blib_ui_transformer::models::{Selector, SwapStrategy};
+pub use blib_http_models::Method;
 
 use crate::{
     document::{
@@ -154,7 +154,7 @@ impl RequestContext {
     /// * Invalid URLs or unsupported authored trigger expressions.
     pub fn route(
         source: ElementStamp,
-        route: &hyperchad_transformer::models::Route,
+        route: &blib_ui_transformer::models::Route,
         event: &str,
     ) -> Result<Option<Self>, RoutingError> {
         let (method, url, target, strategy) = route_parts(route);
@@ -419,7 +419,7 @@ struct Pending {
     deadline: Option<u64>,
     timed_out: bool,
     /// When a navigation started, on [`Routing::navigation_clock`].
-    sequence: Option<hyperchad_renderer::NavigationSequence>,
+    sequence: Option<blib_ui_renderer::NavigationSequence>,
 }
 
 /// A queued result held by B while it dispatches lifecycle events before swapping.
@@ -464,8 +464,8 @@ pub struct Completion {
 pub enum NativeOutcome {
     NoContent,
     Applied(MutationSummary),
-    Redirected(hyperchad_renderer::ResponseMetadata),
-    Metadata(hyperchad_renderer::ResponseMetadata),
+    Redirected(blib_ui_renderer::ResponseMetadata),
+    Metadata(blib_ui_renderer::ResponseMetadata),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -478,7 +478,7 @@ enum AutomaticPhase {
 
 struct AutomaticRoute {
     source: ElementStamp,
-    route: hyperchad_transformer::models::Route,
+    route: blib_ui_transformer::models::Route,
     near: bool,
     phase: AutomaticPhase,
     chain: u64,
@@ -495,8 +495,8 @@ pub const DEFAULT_REQUEST_TIMEOUT_MS: u64 = 30_000;
 const MAX_CHAINED_ADMISSIONS: u8 = 4;
 
 /// The `delay:` of an `hx-trigger="load delay:2s"` route, in milliseconds.
-fn load_delay(route: &hyperchad_transformer::models::Route) -> Option<u64> {
-    let trigger = hyperchad_transformer::models::RouteTrigger::parse(route.trigger()?);
+fn load_delay(route: &blib_ui_transformer::models::Route) -> Option<u64> {
+    let trigger = blib_ui_transformer::models::RouteTrigger::parse(route.trigger()?);
     (trigger.event == "load")
         .then_some(trigger.delay?)
         .map(|delay| u64::try_from(delay.as_millis()).unwrap_or(u64::MAX))
@@ -531,9 +531,9 @@ pub struct Routing {
     pub cookie_policy: CookiePolicy,
     pub external_policy: ExternalPolicy,
     /// Orders navigations against the application's own (the router's
-    /// [`hyperchad_router::Router::navigation_clock`]), so the newest page wins
+    /// [`blib_ui_router::Router::navigation_clock`]), so the newest page wins
     /// whichever path delivers it.
-    pub navigation_clock: hyperchad_renderer::NavigationClock,
+    pub navigation_clock: blib_ui_renderer::NavigationClock,
 }
 
 impl Routing {
@@ -658,7 +658,7 @@ impl Routing {
                     document
                         .get(*key)
                         .and_then(|node| node.route.as_ref())
-                        .and_then(hyperchad_transformer::models::Route::trigger_event)
+                        .and_then(blib_ui_transformer::models::Route::trigger_event)
                         .is_some_and(|event| matches!(event, "load" | "revealed"))
                 })
                 .collect();
@@ -790,7 +790,7 @@ impl Routing {
                 request_timeout_ms: DEFAULT_REQUEST_TIMEOUT_MS,
                 cookie_policy: CookiePolicy::Reject,
                 external_policy: ExternalPolicy::Reject,
-                navigation_clock: hyperchad_renderer::NavigationClock::default(),
+                navigation_clock: blib_ui_renderer::NavigationClock::default(),
             },
             RouteWorker {
                 incoming,
@@ -834,9 +834,9 @@ impl Routing {
     pub fn follow(
         &self,
         url: &str,
-        target: Option<&hyperchad_transformer::models::LinkTarget>,
+        target: Option<&blib_ui_transformer::models::LinkTarget>,
     ) -> Result<Link, RoutingError> {
-        use hyperchad_transformer::models::LinkTarget;
+        use blib_ui_transformer::models::LinkTarget;
         let link = self.link(url)?;
         match (target.unwrap_or(&LinkTarget::SelfTarget), &link) {
             (
@@ -1017,7 +1017,7 @@ impl Routing {
     fn navigation_sequence(
         &self,
         context: &RequestContext,
-    ) -> Option<hyperchad_renderer::NavigationSequence> {
+    ) -> Option<blib_ui_renderer::NavigationSequence> {
         (context.trigger == Trigger::Navigation).then(|| self.navigation_clock.begin())
     }
 
@@ -1304,7 +1304,7 @@ impl Drop for Routing {
 
 /// Answers queued requests from the app's [`Origin`].
 ///
-/// The origin is the app's in-process [`Router`](hyperchad_router::Router) when
+/// The origin is the app's in-process [`Router`](blib_ui_router::Router) when
 /// bundled, or a server when the app is a thin client. Sequential execution
 /// deliberately preserves draft/save/submit side-effect order.
 pub struct RouteWorker {
@@ -1355,9 +1355,9 @@ impl RouteWorker {
 
 /// An authored route's method, URL, target and swap.
 const fn route_parts(
-    route: &hyperchad_transformer::models::Route,
+    route: &blib_ui_transformer::models::Route,
 ) -> (Method, &String, &Selector, &SwapStrategy) {
-    use hyperchad_transformer::models::Route;
+    use blib_ui_transformer::models::Route;
     match route {
         Route::Get {
             route,
@@ -1683,8 +1683,8 @@ fn decode(value: &str) -> Result<String, RoutingError> {
 mod tests {
     use super::*;
     use crate::forms::{FormEntry, FormFile};
-    use hyperchad_router::Router;
-    use hyperchad_transformer::Container;
+    use blib_ui_router::Router;
+    use blib_ui_transformer::Container;
     use std::task::{Context, Waker};
 
     fn pump(future: std::pin::Pin<&mut impl Future<Output = ()>>) {
@@ -1790,8 +1790,8 @@ mod tests {
             context.method = method;
             context.headers.insert("X-Test".into(), "value".into());
             context.cookies.insert("session".into(), "native".into());
-            context.info.client = Arc::new(hyperchad_router::ClientInfo {
-                os: hyperchad_router::ClientOs {
+            context.info.client = Arc::new(blib_ui_router::ClientInfo {
+                os: blib_ui_router::ClientOs {
                     name: "fixture".into(),
                 },
             });
@@ -1856,7 +1856,7 @@ mod tests {
 
     #[test]
     fn form_route_sets_method_url_target_and_swap_before_action() {
-        use hyperchad_transformer::models::Route;
+        use blib_ui_transformer::models::Route;
         let (_, source) = fixture();
         let mut submission = form(source, "post", false);
         submission.entries.truncate(1);
@@ -1968,10 +1968,10 @@ mod tests {
     struct RecordingOrigin(Arc<std::sync::Mutex<Vec<String>>>);
 
     impl Origin for RecordingOrigin {
-        fn request(&self, request: RouteRequest) -> hyperchad_router::OriginFuture<'_> {
+        fn request(&self, request: RouteRequest) -> blib_ui_router::OriginFuture<'_> {
             self.0.lock().unwrap().push(request.path);
             Box::pin(async {
-                Ok(Some(hyperchad_renderer::Content::View(Box::new(View {
+                Ok(Some(blib_ui_renderer::Content::View(Box::new(View {
                     primary: Some(Container {
                         str_id: Some("from-origin".into()),
                         ..Container::default()
@@ -2147,7 +2147,7 @@ mod tests {
             calculated_y: Some(y),
             calculated_width: Some(100.0),
             calculated_height: Some(20.0),
-            route: Some(hyperchad_transformer::models::Route::Get {
+            route: Some(blib_ui_transformer::models::Route::Get {
                 route: "/automatic".into(),
                 trigger: Some(trigger.into()),
                 target: Selector::SelfTarget,
@@ -2339,7 +2339,7 @@ mod tests {
 
     #[test]
     fn revealed_parser_pending_dedupe_and_explicit_retry() {
-        use hyperchad_transformer::models::Route;
+        use blib_ui_transformer::models::Route;
         let (mut document, source) = fixture();
         let (mut routing, _worker) = coordinator();
         let route = Route::Get {
@@ -2390,7 +2390,7 @@ mod tests {
 
     #[test]
     fn authored_load_trigger_is_once_per_generation_and_unsupported_is_not_noop() {
-        use hyperchad_transformer::models::Route;
+        use blib_ui_transformer::models::Route;
         let (mut document, source) = fixture();
         let (mut routing, _worker) = coordinator();
         let route = Route::Get {
@@ -2438,7 +2438,7 @@ mod tests {
                 if cookies {
                     view.response
                         .cookies
-                        .push(hyperchad_renderer::ResponseCookie::secure(
+                        .push(blib_ui_renderer::ResponseCookie::secure(
                             "session", "secret",
                         ));
                 }
@@ -2649,7 +2649,7 @@ mod tests {
         let router = Router::new().with_route("/local", |_| async {
             View {
                 primary: None,
-                fragments: vec![hyperchad_renderer::ReplaceContainer {
+                fragments: vec![blib_ui_renderer::ReplaceContainer {
                     selector: Selector::Id("victim".into()),
                     container: Container {
                         id: 4,
@@ -2758,7 +2758,7 @@ mod tests {
                 }
                 let mut view = if case == "fragment" {
                     View {
-                        fragments: vec![hyperchad_renderer::ReplaceContainer {
+                        fragments: vec![blib_ui_renderer::ReplaceContainer {
                             selector: Selector::Id("root".into()),
                             container: Container {
                                 str_id: Some("fragment-root".into()),
@@ -2841,7 +2841,7 @@ mod tests {
         });
         view.response
             .cookies
-            .push(hyperchad_renderer::ResponseCookie::secure(
+            .push(blib_ui_renderer::ResponseCookie::secure(
                 "session",
                 "private-cookie",
             ));
@@ -2879,7 +2879,7 @@ mod tests {
             view.response.navigation = Some(ResponseNavigation::Internal("/forbidden".into()));
             view.response
                 .cookies
-                .push(hyperchad_renderer::ResponseCookie::secure(
+                .push(blib_ui_renderer::ResponseCookie::secure(
                     "secret",
                     "never-apply",
                 ));
@@ -2977,7 +2977,7 @@ mod tests {
             });
             view.response
                 .cookies
-                .push(hyperchad_renderer::ResponseCookie::secure(
+                .push(blib_ui_renderer::ResponseCookie::secure(
                     "session", "native",
                 ));
             view
@@ -3014,7 +3014,7 @@ mod tests {
 
     #[test]
     fn link_targets_open_web_links_in_the_browser_and_routes_in_app() {
-        use hyperchad_transformer::models::LinkTarget;
+        use blib_ui_transformer::models::LinkTarget;
         let (mut routing, _) = coordinator();
         routing.external_policy = ExternalPolicy::HttpAndHttps;
         for target in [

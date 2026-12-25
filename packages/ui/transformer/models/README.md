@@ -59,10 +59,10 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_transformer_models = { path = "../hyperchad/transformer/models" }
+blib_ui_transformer_models = { path = "../hyperchad/transformer/models" }
 
 # Customize features
-# hyperchad_transformer_models = {
+# blib_ui_transformer_models = {
 #     path = "../hyperchad/transformer/models",
 #     default-features = false,
 #     features = ["serde", "layout", "arb"]
@@ -74,7 +74,7 @@ hyperchad_transformer_models = { path = "../hyperchad/transformer/models" }
 ### Layout Configuration
 
 ```rust
-use hyperchad_transformer_models::{
+use blib_ui_transformer_models::{
     LayoutDirection, LayoutOverflow, JustifyContent, AlignItems
 };
 
@@ -91,7 +91,7 @@ println!("Layout: {} {} {} {}", direction, overflow, justify, align);
 ### Text Styling
 
 ```rust
-use hyperchad_transformer_models::{
+use blib_ui_transformer_models::{
     TextAlign, TextDecorationLine, TextDecorationStyle, FontWeight
 };
 
@@ -108,7 +108,7 @@ println!("Text: {} {} {} {}", align, decoration, style, weight);
 ### Visual Properties
 
 ```rust
-use hyperchad_transformer_models::{Visibility, Position, Cursor};
+use blib_ui_transformer_models::{Visibility, Position, Cursor};
 
 // Visual configuration
 let visibility = Visibility::Visible;
@@ -122,7 +122,7 @@ println!("Visual: {} {} {}", visibility, position, cursor);
 ### Image Configuration
 
 ```rust
-use hyperchad_transformer_models::{ImageLoading, ImageFit};
+use blib_ui_transformer_models::{ImageLoading, ImageFit};
 
 // Image settings
 let loading = ImageLoading::Lazy;
@@ -135,7 +135,7 @@ println!("Image: {} {}", loading, fit);
 ### Dynamic Routing
 
 ```rust
-use hyperchad_transformer_models::{Route, Selector, SwapStrategy};
+use blib_ui_transformer_models::{Route, Selector, SwapStrategy};
 
 // Define routes
 let get_route = Route::Get {
@@ -156,7 +156,7 @@ let post_route = Route::Post {
 ### Element Targeting
 
 ```rust
-use hyperchad_transformer_models::{ElementTarget, Selector, Target};
+use blib_ui_transformer_models::{ElementTarget, Selector, Target};
 
 let target = ElementTarget::by_id("results");
 let selector_target = ElementTarget::selector(Target::reference("itemSelector"));
@@ -173,7 +173,7 @@ assert_eq!(selector.to_string(), "> .entry");
 ### Link Targets
 
 ```rust
-use hyperchad_transformer_models::LinkTarget;
+use blib_ui_transformer_models::LinkTarget;
 
 // Link target configurations
 let self_target = LinkTarget::SelfTarget;
@@ -187,7 +187,7 @@ println!("Targets: {} {} {}", self_target, blank_target, custom_target);
 ### Font Weights
 
 ```rust
-use hyperchad_transformer_models::FontWeight;
+use blib_ui_transformer_models::FontWeight;
 
 // Semantic font weights
 let normal = FontWeight::Normal;
@@ -208,7 +208,7 @@ println!("Numeric: {} {}", weight_400, weight_700);
 
 ```rust
 #[cfg(feature = "layout")]
-use hyperchad_transformer_models::LayoutPosition;
+use blib_ui_transformer_models::LayoutPosition;
 
 #[cfg(feature = "layout")]
 {
@@ -263,7 +263,7 @@ use hyperchad_transformer_models::LayoutPosition;
 All models implement `Display` for string output compatible with various backends:
 
 ```rust
-use hyperchad_transformer_models::*;
+use blib_ui_transformer_models::*;
 
 // All models convert to backend-compatible strings
 assert_eq!(LayoutDirection::Row.to_string(), "row");

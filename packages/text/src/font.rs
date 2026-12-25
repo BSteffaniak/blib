@@ -1,12 +1,12 @@
 //! The font boundary: [`ShapingFont`] for one face, [`FontProvider`] for selection and fallback.
 //!
 //! The text engine never parses font files. An OpenType implementation (for example in
-//! `bmux_fonts`) implements [`ShapingFont`]: the required methods give the basic shaper what
+//! `blib_fonts`) implements [`ShapingFont`]: the required methods give the basic shaper what
 //! it needs (cmap, advances, metrics), [`ShapingFont::kerning`] adds pair kerning, and
 //! [`ShapingFont::shape`] lets a full GSUB / GPOS shaper replace the basic one entirely.
 //! [`MonospaceFont`] is a built-in face for terminals and tests.
 
-use bmux_cell_geometry::grapheme_width;
+use blib_cell_geometry::grapheme_width;
 
 use crate::props::char_flags;
 use crate::shape::{ShapeRequest, ShapedRun};
@@ -193,7 +193,7 @@ impl ShapingFont for MonospaceFont {
             if char_flags(c).default_ignorable() {
                 0
             } else {
-                bmux_cell_geometry::unicode_scalar_width(c)
+                blib_cell_geometry::unicode_scalar_width(c)
                     .unwrap_or(1)
                     .min(2)
             }

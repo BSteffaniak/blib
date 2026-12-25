@@ -15,13 +15,13 @@ Test workflow builders and utilities for `HyperChad` application testing.
 ## Installation
 
 ```bash
-cargo add hyperchad_test_utils@0.1.0
+cargo add blib_ui_test_utils@0.1.0
 ```
 
 ## Usage
 
 ```rust
-use hyperchad_test_utils::{TestPlan, FormData};
+use blib_ui_test_utils::{TestPlan, FormData};
 
 let plan = TestPlan::new()
     .navigate_to("/login")

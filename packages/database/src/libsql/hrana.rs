@@ -524,7 +524,7 @@ impl HranaClient {
     ) -> Result<Self, LibsqlDatabaseError> {
         let base_url = base_url.trim_end_matches('/').to_string();
         let mut builder = reqwest::Client::builder()
-            .user_agent(concat!("switchy_database/", env!("CARGO_PKG_VERSION")));
+            .user_agent(concat!("blib_database/", env!("CARGO_PKG_VERSION")));
         if let Some(timeout) = options.connect_timeout {
             builder = builder.connect_timeout(timeout);
         }

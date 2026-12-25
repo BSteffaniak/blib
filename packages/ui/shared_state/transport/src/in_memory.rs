@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 use flume::{Receiver, Sender};
-use hyperchad_shared_state_models::{TransportInbound, TransportOutbound};
+use blib_ui_shared_state_models::{TransportInbound, TransportOutbound};
 
 use crate::{SharedStateTransportClient, TransportError};
 

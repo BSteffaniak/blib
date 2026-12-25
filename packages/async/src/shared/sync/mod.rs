@@ -7,7 +7,7 @@
 //! says otherwise), with no shards, no random choice and nothing that depends on addresses. A
 //! ready poll of each of their futures is, under the simulator, a switch point of the spurious `Pending` fault (see
 //! the simulator's `faults`), and with `thread-simulator` their `blocking_*` methods wait on
-//! `switchy_thread`'s scheduler from a simulated thread instead of blocking its OS thread.
+//! `blib_thread`'s scheduler from a simulated thread instead of blocking its OS thread.
 
 pub mod barrier;
 mod blocking;

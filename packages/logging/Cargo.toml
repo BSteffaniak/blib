@@ -5,7 +5,7 @@ description = "MoosicBox logging package"
 edition     = { workspace = true }
 keywords    = ["log", "logger", "logging"]
 license     = { workspace = true }
-name        = "moosicbox_logging"
+name        = "blib_logging"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -15,7 +15,7 @@ examples = true
 
 [dependencies]
 moosicbox_config    = { workspace = true, optional = true }
-moosicbox_env_utils = { workspace = true, optional = true }
+blib_env_utils = { workspace = true, optional = true }
 
 free_log_client = { workspace = true, optional = true }
 log             = { workspace = true }
@@ -23,7 +23,7 @@ thiserror       = { workspace = true, features = ["std"] }
 
 # Tokio console
 console-subscriber = { workspace = true, optional = true }
-switchy_env = { workspace = true, optional = true, features = ["std"] }
+blib_env = { workspace = true, optional = true, features = ["std"] }
 tracing-core = { workspace = true, optional = true }
 tracing-subscriber = { workspace = true, optional = true, features = [
     "registry",
@@ -58,8 +58,8 @@ default = ["api", "free_log", "macros"]
 
 fail-on-warnings = [
     "moosicbox_config?/fail-on-warnings",
-    "moosicbox_env_utils?/fail-on-warnings",
-    "switchy_env?/fail-on-warnings",
+    "blib_env_utils?/fail-on-warnings",
+    "blib_env?/fail-on-warnings",
 ]
 
 api = ["free_log_client?/api", "moosicbox_config?/api"]
@@ -67,7 +67,7 @@ api = ["free_log_client?/api", "moosicbox_config?/api"]
 free_log = [
     "dep:free_log_client",
     "dep:moosicbox_config",
-    "dep:moosicbox_env_utils",
+    "dep:blib_env_utils",
 ]
 
 macros = []
@@ -75,7 +75,7 @@ macros = []
 # Serves the tokio console by default; `TOKIO_CONSOLE=0` turns it off for a run.
 console-subscriber = [
     "dep:console-subscriber",
-    "dep:switchy_env",
+    "dep:blib_env",
     "dep:tracing-core",
     "dep:tracing-subscriber",
 ]
@@ -87,7 +87,7 @@ otel = [
     "dep:opentelemetry-appender-tracing",
     "dep:opentelemetry-otlp",
     "dep:opentelemetry_sdk",
-    "dep:switchy_env",
+    "dep:blib_env",
     "dep:tracing-core",
     "dep:tracing-opentelemetry",
     "dep:tracing-subscriber",

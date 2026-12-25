@@ -5,7 +5,7 @@ description = "MoosicBox load balancer"
 edition     = { workspace = true }
 keywords    = ["api", "balance", "balancer", "load"]
 license     = { workspace = true }
-name        = "moosicbox_load_balancer"
+name        = "blib_load_balancer"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -19,13 +19,13 @@ path              = "src/main.rs"
 required-features = []
 
 [dependencies]
-moosicbox_log_runtime = { workspace = true, features = [
+blib_log_runtime = { workspace = true, features = [
     "env-filter",
     "file",
     "layer-ext",
     "log-compat",
 ] }
-switchy_env = { workspace = true, features = ["std"] }
+blib_env = { workspace = true, features = ["std"] }
 
 async-trait            = { workspace = true }
 log                    = { workspace = true }
@@ -44,6 +44,6 @@ pingora = { workspace = true }
 default = []
 
 fail-on-warnings = [
-    "moosicbox_log_runtime/fail-on-warnings",
-    "switchy_env/fail-on-warnings",
+    "blib_log_runtime/fail-on-warnings",
+    "blib_env/fail-on-warnings",
 ]

@@ -5,7 +5,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use bmux_web_api::{
+use blib_web_api::{
     Call, ClassSpec, EngineLimits, JsEngine, JsError, JsRuntime, ModuleLoader, PromiseState,
     Property, ValueKind,
 };
@@ -57,7 +57,7 @@ macro_rules! contract_tests {
         // The persistent handle type is only nameable for a concrete engine.
         #[test]
         fn persistent_handles_outlive_their_scope() {
-            use bmux_web_api::{JsEngine as _, JsRuntime as _};
+            use blib_web_api::{JsEngine as _, JsRuntime as _};
             let engine = contract::engine::<$engine>();
             let handle = engine.enter(|rt| {
                 let object = rt.eval_script("({ kept: 'yes' })", "t.js").unwrap();

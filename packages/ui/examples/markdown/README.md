@@ -1,6 +1,6 @@
 # HyperChad Markdown Example
 
-This example demonstrates the `hyperchad_markdown` package, which converts Markdown content into HyperChad `Container` structures for backend-agnostic rendering.
+This example demonstrates the `blib_ui_markdown` package, which converts Markdown content into HyperChad `Container` structures for backend-agnostic rendering.
 
 ## Features Demonstrated
 
@@ -20,7 +20,7 @@ This example demonstrates the `hyperchad_markdown` package, which converts Markd
 ## Running the Example
 
 ```bash
-cargo run -p hyperchad_markdown_example
+cargo run -p blib_ui_markdown_example
 ```
 
 Then open your browser to: **http://localhost:8080**
@@ -28,7 +28,7 @@ Then open your browser to: **http://localhost:8080**
 To open it in a native egui window instead, add the `egui` feature:
 
 ```bash
-cargo run -p hyperchad_markdown_example --features egui -- serve
+cargo run -p blib_ui_markdown_example --features egui -- serve
 ```
 
 ## Cargo Features
@@ -41,11 +41,11 @@ cargo run -p hyperchad_markdown_example --features egui -- serve
 
 Default features: `actix`, `dev`, `vanilla-js`
 
-## What's Special About hyperchad_markdown?
+## What's Special About blib_ui_markdown?
 
 ### 1. **Type Safety**
 
-Unlike traditional markdown-to-HTML converters that produce strings, `hyperchad_markdown` generates structured `Container` objects. This provides:
+Unlike traditional markdown-to-HTML converters that produce strings, `blib_ui_markdown` generates structured `Container` objects. This provides:
 
 - Compile-time validation
 - No risk of malformed HTML
@@ -92,7 +92,7 @@ Full GFM support:
 Simple API that works seamlessly with HyperChad:
 
 ```rust
-use hyperchad_markdown::markdown_to_container;
+use blib_ui_markdown::markdown_to_container;
 
 let markdown = "# Hello **World**!";
 let container = markdown_to_container(markdown);
@@ -110,7 +110,7 @@ container! {
 ### Basic Markdown Rendering
 
 ```rust
-use hyperchad_markdown::markdown_to_container;
+use blib_ui_markdown::markdown_to_container;
 
 let markdown = r#"
 # Welcome
@@ -124,7 +124,7 @@ let container = markdown_to_container(markdown);
 ### Custom Options
 
 ```rust
-use hyperchad_markdown::{markdown_to_container_with_options, MarkdownOptions};
+use blib_ui_markdown::{markdown_to_container_with_options, MarkdownOptions};
 
 let options = MarkdownOptions {
     enable_tables: true,
@@ -141,7 +141,7 @@ let container = markdown_to_container_with_options(markdown, options);
 ### Integration with Router
 
 ```rust
-use hyperchad_router::RoutePath;
+use blib_ui_router::RoutePath;
 
 Router::new()
     .with_route(RoutePath::LiteralPrefix("/blog/".to_string()), |req: RouteRequest| async move {
@@ -238,7 +238,7 @@ fn main() {
 
 This example uses:
 
-- **hyperchad_markdown** - Core markdown-to-Container conversion
+- **blib_ui_markdown** - Core markdown-to-Container conversion
 - **HyperChad router** - Page routing
 - **Actix web server** - HTTP backend
 - **Vanilla JS renderer** - Client-side interactivity
@@ -264,7 +264,7 @@ let html = markdown_to_html(markdown);  // String
 // ❌ Easy to create malformed HTML
 ```
 
-### hyperchad_markdown Approach
+### blib_ui_markdown Approach
 
 ```rust
 let container = markdown_to_container(markdown);  // Container

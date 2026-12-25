@@ -5,7 +5,7 @@
 //! Runtime helpers for resolving and initializing logging paths.
 
 use std::path::PathBuf;
-use switchy_fs::directories;
+use blib_fs::directories;
 
 /// Resolved filesystem locations used by the logging runtime.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,7 +35,7 @@ pub struct LogRuntimePathsConfig<'a> {
 /// # Examples
 ///
 /// ```
-/// use moosicbox_log_runtime::{LogRuntimePathsConfig, resolve_paths};
+/// use blib_log_runtime::{LogRuntimePathsConfig, resolve_paths};
 ///
 /// let config = LogRuntimePathsConfig {
 ///     app_name: "MoosicBox",
@@ -207,7 +207,7 @@ pub mod init {
     }
 
     /// Errors that can occur while initializing runtime logging.
-    #[derive(Debug, switchy_error_derive::Error)]
+    #[derive(Debug, blib_error_derive::Error)]
     pub enum InitError {
         /// Creating one of the required runtime directories failed.
         #[error("failed ensuring log directories")]

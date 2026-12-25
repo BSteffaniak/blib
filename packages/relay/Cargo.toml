@@ -1,11 +1,11 @@
 [package]
 authors     = { workspace = true }
 categories  = ["network-programming"]
-description = "Host an iroh relay server for switchy_p2p and switchy_connect peers from your own code"
+description = "Host an iroh relay server for blib_p2p and blib_connect peers from your own code"
 edition     = { workspace = true }
 keywords    = ["iroh", "networking", "p2p", "relay", "server"]
 license     = { workspace = true }
-name        = "switchy_relay"
+name        = "blib_relay"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.5.0"
@@ -25,7 +25,7 @@ required-features = ["bin"]
 name = "local_relay"
 
 [dependencies]
-switchy_p2p = { workspace = true }
+blib_p2p = { workspace = true }
 
 async-trait = { workspace = true }
 # PEM text of certificates.
@@ -58,9 +58,9 @@ tracing-subscriber = { workspace = true, optional = true, features = [
 [dev-dependencies]
 iroh = { workspace = true }
 pretty_assertions = { workspace = true }
-switchy_async = { workspace = true, features = ["io", "tokio"] }
-switchy_connect = { workspace = true, features = ["iroh"] }
-switchy_p2p = { workspace = true, features = ["iroh"] }
+blib_async = { workspace = true, features = ["io", "tokio"] }
+blib_connect = { workspace = true, features = ["iroh"] }
+blib_p2p = { workspace = true, features = ["iroh"] }
 tokio = { workspace = true, features = [
     "io-util",
     "macros",
@@ -71,11 +71,11 @@ tokio = { workspace = true, features = [
 [features]
 default = []
 
-fail-on-warnings = ["switchy_p2p/fail-on-warnings"]
+fail-on-warnings = ["blib_p2p/fail-on-warnings"]
 
 # `Serialize`/`Deserialize` for the configuration, in iroh-relay's TOML
 # shape, and for metrics snapshots.
-serde = ["dep:serde", "switchy_p2p/serde"]
+serde = ["dep:serde", "blib_p2p/serde"]
 
 # `RelayConfig::from_toml` and `RelayConfig::load`: iroh-relay's TOML files.
 toml = ["dep:toml", "serde"]

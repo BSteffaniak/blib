@@ -31,14 +31,14 @@ standard library:
 
 ```toml
 [dependencies]
-moosicbox_fft = { version = "0.1.0", default-features = false }
+blib_fft = { version = "0.1.0", default-features = false }
 ```
 
 ## Installation
 
 ```toml
 [dependencies]
-moosicbox_fft = "0.1.0"
+blib_fft = "0.1.0"
 ```
 
 ## Usage
@@ -46,7 +46,7 @@ moosicbox_fft = "0.1.0"
 ### Complex transforms
 
 ```rust
-use moosicbox_fft::{Complex, Fft};
+use blib_fft::{Complex, Fft};
 
 let fft = Fft::new(12); // any length
 let mut data: Vec<Complex> = (0..12).map(|i| Complex::new(f64::from(i), 0.0)).collect();
@@ -58,7 +58,7 @@ assert!((data[5].re - 5.0).abs() < 1e-12);
 ### The spectrum of a real signal
 
 ```rust
-use moosicbox_fft::{Complex, RealFft, Window, spectrum};
+use blib_fft::{Complex, RealFft, Window, spectrum};
 
 let rate = 48_000.0;
 let mut signal: Vec<f64> = (0..1_024)
@@ -84,7 +84,7 @@ Lengths that are not a power of two need working memory for Bluestein's convolut
 the caller instead:
 
 ```rust
-use moosicbox_fft::{Complex, Fft};
+use blib_fft::{Complex, Fft};
 
 let fft = Fft::new(1_000);
 let mut scratch = vec![Complex::ZERO; fft.scratch_len()];
@@ -105,6 +105,6 @@ Transforms return `FftError`:
 
 ## Performance
 
-`cargo run --release -p moosicbox_fft --example timing` times transforms of a few
+`cargo run --release -p blib_fft --example timing` times transforms of a few
 lengths. Powers of two are fastest; other lengths cost a few power-of-two transforms of
 at least twice their length.

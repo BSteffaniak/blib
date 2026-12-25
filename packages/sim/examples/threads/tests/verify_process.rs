@@ -1,4 +1,4 @@
-//! A verify job's replay in a fresh process (`simvar::control().verify`): a deterministic run
+//! A verify job's replay in a fresh process (`blib_sim::control().verify`): a deterministic run
 //! and its replay agree.
 //!
 //! The replay runs this program again, as it would a simulation's own binary, so this test has
@@ -11,12 +11,12 @@
 mod common;
 
 use common::{Recorder, TracedBank, finished_runs, set_env};
-use simvar::observer::{SimEvent, Verification};
+use blib_sim::observer::{SimEvent, Verification};
 
 fn main() {
     if std::env::var_os("SIMULATOR_DIGEST_OUT").is_some() {
         // The replay: the job set this run's seed and epoch offset.
-        simvar::run_simulation(TracedBank { racy: false }).unwrap();
+        blib_sim::run_simulation(TracedBank { racy: false }).unwrap();
         return;
     }
     set_env(&[
@@ -25,11 +25,11 @@ fn main() {
         ("SIMULATOR_SEED", "7"),
     ]);
     let recorder = Recorder::install();
-    let results = simvar::run_simulation(TracedBank { racy: false }).unwrap();
-    assert!(results.iter().all(simvar::SimResult::is_success));
+    let results = blib_sim::run_simulation(TracedBank { racy: false }).unwrap();
+    assert!(results.iter().all(blib_sim::SimResult::is_success));
     let run = finished_runs(&recorder.events())[0];
 
-    let id = simvar::control()
+    let id = blib_sim::control()
         .verify(run.seed, run.epoch_offset)
         .unwrap();
     recorder.wait_until("the verification", |events| {

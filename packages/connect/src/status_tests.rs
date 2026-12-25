@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::time::{Duration, SystemTime};
 
 use pretty_assertions::assert_eq;
-use switchy_p2p::{Details, PeerAddr, RelayStatus, RouteInfo, RouteKind, SecretKey};
+use blib_p2p::{Details, PeerAddr, RelayStatus, RouteInfo, RouteKind, SecretKey};
 
 use crate::link::LinkRoute;
 use crate::observe::{

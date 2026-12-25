@@ -1,6 +1,6 @@
 //! Inventory and persistent-stream adapter for the versioned vector contract.
 use super::{Result, TestVector, hash, load, read};
-use moosicbox_opus_native_test_vectors::TestSequence;
+use blib_opus_test_vectors::TestSequence;
 use serde_json::Value;
 use std::{
     collections::BTreeMap,
@@ -33,8 +33,8 @@ pub fn inventory(root: &Path) -> Result<(BTreeMap<String, Entry>, Value)> {
         || provenance["float_api"] != false
         || provenance["checksum_algorithm"] != "fnv1a64"
         || provenance["reference_revision"]
-            != moosicbox_opus_native_test_vectors::REFERENCE_REVISION
-        || provenance["generator"] != "moosicbox_opus_native_test_vectors/build.rs:v2"
+            != blib_opus_test_vectors::REFERENCE_REVISION
+        || provenance["generator"] != "blib_opus_test_vectors/build.rs:v2"
     {
         return Err("missing or unsupported inventory/provenance version".into());
     }

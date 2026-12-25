@@ -14,7 +14,7 @@
 
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, TransactionMode,
     rusqlite::RusqliteDatabase,
     schema::{Column, DataType, write_guard::*},
@@ -40,7 +40,7 @@ fn guard(event: GuardEvent) -> WriteGuard {
     }
 }
 async fn fixture() -> RusqliteDatabase {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     for name in ["legacy", "modern"] {
@@ -109,7 +109,7 @@ async fn two_connections_racing_same_identity_cannot_commit_both_families() {
             .unwrap()
             .as_nanos()
     ));
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open(&path).unwrap(),
     ))]);
     for table in ["legacy", "modern"] {
@@ -228,7 +228,7 @@ async fn installation_is_transactional_idempotent_and_conflicting_definitions_fa
 }
 #[tokio::test]
 async fn equality_join_correlates_new_row_and_prepared_statement_recompiles() {
-    let connection = Arc::new(switchy_async::sync::Mutex::new(
+    let connection = Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ));
     let db = RusqliteDatabase::new(vec![Arc::clone(&connection)]);
@@ -271,7 +271,7 @@ async fn equality_join_correlates_new_row_and_prepared_statement_recompiles() {
             },
         });
     }
-    switchy_database::rusqlite::install_write_guard_on_connection(&tx, &joined).unwrap();
+    blib_database::rusqlite::install_write_guard_on_connection(&tx, &joined).unwrap();
     tx.commit().unwrap();
     assert!(old_statement.execute([7_i64]).is_err());
     old_statement.execute([8_i64]).unwrap();
@@ -329,7 +329,7 @@ async fn hostile_constants_are_data_and_invalid_scopes_fail_closed() {
 
 #[tokio::test]
 async fn unmodified_sqlite_writers_cannot_ignore_or_replace_rejection() {
-    let connection = Arc::new(switchy_async::sync::Mutex::new(
+    let connection = Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ));
     let db = RusqliteDatabase::new(vec![Arc::clone(&connection)]);
@@ -356,7 +356,7 @@ async fn unmodified_sqlite_writers_cannot_ignore_or_replace_rejection() {
     let mut connection = connection.lock().await;
     let tx = connection.transaction().unwrap();
     for event in [GuardEvent::BeforeInsert, GuardEvent::BeforeUpdate] {
-        switchy_database::rusqlite::install_write_guard_on_connection(&tx, &guard(event)).unwrap();
+        blib_database::rusqlite::install_write_guard_on_connection(&tx, &guard(event)).unwrap();
     }
     tx.commit().unwrap();
     // Backend conformance inputs model already-built SQLite callers, not a raw public API.

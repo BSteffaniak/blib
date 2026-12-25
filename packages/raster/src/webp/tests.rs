@@ -1,5 +1,5 @@
 use super::{Body, Chunk, decode, decode_image};
-use bmux_cpu_dispatch::testing::for_each_tier;
+use blib_cpu_dispatch::testing::for_each_tier;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -16,7 +16,7 @@ fn fixture(name: &str) -> Vec<u8> {
 
 fn digest(bytes: &[u8]) -> String {
     let mut out = String::new();
-    for byte in &switchy_digest::sha256(bytes)[..8] {
+    for byte in &blib_digest::sha256(bytes)[..8] {
         write!(out, "{byte:02x}").unwrap();
     }
     out

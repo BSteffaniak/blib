@@ -10,8 +10,8 @@ use std::{
 };
 
 use cap_std::fs::Dir;
-use hyperchad_renderer::assets::{AssetPathTarget, StaticAssetRoute};
-use hyperchad_renderer_bmux::renderer::{Error, HostResponse};
+use blib_ui_renderer::assets::{AssetPathTarget, StaticAssetRoute};
+use blib_ui_bmux::renderer::{Error, HostResponse};
 
 use super::{asset_path, failure};
 
@@ -93,7 +93,7 @@ impl Assets {
                 .map_err(|_| failure("registered asset read concurrency limit"))?;
             let slot = ReadSlot(self.active.clone());
             let assets = self.clone();
-            let result = switchy::unsync::runtime::Handle::current()
+            let result = blib::unsync::runtime::Handle::current()
                 .spawn_blocking(move || {
                     // Slot remains held even if the caller drops its future while IO continues.
                     let _slot = slot;
@@ -104,7 +104,7 @@ impl Assets {
                 Ok(bytes) => return Ok(Some(HostResponse::Bytes(bytes))),
                 Err(error)
                     if registration.asset.not_found_behavior
-                        == Some(hyperchad_renderer::assets::AssetNotFoundBehavior::Fallthrough)
+                        == Some(blib_ui_renderer::assets::AssetNotFoundBehavior::Fallthrough)
                         && error
                             .downcast_ref::<std::io::Error>()
                             .is_some_and(|e| e.kind() == std::io::ErrorKind::NotFound) => {}

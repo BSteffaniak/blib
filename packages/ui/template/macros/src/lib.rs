@@ -9,7 +9,7 @@
 //! # Example
 //!
 //! ```rust
-//! use hyperchad_template_macros::container;
+//! use blib_ui_template_macros::container;
 //!
 //! let html = container! {
 //!     div.container {
@@ -138,7 +138,7 @@ fn preprocess_numeric_units(input: TokenStream) -> TokenStream {
 /// Basic usage:
 ///
 /// ```rust
-/// use hyperchad_template_macros::container;
+/// use blib_ui_template_macros::container;
 ///
 /// let username = "Alice";
 /// let items = vec!["Apple", "Banana", "Cherry"];
@@ -183,9 +183,9 @@ pub fn container(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
 }
 
 fn template_crate_path() -> Result<TokenStream, String> {
-    if let Ok(found) = crate_name("hyperchad_template") {
+    if let Ok(found) = crate_name("blib_ui_template") {
         return Ok(match found {
-            FoundCrate::Itself => quote!(::hyperchad_template),
+            FoundCrate::Itself => quote!(::blib_ui_template),
             FoundCrate::Name(name) => {
                 let ident = format_ident!("{name}");
                 quote!(::#ident)
@@ -203,7 +203,7 @@ fn template_crate_path() -> Result<TokenStream, String> {
         });
     }
 
-    Err("container! requires either a `hyperchad_template` dependency, or a `hyperchad` dependency with the `template` feature enabled".to_string())
+    Err("container! requires either a `blib_ui_template` dependency, or a `hyperchad` dependency with the `template` feature enabled".to_string())
 }
 
 fn expand(input: TokenStream) -> Result<TokenStream, String> {
@@ -247,7 +247,7 @@ fn expand(input: TokenStream) -> Result<TokenStream, String> {
 
     Ok(quote! {{
         use #template_crate::prelude::*;
-        let mut #output_ident: Vec<hyperchad_transformer::Container> = Vec::new();
+        let mut #output_ident: Vec<blib_ui_transformer::Container> = Vec::new();
         #stmts
         #(#diag_tokens)*
         #output_ident

@@ -11,8 +11,8 @@
 
 use std::sync::Arc;
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::keywords::WritingMode;
+use blib_css::properties::ComputedValues;
+use blib_css::properties::keywords::WritingMode;
 
 use crate::fragment::{Child, Fragment, FragmentKind};
 use crate::geom::{Point, Rect, Sides, Size};

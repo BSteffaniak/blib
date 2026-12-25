@@ -6,7 +6,7 @@ use std::{
     time::{Duration, SystemTime},
 };
 
-use switchy_url::{HostRef, Url};
+use blib_url::{HostRef, Url};
 
 use crate::parse::{SameSite, SetCookie, parse_set_cookie};
 
@@ -157,7 +157,7 @@ impl Default for JarConfig {
 type Key = (String, String, bool, String);
 
 /// A cookie store. Every operation takes the current time, so the jar can run on any
-/// clock (the `time` feature adds `*_now` helpers reading `switchy_time`, which follows
+/// clock (the `time` feature adds `*_now` helpers reading `blib_time`, which follows
 /// the simulator).
 #[derive(Debug, Clone, Default)]
 pub struct CookieJar {
@@ -631,17 +631,17 @@ impl CookieJar {
 
 #[cfg(feature = "time")]
 impl CookieJar {
-    /// [`CookieJar::set`] at `switchy_time::now()`.
+    /// [`CookieJar::set`] at `blib_time::now()`.
     ///
     /// # Errors
     ///
     /// * As [`CookieJar::set`]
     pub fn set_now(&mut self, url: &Url, field: &str, context: Context) -> Result<(), Rejection> {
-        self.set(url, field, context, switchy_time::now())
+        self.set(url, field, context, blib_time::now())
     }
 
-    /// [`CookieJar::header`] at `switchy_time::now()`.
+    /// [`CookieJar::header`] at `blib_time::now()`.
     pub fn header_now(&mut self, url: &Url, context: Context) -> Option<String> {
-        self.header(url, context, switchy_time::now())
+        self.header(url, context, blib_time::now())
     }
 }

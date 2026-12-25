@@ -878,8 +878,8 @@ mod writer_tests {
     #[tokio::test]
     async fn async_bmux_actual_path_defers_authority_and_keeps_exact_frame_under_slow_flush() {
         use bmux_tui::geometry::Rect;
-        use hyperchad_renderer::View;
-        use hyperchad_transformer::{Container, Number};
+        use blib_ui_renderer::View;
+        use blib_ui_transformer::{Container, Number};
         use std::sync::atomic::{AtomicBool, Ordering};
 
         struct SlowOutput {
@@ -1178,8 +1178,8 @@ mod box_decoration_tests {
         paint::PaintCx,
         style::Color,
     };
-    use hyperchad_renderer::View;
-    use hyperchad_transformer::{Container, Element, Number};
+    use blib_ui_renderer::View;
+    use blib_ui_transformer::{Container, Element, Number};
 
     use crate::{
         graphics::{apply_corner_radii_mask, rasterize_rounded_box},
@@ -1197,10 +1197,10 @@ mod box_decoration_tests {
     fn rounded_and_sharp_borders_draw_per_corner_with_parent_bg() {
         let mut program = make_program();
         program.set_graphics_available(false);
-        let parent_bg = hyperchad_color::Color::from_hex("#102030");
-        let box_bg = hyperchad_color::Color::from_hex("#222222");
+        let parent_bg = blib_ui_color::Color::from_hex("#102030");
+        let box_bg = blib_ui_color::Color::from_hex("#222222");
         let border = Some((
-            hyperchad_color::Color::from_hex("#888888"),
+            blib_ui_color::Color::from_hex("#888888"),
             Number::Integer(2),
         ));
         let root = Container {
@@ -1250,12 +1250,12 @@ mod box_decoration_tests {
             element: Element::Div,
             width: Some(Number::Integer(320)),
             height: Some(Number::Integer(160)),
-            background: Some(hyperchad_color::Color::from_hex("#181a1b")),
+            background: Some(blib_ui_color::Color::from_hex("#181a1b")),
             children: vec![
                 Container {
                     element: Element::Button { r#type: None },
                     str_id: Some("styled".into()),
-                    background: Some(hyperchad_color::Color::from_hex("#ffffff")),
+                    background: Some(blib_ui_color::Color::from_hex("#ffffff")),
                     border_top_left_radius: Some(Number::Integer(5)),
                     border_top_right_radius: Some(Number::Integer(5)),
                     border_bottom_left_radius: Some(Number::Integer(5)),
@@ -1306,7 +1306,7 @@ mod box_decoration_tests {
         let mut program = make_program();
         program.set_graphics_available(true);
         program.set_kitty_graphics_available(true);
-        let parent_bg = hyperchad_color::Color::from_hex("#181a1b");
+        let parent_bg = blib_ui_color::Color::from_hex("#181a1b");
         let root = Container {
             element: Element::Div,
             width: Some(Number::Integer(160)),
@@ -1317,7 +1317,7 @@ mod box_decoration_tests {
                 str_id: Some("pill".into()),
                 width: Some(Number::Integer(80)),
                 height: Some(Number::Integer(32)),
-                background: Some(hyperchad_color::Color::from_hex("#ffffff")),
+                background: Some(blib_ui_color::Color::from_hex("#ffffff")),
                 border_top_left_radius: Some(Number::Integer(8)),
                 border_top_right_radius: Some(Number::Integer(8)),
                 border_bottom_left_radius: Some(Number::Integer(8)),

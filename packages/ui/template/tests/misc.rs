@@ -1,4 +1,4 @@
-use hyperchad_template::{Container, ContainerVecExt, RenderContainer, container};
+use blib_ui_template::{Container, ContainerVecExt, RenderContainer, container};
 
 #[test]
 fn issue_13_ownership() {
@@ -67,7 +67,7 @@ fn render_impl() {
 
         fn render_to(&self, containers: &mut Vec<Container>) -> Result<(), Self::Error> {
             containers.push(Container {
-                element: hyperchad_transformer::Element::Raw {
+                element: blib_ui_transformer::Element::Raw {
                     value: self.0.to_string(),
                 },
                 ..Default::default()
@@ -99,7 +99,7 @@ fn display_implementation() {
 
         fn render_to(&self, containers: &mut Vec<Container>) -> Result<(), Self::Error> {
             containers.push(Container {
-                element: hyperchad_transformer::Element::Raw {
+                element: blib_ui_transformer::Element::Raw {
                     value: format!("{self}"),
                 },
                 ..Default::default()

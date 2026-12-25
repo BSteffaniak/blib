@@ -6,9 +6,9 @@
 use std::time::{Duration, SystemTime};
 
 use pretty_assertions::assert_eq;
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
-use switchy_async::time::{Instant, timeout};
-use switchy_p2p::Observed;
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use blib_async::time::{Instant, timeout};
+use blib_p2p::Observed;
 
 use crate::link::{Link, LinkEvent, THROTTLE_HOLD};
 use crate::link_tests::{Host, connect, pair, round_trip, until};
@@ -106,7 +106,7 @@ async fn relay_then_direct(dialer: u32, acceptor: u32) -> (Host, Host, Link, Lin
 /// dialer's (the first route, the challenger settling, the switch with its
 /// from, to and reason), with each candidate's score by criterion exactly
 /// as the dialer scored them; and keeps the latest in its report.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn the_acceptor_records_the_decisions_its_peer_acts_on() {
     let _clock = Clock::drive();
     let (_a, _b, link, accepted) = relay_then_direct(ALL, ALL).await;
@@ -204,13 +204,13 @@ async fn the_acceptor_records_the_decisions_its_peer_acts_on() {
 /// switches as before: a dialer from before sends none, and this side
 /// dialing one that is from before sends it none (it would record them
 /// if it got any).
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_peer_from_before_decisions_is_never_sent_one() {
     let _clock = Clock::drive();
     for (dialer, acceptor) in [(ALL, 0), (0, ALL), (0, 0)] {
         let (_a, _b, link, accepted) = relay_then_direct(dialer, acceptor).await;
         // Well past the switch and the decisions after it.
-        switchy_async::time::sleep(Duration::from_secs(3)).await;
+        blib_async::time::sleep(Duration::from_secs(3)).await;
         assert!(
             decided(&link).iter().any(is_better_switch),
             "{dialer} -> {acceptor}"
@@ -249,12 +249,12 @@ async fn peer_caught_throttle(
     route.set_rtt(Duration::from_millis(120));
     let (mut send, _recv) = accepted.open_bi().await.expect("open");
     let started = Instant::now();
-    let writer = switchy_async::task::spawn(async move {
+    let writer = blib_async::task::spawn(async move {
         let chunk = vec![7; 16 * 1024];
         while send.write_all(&chunk).await.is_ok() {}
     });
     let (_send, mut recv) = link.accept_bi().await.expect("accept");
-    let reader = switchy_async::task::spawn(async move {
+    let reader = blib_async::task::spawn(async move {
         let mut buffer = vec![0; 64 * 1024];
         while recv.read(&mut buffer).await.is_ok_and(|read| read > 0) {}
     });
@@ -281,7 +281,7 @@ async fn peer_caught_throttle(
             if let Some(evidence) = peer {
                 break evidence;
             }
-            switchy_async::time::sleep(Duration::from_millis(10)).await;
+            blib_async::time::sleep(Duration::from_millis(10)).await;
         }
     })
     .await
@@ -305,7 +305,7 @@ fn throttle_pair(policy: &RoutePolicy) -> (Host, Host) {
 /// A side from before evidence reports only that the route is throttled:
 /// the dialer records it with what it has (the hold and strikes unknown),
 /// as it always did.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_peer_from_before_evidence_reports_only_the_throttle() {
     let _clock = Clock::drive();
     for (dialer, acceptor) in [(ALL, 0), (0, ALL)] {
@@ -327,7 +327,7 @@ async fn a_peer_from_before_evidence_reports_only_the_throttle() {
 /// three), a throttled route is caught within a couple of seconds of
 /// load, where the defaults take three to four; and the peer's evidence says the
 /// configured hold.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_short_meter_window_catches_a_throttle_within_seconds() {
     let _clock = Clock::drive();
     let fast = RoutePolicy {
@@ -360,7 +360,7 @@ async fn a_short_meter_window_catches_a_throttle_within_seconds() {
 /// A route the link left because it was throttled is kept, once drained, as a standby still
 /// throttled, rather than retired: retired, it would be redialed and come back measured afresh,
 /// and the link would return to the relay it just left.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_route_left_throttled_stays_throttled_once_drained() {
     let _clock = Clock::drive();
     let policy = RoutePolicy {
@@ -386,7 +386,7 @@ async fn a_route_left_throttled_stays_throttled_once_drained() {
     })
     .await;
     // Well past its drain: it stays, still throttled, and is not chosen again.
-    switchy_async::time::sleep(Duration::from_secs(10)).await;
+    blib_async::time::sleep(Duration::from_secs(10)).await;
     let routes = link.routes();
     assert!(
         routes

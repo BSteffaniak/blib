@@ -1,11 +1,11 @@
 //! The `filter` attribute (CSS filter function lists) and the Gaussian blur shared with
 //! shadows.
 
-use bmux_css::syntax::{ComponentValue, Cursor, Token, parse_component_values, preprocess};
-use bmux_css::values::color::{Color as CssColor, ColorContext};
-use bmux_css::values::units::{Unit, UnitCategory};
+use blib_css::syntax::{ComponentValue, Cursor, Token, parse_component_values, preprocess};
+use blib_css::values::color::{Color as CssColor, ColorContext};
+use blib_css::values::units::{Unit, UnitCategory};
 
-use bmux_raster::path::blur::{Kernel, blur_columns, blur_rows};
+use blib_raster::path::blur::{Kernel, blur_columns, blur_rows};
 
 use crate::color::Rgba;
 use crate::composite::Layer;
@@ -116,7 +116,7 @@ fn parse_drop_shadow(values: &[ComponentValue], font_px: f64) -> Option<FilterOp
         let mut cursor = Cursor::new(slice);
         let parsed = CssColor::parse(&mut cursor).ok()?;
         let context = ColorContext {
-            current_color: bmux_css::values::color::AbsoluteColor::black(),
+            current_color: blib_css::values::color::AbsoluteColor::black(),
             dark: false,
         };
         let [r, g, b, a] = parsed.resolve(&context).to_rgba8();
@@ -266,7 +266,7 @@ fn over(dst: &Layer, src: &Layer) -> Layer {
     out
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma];
     /// Composite a row over another.
     fn over_row(dst: &mut [[f32; 4]], src: &[[f32; 4]]) {
@@ -276,7 +276,7 @@ bmux_cpu_dispatch::dispatch! {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma];
     /// A row of a shadow moved by a part of a pixel, from the source's row and the one above it:
     /// `color` by the alpha between the four pixels around.
@@ -434,7 +434,7 @@ fn color_filter(layer: &mut Layer, op: &FilterOp) {
     filter_colors(&mut layer.data, op, matrix);
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma];
     /// Apply the matrix, or else `op`, to every colour.
     #[allow(clippy::cast_possible_truncation)] // Filter amounts are small ratios.

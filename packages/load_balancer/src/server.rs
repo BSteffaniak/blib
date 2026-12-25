@@ -10,7 +10,7 @@
 
 use std::{collections::BTreeMap, path::Path};
 
-use moosicbox_load_balancer::{PORT, Router, SSL_CRT_PATH, SSL_KEY_PATH, SSL_PORT};
+use blib_load_balancer::{PORT, Router, SSL_CRT_PATH, SSL_KEY_PATH, SSL_PORT};
 use pingora::{listeners::tls::TlsSettings, prelude::*};
 use pingora_core::services::{background::GenBackgroundService, listening::Service};
 use pingora_load_balancing::{LoadBalancer, health_check::TcpHealthCheck, selection::RoundRobin};
@@ -32,18 +32,18 @@ use pingora_proxy::{HttpProxy, http_proxy_service};
 /// * TLS certificate or key files cannot be read (when TLS paths are explicitly configured)
 pub fn serve() {
     let paths =
-        moosicbox_log_runtime::resolve_paths(&moosicbox_log_runtime::LogRuntimePathsConfig {
+        blib_log_runtime::resolve_paths(&blib_log_runtime::LogRuntimePathsConfig {
             app_name: "moosicbox",
             state_dir_env: "MOOSICBOX_STATE_DIR",
             log_dir_env: "MOOSICBOX_LOG_DIR",
         });
-    let mut log_config = moosicbox_log_runtime::init::InitConfig::new(&paths);
-    log_config.source_mode = moosicbox_log_runtime::init::SourceMode::Both;
-    log_config.sinks.file = Some(moosicbox_log_runtime::init::FileSinkConfig {
-        mode: moosicbox_log_runtime::init::FileMode::Exact("moosicbox_lb.log"),
+    let mut log_config = blib_log_runtime::init::InitConfig::new(&paths);
+    log_config.source_mode = blib_log_runtime::init::SourceMode::Both;
+    log_config.sinks.file = Some(blib_log_runtime::init::FileSinkConfig {
+        mode: blib_log_runtime::init::FileMode::Exact("moosicbox_lb.log"),
     });
     let _log_handle =
-        moosicbox_log_runtime::init::init(log_config).expect("Failed to initialize logging");
+        blib_log_runtime::init::init(log_config).expect("Failed to initialize logging");
 
     let mut pingora_server = Server::new(None).unwrap();
     pingora_server.bootstrap();
@@ -87,7 +87,7 @@ pub fn serve() {
 /// * Any cluster entry is malformed (missing the `:` separator)
 /// * Any upstream IP address is invalid or cannot be parsed
 fn parse_clusters() -> BTreeMap<String, GenBackgroundService<LoadBalancer<RoundRobin>>> {
-    switchy_env::var("CLUSTERS")
+    blib_env::var("CLUSTERS")
         .expect("Must pass CLUSTERS environment variable")
         .split(';')
         .map(str::trim)
@@ -134,7 +134,7 @@ fn setup_tls(lb: &mut Service<HttpProxy<Router>>) {
 
         let ssl_addr = format!("0.0.0.0:{}", *SSL_PORT);
         lb.add_tls_with_settings(&ssl_addr, None, tls_settings);
-    } else if switchy_env::var("SSL_CRT_PATH").is_ok() || switchy_env::var("SSL_KEY_PATH").is_ok() {
+    } else if blib_env::var("SSL_CRT_PATH").is_ok() || blib_env::var("SSL_KEY_PATH").is_ok() {
         if !crt_valid {
             log::warn!("Invalid SSL_CRT_PATH");
         }

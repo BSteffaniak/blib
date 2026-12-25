@@ -6,9 +6,9 @@
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use bmux_layout::geom::{AvailableSpace, Size};
-use bmux_layout::text::MonospaceMeasurer;
-use bmux_layout::{LayoutTree, markup};
+use blib_layout::geom::{AvailableSpace, Size};
+use blib_layout::text::MonospaceMeasurer;
+use blib_layout::{LayoutTree, markup};
 
 /// The heap this test may hold at once: a layout that grows without bound fails the
 /// allocation that crosses it (and the test aborts) instead of swapping.

@@ -6,10 +6,10 @@ use std::io;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _, DuplexStream, ReadHalf, WriteHalf};
-use switchy_async::sync::{Notify, mpsc, watch};
-use switchy_async::task::{JoinHandle, spawn};
-use switchy_async::time::{Instant, sleep, sleep_until, timeout};
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _, DuplexStream, ReadHalf, WriteHalf};
+use blib_async::sync::{Notify, mpsc, watch};
+use blib_async::task::{JoinHandle, spawn};
+use blib_async::time::{Instant, sleep, sleep_until, timeout};
 
 use super::wire::{
     Frame, Header, MAX_FRAME, OP_RESUME, STATUS_BUSY, STATUS_OK, STATUS_UNKNOWN,
@@ -731,7 +731,7 @@ async fn drive(driven: Driven, mut app: AppIo) -> Ending {
         let budget_wait = stream.waits_for_budget();
         let writable = !stream.pending.is_empty();
         let opener = matches!(side, Side::Opener(_));
-        switchy_async::select! {
+        blib_async::select! {
             read = app.read.read(&mut buffer), if can_read => match read {
                 Ok(0) | Err(_) => stream.finished_writing(),
                 Ok(count) if can_take => stream.wrote(&buffer[..count]),
@@ -881,7 +881,7 @@ fn start_reopen(
 
 /// Run a stream's task over `app`; `on_end` runs when it ends.
 pub fn spawn_stream(driven: Driven, app: DuplexStream, on_end: impl FnOnce() + Send + 'static) {
-    let (read, write) = switchy_async::io::split(app);
+    let (read, write) = blib_async::io::split(app);
     drop(spawn(async move {
         let ending = drive(driven, AppIo { read, write }).await;
         if let Ending::Failed(error) = ending {
@@ -928,7 +928,7 @@ mod outbox_tests {
         assert!(matches!(out.next(true).0, Next::Finish));
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn a_queue_past_its_cap_is_refused_and_a_retired_one_dropped() {
         let out = Outbox::new(8);
         assert!(out.push(vec![0; 6]));

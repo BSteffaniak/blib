@@ -11,7 +11,7 @@
 //! # Example
 //!
 //! ```rust
-//! use moosicbox_profiles::PROFILES;
+//! use blib_profiles::PROFILES;
 //!
 //! // Add a profile to the global registry
 //! PROFILES.add("user1".to_string());
@@ -117,7 +117,7 @@ pub mod api {
     //!
     //! ```rust,ignore
     //! use actix_web::{web, HttpResponse};
-    //! use moosicbox_profiles::api::ProfileName;
+    //! use blib_profiles::api::ProfileName;
     //!
     //! async fn handler(profile: ProfileName) -> HttpResponse {
     //!     HttpResponse::Ok().body(format!("Profile: {}", profile.as_ref()))
@@ -197,7 +197,7 @@ pub mod api {
         ///
         /// ```rust,ignore
         /// use actix_web::test::TestRequest;
-        /// use moosicbox_profiles::api::ProfileNameUnverified;
+        /// use blib_profiles::api::ProfileNameUnverified;
         ///
         /// let req = TestRequest::default()
         ///     .uri("/?moosicboxProfile=default")
@@ -262,7 +262,7 @@ pub mod api {
         ///
         /// ```rust,ignore
         /// use actix_web::test::TestRequest;
-        /// use moosicbox_profiles::{PROFILES, api::ProfileName};
+        /// use blib_profiles::{PROFILES, api::ProfileName};
         ///
         /// PROFILES.add("default".to_string());
         /// let req = TestRequest::default()

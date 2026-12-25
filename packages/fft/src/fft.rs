@@ -18,7 +18,7 @@ use crate::{Complex, FftError};
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_fft::{Complex, Fft};
+/// use blib_fft::{Complex, Fft};
 ///
 /// let fft = Fft::new(5);
 /// let mut data = vec![Complex::ONE; 5];
@@ -29,7 +29,7 @@ use crate::{Complex, FftError};
 ///
 /// fft.inverse(&mut data)?;
 /// assert!(data.iter().all(|x| (*x - Complex::ONE).norm() < 1e-12));
-/// # Ok::<(), moosicbox_fft::FftError>(())
+/// # Ok::<(), blib_fft::FftError>(())
 /// ```
 #[derive(Debug, Clone)]
 pub struct Fft {

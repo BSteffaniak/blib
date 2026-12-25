@@ -1,11 +1,11 @@
 //! `container!` has to expand in crates without the `std` prelude, so every
-//! name it uses must come from `hyperchad_template` itself.
+//! name it uses must come from `blib_ui_template` itself.
 
 // Make sure `std` is available but the prelude isn't
 #![no_std]
 extern crate std;
 
-use hyperchad_template::{container, if_responsive, prelude::ContainerVecMethods as _};
+use blib_ui_template::{container, if_responsive, prelude::ContainerVecMethods as _};
 
 #[test]
 fn issue_170() {

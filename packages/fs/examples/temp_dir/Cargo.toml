@@ -11,7 +11,7 @@ version    = { workspace = true }
 tests = false
 
 [dependencies]
-switchy_fs = { workspace = true, features = ["std"] }
+blib_fs = { workspace = true, features = ["std"] }
 
 [[bin]]
 name = "temp_dir_example"
@@ -20,9 +20,9 @@ path = "src/main.rs"
 [features]
 default = ["std"]
 
-fail-on-warnings = ["switchy_fs/fail-on-warnings"]
+fail-on-warnings = ["blib_fs/fail-on-warnings"]
 
-async             = ["switchy_fs/async", "switchy_fs/tokio"]
-simulator         = ["switchy_fs/simulator", "switchy_fs/sync"]
-simulator-real-fs = ["switchy_fs/simulator-real-fs", "switchy_fs/sync"]
-std               = ["switchy_fs/std", "switchy_fs/sync"]
+async             = ["blib_fs/async", "blib_fs/tokio"]
+simulator         = ["blib_fs/simulator", "blib_fs/sync"]
+simulator-real-fs = ["blib_fs/simulator-real-fs", "blib_fs/sync"]
+std               = ["blib_fs/std", "blib_fs/sync"]

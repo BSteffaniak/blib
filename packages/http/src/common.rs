@@ -2,14 +2,14 @@
 
 use std::{io, sync::Arc};
 
-use switchy_http_wire::{Scheme, Url, redirect};
+use blib_http_wire::{Scheme, Url, redirect};
 
 /// Errors from the native clients.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     /// The URL could not be parsed or is not http(s).
     #[error("invalid URL: {0}")]
-    Url(switchy_http_wire::Error),
+    Url(blib_http_wire::Error),
     /// The request was refused before sending (for example `https_only`).
     #[error("request refused: {0}")]
     Refused(&'static str),
@@ -27,7 +27,7 @@ pub enum Error {
     Io(io::Error),
     /// The server broke the protocol.
     #[error("protocol: {0}")]
-    Protocol(switchy_http_wire::Error),
+    Protocol(blib_http_wire::Error),
     /// A redirect could not be followed.
     #[error("redirect: {0}")]
     Redirect(redirect::Refusal),
@@ -66,7 +66,7 @@ impl Error {
             return Self::Timeout;
         }
         if let Some(inner) = error.get_ref() {
-            if let Some(wire) = inner.downcast_ref::<switchy_http_wire::Error>() {
+            if let Some(wire) = inner.downcast_ref::<blib_http_wire::Error>() {
                 return Self::Protocol(*wire);
             }
             if let Some(tls) = inner.downcast_ref::<rustls::Error>() {
@@ -189,7 +189,7 @@ pub fn proxy_authorization(proxy: &Url) -> Option<String> {
     );
     Some(format!(
         "Basic {}",
-        switchy_http_wire::base64_encode(credentials.as_bytes())
+        blib_http_wire::base64_encode(credentials.as_bytes())
     ))
 }
 

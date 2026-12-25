@@ -37,10 +37,10 @@ use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_async::io::{AsyncRead, AsyncWrite, ReadBuf};
-use switchy_async::task::JoinHandle;
-use switchy_async::time::Instant;
-use switchy_p2p::{
+use blib_async::io::{AsyncRead, AsyncWrite, ReadBuf};
+use blib_async::task::JoinHandle;
+use blib_async::time::Instant;
+use blib_p2p::{
     CloseReason, ConnectionEvent, DatagramError, Detail, Details, Observer, PeerId, Recorder,
     RecvStream, RouteInfo, RouteStats, SendStream, Stopped, StreamError,
 };
@@ -300,20 +300,20 @@ pub fn start(
         state.push(settings);
         state.push_ping();
     }
-    let mut tasks = vec![switchy_async::task::spawn(read_loop(
+    let mut tasks = vec![blib_async::task::spawn(read_loop(
         inner.clone(),
         reader,
         config.idle_timeout,
     ))];
     if let Some(interval) = config.keepalive_interval {
-        tasks.push(switchy_async::task::spawn(keepalive_loop(
+        tasks.push(blib_async::task::spawn(keepalive_loop(
             inner.clone(),
             interval,
         )));
     }
     *inner.tasks.lock().unwrap_or_else(PoisonError::into_inner) = tasks;
     // The writer owns the end of the session: it aborts the others when done.
-    switchy_async::task::spawn(write_loop(inner.clone(), writer, config.idle_timeout));
+    blib_async::task::spawn(write_loop(inner.clone(), writer, config.idle_timeout));
     let guard = Arc::new(Guard(inner.clone()));
     MuxSession { inner, guard }
 }
@@ -353,7 +353,7 @@ impl State {
         if self.closed.is_some() {
             return;
         }
-        log::debug!("switchy_connect session closed: {reason}");
+        log::debug!("blib_connect session closed: {reason}");
         self.recorder.record(ConnectionEvent::Closed {
             reason: reason.clone(),
         });
@@ -376,7 +376,7 @@ impl State {
     }
 
     fn abort(&mut self, code: u64, reason: &str) {
-        log::debug!("switchy_connect session aborting: {reason}");
+        log::debug!("blib_connect session aborting: {reason}");
         let mut frame = vec![ABORT];
         frame.extend_from_slice(&code.to_be_bytes());
         frame.extend_from_slice(reason.as_bytes());
@@ -670,7 +670,7 @@ impl Inner {
             state.max_incoming_seen = id;
             for new in (first..=id).step_by(2) {
                 if state.incoming_open >= self.max_incoming {
-                    log::debug!("switchy_connect: refusing stream {new} over the stream limit");
+                    log::debug!("blib_connect: refusing stream {new} over the stream limit");
                     state.push(code_frame(STOP, new, STREAM_REFUSED));
                     state.push(code_frame(RESET, new, STREAM_REFUSED));
                     continue;
@@ -727,7 +727,7 @@ impl Inner {
         let mut put = |name: &str, value: Detail| {
             details.insert(name.to_string(), value);
         };
-        put("multiplexer", "switchy_connect".into());
+        put("multiplexer", "blib_connect".into());
         put("dialer", self.dialer.into());
         put("stream_window", Detail::Bytes(self.stream_window));
         put("connection_window", Detail::Bytes(self.connection_window));
@@ -781,7 +781,7 @@ impl Inner {
 async fn read_loop(inner: Arc<Inner>, mut reader: RecordReader, idle: Option<Duration>) {
     loop {
         let record = if let Some(idle) = idle {
-            let Ok(record) = switchy_async::time::timeout(idle, reader.read(MAX_PLAINTEXT)).await
+            let Ok(record) = blib_async::time::timeout(idle, reader.read(MAX_PLAINTEXT)).await
             else {
                 inner.lock().shut(CloseReason::TimedOut, None);
                 return;
@@ -823,7 +823,7 @@ async fn read_loop(inner: Arc<Inner>, mut reader: RecordReader, idle: Option<Dur
             Err(error) => {
                 // The pipe ended under it: the peer went away, reset the
                 // pipe, or (a p2p stream's `NotConnected`, see
-                // `switchy_p2p::StreamError::io_kind`) its connection was lost.
+                // `blib_p2p::StreamError::io_kind`) its connection was lost.
                 let reason = if matches!(
                     error.kind(),
                     io::ErrorKind::UnexpectedEof
@@ -875,7 +875,7 @@ async fn write_loop(inner: Arc<Inner>, mut writer: RecordWriter, idle: Option<Du
             Ok::<_, io::Error>(wire)
         };
         let written = match idle {
-            Some(idle) => switchy_async::time::timeout(idle, write)
+            Some(idle) => blib_async::time::timeout(idle, write)
                 .await
                 .unwrap_or_else(|_| Err(io::Error::new(io::ErrorKind::TimedOut, "pipe stalled"))),
             None => write.await,
@@ -898,7 +898,7 @@ async fn write_loop(inner: Arc<Inner>, mut writer: RecordWriter, idle: Option<Du
                 // The peer may have closed the session and its pipe: what it
                 // sent before is still to be read, and says why. Give the
                 // reader a moment to find it before reporting the failure.
-                let _ = switchy_async::time::timeout(WRITE_FAILURE_GRACE, inner.closed()).await;
+                let _ = blib_async::time::timeout(WRITE_FAILURE_GRACE, inner.closed()).await;
                 inner.lock().shut(reason, None);
                 break;
             }
@@ -914,7 +914,7 @@ async fn write_loop(inner: Arc<Inner>, mut writer: RecordWriter, idle: Option<Du
 
 async fn keepalive_loop(inner: Arc<Inner>, interval: Duration) {
     loop {
-        switchy_async::time::sleep(interval).await;
+        blib_async::time::sleep(interval).await;
         let mut state = inner.lock();
         if state.closed.is_some() {
             return;

@@ -104,7 +104,7 @@ pub async fn fall_back(
                     }
                 }
                 added = true;
-                switchy_log::info!(relays = ?fallback, reason = %why, "p2p.iroh.relay.fallback");
+                blib_log::info!(relays = ?fallback, reason = %why, "p2p.iroh.relay.fallback");
                 log.relays_added(joined, format!("fallback relays joined: {why}"));
                 continue;
             }
@@ -122,7 +122,7 @@ async fn served_within(
     status: &mut impl ::iroh::Watcher<Value = Vec<RelayStatus>>,
     after: Duration,
 ) -> bool {
-    switchy_async::tokio::time::timeout(after, async {
+    blib_async::tokio::time::timeout(after, async {
         loop {
             let relays = status.get();
             if any_refused(&relays) {

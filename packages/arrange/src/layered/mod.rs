@@ -26,8 +26,8 @@
 //! calls.
 //!
 //! ```
-//! use bmux_arrange::Flow;
-//! use bmux_arrange::layered::{Edge, Graph, Node, Options, layout};
+//! use blib_arrange::Flow;
+//! use blib_arrange::layered::{Edge, Graph, Node, Options, layout};
 //!
 //! let graph = Graph {
 //!     nodes: vec![Node { width: 40.0, height: 20.0, cluster: None }; 3],

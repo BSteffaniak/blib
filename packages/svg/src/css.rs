@@ -1,4 +1,4 @@
-//! The CSS cascade over the internal document, through `bmux_css`'s syntax layer and
+//! The CSS cascade over the internal document, through `blib_css`'s syntax layer and
 //! selector engine.
 //!
 //! Precedence, lowest first: presentation attributes, normal declarations of `<style>`
@@ -7,13 +7,13 @@
 //! of the `style` attribute. Only SVG properties are taken from CSS (see
 //! [`crate::doc::is_css_property`]); the `marker` and `font` shorthands are expanded.
 
-use bmux_css::selectors::parser::{Namespaces, SelectorList, Specificity};
-use bmux_css::selectors::{Element, ElementState, MatchingContext, QuirksMode};
-use bmux_css::syntax::parser::{
+use blib_css::selectors::parser::{Namespaces, SelectorList, Specificity};
+use blib_css::selectors::{Element, ElementState, MatchingContext, QuirksMode};
+use blib_css::syntax::parser::{
     AtRule, BlockItem, ComponentValue, Declaration, QualifiedRule, Rule, RuleListItem,
     parse_block_contents, parse_rule_list, parse_style_attribute, parse_stylesheet,
 };
-use bmux_css::syntax::preprocess;
+use blib_css::syntax::preprocess;
 
 use crate::doc::{Doc, Kind, NodeId, SVG_NS, XLINK_NS, is_css_property};
 
@@ -165,7 +165,7 @@ fn collect_rules(source: &str, items: Vec<RuleListItem>, out: &mut Vec<StyleRule
             RuleListItem::Rule(Rule::Qualified(QualifiedRule { prelude, block, .. })) => {
                 let text = slice(source, &prelude);
                 let Ok(selectors) =
-                    bmux_css::selectors::parser::parse_selectors(&text, &Namespaces::default())
+                    blib_css::selectors::parser::parse_selectors(&text, &Namespaces::default())
                 else {
                     continue;
                 };
@@ -312,7 +312,7 @@ pub fn cascade(doc: &mut Doc, user_css: Option<&str>) {
                 .selectors()
                 .iter()
                 .filter(|s| s.pseudo_element.is_none())
-                .filter(|s| bmux_css::selectors::matches_selector(s, &el, &context))
+                .filter(|s| blib_css::selectors::matches_selector(s, &el, &context))
                 .map(|s| s.specificity)
                 .max();
             if let Some(spec) = best {

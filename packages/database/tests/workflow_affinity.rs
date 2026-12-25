@@ -2,12 +2,12 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::{num::NonZeroUsize, time::Duration};
-use switchy_database::{
+use blib_database::{
     Database, DatabaseError, TransactionMode,
     query::FilterableQuery,
     schema::{Column, DataType},
 };
-use switchy_database_connection::{SqliteAccess, SqliteOpenOptions, open_sqlite_rusqlite};
+use blib_database_connection::{SqliteAccess, SqliteOpenOptions, open_sqlite_rusqlite};
 
 #[tokio::test]
 async fn immediate_read_modify_write_is_affine_and_releases_on_every_exit() {
@@ -48,7 +48,7 @@ async fn immediate_read_modify_write_is_affine_and_releases_on_every_exit() {
         .unwrap();
 
     owner
-        .sqlite_journal_mode(switchy_database::SqliteJournalMode::Delete)
+        .sqlite_journal_mode(blib_database::SqliteJournalMode::Delete)
         .await
         .unwrap();
     let transaction = owner.begin_transaction().await.unwrap();
@@ -56,7 +56,7 @@ async fn immediate_read_modify_write_is_affine_and_releases_on_every_exit() {
     assert_eq!(integrity.len(), 1);
     assert_eq!(
         integrity[0].columns[0].1,
-        switchy_database::DatabaseValue::String("ok".into())
+        blib_database::DatabaseValue::String("ok".into())
     );
     assert!(
         transaction
@@ -67,7 +67,7 @@ async fn immediate_read_modify_write_is_affine_and_releases_on_every_exit() {
     );
     assert!(
         transaction
-            .sqlite_journal_mode(switchy_database::SqliteJournalMode::Delete)
+            .sqlite_journal_mode(blib_database::SqliteJournalMode::Delete)
             .await
             .is_err()
     );

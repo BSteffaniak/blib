@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database,
     rusqlite::RusqliteDatabase,
     schema::{Column, DataType},
@@ -19,7 +19,7 @@ fn column(name: &str) -> Column {
 
 #[tokio::test]
 async fn composite_keys_and_explicit_references_preserve_order_and_exact_names() {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     db.create_table("parent")
@@ -69,7 +69,7 @@ async fn composite_keys_and_explicit_references_preserve_order_and_exact_names()
         info.foreign_keys.values().next().unwrap().referenced_column,
         "event_seq"
     );
-    use switchy_database::query::FilterableQuery;
+    use blib_database::query::FilterableQuery;
     let row = db
         .select("sqlite_master")
         .columns(&["sql"])
@@ -78,7 +78,7 @@ async fn composite_keys_and_explicit_references_preserve_order_and_exact_names()
         .await
         .unwrap()
         .unwrap();
-    let switchy_database::DatabaseValue::String(sql) = row.get("sql").unwrap() else {
+    let blib_database::DatabaseValue::String(sql) = row.get("sql").unwrap() else {
         panic!("stored schema")
     };
     assert!(sql.contains("PRIMARY KEY (\"producer\", \"key, quoted\"\"\")"));

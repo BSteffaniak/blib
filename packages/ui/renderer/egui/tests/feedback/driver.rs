@@ -2,9 +2,9 @@
 
 use eframe::egui;
 #[cfg(test)]
-use hyperchad_renderer_egui::feedback::FeedbackApp;
-use hyperchad_renderer_egui::{font_metrics::EguiFontMetrics, layout::EguiCalc};
-use hyperchad_transformer::{
+use blib_ui_egui::feedback::FeedbackApp;
+use blib_ui_egui::{font_metrics::EguiFontMetrics, layout::EguiCalc};
+use blib_ui_transformer::{
     Container,
     layout::{
         Calc,
@@ -29,13 +29,13 @@ impl Calc for FixtureCalc {
     fn try_calc(
         &self,
         container: &mut Container,
-    ) -> Result<bool, hyperchad_transformer::layout::LayoutError> {
+    ) -> Result<bool, blib_ui_transformer::layout::LayoutError> {
         let context = self
             .0
             .clone()
-            .ok_or_else(|| hyperchad_transformer::layout::LayoutError {
+            .ok_or_else(|| blib_ui_transformer::layout::LayoutError {
                 path: Vec::new(),
-                kind: hyperchad_transformer::layout::LayoutErrorKind::CheckedLayoutUnsupported,
+                kind: blib_ui_transformer::layout::LayoutErrorKind::CheckedLayoutUnsupported,
             })?;
         Calculator::new(
             EguiFontMetrics::new(context),
@@ -65,7 +65,7 @@ impl Calc for FixtureCalc {
                 plain_lists: false,
             },
         )
-        .with_scrollbar_size(hyperchad_renderer_egui::scrollbar::SCROLLBAR_GUTTER_WIDTH)
+        .with_scrollbar_size(blib_ui_egui::scrollbar::SCROLLBAR_GUTTER_WIDTH)
         .try_calc(container)
     }
 }
@@ -107,7 +107,7 @@ impl Driver {
     }
 
     /// Drive a view with the real application router at `/`.
-    pub fn with_router(view: Container, router: hyperchad_router::Router) -> Self {
+    pub fn with_router(view: Container, router: blib_ui_router::Router) -> Self {
         let mut driver = Self::new(view.clone());
         driver.app =
             FeedbackApp::new(view, FixtureCalc::default()).with_router(router, "/".to_owned());

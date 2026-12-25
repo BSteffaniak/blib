@@ -5,7 +5,7 @@ description = "Unix domain sockets and Windows named pipes behind one API, with 
 edition     = { workspace = true }
 keywords    = ["ipc", "named-pipe", "simulation", "socket", "unix"]
 license     = { workspace = true }
-name        = "switchy_local_socket"
+name        = "blib_local_socket"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,29 +17,29 @@ examples = false
 group = "switchy"
 
 [dependencies]
-switchy_async      = { workspace = true, features = ["io"] }
-switchy_fs         = { workspace = true, optional = true }
-switchy_simulation = { workspace = true, optional = true }
+blib_async      = { workspace = true, features = ["io"] }
+blib_fs         = { workspace = true, optional = true }
+blib_sim_context = { workspace = true, optional = true }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }
-switchy_async     = { workspace = true, features = ["rt-multi-thread", "time"] }
+blib_async     = { workspace = true, features = ["rt-multi-thread", "time"] }
 
 [features]
 default = []
 
 fail-on-warnings = [
-    "switchy_async/fail-on-warnings",
-    "switchy_fs?/fail-on-warnings",
-    "switchy_simulation?/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_fs?/fail-on-warnings",
+    "blib_sim_context?/fail-on-warnings",
 ]
 
 # The operating system's sockets and pipes.
-native = ["switchy_async/native", "switchy_async/net", "switchy_async/sync"]
+native = ["blib_async/native", "blib_async/net", "blib_async/sync"]
 # Sockets of the simulation run. Takes precedence over `native`.
 simulator = [
-    "dep:switchy_fs",
-    "dep:switchy_simulation",
-    "switchy_async/simulator",
-    "switchy_fs/simulator",
+    "dep:blib_fs",
+    "dep:blib_sim_context",
+    "blib_async/simulator",
+    "blib_fs/simulator",
 ]

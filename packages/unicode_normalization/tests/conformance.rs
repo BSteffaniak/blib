@@ -6,7 +6,7 @@ mod common;
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 
-use switchy_unicode_normalization::{
+use blib_unicode_normalization::{
     Form, IsNormalized, NormalizeExt, UNICODE_VERSION, is_normalized, is_normalized_utf16,
     normalize, normalize_to, normalize_utf16, quick_check, quick_check_utf16,
 };

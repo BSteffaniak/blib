@@ -1,7 +1,7 @@
 //! Crash policies and fault plans for the filesystem simulator.
 //!
 //! Every random decision draws from a named stream of the current
-//! [`switchy_simulation`] run (`switchy_fs::crash` and `switchy_fs::faults`), so a
+//! [`blib_sim_context`] run (`blib_fs::crash` and `blib_fs::faults`), so a
 //! simulation seed reproduces the exact same crash outcomes and injected faults.
 
 /// What happens to file data written since the file's last successful `sync_data`/`sync_all`.

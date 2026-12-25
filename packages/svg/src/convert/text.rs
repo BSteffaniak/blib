@@ -1,11 +1,11 @@
 //! `<text>`, `<tspan>`, `<tref>` and `<textPath>`: whitespace processing, character
-//! positioning, font matching and shaping with `bmux_fonts`, and conversion of glyph
+//! positioning, font matching and shaping with `blib_fonts`, and conversion of glyph
 //! outlines to paths.
 
-use bmux_fonts::Face;
-use bmux_fonts::reader::Tag;
-use bmux_fonts::shape::{Feature, Script, shape_directed};
-use bmux_raster::path::{Path, PathSink, Transform};
+use blib_fonts::Face;
+use blib_fonts::reader::Tag;
+use blib_fonts::shape::{Feature, Script, shape_directed};
+use blib_raster::path::{Path, PathSink, Transform};
 
 use crate::doc::{Kind, NodeId};
 use crate::fonts::{Family, FontData, FontQuery, Style};
@@ -816,7 +816,7 @@ impl Converter<'_> {
 
     /// The baseline offset (font units, y down) for `dominant-baseline` /
     /// `alignment-baseline`.
-    fn dominant_baseline_offset(&self, owner: NodeId, m: &bmux_fonts::FontMetrics) -> f32 {
+    fn dominant_baseline_offset(&self, owner: NodeId, m: &blib_fonts::FontMetrics) -> f32 {
         let value = self
             .doc
             .attr(owner, "alignment-baseline")
@@ -964,7 +964,7 @@ fn script_offsets(face: &Face<'_>, upem: f32) -> (f32, f32) {
         let b = table.get(at..at + 2)?;
         Some(f32::from(i16::from_be_bytes([b[0], b[1]])))
     };
-    face.table(bmux_fonts::face::tags::OS2)
+    face.table(blib_fonts::face::tags::OS2)
         .and_then(|t| Some((read(t, 16)? / upem, read(t, 24)? / upem)))
         .filter(|(sub, sup)| *sub > 0.0 && *sup > 0.0)
         .unwrap_or((0.2, 1.0 / 3.0))

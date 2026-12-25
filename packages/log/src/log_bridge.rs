@@ -1,9 +1,9 @@
-//! Between `switchy_log` and the `log` crate, in both directions.
+//! Between `blib_log` and the `log` crate, in both directions.
 //!
-//! [`LogBridge`] sends `log` records to `switchy_log`'s subscriber, as events with the record's
+//! [`LogBridge`] sends `log` records to `blib_log`'s subscriber, as events with the record's
 //! target and level, the message as `message`, and the record's own metadata as `log.target`,
 //! `log.module_path`, `log.file` and `log.line` fields (text layers leave those out).
-//! Without a `switchy_log` subscriber, `switchy_log`'s own events go to the `log` crate's logger.
+//! Without a `blib_log` subscriber, `blib_log`'s own events go to the `log` crate's logger.
 
 use std::fmt::{self, Write as _};
 
@@ -46,7 +46,7 @@ fn to_log_filter(filter: LevelFilter) -> log::LevelFilter {
     })
 }
 
-/// The `log` crate's logger, sending records to `switchy_log`'s subscriber.
+/// The `log` crate's logger, sending records to `blib_log`'s subscriber.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct LogBridge;
 
@@ -106,7 +106,7 @@ impl log::Log for LogBridge {
     fn flush(&self) {}
 }
 
-/// Whether the `log` crate's logger wants a record like this (no `switchy_log` subscriber).
+/// Whether the `log` crate's logger wants a record like this (no `blib_log` subscriber).
 pub(crate) fn forward_enabled(metadata: &Metadata<'_>) -> bool {
     let level = to_log(metadata.level());
     level <= log::max_level()

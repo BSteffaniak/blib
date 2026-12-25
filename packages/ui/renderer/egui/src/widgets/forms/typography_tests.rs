@@ -1,7 +1,7 @@
 //! Editor shaping tests exercise the actual painted galley and native cursor memory.
 use super::*;
 use crate::{document::ViewOrigin, font_metrics::EguiFontMetrics};
-use hyperchad_renderer::View;
+use blib_ui_renderer::View;
 
 const BUFFER: &str = "é  \t\nA\u{00a0}β";
 
@@ -30,7 +30,7 @@ fn fixture(
                     id: 1,
                     font_family: Some(vec![family.into()]),
                     font_weight: Some(weight),
-                    font_size: Some(hyperchad_transformer::Number::Real(24.0)),
+                    font_size: Some(blib_ui_transformer::Number::Real(24.0)),
                     white_space: Some(WhiteSpace::Normal),
                     children: vec![Container {
                         id: 2,

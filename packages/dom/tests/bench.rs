@@ -1,12 +1,12 @@
 //! Throughput of building, querying, mutating and serializing a large document.
 //!
-//! `cargo test --release -p bmux_dom --test bench -- --ignored --nocapture`
+//! `cargo test --release -p blib_dom --test bench -- --ignored --nocapture`
 
 use std::fmt::Write as _;
 use std::time::Instant;
 
-use bmux_dom::{ConservativeHints, Dom};
-use bmux_html_parser::ParseOpts;
+use blib_dom::{ConservativeHints, Dom};
+use blib_html_parser::ParseOpts;
 
 fn document(bytes: usize) -> String {
     let mut html = String::from("<!DOCTYPE html><html><head><title>Bench</title></head><body>");
@@ -31,8 +31,8 @@ fn bench_build_query_mutate_serialize() {
     let html = document(8 << 20);
     let mb = html.len() as f64 / f64::from(1 << 20);
     let start = Instant::now();
-    let reference = bmux_html_parser::parse_document(
-        bmux_html_parser::Dom::new(),
+    let reference = blib_html_parser::parse_document(
+        blib_html_parser::Dom::new(),
         html.as_bytes(),
         ParseOpts::default(),
     );
@@ -47,7 +47,7 @@ fn bench_build_query_mutate_serialize() {
     let mut dom = Dom::parse_html(html.as_bytes(), ParseOpts::default());
     let parse = start.elapsed().as_secs_f64();
     println!(
-        "parse into bmux_dom: {mb:.1} MiB in {parse:.3}s ({:.1} MiB/s), {} nodes",
+        "parse into blib_dom: {mb:.1} MiB in {parse:.3}s ({:.1} MiB/s), {} nodes",
         mb / parse,
         dom.live_nodes()
     );

@@ -12,15 +12,15 @@
 
 pub mod color;
 pub mod face;
-/// Path geometry, shared with SVG and Canvas through `bmux_raster::path`.
+/// Path geometry, shared with SVG and Canvas through `blib_raster::path`.
 pub mod outline {
-    pub use bmux_raster::path::PathSink as OutlineSink;
-    pub use bmux_raster::path::{Path, PathCommand, Point, Transform};
+    pub use blib_raster::path::PathSink as OutlineSink;
+    pub use blib_raster::path::{Path, PathCommand, Point, Transform};
 }
-/// The anti-aliased path rasterizer from `bmux_raster::path`, used for glyphs.
+/// The anti-aliased path rasterizer from `blib_raster::path`, used for glyphs.
 pub mod raster {
-    pub use bmux_raster::path::fill::SUBSAMPLES;
-    pub use bmux_raster::path::{FillRule, Mask, rasterize, rasterize_in};
+    pub use blib_raster::path::fill::SUBSAMPLES;
+    pub use blib_raster::path::{FillRule, Mask, rasterize, rasterize_in};
 }
 pub mod reader;
 pub mod sfnt;

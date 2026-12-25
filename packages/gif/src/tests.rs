@@ -3,7 +3,7 @@
 //!
 //! `fixtures/decode.tsv` holds, for every fixture and 24 deterministic corruptions
 //! of it, the first frame placed on the logical screen under two allocation
-//! budgets (as `bmux_raster::decode` places it) and a digest of every decoded frame
+//! budgets (as `blib_raster::decode` places it) and a digest of every decoded frame
 //! with its metadata, or the error text. `fixtures/encode.tsv` holds the SHA-256 of
 //! the GIF written for deterministic RGBA animations.
 
@@ -17,7 +17,7 @@ const ROOMY: (u32, u32, u64) = (65535, 65535, 1 << 26);
 const TIGHT: (u32, u32, u64) = (65535, 65535, 5000);
 
 fn hex_digest(data: &[u8]) -> String {
-    switchy_digest::sha256_hex(data)
+    blib_digest::sha256_hex(data)
 }
 
 /// The corruption `tools/codec-reference` applies for mutation `index`.
@@ -43,7 +43,7 @@ fn mutate(data: &[u8], index: u64) -> Vec<u8> {
     out
 }
 
-/// The first frame placed on the logical screen, as `bmux_raster::decode` does.
+/// The first frame placed on the logical screen, as `blib_raster::decode` does.
 fn first_frame(bytes: &[u8], (max_w, max_h, alloc): (u32, u32, u64)) -> String {
     let decode = || -> Result<(u32, u32, Vec<u8>), String> {
         let output_len = |w: u32, h: u32| -> Result<usize, String> {

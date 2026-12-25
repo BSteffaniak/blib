@@ -2,7 +2,7 @@
 
 simvar's terminal display: a progress gauge per running simulation, with its
 worker, run, seed and step, and a count of finished runs. It draws with ratatui
-and learns everything from `simvar_observer` events, so it is one observer
+and learns everything from `blib_sim_observer` events, so it is one observer
 among others, not part of the harness.
 
 simvar's `tui` feature (on by default) starts it whenever standard output is a

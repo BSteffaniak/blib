@@ -1,6 +1,6 @@
 # Switchy Rustls
 
-Async TLS streams: a `rustls` connection driven over any `switchy_async` byte
+Async TLS streams: a `rustls` connection driven over any `blib_async` byte
 stream (`AsyncRead + AsyncWrite`).
 
 `connect` performs a client handshake, `accept` a server handshake; both return
@@ -11,5 +11,5 @@ is whatever the supplied `rustls` configuration says; this crate adds no policy.
 
 ```toml
 [dependencies]
-switchy_rustls = "0.5.0"
+blib_rustls = "0.5.0"
 ```

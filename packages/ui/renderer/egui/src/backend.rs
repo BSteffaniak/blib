@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use eframe::egui::{self, Response};
-use hyperchad_transformer::{Container, OverrideEnv};
+use blib_ui_transformer::{Container, OverrideEnv};
 
 use crate::{
     document::{Document, ElementKey, ElementStamp, MutationSummary},
@@ -334,7 +334,7 @@ pub trait FramePainter {
     /// whenever they change; painters drop the native chrome they mark plain.
     fn set_element_defaults(
         &mut self,
-        _defaults: &hyperchad_transformer::element_defaults::ElementDefaults,
+        _defaults: &blib_ui_transformer::element_defaults::ElementDefaults,
     ) {
     }
     /// Participation policy shared by paint, events and accessibility.
@@ -396,7 +396,7 @@ type HostFactory<C> =
 struct WindowConfiguration {
     size: Option<(f32, f32)>,
     position: Option<(i32, i32)>,
-    background: Option<hyperchad_renderer::Color>,
+    background: Option<blib_ui_renderer::Color>,
     title: Option<String>,
 }
 
@@ -414,19 +414,19 @@ pub struct EguiRenderer<C> {
     handle: DocumentHandle,
     bootstrap: std::sync::Arc<std::sync::Mutex<Option<BackendFrame<C>>>>,
     response_receiver: std::sync::Arc<
-        std::sync::Mutex<Option<flume::Receiver<hyperchad_renderer::ResponseMetadata>>>,
+        std::sync::Mutex<Option<flume::Receiver<blib_ui_renderer::ResponseMetadata>>>,
     >,
     shutdown: flume::Receiver<()>,
     navigation: flume::Receiver<String>,
     pub(crate) navigation_sender: flume::Sender<String>,
     context_setup: Option<ContextSetup>,
-    pub(crate) request_action: flume::Sender<(String, Option<hyperchad_actions::logic::Value>)>,
+    pub(crate) request_action: flume::Sender<(String, Option<blib_ui_actions::logic::Value>)>,
     pub(crate) on_resize: flume::Sender<(f32, f32)>,
-    pub(crate) router: hyperchad_router::Router,
-    pub(crate) client_info: std::sync::Arc<hyperchad_router::ClientInfo>,
+    pub(crate) router: blib_ui_router::Router,
+    pub(crate) client_info: std::sync::Arc<blib_ui_router::ClientInfo>,
 }
 
-type RuntimeSlot = std::sync::Arc<std::sync::Mutex<Option<hyperchad_renderer::Handle>>>;
+type RuntimeSlot = std::sync::Arc<std::sync::Mutex<Option<blib_ui_renderer::Handle>>>;
 
 type ContextSetup = std::sync::Arc<dyn Fn(&egui::Context) -> Result<(), String> + Send + Sync>;
 
@@ -459,10 +459,10 @@ impl<C> Clone for EguiRenderer<C> {
 impl<C: EguiCalc + Clone + Send + Sync + 'static> EguiRenderer<C> {
     #[must_use]
     pub fn new(
-        router: hyperchad_router::Router,
-        request_action: flume::Sender<(String, Option<hyperchad_actions::logic::Value>)>,
+        router: blib_ui_router::Router,
+        request_action: flume::Sender<(String, Option<blib_ui_actions::logic::Value>)>,
         on_resize: flume::Sender<(f32, f32)>,
-        client_info: std::sync::Arc<hyperchad_router::ClientInfo>,
+        client_info: std::sync::Arc<blib_ui_router::ClientInfo>,
         calculator: C,
     ) -> Self {
         let (handle, mut frame) = BackendFrame::new(calculator);
@@ -528,7 +528,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> EguiRenderer<C> {
     /// * The receiver was already taken or its lock was poisoned.
     pub fn take_response_receiver(
         &self,
-    ) -> Result<flume::Receiver<hyperchad_renderer::ResponseMetadata>, String> {
+    ) -> Result<flume::Receiver<blib_ui_renderer::ResponseMetadata>, String> {
         self.response_receiver
             .lock()
             .map_err(|error| error.to_string())?
@@ -577,7 +577,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> EguiRenderer<C> {
     )]
     pub fn submit(
         &self,
-        view: hyperchad_renderer::View,
+        view: blib_ui_renderer::View,
         origin: crate::document::ViewOrigin,
     ) -> Result<(), flume::TrySendError<crate::runtime::DocumentCommand>> {
         self.handle
@@ -632,7 +632,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> EguiRenderer<C> {
 struct NativeHost<C: EguiCalc + Clone + Send + Sync> {
     app: crate::feedback::FeedbackApp<C>,
     navigation: flume::Sender<String>,
-    custom: flume::Sender<(String, Option<hyperchad_actions::logic::Value>)>,
+    custom: flume::Sender<(String, Option<blib_ui_actions::logic::Value>)>,
     resize: flume::Sender<(f32, f32)>,
     size: Option<egui::Vec2>,
 }
@@ -669,14 +669,14 @@ pub struct EguiRenderRunner<C> {
     renderer: EguiRenderer<C>,
 }
 
-impl<C: EguiCalc + Clone + Send + Sync + 'static> hyperchad_renderer::ToRenderRunner
+impl<C: EguiCalc + Clone + Send + Sync + 'static> blib_ui_renderer::ToRenderRunner
     for EguiRenderer<C>
 {
     /// Route handlers run on `handle`, the App's runtime, like its other work.
     fn to_runner(
         self,
-        handle: hyperchad_renderer::Handle,
-    ) -> Result<Box<dyn hyperchad_renderer::RenderRunner>, Box<dyn std::error::Error + Send>> {
+        handle: blib_ui_renderer::Handle,
+    ) -> Result<Box<dyn blib_ui_renderer::RenderRunner>, Box<dyn std::error::Error + Send>> {
         *self
             .runtime
             .lock()
@@ -685,7 +685,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> hyperchad_renderer::ToRenderRu
     }
 }
 
-impl<C: EguiCalc + Clone + Send + Sync + 'static> hyperchad_renderer::RenderRunner
+impl<C: EguiCalc + Clone + Send + Sync + 'static> blib_ui_renderer::RenderRunner
     for EguiRenderRunner<C>
 {
     fn run(&mut self) -> Result<(), Box<dyn std::error::Error + Send>> {
@@ -772,14 +772,14 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> hyperchad_renderer::RenderRunn
 }
 
 #[async_trait::async_trait]
-impl<C: EguiCalc + Clone + Send + Sync + 'static> hyperchad_renderer::Renderer for EguiRenderer<C> {
+impl<C: EguiCalc + Clone + Send + Sync + 'static> blib_ui_renderer::Renderer for EguiRenderer<C> {
     async fn init(
         &mut self,
         width: f32,
         height: f32,
         x: Option<i32>,
         y: Option<i32>,
-        background: Option<hyperchad_renderer::Color>,
+        background: Option<blib_ui_renderer::Color>,
         title: Option<&str>,
         _description: Option<&str>,
         _viewport: Option<&str>,
@@ -802,13 +802,13 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> hyperchad_renderer::Renderer f
     fn add_responsive_trigger(
         &mut self,
         name: String,
-        trigger: hyperchad_transformer::ResponsiveTrigger,
+        trigger: blib_ui_transformer::ResponsiveTrigger,
     ) {
         self.responsive.insert(name, trigger);
     }
     /// Elements get the app's default styles from the first frame; set them
     /// before the window runs (the app builder does).
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         if let Some(frame) = self
             .bootstrap
             .lock()
@@ -852,7 +852,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> hyperchad_renderer::Renderer f
     }
     async fn render(
         &self,
-        view: hyperchad_renderer::View,
+        view: blib_ui_renderer::View,
     ) -> Result<(), Box<dyn std::error::Error + Send>> {
         if !view.response.cookies.is_empty() {
             return Err(Box::new(std::io::Error::other(
@@ -873,7 +873,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> hyperchad_renderer::Renderer f
     /// update is lost when the queue is full.
     async fn render_canvas(
         &self,
-        update: hyperchad_renderer::canvas::CanvasUpdate,
+        update: blib_ui_renderer::canvas::CanvasUpdate,
     ) -> Result<(), Box<dyn std::error::Error + Send>> {
         self.handle
             .submit_async(crate::runtime::DocumentCommand::Canvas(
@@ -916,11 +916,11 @@ fn log_native_platform(cc: &eframe::CreationContext<'_>) {
 #[derive(Clone, Default)]
 pub struct ResponsiveTriggers(std::sync::Arc<std::sync::Mutex<(u64, TriggerMap)>>);
 
-type TriggerMap = BTreeMap<String, hyperchad_transformer::ResponsiveTrigger>;
+type TriggerMap = BTreeMap<String, blib_ui_transformer::ResponsiveTrigger>;
 
 impl ResponsiveTriggers {
     /// Register or replace a trigger; the next frame lays the document out again.
-    pub fn insert(&self, name: String, trigger: hyperchad_transformer::ResponsiveTrigger) {
+    pub fn insert(&self, name: String, trigger: blib_ui_transformer::ResponsiveTrigger) {
         let mut triggers = self
             .0
             .lock()
@@ -1007,8 +1007,8 @@ pub struct BackendFrame<C> {
     published_diagnostics: usize,
     pub interactions: Vec<NodeInteraction>,
     /// Response effects are retained for the host; unsupported effects also diagnose.
-    response_sender: Option<flume::Sender<hyperchad_renderer::ResponseMetadata>>,
-    pub response_effects: Vec<hyperchad_renderer::ResponseMetadata>,
+    response_sender: Option<flume::Sender<blib_ui_renderer::ResponseMetadata>>,
+    pub response_effects: Vec<blib_ui_renderer::ResponseMetadata>,
     /// Window background from `init`, painted beneath the document.
     background: Option<egui::Color32>,
     /// Scrollbar thumb being dragged: container, axis and grab offset.
@@ -1025,7 +1025,7 @@ pub struct BackendFrame<C> {
     /// the current projection resolved.
     ui_state: (u64, crate::action_runtime::UiStateMap),
     /// The app's element defaults, and whether the painter has them yet.
-    element_defaults: hyperchad_transformer::element_defaults::ElementDefaults,
+    element_defaults: blib_ui_transformer::element_defaults::ElementDefaults,
     element_defaults_installed: bool,
 }
 
@@ -1086,7 +1086,7 @@ impl<C: EguiCalc + Clone> BackendFrame<C> {
                 responsive: ResponsiveTriggers::default(),
                 triggers: (0, BTreeMap::new()),
                 ui_state: (0, BTreeMap::new()),
-                element_defaults: hyperchad_transformer::element_defaults::ElementDefaults::new(),
+                element_defaults: blib_ui_transformer::element_defaults::ElementDefaults::new(),
                 element_defaults_installed: false,
             },
         )
@@ -1096,7 +1096,7 @@ impl<C: EguiCalc + Clone> BackendFrame<C> {
     /// `Renderer::set_element_defaults`); the painter gets them on the next frame.
     pub fn set_element_defaults(
         &mut self,
-        defaults: hyperchad_transformer::element_defaults::ElementDefaults,
+        defaults: blib_ui_transformer::element_defaults::ElementDefaults,
     ) {
         self.calculator = self.calculator.clone().with_element_defaults(&defaults);
         self.element_defaults = defaults;
@@ -1217,7 +1217,7 @@ impl<C: EguiCalc + Clone> BackendFrame<C> {
 
     /// Sets the window background (from `Renderer::init`) painted beneath the
     /// document, like the HTML renderer's body background.
-    pub fn set_background(&mut self, background: Option<hyperchad_renderer::Color>) {
+    pub fn set_background(&mut self, background: Option<blib_ui_renderer::Color>) {
         self.background = background.map(|color| {
             egui::Color32::from_rgba_unmultiplied(
                 color.r,
@@ -1517,7 +1517,7 @@ impl<C: EguiCalc + Clone> BackendFrame<C> {
                             "cookie-bearing mailbox response requires a real host store".to_owned(),
                         );
                         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                    } else if mutation.response != hyperchad_renderer::ResponseMetadata::default() {
+                    } else if mutation.response != blib_ui_renderer::ResponseMetadata::default() {
                         self.response_effects.push(mutation.response.clone());
                     }
                     mutations.push(mutation);
@@ -1740,7 +1740,7 @@ impl<C: EguiCalc + Clone> BackendFrame<C> {
                             // the app's element defaults too
                             let defaulted;
                             let authored = if self.element_defaults.changes_nodes()
-                                && hyperchad_transformer::element_defaults::ElementKind::of(
+                                && blib_ui_transformer::element_defaults::ElementKind::of(
                                     &authored.element,
                                 )
                                 .is_some()
@@ -1807,8 +1807,8 @@ impl<C: EguiCalc + Clone> BackendFrame<C> {
                 .is_some_and(|node| {
                     matches!(
                         node.element,
-                        hyperchad_transformer::Element::Input { .. }
-                            | hyperchad_transformer::Element::Textarea { .. }
+                        blib_ui_transformer::Element::Input { .. }
+                            | blib_ui_transformer::Element::Textarea { .. }
                     )
                 });
             if let Err(error) = self.events.focus(
@@ -1856,8 +1856,8 @@ impl<C: EguiCalc + Clone> BackendFrame<C> {
                                 .is_some_and(|node| {
                                     matches!(
                                         node.element,
-                                        hyperchad_transformer::Element::Input { .. }
-                                            | hyperchad_transformer::Element::Textarea { .. }
+                                        blib_ui_transformer::Element::Input { .. }
+                                            | blib_ui_transformer::Element::Textarea { .. }
                                     )
                                 })
                     }) && (matches!(
@@ -1960,8 +1960,8 @@ impl<C: EguiCalc + Clone> BackendFrame<C> {
                         .get(interaction.stamp.key)
                         .map(|node| &node.element),
                     Some(
-                        hyperchad_transformer::Element::Input { .. }
-                            | hyperchad_transformer::Element::Textarea { .. }
+                        blib_ui_transformer::Element::Input { .. }
+                            | blib_ui_transformer::Element::Textarea { .. }
                     )
                 ),
             }];
@@ -2108,7 +2108,7 @@ impl<C: EguiCalc + Clone> BackendFrame<C> {
             .iter()
             .filter_map(|(path, key)| {
                 let node = at_path(&self.roots, path)?;
-                if !matches!(node.element, hyperchad_transformer::Element::Image { .. })
+                if !matches!(node.element, blib_ui_transformer::Element::Image { .. })
                     || !painter.allows_node(*key)
                     || snapshot.node(*key)?.visible_bounds().is_none()
                 {
@@ -2220,7 +2220,7 @@ fn scroll_wheel(
     point: egui::Pos2,
     delta: egui::Vec2,
 ) -> bool {
-    use hyperchad_transformer::models::LayoutOverflow;
+    use blib_ui_transformer::models::LayoutOverflow;
     let mut remaining = delta;
     let mut current = snapshot.hit_test(point, |_| true);
     let mut changed = false;
@@ -2266,7 +2266,7 @@ fn scroll_into_view(
     offsets: &mut BTreeMap<ElementKey, egui::Vec2>,
     key: ElementKey,
 ) -> bool {
-    use hyperchad_transformer::models::LayoutOverflow;
+    use blib_ui_transformer::models::LayoutOverflow;
     let scrolls = |overflow| matches!(overflow, LayoutOverflow::Auto | LayoutOverflow::Scroll);
     let Some(node) = snapshot.node(key) else {
         return false;
@@ -2318,7 +2318,7 @@ fn scroll_key(
     (focused, pointer): (Option<ElementKey>, Option<egui::Pos2>),
     key: egui::Key,
 ) -> bool {
-    use hyperchad_transformer::Element;
+    use blib_ui_transformer::Element;
     if focused
         .and_then(|key| document.get(key))
         .is_some_and(|node| {
@@ -2452,7 +2452,7 @@ mod tests {
 
     #[test]
     fn wheel_offsets_chain_at_inner_limit_and_respect_clip() {
-        use hyperchad_transformer::models::LayoutOverflow;
+        use blib_ui_transformer::models::LayoutOverflow;
         fn node(id: usize, y: f32, height: f32) -> Container {
             Container {
                 id,
@@ -2472,7 +2472,7 @@ mod tests {
         let mut document = Document::new();
         document
             .apply_view(
-                hyperchad_renderer::View {
+                blib_ui_renderer::View {
                     primary: Some(root.clone()),
                     ..Default::default()
                 },
@@ -2521,23 +2521,23 @@ mod tests {
 
     #[test]
     fn facade_render_backpressures_before_first_frame() {
-        use hyperchad_renderer::Renderer;
+        use blib_ui_renderer::Renderer;
         use std::future::Future;
         let (custom, _) = flume::unbounded();
         let (resize, _) = flume::unbounded();
         let renderer = EguiRenderer::new(
-            hyperchad_router::Router::new(),
+            blib_ui_router::Router::new(),
             custom,
             resize,
-            std::sync::Arc::new(hyperchad_router::ClientInfo::default()),
+            std::sync::Arc::new(blib_ui_router::ClientInfo::default()),
             Calc,
         );
         for _ in 0..256 {
             renderer
-                .submit(hyperchad_renderer::View::default(), ViewOrigin::Navigation)
+                .submit(blib_ui_renderer::View::default(), ViewOrigin::Navigation)
                 .unwrap();
         }
-        let mut pending = std::pin::pin!(renderer.render(hyperchad_renderer::View::default()));
+        let mut pending = std::pin::pin!(renderer.render(blib_ui_renderer::View::default()));
         let mut context = std::task::Context::from_waker(std::task::Waker::noop());
         assert!(pending.as_mut().poll(&mut context).is_pending());
         let mut frame = renderer.take_frame(&egui::Context::default()).unwrap();
@@ -2552,7 +2552,7 @@ mod tests {
 
     #[test]
     fn full_queues_delay_events_and_canvas_updates_instead_of_dropping_them() {
-        use hyperchad_renderer::{
+        use blib_ui_renderer::{
             Renderer,
             canvas::{CanvasAction, CanvasUpdate},
         };
@@ -2560,10 +2560,10 @@ mod tests {
         let (custom, _) = flume::unbounded();
         let (resize, _) = flume::unbounded();
         let renderer = EguiRenderer::new(
-            hyperchad_router::Router::new(),
+            blib_ui_router::Router::new(),
             custom,
             resize,
-            std::sync::Arc::new(hyperchad_router::ClientInfo::default()),
+            std::sync::Arc::new(blib_ui_router::ClientInfo::default()),
             Calc,
         );
         let mut context = std::task::Context::from_waker(std::task::Waker::noop());
@@ -2572,7 +2572,7 @@ mod tests {
         // Fill the document mailbox; the canvas update waits for a slot.
         for _ in 0..crate::runtime::DEFAULT_DOCUMENT_CAPACITY {
             renderer
-                .submit(hyperchad_renderer::View::default(), ViewOrigin::Navigation)
+                .submit(blib_ui_renderer::View::default(), ViewOrigin::Navigation)
                 .unwrap();
         }
         let mut canvas = std::pin::pin!(renderer.render_canvas(CanvasUpdate {
@@ -2626,10 +2626,10 @@ mod tests {
         let (custom, _) = flume::unbounded();
         let (resize, _) = flume::unbounded();
         let renderer = EguiRenderer::new(
-            hyperchad_router::Router::new(),
+            blib_ui_router::Router::new(),
             custom,
             resize,
-            std::sync::Arc::new(hyperchad_router::ClientInfo::default()),
+            std::sync::Arc::new(blib_ui_router::ClientInfo::default()),
             Calc,
         );
         let retained = renderer.clone();
@@ -2655,13 +2655,13 @@ mod tests {
         frame.response_sender = Some(sender);
         frame
             .response_effects
-            .push(hyperchad_renderer::ResponseMetadata::default());
+            .push(blib_ui_renderer::ResponseMetadata::default());
         let ctx = egui::Context::default();
         frame.flush_responses(&ctx);
         assert_eq!(receiver.len(), 1);
         frame
             .response_effects
-            .push(hyperchad_renderer::ResponseMetadata::default());
+            .push(blib_ui_renderer::ResponseMetadata::default());
         frame.flush_responses(&ctx);
         assert!(frame.response_sender.is_none());
         assert!(
@@ -2676,11 +2676,11 @@ mod tests {
 
     #[derive(Clone)]
     struct Calc;
-    impl hyperchad_transformer::layout::Calc for Calc {
+    impl blib_ui_transformer::layout::Calc for Calc {
         fn try_calc(
             &self,
             _: &mut Container,
-        ) -> Result<bool, hyperchad_transformer::layout::LayoutError> {
+        ) -> Result<bool, blib_ui_transformer::layout::LayoutError> {
             Ok(false)
         }
         fn calc(&self, _: &mut Container) -> bool {
@@ -2903,7 +2903,7 @@ mod tests {
         let (handle, frame) = BackendFrame::new(Calc);
         handle
             .submit(DocumentCommand::Apply {
-                view: hyperchad_renderer::View::from(Container {
+                view: blib_ui_renderer::View::from(Container {
                     id: 1,
                     calculated_x: Some(0.0),
                     calculated_y: Some(0.0),
@@ -3020,7 +3020,7 @@ mod tests {
     #[test]
     #[allow(clippy::too_many_lines)] // Full native pointer/scroll sequence.
     fn sticky_paint_order_matches_overlap_click_owner_after_preorder_preparation() {
-        use hyperchad_transformer::models::Position;
+        use blib_ui_transformer::models::Position;
         #[derive(Default)]
         struct Recording {
             prepared: Vec<usize>,
@@ -3084,7 +3084,7 @@ mod tests {
         let (handle, mut frame) = BackendFrame::new(Calc);
         handle
             .submit(DocumentCommand::Apply {
-                view: hyperchad_renderer::View::from(root),
+                view: blib_ui_renderer::View::from(root),
                 origin: ViewOrigin::Navigation,
             })
             .unwrap();
@@ -3130,7 +3130,7 @@ mod tests {
 
     #[test]
     fn invalidated_projection_does_not_consume_wheel_using_old_scroll_limits() {
-        use hyperchad_transformer::models::LayoutOverflow;
+        use blib_ui_transformer::models::LayoutOverflow;
         let (handle, mut frame) = BackendFrame::new(Calc);
         let root = Container {
             id: 1,
@@ -3149,7 +3149,7 @@ mod tests {
         };
         handle
             .submit(DocumentCommand::Apply {
-                view: hyperchad_renderer::View {
+                view: blib_ui_renderer::View {
                     primary: Some(root),
                     ..Default::default()
                 },
@@ -3220,7 +3220,7 @@ mod tests {
         for _ in 0..257 {
             handle
                 .submit(DocumentCommand::Apply {
-                    view: hyperchad_renderer::View::default(),
+                    view: blib_ui_renderer::View::default(),
                     origin: ViewOrigin::Navigation,
                 })
                 .unwrap();
@@ -3259,7 +3259,7 @@ mod tests {
         };
         handle
             .submit(DocumentCommand::Apply {
-                view: hyperchad_renderer::View {
+                view: blib_ui_renderer::View {
                     primary: Some(root),
                     ..Default::default()
                 },
@@ -3277,15 +3277,15 @@ mod tests {
     /// Fails every calculation while its flag is set.
     #[derive(Clone)]
     struct FlakyCalc(std::sync::Arc<std::sync::atomic::AtomicBool>);
-    impl hyperchad_transformer::layout::Calc for FlakyCalc {
+    impl blib_ui_transformer::layout::Calc for FlakyCalc {
         fn try_calc(
             &self,
             _: &mut Container,
-        ) -> Result<bool, hyperchad_transformer::layout::LayoutError> {
+        ) -> Result<bool, blib_ui_transformer::layout::LayoutError> {
             if self.0.load(std::sync::atomic::Ordering::SeqCst) {
-                Err(hyperchad_transformer::layout::LayoutError {
+                Err(blib_ui_transformer::layout::LayoutError {
                     path: vec![0],
-                    kind: hyperchad_transformer::layout::LayoutErrorKind::InvalidGeometry,
+                    kind: blib_ui_transformer::layout::LayoutErrorKind::InvalidGeometry,
                 })
             } else {
                 Ok(false)
@@ -3323,8 +3323,8 @@ mod tests {
         }
     }
 
-    fn sized_view(ids: &[usize]) -> hyperchad_renderer::View {
-        hyperchad_renderer::View {
+    fn sized_view(ids: &[usize]) -> blib_ui_renderer::View {
+        blib_ui_renderer::View {
             primary: Some(Container {
                 id: 1,
                 calculated_width: Some(100.0),
@@ -3536,11 +3536,11 @@ mod tests {
     /// Counts layout passes.
     #[derive(Clone, Default)]
     struct CountingCalc(std::sync::Arc<std::sync::atomic::AtomicUsize>);
-    impl hyperchad_transformer::layout::Calc for CountingCalc {
+    impl blib_ui_transformer::layout::Calc for CountingCalc {
         fn try_calc(
             &self,
             _: &mut Container,
-        ) -> Result<bool, hyperchad_transformer::layout::LayoutError> {
+        ) -> Result<bool, blib_ui_transformer::layout::LayoutError> {
             self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             Ok(false)
         }
@@ -3556,7 +3556,7 @@ mod tests {
 
     #[test]
     fn wheel_scrolling_rebuilds_geometry_without_layout() {
-        use hyperchad_transformer::models::LayoutOverflow;
+        use blib_ui_transformer::models::LayoutOverflow;
         let calc = CountingCalc::default();
         let (handle, mut frame) = BackendFrame::new(calc.clone());
         let mut view = sized_view(&[2]);
@@ -3636,7 +3636,7 @@ mod tests {
 
     #[test]
     fn hover_backgrounds_restyle_without_layout_but_display_relayouts() {
-        use hyperchad_actions::{Action, ActionTrigger, ActionType, ElementTarget, StyleAction};
+        use blib_ui_actions::{Action, ActionTrigger, ActionType, ElementTarget, StyleAction};
         let hover = |action| Action {
             trigger: ActionTrigger::Hover,
             effect: ActionType::Style {
@@ -3689,7 +3689,7 @@ mod tests {
         run(&mut frame, vec![]);
         assert_eq!(
             background(&frame),
-            Some(hyperchad_color::Color::from_hex("#ff0000"))
+            Some(blib_ui_color::Color::from_hex("#ff0000"))
         );
         run(
             &mut frame,
@@ -3717,7 +3717,7 @@ mod tests {
         let (handle, mut frame) = BackendFrame::new(Calc);
         let ctx = egui::Context::default();
         let mut painter = PrepareProbe::default();
-        let mut apply = |frame: &mut BackendFrame<Calc>, view: hyperchad_renderer::View| {
+        let mut apply = |frame: &mut BackendFrame<Calc>, view: blib_ui_renderer::View| {
             handle
                 .submit(DocumentCommand::Apply {
                     view,
@@ -3750,16 +3750,16 @@ mod tests {
         );
         assert_eq!(frame.title(), Some("Albums"));
         // A partial update may retitle the page as well.
-        let partial = hyperchad_renderer::View::builder()
+        let partial = blib_ui_renderer::View::builder()
             .with_title("Album")
             .build();
         assert_eq!(apply(&mut frame, partial), ["Album"]);
         // A page the document drops does not retitle the window.
         let mut newer = titled(&[5], "Artists");
-        newer.sequence = Some(hyperchad_renderer::NavigationSequence(2));
+        newer.sequence = Some(blib_ui_renderer::NavigationSequence(2));
         assert_eq!(apply(&mut frame, newer), ["Artists"]);
         let mut stale = titled(&[6], "Settings");
-        stale.sequence = Some(hyperchad_renderer::NavigationSequence(1));
+        stale.sequence = Some(blib_ui_renderer::NavigationSequence(1));
         assert_eq!(apply(&mut frame, stale), Vec::<String>::new());
         assert_eq!(frame.title(), Some("Artists"));
     }
@@ -3767,7 +3767,7 @@ mod tests {
     #[test]
     fn init_background_is_painted_beneath_the_document() {
         let (handle, mut frame) = BackendFrame::new(Calc);
-        frame.set_background(Some(hyperchad_renderer::Color {
+        frame.set_background(Some(blib_ui_renderer::Color {
             r: 10,
             g: 20,
             b: 30,
@@ -3809,11 +3809,11 @@ mod tests {
     /// Records the first child's `hidden` as each layout pass sees it.
     #[derive(Clone, Default)]
     struct HiddenProbeCalc(std::sync::Arc<std::sync::Mutex<Vec<Option<bool>>>>);
-    impl hyperchad_transformer::layout::Calc for HiddenProbeCalc {
+    impl blib_ui_transformer::layout::Calc for HiddenProbeCalc {
         fn try_calc(
             &self,
             tree: &mut Container,
-        ) -> Result<bool, hyperchad_transformer::layout::LayoutError> {
+        ) -> Result<bool, blib_ui_transformer::layout::LayoutError> {
             self.0
                 .lock()
                 .unwrap()
@@ -3832,7 +3832,7 @@ mod tests {
 
     #[test]
     fn responsive_overrides_follow_the_viewport_before_layout() {
-        use hyperchad_transformer::{
+        use blib_ui_transformer::{
             ConfigOverride, Number, OverrideCondition, OverrideItem, ResponsiveTrigger,
         };
         let calc = HiddenProbeCalc::default();
@@ -3910,20 +3910,20 @@ mod tests {
         output.textures_delta.clear();
     }
 
-    fn ui_state_override(value: &str, hidden: bool) -> hyperchad_transformer::ConfigOverride {
-        hyperchad_transformer::ConfigOverride {
-            condition: hyperchad_transformer::OverrideCondition::UiState {
+    fn ui_state_override(value: &str, hidden: bool) -> blib_ui_transformer::ConfigOverride {
+        blib_ui_transformer::ConfigOverride {
+            condition: blib_ui_transformer::OverrideCondition::UiState {
                 key: "sidebar".into(),
                 value: value.into(),
             },
-            overrides: vec![hyperchad_transformer::OverrideItem::Hidden(hidden)],
+            overrides: vec![blib_ui_transformer::OverrideItem::Hidden(hidden)],
             default: None,
         }
     }
 
     #[test]
     fn ui_states_restyle_without_a_new_document_outrank_breakpoints_and_last_across_pages() {
-        use hyperchad_transformer::{
+        use blib_ui_transformer::{
             ConfigOverride, Number, OverrideCondition, OverrideItem, ResponsiveTrigger,
         };
         let calc = HiddenProbeCalc::default();
@@ -4002,12 +4002,12 @@ mod tests {
 
     #[test]
     fn action_styles_outrank_ui_states_in_the_frame() {
-        use hyperchad_actions::{ActionTrigger, ActionType};
+        use blib_ui_actions::{ActionTrigger, ActionType};
         let calc = HiddenProbeCalc::default();
         let (handle, mut frame) = BackendFrame::new(calc.clone());
         let mut view = sized_view(&[2]);
         let root = view.primary.as_mut().unwrap();
-        root.actions = vec![hyperchad_actions::Action {
+        root.actions = vec![blib_ui_actions::Action {
             trigger: ActionTrigger::Click,
             effect: ActionType::display_by_id("a").into(),
         }];
@@ -4054,14 +4054,14 @@ mod tests {
 
     #[test]
     fn initial_ui_state_seeds_the_frame_and_shares_its_store() {
-        use hyperchad_renderer::Renderer;
+        use blib_ui_renderer::Renderer;
         let (custom, _) = flume::unbounded();
         let (resize, _) = flume::unbounded();
         let mut renderer = EguiRenderer::new(
-            hyperchad_router::Router::new(),
+            blib_ui_router::Router::new(),
             custom,
             resize,
-            std::sync::Arc::new(hyperchad_router::ClientInfo::default()),
+            std::sync::Arc::new(blib_ui_router::ClientInfo::default()),
             Calc,
         );
         renderer.set_initial_ui_state("sidebar".into(), "collapsed".into());

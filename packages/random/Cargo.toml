@@ -5,7 +5,7 @@ description = "Switchy randomness: replayable generators, simulation streams and
 edition     = { workspace = true }
 keywords    = ["generator", "number", "random"]
 license     = { workspace = true }
-name        = "switchy_random"
+name        = "blib_random"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,9 +17,9 @@ examples = true
 group = "switchy"
 
 [dependencies]
-switchy_simulation = { workspace = true, optional = true }
+blib_sim_context = { workspace = true, optional = true }
 
-switchy_log = { workspace = true }
+blib_log = { workspace = true }
 
 libm = { workspace = true }
 
@@ -40,15 +40,15 @@ unexpected_cfgs = { level = "warn", check-cfg = [
 default = ["getrandom", "log", "rand", "simulator"]
 
 fail-on-warnings = [
-    "switchy_log/fail-on-warnings",
-    "switchy_simulation?/fail-on-warnings",
+    "blib_log/fail-on-warnings",
+    "blib_sim_context?/fail-on-warnings",
 ]
 
-# Without a switchy_log subscriber, log messages reach the `log` crate's logger.
-log = ["switchy_log/log"]
+# Without a blib_log subscriber, log messages reach the `log` crate's logger.
+log = ["blib_log/log"]
 
 # Defines `getrandom` 0.3/0.4's custom backend (used only by `--cfg getrandom_backend="custom"`
 # builds) to draw from the simulation run.
 getrandom = ["dep:getrandom_04", "simulator"]
 rand      = []
-simulator = ["dep:switchy_simulation"]
+simulator = ["dep:blib_sim_context"]

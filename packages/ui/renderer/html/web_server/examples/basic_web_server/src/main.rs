@@ -112,7 +112,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use hyperchad::{
+use blib_ui::{
     renderer::{Content, ToRenderRunner},
     renderer_html::{DefaultHtmlTagRenderer, router_to_web_server},
     router::{Container, RouteRequest, Router},
@@ -323,7 +323,7 @@ fn create_router() -> Router {
         let response = json!({
             "status": "ok",
             "message": "HyperChad Web Server is running!",
-            "timestamp": switchy_time::now()
+            "timestamp": blib_time::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
                 .as_secs()
@@ -372,7 +372,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ));
 
     // Start the server
-    let runtime = switchy::unsync::runtime::Runtime::new();
+    let runtime = blib::unsync::runtime::Runtime::new();
     let handle = runtime.handle();
     let mut runner = app
         .to_runner(handle)

@@ -263,7 +263,7 @@ impl<E: MaybeElement> Markup<E> {
                 let _percent: syn::Token![%] = input.parse()?;
                 // Create a splice expression that converts the expression to percentage
                 let percent_expr: Expr =
-                    parse_quote!(hyperchad_template::calc::to_percent_number(#expr));
+                    parse_quote!(blib_ui_template::calc::to_percent_number(#expr));
                 Ok(Self::Splice {
                     paren_token: Box::new(Paren::default()),
                     expr: Box::new(percent_expr),
@@ -519,7 +519,7 @@ impl<E: MaybeElement> Markup<E> {
                     } else if matches!(ident_str.as_str(), "percent") {
                         // For percent helper function, use calc module
                         let expr: Expr = content.parse()?;
-                        parse_quote!(hyperchad_template::calc::to_percent_number(#expr))
+                        parse_quote!(blib_ui_template::calc::to_percent_number(#expr))
                     } else if ident_str == "rgb" {
                         // For rgb function, parse comma-separated expressions
                         let args =
@@ -531,11 +531,11 @@ impl<E: MaybeElement> Markup<E> {
                         // Route to appropriate function based on argument count
                         match args_vec.len() {
                             3 => {
-                                parse_quote!(hyperchad_template::color_functions::rgb(#(#args_vec),*))
+                                parse_quote!(blib_ui_template::color_functions::rgb(#(#args_vec),*))
                             }
                             4 => {
                                 // For 4 arguments, use the rgb_alpha function
-                                parse_quote!(hyperchad_template::color_functions::rgb_alpha(#(#args_vec),*))
+                                parse_quote!(blib_ui_template::color_functions::rgb_alpha(#(#args_vec),*))
                             }
                             _ => {
                                 return Err(syn::Error::new(
@@ -565,11 +565,11 @@ impl<E: MaybeElement> Markup<E> {
                             ));
                         }
 
-                        parse_quote!(hyperchad_template::color_functions::rgba(#(#args_vec),*))
+                        parse_quote!(blib_ui_template::color_functions::rgba(#(#args_vec),*))
                     } else {
                         // For unit functions like vw, vh, etc., parse a single expression and use unit_functions module
                         let expr: Expr = content.parse()?;
-                        parse_quote!(hyperchad_template::unit_functions::#unit_ident(#expr))
+                        parse_quote!(blib_ui_template::unit_functions::#unit_ident(#expr))
                     };
 
                     return Ok(Self::Splice {
@@ -590,7 +590,7 @@ impl<E: MaybeElement> Markup<E> {
 
                 // Create a splice expression that converts the variable to percentage
                 let expr: Expr =
-                    parse_quote!(hyperchad_template::calc::to_percent_number(#var_ident));
+                    parse_quote!(blib_ui_template::calc::to_percent_number(#var_ident));
                 return Ok(Self::Splice {
                     paren_token: Box::new(Paren::default()),
                     expr: Box::new(expr),

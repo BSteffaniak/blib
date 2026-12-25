@@ -16,29 +16,29 @@ HyperChad is a **template-based UI framework** for building cross-platform appli
 ### High Priority (Great Candidates for New Examples)
 
 1. **Router + State Example** - Show navigation with persistent state across routes
-    - Demonstrates: `hyperchad_router`, `hyperchad_state`, `hyperchad_template`
+    - Demonstrates: `blib_ui_router`, `blib_ui_state`, `blib_ui_template`
     - Use case: Multi-page app with shared state (e.g., shopping cart, user preferences)
     - Backend-agnostic: Should work with multiple renderers
 
 2. **State Persistence Example** - SQLite-backed state management
-    - Demonstrates: `hyperchad_state` with `persistence-sqlite` feature
+    - Demonstrates: `blib_ui_state` with `persistence-sqlite` feature
     - Use case: Form data persistence, user settings storage
     - Backend-agnostic: State logic is independent of renderer
 
 3. **Actions + Events Example** - Interactive form with validation
-    - Demonstrates: `hyperchad_actions`, `hyperchad_router`, form handling
+    - Demonstrates: `blib_ui_actions`, `blib_ui_router`, form handling
     - Use case: Contact form, login page, data entry
     - Backend-agnostic: Event handling works across renderers
 
 4. **Template Composition Example** - Reusable components and composition patterns
-    - Demonstrates: `hyperchad_template`, `container!` macro patterns
+    - Demonstrates: `blib_ui_template`, `container!` macro patterns
     - Use case: Building a component library, layout system
     - Backend-agnostic: Templates are renderer-independent
 
 ### Medium Priority
 
 5. **Color Theming Example** - Dynamic theme switching
-    - Demonstrates: `hyperchad_color`, state management for themes
+    - Demonstrates: `blib_ui_color`, state management for themes
     - Backend-agnostic: Color system works across all renderers
 
 6. **Conditional Rendering Example** - Dynamic UI based on state
@@ -72,7 +72,7 @@ The `markdown` example is a good model - while it uses Actix and Vanilla JS for 
 
 ```rust
 // ✅ Correct pattern - build_default() selects renderer based on features
-use hyperchad::app::AppBuilder;
+use blib_ui::app::AppBuilder;
 
 let app = AppBuilder::new()
     .with_title("My App".to_string())
@@ -111,11 +111,11 @@ This is the core value of HyperChad - write once, deploy anywhere.
 
 **KEY**: HyperChad examples should show **integration** of child packages, not just single features. The `markdown` example is the gold standard:
 
-- Uses `hyperchad_markdown` for content
-- Uses `hyperchad_router` for navigation
-- Uses `hyperchad_renderer_html_actix` for serving
-- Uses `hyperchad_renderer_vanilla_js` for client-side features
-- Uses `hyperchad_template` for UI composition
+- Uses `blib_ui_markdown` for content
+- Uses `blib_ui_router` for navigation
+- Uses `blib_ui_html_actix` for serving
+- Uses `blib_ui_vanilla_js` for client-side features
+- Uses `blib_ui_template` for UI composition
 
 New examples should follow this pattern of combining 3-5 child packages.
 
@@ -147,11 +147,11 @@ container! {
 
 These child packages would benefit most from being featured in examples:
 
-1. **hyperchad_router** - Routing is fundamental but under-demonstrated
-2. **hyperchad_state** - State management patterns need clear examples
-3. **hyperchad_actions** - Event handling beyond simple clicks
-4. **hyperchad_template** - Advanced macro patterns and composition
-5. **hyperchad_color** - Theming and color management
+1. **blib_ui_router** - Routing is fundamental but under-demonstrated
+2. **blib_ui_state** - State management patterns need clear examples
+3. **blib_ui_actions** - Event handling beyond simple clicks
+4. **blib_ui_template** - Advanced macro patterns and composition
+5. **blib_ui_color** - Theming and color management
 
 ### Architecture Notes
 

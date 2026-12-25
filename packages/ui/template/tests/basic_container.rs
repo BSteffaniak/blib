@@ -1,4 +1,4 @@
-use hyperchad_template::{Container, RenderContainer, container};
+use blib_ui_template::{Container, RenderContainer, container};
 
 struct TodoItem {
     text: String,

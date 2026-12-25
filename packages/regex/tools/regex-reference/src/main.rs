@@ -1,4 +1,4 @@
-//! Non-shipping reference tool for switchy_regex; see Cargo.toml.
+//! Non-shipping reference tool for blib_regex; see Cargo.toml.
 
 mod bench;
 mod fixtures;
@@ -43,11 +43,11 @@ fn main() {
     }
 }
 
-/// Prints what regex (and its engines one by one) and switchy_regex report for `pattern`.
+/// Prints what regex (and its engines one by one) and blib_regex report for `pattern`.
 fn probe(pattern: &str, haystacks: &[&str]) {
     use regex_automata::{hybrid, nfa::thompson::pikevm::PikeVM};
     let theirs = regex::Regex::new(pattern);
-    let ours = switchy_regex::Regex::new(pattern);
+    let ours = blib_regex::Regex::new(pattern);
     match (&theirs, &ours) {
         (Ok(t), Ok(o)) => {
             println!(
@@ -91,7 +91,7 @@ fn probe(pattern: &str, haystacks: &[&str]) {
 }
 
 /// The largest repetition count of each pattern that compiles under each size limit, for regex
-/// and for switchy_regex (where each crosses its limit is its own accounting).
+/// and for blib_regex (where each crosses its limit is its own accounting).
 fn limits() {
     for limit in [1 << 20, 10 << 20] {
         for unit in [
@@ -123,7 +123,7 @@ fn limits() {
                     .is_ok()
             });
             let ours = largest(&|p| {
-                switchy_regex::RegexBuilder::new(p)
+                blib_regex::RegexBuilder::new(p)
                     .size_limit(limit)
                     .build()
                     .is_ok()

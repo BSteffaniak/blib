@@ -26,7 +26,7 @@ use sqlx::{
     query::Query,
 };
 use sqlx_postgres::PgConnection;
-use switchy_async::sync::Mutex;
+use blib_async::sync::Mutex;
 use thiserror::Error;
 
 #[cfg(feature = "schema")]
@@ -464,7 +464,7 @@ impl PostgresSqlxTransaction {
     doc = r"
 Legacy SQL-fragment bulk helpers are unavailable without `raw-sql`.
 ```compile_fail
-use switchy_database::sqlx::postgres::update_multi;
+use blib_database::sqlx::postgres::update_multi;
 ```
 "
 )]
@@ -2114,7 +2114,7 @@ async fn postgres_sqlx_exec_create_table(
         }
     }
 
-    moosicbox_assert::assert!(!first);
+    blib_assert::assert!(!first);
 
     if let Some(primary_key) = &statement.primary_key {
         query.push_str(", PRIMARY KEY (");
@@ -4193,7 +4193,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_sqlx_table_exists() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4220,7 +4220,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_sqlx_column_metadata() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4274,7 +4274,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_sqlx_constraints() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4328,7 +4328,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_sqlx_type_mapping() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4392,7 +4392,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_sqlx_default_values() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4447,7 +4447,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_sqlx_transaction_isolation() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4500,7 +4500,7 @@ mod tests {
             .unwrap();
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_sqlx_savepoint_basic() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4523,7 +4523,7 @@ mod tests {
         tx.commit().await.unwrap();
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_sqlx_savepoint_release() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4545,7 +4545,7 @@ mod tests {
         tx.commit().await.unwrap();
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_sqlx_savepoint_rollback() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4567,7 +4567,7 @@ mod tests {
         tx.commit().await.unwrap();
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_sqlx_savepoint_after_transaction_commit() {
         let Some(url) = get_postgres_test_url() else {
             return;
@@ -4590,7 +4590,7 @@ mod tests {
         assert!(matches!(result, Err(DatabaseError::TransactionCommitted)));
     }
 
-    #[switchy_async::test(no_simulator)]
+    #[blib_async::test(no_simulator)]
     async fn test_postgres_sqlx_savepoint_after_transaction_rollback() {
         let Some(url) = get_postgres_test_url() else {
             return;

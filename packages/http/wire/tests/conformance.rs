@@ -2,7 +2,7 @@
 //! defences, chunked coding, URLs (RFC 3986) and redirects.
 #![allow(clippy::unwrap_used)]
 
-use switchy_http_wire::{
+use blib_http_wire::{
     BodyDecoder, BodyKind, ChunkedDecoder, Error, Headers, Limits, Parsed, Request, Response, Url,
     Version, encode_chunk, encode_last_chunk, keep_alive, parse_request, parse_response, redirect,
     request_body, response_body,

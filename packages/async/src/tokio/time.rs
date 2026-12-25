@@ -7,6 +7,6 @@ pub use tokio::time::{
     interval, interval_at, sleep, sleep_until, timeout, timeout_at,
 };
 
-/// Paused-clock control (`switchy_async`'s `test-util` feature).
+/// Paused-clock control (`blib_async`'s `test-util` feature).
 #[cfg(feature = "test-util")]
 pub use tokio::time::{advance, pause, resume};

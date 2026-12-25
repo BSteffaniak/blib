@@ -1,15 +1,15 @@
-//! The web platform's natives and bindings on bmux_js are bound functions (no closure each,
+//! The web platform's natives and bindings on blib_js are bound functions (no closure each,
 //! their state read from the realm, methods made on first access). A page sees them as it
 //! saw the closures they replace (the expected strings are those closures' results): on
 //! first access, under feature detection and property inspection, after deletion and
 //! redefinition, in frames, and under GC stress (`BMUX_JS_GC_STRESS`).
 
-#![cfg(all(feature = "bmux_js", feature = "native"))]
+#![cfg(all(feature = "blib_js", feature = "native"))]
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{PagePolicy, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{PagePolicy, Viewport};
 
-fn load(source: &str) -> bmux_html::Document {
+fn load(source: &str) -> blib_html::Document {
     let document = HtmlEngine::native()
         .load(source, Some("https://app.test/"), PagePolicy::default())
         .expect("load");
@@ -17,7 +17,7 @@ fn load(source: &str) -> bmux_html::Document {
     document
 }
 
-fn eval(document: &bmux_html::Document, source: &str) -> String {
+fn eval(document: &blib_html::Document, source: &str) -> String {
     document.evaluate(source).expect("evaluate")
 }
 

@@ -21,29 +21,29 @@ on every backend: `ConnectionReset` when the peer reset or stopped the stream,
 ## Runtimes
 
 The core (identities, addresses, routes, errors, the endpoint contract and
-observers) needs no particular async runtime: it depends on `switchy_async`
+observers) needs no particular async runtime: it depends on `blib_async`
 with its `native` backend only as the floor, so whichever runtime the build
 selects (Tokio or the simulator, when anything in the build enables
-`switchy_async/tokio` or `switchy_async/simulator`) is the one it uses. The
+`blib_async/tokio` or `blib_async/simulator`) is the one it uses. The
 `iroh` feature enables Tokio (iroh runs on it); `simulator` enables
-`switchy_async`'s simulator.
+`blib_async`'s simulator.
 
 ## Cargo Features
 
 - `default` = `[]`
-- `simulator`: `switchy_p2p::simulator`, a backend over `switchy_network`, the
+- `simulator`: `blib_p2p::simulator`, a backend over `blib_network_sim`, the
   deterministic simulated network of switchy simulations. For tests and
-  simulations only: it turns on `switchy_random/simulator`, which makes every
+  simulations only: it turns on `blib_random/simulator`, which makes every
   key and nonce in the build come from the simulation's seeded generator.
 - `serde`: `Serialize`/`Deserialize` for `PeerId` (hex text in human-readable
   formats, 32 bytes otherwise, as iroh's keys) and `SecretKey`. `PeerId` also
   parses iroh's base32 text.
-- `test-utils`: `switchy_p2p::conformance`, the test suite every backend
+- `test-utils`: `blib_p2p::conformance`, the test suite every backend
   passes, generic over any `Endpoint`.
-- `iroh`: `switchy_p2p::iroh`, the iroh backend. `IrohEndpoint` implements the
+- `iroh`: `blib_p2p::iroh`, the iroh backend. `IrohEndpoint` implements the
   `Endpoint` contract over iroh 1.5 (hole punching, relays with runtime control
   and fallback relays, per-path routes and statistics, QUIC datagrams). Runs on
-  Tokio (the feature enables `switchy_async/tokio`), never in a simulation.
+  Tokio (the feature enables `blib_async/tokio`), never in a simulation.
   `IrohConfig::check` validates a configuration without binding;
   `PeerId`/`SecretKey` convert to and from iroh's `PublicKey`
   (`EndpointId`) and `SecretKey`. With `test-utils` it also has local
@@ -86,10 +86,10 @@ direct route whenever the peer answers on it, falls back to a relay when the
 direct route goes quiet (a partition), and upgrades back to direct once the
 nodes reach each other again, as hole punching would.
 
-A crashed node (`switchy_network::node_down`) closes its endpoint; its peers'
+A crashed node (`blib_network_sim::node_down`) closes its endpoint; its peers'
 connections close with `CloseReason::Reset`.
 
-Simulated endpoints and connections record every event of `switchy_p2p::observe`
+Simulated endpoints and connections record every event of `blib_p2p::observe`
 that applies to them: relays connecting, lapsing and refusing, home relay and
 address changes, each dial and incoming connection from start to success,
 refusal or failure (with attempt numbers and durations), paths opening, going
@@ -104,8 +104,8 @@ Everything runs on the simulated clock: in a simvar simulation, or with
 clock moves a millisecond per runtime step. The same seed replays the same run.
 
 ```rust
-use switchy_p2p::simulator::{SimEndpoint, SimEndpointConfig, SimRelay, simulate};
-use switchy_p2p::{Connection as _, Endpoint as _, EndpointConfig, Incoming as _, SecretKey};
+use blib_p2p::simulator::{SimEndpoint, SimEndpointConfig, SimRelay, simulate};
+use blib_p2p::{Connection as _, Endpoint as _, EndpointConfig, Incoming as _, SecretKey};
 
 simulate(1, || async {
     let _relay = SimRelay::spawn("relay", Some(1_000_000)).unwrap();
@@ -119,9 +119,9 @@ simulate(1, || async {
     bob.online().await;
 
     // No direct route: the connection goes through the relay.
-    switchy_network::partition(["alice"], ["bob"]);
+    blib_network_sim::partition(["alice"], ["bob"]);
     let bob_addr = bob.addr();
-    switchy_async::task::spawn(async move {
+    blib_async::task::spawn(async move {
         let connection = bob.accept().await.unwrap().accept().await.unwrap();
         connection.closed().await;
     });
@@ -148,13 +148,13 @@ through a relay, and over a lossy, duplicating, reordering network, plus its
 own tests of loss, partitions, relay fallback and upgrade, throttling, crashes
 and determinism. The iroh backend runs it over local endpoint pairs (with
 `iroh` and `test-utils`, without `simulator`, since the suite runs on
-`switchy_async`'s selected runtime and iroh needs Tokio).
+`blib_async`'s selected runtime and iroh needs Tokio).
 
 ## Installation
 
 ```toml
 [dependencies]
-switchy_p2p = "0.5.0"
+blib_p2p = "0.5.0"
 ```
 
 ## License

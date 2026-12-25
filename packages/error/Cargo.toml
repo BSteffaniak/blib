@@ -5,7 +5,7 @@ description = "Owned context-chaining error report for bmux"
 edition     = { workspace = true }
 keywords    = ["bmux", "error", "context"]
 license     = { workspace = true }
-name        = "bmux_error"
+name        = "blib_error"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }

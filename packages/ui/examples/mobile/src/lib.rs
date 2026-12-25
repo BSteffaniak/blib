@@ -1,24 +1,24 @@
 //! A `HyperChad` app shown with native views on Android and iOS.
 //!
 //! [`router`] holds its pages. Built for Android, the library exports the app to
-//! the Android toolkits (`hyperchad_renderer_android::export_app!`), or to
+//! the Android toolkits (`blib_ui_android::export_app!`), or to
 //! Flutter with the `flutter` feature; built for iOS, to the iOS toolkits and
-//! Flutter (`hyperchad_renderer_ios::export_app!`).
+//! Flutter (`blib_ui_ios::export_app!`).
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use hyperchad::{
+use blib_ui::{
     renderer::View,
     router::{RouteRequest, Router},
     template::{Containers, container},
 };
 
 #[cfg(all(target_os = "android", not(any(feature = "egui", feature = "flutter"))))]
-hyperchad_renderer_android::export_app!(|_: &hyperchad_renderer_android::AppEnvironment| {
-    hyperchad_renderer_android::AppConfig {
-        routes: hyperchad_renderer_android::AppRoutes::Bundled(router()),
+blib_ui_android::export_app!(|_: &blib_ui_android::AppEnvironment| {
+    blib_ui_android::AppConfig {
+        routes: blib_ui_android::AppRoutes::Bundled(router()),
         initial_route: "/".to_owned(),
         background: None,
         live: None,
@@ -36,18 +36,18 @@ hyperchad_renderer_android::export_app!(|_: &hyperchad_renderer_android::AppEnvi
 // `android-activity` calls it as a Rust function, by this name.
 #[allow(clippy::no_mangle_with_rust_abi)]
 #[unsafe(no_mangle)]
-fn android_main(app: hyperchad::renderer_egui::android::AndroidApp) {
+fn android_main(app: blib_ui::renderer_egui::android::AndroidApp) {
     // The egui build draws with egui; the Android host only sends its logs to
     // logcat.
-    hyperchad_renderer_android::logger::init();
-    hyperchad::renderer_egui::android::set_app(app);
+    blib_ui_android::logger::init();
+    blib_ui::renderer_egui::android::set_app(app);
     // Its own threads run the app's tasks: egui's event loop holds this one.
-    let runtime = switchy::unsync::runtime::Builder::new()
-        .flavor(switchy::unsync::RuntimeFlavor::MultiThread)
+    let runtime = blib::unsync::runtime::Builder::new()
+        .flavor(blib::unsync::RuntimeFlavor::MultiThread)
         .worker_threads(2)
         .build()
         .expect("the async runtime");
-    hyperchad::app::AppBuilder::new()
+    blib_ui::app::AppBuilder::new()
         .with_router(router())
         .with_runtime_handle(runtime.handle())
         .with_initial_route("/")
@@ -64,9 +64,9 @@ fn android_main(app: hyperchad::renderer_egui::android::AndroidApp) {
 // With the `flutter` feature on Android: the C interface the Flutter toolkit
 // loads, as the iOS build always exports.
 #[cfg(all(target_os = "android", feature = "flutter"))]
-hyperchad_renderer_native::export_ffi_app!(|_: &hyperchad_renderer_native::ffi::AppEnvironment| {
-    hyperchad_renderer_native::ffi::AppConfig {
-        routes: hyperchad_renderer_native::ffi::AppRoutes::Bundled(router()),
+blib_ui_native::export_ffi_app!(|_: &blib_ui_native::ffi::AppEnvironment| {
+    blib_ui_native::ffi::AppConfig {
+        routes: blib_ui_native::ffi::AppRoutes::Bundled(router()),
         initial_route: "/".to_owned(),
         background: None,
         live: None,
@@ -75,9 +75,9 @@ hyperchad_renderer_native::export_ffi_app!(|_: &hyperchad_renderer_native::ffi::
 });
 
 #[cfg(target_os = "ios")]
-hyperchad_renderer_ios::export_app!(|_: &hyperchad_renderer_ios::AppEnvironment| {
-    hyperchad_renderer_ios::AppConfig {
-        routes: hyperchad_renderer_ios::AppRoutes::Bundled(router()),
+blib_ui_ios::export_app!(|_: &blib_ui_ios::AppEnvironment| {
+    blib_ui_ios::AppConfig {
+        routes: blib_ui_ios::AppRoutes::Bundled(router()),
         initial_route: "/".to_owned(),
         background: None,
         live: None,

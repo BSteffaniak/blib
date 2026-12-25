@@ -1,6 +1,6 @@
 //! Async HTTP/1.1 server with WebSocket upgrades, over [`crate::net`] sockets.
 //!
-//! The protocol is [`switchy_http_wire`]: every request head is parsed strictly, and the
+//! The protocol is [`blib_http_wire`]: every request head is parsed strictly, and the
 //! framings request smuggling relies on (`Content-Length` with `Transfer-Encoding`,
 //! differing lengths, obs-fold, bare line endings) are answered with 400 and the
 //! connection closed. Policy is explicit in [`ServerConfig`]: head and body size limits
@@ -11,8 +11,8 @@
 
 use std::{future::Future, io, net::SocketAddr, pin::Pin, sync::Arc, time::Duration};
 
-use switchy_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
-use switchy_http_wire::{
+use blib_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
+use blib_http_wire::{
     BodyDecoder, BodyKind, Limits, Parsed, Request as Head, Response as ResponseHead, keep_alive,
     ws::{self, Role},
 };
@@ -238,7 +238,7 @@ where
     let mut shutdown = std::pin::pin!(shutdown);
     let mut pause = ACCEPT_PAUSE;
     loop {
-        let accepted = switchy_async::select! {
+        let accepted = blib_async::select! {
             () = &mut shutdown => return Ok(()),
             accepted = listener.accept() => accepted,
         };
@@ -248,8 +248,8 @@ where
                 accepted
             }
             Err(error) => {
-                switchy_log::warn!("connection not accepted: {error}");
-                switchy_async::select! {
+                blib_log::warn!("connection not accepted: {error}");
+                blib_async::select! {
                     () = &mut shutdown => return Ok(()),
                     () = crate::net::rt::time::sleep(pause) => {}
                 }
@@ -348,8 +348,8 @@ impl From<io::Error> for Failure {
     }
 }
 
-impl From<switchy_http_wire::Error> for Failure {
-    fn from(error: switchy_http_wire::Error) -> Self {
+impl From<blib_http_wire::Error> for Failure {
+    fn from(error: blib_http_wire::Error) -> Self {
         Self::Status(error.status())
     }
 }
@@ -362,7 +362,7 @@ async fn read_request(
 ) -> Result<Option<(Head, Vec<u8>)>, Failure> {
     let head = loop {
         if let Parsed::Complete(head, used) =
-            switchy_http_wire::parse_request(buffer, &config.limits)?
+            blib_http_wire::parse_request(buffer, &config.limits)?
         {
             buffer.drain(..used);
             break head;
@@ -377,7 +377,7 @@ async fn read_request(
         }
         buffer.extend_from_slice(&chunk[..read]);
     };
-    let kind = switchy_http_wire::request_body(&head)?;
+    let kind = blib_http_wire::request_body(&head)?;
     if kind != BodyKind::Empty
         && head
             .headers

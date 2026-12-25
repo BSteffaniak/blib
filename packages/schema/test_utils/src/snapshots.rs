@@ -7,8 +7,8 @@
 
 use crate::TestError;
 use std::path::PathBuf;
-use switchy_database::{Database, DatabaseError};
-use switchy_schema::MigrationError;
+use blib_database::{Database, DatabaseError};
+use blib_schema::MigrationError;
 
 #[cfg(feature = "snapshots")]
 use insta::Settings;
@@ -22,15 +22,15 @@ use std::sync::Arc;
 use std::{future::Future, pin::Pin};
 
 #[cfg(feature = "snapshots")]
-use switchy_database::schema::{ColumnInfo as DbColumnInfo, TableInfo};
+use blib_database::schema::{ColumnInfo as DbColumnInfo, TableInfo};
 #[cfg(feature = "snapshots")]
-use switchy_database::{DatabaseValue, Row};
+use blib_database::{DatabaseValue, Row};
 #[cfg(feature = "snapshots")]
-use switchy_schema::discovery::directory::DirectoryMigrationSource;
+use blib_schema::discovery::directory::DirectoryMigrationSource;
 #[cfg(feature = "snapshots")]
-use switchy_schema::migration::{Migration, MigrationSource};
+use blib_schema::migration::{Migration, MigrationSource};
 #[cfg(feature = "snapshots")]
-use switchy_schema::runner::MigrationRunner;
+use blib_schema::runner::MigrationRunner;
 
 #[cfg(feature = "snapshots")]
 type SetupFn = Box<
@@ -68,7 +68,7 @@ impl<'a> VecMigrationSource<'a> {
 #[cfg(feature = "snapshots")]
 #[async_trait::async_trait]
 impl<'a> MigrationSource<'a> for VecMigrationSource<'a> {
-    async fn migrations(&self) -> switchy_schema::Result<Vec<Arc<dyn Migration<'a> + 'a>>> {
+    async fn migrations(&self) -> blib_schema::Result<Vec<Arc<dyn Migration<'a> + 'a>>> {
         Ok(self.migrations.clone())
     }
 }
@@ -162,10 +162,10 @@ pub struct SnapshotTester {
 /// ```rust,no_run
 /// # #[cfg(feature = "snapshots")]
 /// # {
-/// use switchy_schema_test_utils::MigrationSnapshotTest;
+/// use blib_schema_test_utils::MigrationSnapshotTest;
 /// use std::path::PathBuf;
 ///
-/// # async fn example() -> Result<(), switchy_schema_test_utils::SnapshotError> {
+/// # async fn example() -> Result<(), blib_schema_test_utils::SnapshotError> {
 /// MigrationSnapshotTest::new("my_migration_test")
 ///     .migrations_dir(PathBuf::from("migrations"))
 ///     .expected_tables(vec!["users".to_string(), "posts".to_string()])
@@ -485,7 +485,7 @@ impl MigrationSnapshotTest {
     /// * Returns `SnapshotError` if querying fails
     #[cfg(feature = "snapshots")]
     async fn get_migration_sequence(&self, db: &dyn Database) -> Result<Vec<String>> {
-        use switchy_schema::{migration::MigrationStatus, version::VersionTracker};
+        use blib_schema::{migration::MigrationStatus, version::VersionTracker};
 
         let tracker = self
             .migrations_table_name

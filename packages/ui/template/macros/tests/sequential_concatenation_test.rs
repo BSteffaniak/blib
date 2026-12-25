@@ -1,5 +1,5 @@
-use hyperchad_template_macros::container;
-use hyperchad_transformer::Element;
+use blib_ui_template_macros::container;
+use blib_ui_transformer::Element;
 
 #[test]
 fn test_sequential_literal_splice() {

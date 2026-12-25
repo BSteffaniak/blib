@@ -1,6 +1,6 @@
 # Borrowed Migrations Example
 
-This example demonstrates how to use `switchy_schema` with borrowed data migrations, showing how to work with non-static lifetimes and dynamic migration content.
+This example demonstrates how to use `blib_schema` with borrowed data migrations, showing how to work with non-static lifetimes and dynamic migration content.
 
 ## What This Example Shows
 

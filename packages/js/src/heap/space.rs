@@ -51,7 +51,7 @@
 use std::cell::{Cell, RefCell};
 use std::ptr::NonNull;
 
-use bmux_vmem::{Backend, Decommit, Native, Reservation, ReservationOptions};
+use blib_vmem::{Backend, Decommit, Native, Reservation, ReservationOptions};
 
 use crate::bigint::BigInt;
 use crate::heap::Env;
@@ -2120,7 +2120,7 @@ impl Drop for Space {
 
 #[cfg(test)]
 mod tests {
-    //! Safe-wrapper tests, small enough for Miri (`cargo miri test -p bmux_js heap::space`,
+    //! Safe-wrapper tests, small enough for Miri (`cargo miri test -p blib_js heap::space`,
     //! where the cage is the `Heap` backend).
 
     use super::{CLASS_OF_GRANULES, CLASSES, GRANULE, REGION_BYTES, Space, SpaceOptions, State};

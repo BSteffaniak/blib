@@ -10,7 +10,7 @@ mod text;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use bmux_raster::path::{FillRule, LineCap, LineJoin, Path, Transform};
+use blib_raster::path::{FillRule, LineCap, LineJoin, Path, Transform};
 
 use crate::doc::{Doc, NodeId};
 use crate::tree::{
@@ -1194,7 +1194,7 @@ pub fn path_bbox(path: &Path) -> Option<Rect> {
     // Single points (a lone move-to) have no polyline.
     if b.is_none() {
         for c in &path.commands {
-            if let bmux_raster::path::PathCommand::MoveTo(p) = c {
+            if let blib_raster::path::PathCommand::MoveTo(p) = c {
                 b = Some([p.x, p.y, p.x, p.y]);
             }
         }

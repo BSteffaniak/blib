@@ -1,12 +1,12 @@
 //! Performance smoke benchmarks. Run with:
 //!
 //! ```sh
-//! cargo test -p bmux_js --release --test perf_smoke -- --ignored --nocapture
+//! cargo test -p blib_js --release --test perf_smoke -- --ignored --nocapture
 //! ```
 
 use std::time::Instant;
 
-use bmux_js::{Runtime, RuntimeOptions};
+use blib_js::{Runtime, RuntimeOptions};
 
 fn bench(name: &str, src: &str, expected: &str) {
     let mut rt = Runtime::new(RuntimeOptions::default());

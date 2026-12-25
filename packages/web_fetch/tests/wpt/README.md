@@ -13,4 +13,4 @@ revision `3a047195e4f0495c684b970a61523c9f66ccafad` (BSD 3-Clause, see `LICENSE.
 
 To refresh, download each upstream path from
 `https://raw.githubusercontent.com/web-platform-tests/wpt/<revision>/<path>` over the file
-here, update the revision above, and run `cargo test -p bmux_web_fetch`.
+here, update the revision above, and run `cargo test -p blib_web_fetch`.

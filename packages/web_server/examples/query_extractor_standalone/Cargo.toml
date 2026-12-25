@@ -5,7 +5,7 @@ description = "Switchy Web Server Query extractor example demonstrating Query<T>
 edition     = { workspace = true }
 keywords    = ["async", "example", "http", "network", "query", "serde", "web"]
 license     = { workspace = true }
-name        = "switchy_web_server_example_query_extractor_standalone"
+name        = "blib_web_server_example_query_extractor_standalone"
 publish     = false
 readme      = "README.md"
 repository  = { workspace = true }
@@ -18,12 +18,12 @@ tests = false
 group = "switchy"
 
 [features]
-actix            = ["switchy_web_server/actix"]
+actix            = ["blib_web_server/actix"]
 default          = ["serde", "simulator"]
-fail-on-warnings = ["switchy_web_server/fail-on-warnings"]
-serde            = ["switchy_web_server/serde"]
-simulator        = ["switchy_web_server/simulator"]
+fail-on-warnings = ["blib_web_server/fail-on-warnings"]
+serde            = ["blib_web_server/serde"]
+simulator        = ["blib_web_server/simulator"]
 
 [dependencies]
 serde              = { workspace = true, features = ["std"] }
-switchy_web_server = { workspace = true, features = ["serde", "simulator"] }
+blib_web_server = { workspace = true, features = ["serde", "simulator"] }

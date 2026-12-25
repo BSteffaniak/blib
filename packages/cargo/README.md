@@ -1,10 +1,10 @@
-# switchy_cargo
+# blib_cargo
 
 Checks that everything a switchy simulation links runs deterministically under it.
 
 A simulation is a pure function of its seed only if the code it runs reaches clocks,
 randomness, threads, files, the environment and process-wide state through what the
-simulation controls (the switchy crates). `switchy_cargo` checks that for everything the
+simulation controls (the switchy crates). `blib_cargo` checks that for everything the
 simulation links, found from its dependency graph (`cargo metadata`, normal dependencies, for
 the host) rather than listed by hand.
 
@@ -91,7 +91,7 @@ controlled paths.
 ## Running it
 
 ```text
-switchy_cargo --manifest-path simulation/Cargo.toml -p my-simulation
+blib_cargo --manifest-path simulation/Cargo.toml -p my-simulation
 ```
 
-or from code, with `switchy_cargo::Check`.
+or from code, with `blib_cargo::Check`.

@@ -1,7 +1,7 @@
-//! The `JsRuntime` contract on `bmux_js`.
+//! The `JsRuntime` contract on `blib_js`.
 
-#![cfg(feature = "bmux_js")]
+#![cfg(feature = "blib_js")]
 
 mod contract;
 
-contract_tests!(bmux_web_api::bmux_js::BmuxJsEngine);
+contract_tests!(blib_web_api::blib_js::BmuxJsEngine);

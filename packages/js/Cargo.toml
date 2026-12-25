@@ -5,7 +5,7 @@ description = "An owned ECMAScript engine: lexer, parser, bytecode VM, garbage c
 edition     = { workspace = true }
 keywords    = ["bmux", "ecmascript", "interpreter", "javascript"]
 license     = { workspace = true }
-name        = "bmux_js"
+name        = "blib_js"
 readme      = "README.md"
 # The conformance data and generators are not part of the published crate.
 exclude    = ["tests/", "tools/"]
@@ -14,12 +14,12 @@ version    = { workspace = true }
 
 [dependencies]
 # The heap's address-space cage: one reservation, regions committed and decommitted in it.
-bmux_vmem = { workspace = true }
+blib_vmem = { workspace = true }
 # RegExp matching: the ECMAScript front end and automata of the owned regex engine.
-switchy_regex = { workspace = true }
+blib_regex = { workspace = true }
 # Unicode normalization (String.prototype.normalize) and the RegExp
 # Changes_When_NFKC_Casefolded property.
-switchy_unicode_normalization = { workspace = true }
+blib_unicode_normalization = { workspace = true }
 
 [features]
 default          = []
@@ -32,9 +32,9 @@ intl-tzdb        = []
 # measured builds, since the interpreter's hot loop pays for the sampling hook.
 script-profile   = []
 fail-on-warnings = [
-    "bmux_vmem/fail-on-warnings",
-    "switchy_regex/fail-on-warnings",
-    "switchy_unicode_normalization/fail-on-warnings",
+    "blib_vmem/fail-on-warnings",
+    "blib_regex/fail-on-warnings",
+    "blib_unicode_normalization/fail-on-warnings",
 ]
 
 [[test]]
@@ -68,4 +68,4 @@ path = "tools/bundle_test262.rs"
 
 [dev-dependencies]
 # The vendored test262 subset is stored as one gzip-compressed bundle.
-switchy_deflate = { workspace = true }
+blib_deflate = { workspace = true }

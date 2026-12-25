@@ -9,7 +9,7 @@
 #         [--header FILE]...
 #
 # --workspace is the Cargo workspace holding --crate, which must build a
-# `staticlib` exporting `hyperchad.h` (`hyperchad_renderer_ios::export_app!`).
+# `staticlib` exporting `hyperchad.h` (`blib_ui_ios::export_app!`).
 # --app holds the app's Swift sources and Info.plist, whose CFBundleExecutable
 # must be --name, and optionally a Resources folder copied into the app (such
 # as its icons). The app is written to <workspace>/target/ios/<name>.app.

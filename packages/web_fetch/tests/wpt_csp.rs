@@ -6,10 +6,10 @@
 
 mod common;
 
-use bmux_web_fetch::csp::{CspList, Disposition, InlineType};
-use bmux_web_fetch::request::ParserMetadata;
-use bmux_web_fetch::transport::HttpResponse;
-use bmux_web_fetch::{
+use blib_web_fetch::csp::{CspList, Disposition, InlineType};
+use blib_web_fetch::request::ParserMetadata;
+use blib_web_fetch::transport::HttpResponse;
+use blib_web_fetch::{
     CredentialsMode, Destination, FetchClient, HeaderList, Mode, NetworkErrorKind, Request,
 };
 
@@ -22,7 +22,7 @@ fn client_with(policy: &str) -> FetchClient {
 
 fn harness() -> common::Harness {
     let h = common::harness();
-    let ok = |_: &bmux_web_fetch::HttpRequest| {
+    let ok = |_: &blib_web_fetch::HttpRequest| {
         let headers: HeaderList = [
             ("Access-Control-Allow-Origin", "*"),
             ("Content-Type", "text/javascript"),

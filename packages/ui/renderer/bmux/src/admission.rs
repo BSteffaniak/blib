@@ -4,12 +4,12 @@
 //! visited payload entry). Container count is separate. Nested payloads use the
 //! configured depth limit, capped at 256 to protect downstream recursive clones.
 
-use hyperchad_actions::{ActionEffect, ActionTrigger, ActionType, StyleAction, dsl, logic};
-use hyperchad_renderer::{ResponseNavigation, View};
-use hyperchad_transformer::{
+use blib_ui_actions::{ActionEffect, ActionTrigger, ActionType, StyleAction, dsl, logic};
+use blib_ui_renderer::{ResponseNavigation, View};
+use blib_ui_transformer::{
     Calculation, Container, Element, Input, Number, OverrideCondition, OverrideItem,
 };
-use hyperchad_transformer_models::{ElementTarget, Route, Selector, Target};
+use blib_ui_transformer_models::{ElementTarget, Route, Selector, Target};
 
 use crate::renderer::{BmuxConfig, Error};
 
@@ -311,8 +311,8 @@ impl<'a> Budget<'a> {
         match action {
             ActionType::NoOp => {}
             ActionType::Input(
-                hyperchad_actions::InputActionType::Select { target }
-                | hyperchad_actions::InputActionType::ScrollIntoView { target },
+                blib_ui_actions::InputActionType::Select { target }
+                | blib_ui_actions::InputActionType::ScrollIntoView { target },
             ) => {
                 self.target(target)?;
             }
@@ -323,8 +323,8 @@ impl<'a> Budget<'a> {
             ActionType::UiState { key, action } => {
                 self.text(key)?;
                 match action {
-                    hyperchad_actions::UiStateAction::Set(value) => self.text(value)?,
-                    hyperchad_actions::UiStateAction::Toggle(first, second) => {
+                    blib_ui_actions::UiStateAction::Set(value) => self.text(value)?,
+                    blib_ui_actions::UiStateAction::Toggle(first, second) => {
                         self.text(first)?;
                         self.text(second)?;
                     }
@@ -529,7 +529,7 @@ impl<'a> Budget<'a> {
             }
             Element::Anchor { href, target } => {
                 self.optional(href.as_ref())?;
-                if let Some(hyperchad_transformer_models::LinkTarget::Custom(name)) = target {
+                if let Some(blib_ui_transformer_models::LinkTarget::Custom(name)) = target {
                     self.text(name)?;
                 }
             }
@@ -579,7 +579,7 @@ impl<'a> Budget<'a> {
 
     fn decoration(
         &mut self,
-        decoration: &'a hyperchad_transformer::TextDecoration,
+        decoration: &'a blib_ui_transformer::TextDecoration,
         depth: usize,
     ) -> Result<(), Error> {
         self.entries(decoration.line.len())?;

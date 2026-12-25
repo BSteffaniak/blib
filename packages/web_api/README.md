@@ -1,4 +1,4 @@
-# bmux_web_api
+# blib_web_api
 
 Web platform bindings written once against an engine-neutral JavaScript
 runtime.
@@ -27,17 +27,17 @@ scripts; the host keeps rendering.
 
 - `quickjs` (feature): `QuickJsEngine` on rquickjs over quickjs-ng, with a
   process-wide bytecode cache for large classic scripts.
-- `bmux_js` (feature): `BmuxJsEngine` on the owned `bmux_js` engine. Value
+- `blib_js` (feature): `BmuxJsEngine` on the owned `blib_js` engine. Value
   handles that hold objects are rooted in the runtime's host root table while
   Rust keeps them, pending exceptions stay in the engine until `catch`, and the
-  turn deadline and heap bound map onto `bmux_js`'s deadline and heap limit. Large classic
+  turn deadline and heap bound map onto `blib_js`'s deadline and heap limit. Large classic
   scripts and modules go through the runtime's code cache hooks onto the process-wide cache;
   the runtime offers them again when it is dropped if functions in them were compiled lazily
   since, so a page loaded again starts with what ran compiled.
 
 ## Hosts
 
-`bmux_html`'s `quickjs` feature implements `WebHost` over its `Dom`,
+`blib_html`'s `quickjs` feature implements `WebHost` over its `Dom`,
 `StyleEngine` and `LayoutEngine` seams, so the simulator, the native engine and later
 backends all run the same bindings.
 
@@ -70,8 +70,8 @@ backends all run the same bindings.
   with their progress events) and `FormData` (from a form's controls, with
   files). `URL.createObjectURL` / `revokeObjectURL` keep a per-document blob
   URL store: `fetch` and XHR read it directly, and the host gets each entry
-  (`WebHost::register_blob`) for the document's own loads, which bmux_html
-  feeds to `bmux_web_fetch`'s blob hook.
+  (`WebHost::register_blob`) for the document's own loads, which blib_html
+  feeds to `blib_web_fetch`'s blob hook.
 - `navigator.sendBeacon`: a keepalive `POST` with credentials queued through
   fetch (and so the page policy, CORS and CSP), `true` when queued, with 64 KiB
   of bodies in flight at most.
@@ -91,7 +91,7 @@ backends all run the same bindings.
   rejected without a handler get `unhandledrejection` (then the console) after
   the microtask checkpoint, and `rejectionhandled` when one is added later, on
   engines with a rejection tracker (`JsRuntime::take_rejections`: QuickJS).
-- `URL` and `URLSearchParams` on `switchy_url` (the WHATWG URL Standard),
+- `URL` and `URLSearchParams` on `blib_url` (the WHATWG URL Standard),
   `TextEncoder` / `TextDecoder` (UTF-8, UTF-16, windows-1252),
   `structuredClone`, `MessageChannel`, `postMessage`, `atob` / `btoa`.
 - `MutationObserver`, `ResizeObserver`, `IntersectionObserver`, `matchMedia`,
@@ -106,7 +106,7 @@ backends all run the same bindings.
 
 ## Framework gate
 
-`bmux_html`'s `tests/frameworks.rs` runs unmodified npm builds on the
+`blib_html`'s `tests/frameworks.rs` runs unmodified npm builds on the
 simulator and native backends: a TodoMVC app (add three items by typing and
 Enter, toggle one, filter by hash routing, asserting on the DOM and the
 laid-out text) in React 18.3.1 (UMD production builds), Preact 10.24.3 (ES
@@ -116,7 +116,7 @@ template compiler), and a React Router-style app that navigates with
 
 ## Events through the host
 
-When `WebHost::hosts_events` is true (bmux_html's native backend), node and
+When `WebHost::hosts_events` is true (blib_html's native backend), node and
 window listeners are registered with the host (`listen` / `unlisten`, the
 prelude keeping the callbacks on the wrappers) and `dispatchEvent` and host
 events run the host's dispatch one listener at a time (`dispatch_begin`,
@@ -128,7 +128,7 @@ their node. Other hosts keep the prelude's own listener lists.
 ## Native bindings
 
 With an engine that has host objects and a weak wrapper table (`JsRuntime::has_wrapper_table`:
-`bmux_js`), node wrappers are host objects holding their node, made natively and remembered in
+`blib_js`), node wrappers are host objects holding their node, made natively and remembered in
 the engine's table (freed wrappers are reported after each turn and their detached nodes
 released, with no `WeakRef` or `FinalizationRegistry` per wrapper), and the hot DOM surface is
 native (`src/bindings.rs`, one table):
@@ -160,17 +160,17 @@ own prototypes and classes. Its attach stage (`__bmux.attach`, which the host ca
 after) reads what the document decides: the time origin, the navigation timing entry, the URL,
 inherited base and first history entry, `origin`, the host bridges, the eval guard (CSP and
 Trusted Types) and `document`. Debug builds log the natives each stage calls
-(`probe::native_calls`), and `bmux_html`'s `prelude_stages` test checks that the definitions
+(`probe::native_calls`), and `blib_html`'s `prelude_stages` test checks that the definitions
 call only those, the same ones for every document.
 
-On `bmux_js` the definitions are kept as a realm image (`src/bmux_js/definitions.rs`). The
+On `blib_js` the definitions are kept as a realm image (`src/blib_js/definitions.rs`). The
 first document on the process's frozen atom base (the third of a process: the second freezes
 it) whose definitions an image can hold captures them right after its definitions stage
-(`JsRuntime::definitions_done`): the realm (`bmux_js::RealmImage`, the prelude's code named by
+(`JsRuntime::definitions_done`): the realm (`blib_js::RealmImage`, the prelude's code named by
 path in bytes the capture writes again with every body compiled so far, which also go to the
 code cache) and what the native bindings recorded of the definitions (`Bindings::export`:
 their tables, each kept handle as the value it roots). Later documents whose key
-(`bmux_js::ImageKey`: the frozen atom base, the prelude, the engine-wide flags, the time zone
+(`blib_js::ImageKey`: the frozen atom base, the prelude, the engine-wide flags, the time zone
 and script profiling) matches get an engine copied from it (`JsEngine::new_document`) and
 skip installing the natives and running the definitions: the realm gets the document's state
 behind its natives (realm host data; the natives are bound functions by function pointer,
@@ -185,29 +185,29 @@ Documents offer the code they compiled to the process's code cache when they clo
 long-lived one (a tab may not close for long) also while it lives: once it has run
 `OFFER_AFTER` (10 s) of its own time, at its ticks, whenever it compiled `OFFER_MIN_BYTES`
 (16 KiB) of source since its last offer; a host can ask any time (`WebPlatform::offer_code`,
-`bmux_html`'s `Document::offer_code`). The bytes are written while the document's heap lives,
+`blib_html`'s `Document::offer_code`). The bytes are written while the document's heap lives,
 which a close's offer avoids: mermaid's offer takes about 12 ms and raises the process's peak by
 about 6 MiB (4 MiB of it the bytes the cache keeps, as after a close), chart.js's about 2 ms and
 0.7 MiB. Documents already open pick the offered bodies up: before compiling from source a
 function whose body the bytes they loaded lack, they ask the cache for the source's latest
 bytes (`CodeCache::latest_shared`, by the cache's shared copy of the source, without hashing
-the text) and decode it from there (`bmux_js`'s `Runtime::offer_compiled_code` and
+the text) and decode it from there (`blib_js`'s `Runtime::offer_compiled_code` and
 `ModuleCodeCache::latest`).
 
 With each script's bytes the cache keeps the code a document decoded from them
-(`ModuleCodeCache::keep_code`, see `bmux_js`'s "Shared code trees"), so documents of a page
+(`ModuleCodeCache::keep_code`, see `blib_js`'s "Shared code trees"), so documents of a page
 opened one after another decode it once.
 
 The cache keeps at most 192 MiB of code (decoded code included) and sources, least recently
 used evicted first; a long-lived host bounds it from its memory policy with
-`bmux_js::set_code_cache_limit` (`bmux_html`'s `HtmlEngine::set_script_code_cache_limit`; `0`
+`blib_js::set_code_cache_limit` (`blib_html`'s `HtmlEngine::set_script_code_cache_limit`; `0`
 turns caching off). An entry counts what its allocations take: with mermaid cached the cache
 counts 19.5 MiB and gives back 18.6 MiB of heap when emptied (the rest is allocator rounding).
 Decoded code grows as documents first call functions, so a script is counted again whenever it
 is loaded and whenever a document that ran it closes; until then the open document holds that
 code itself. A script whose decoded code does not fit in the bound keeps only its bytes.
 
-`BMUX_JS_GC_STRESS=<bytes>` is a test knob: every document's `bmux_js` runtime collects after
+`BMUX_JS_GC_STRESS=<bytes>` is a test knob: every document's `blib_js` runtime collects after
 every that many allocated bytes and protects its heap's uncommitted regions, so a value held
 across an allocation without a root faults at once (as in the test262 runner). Pages run many
 times slower under it; it is read once per process and never meant outside tests.
@@ -243,7 +243,7 @@ at the `<iframe>` before the parent's `load`.
   instances (the engine keeps a module map per realm).
 - `window.open(url, target, features)`: `_self`, `_parent`, `_top` and the name of one of the
   page's frames navigate that context; anything else asks the host for a new top-level
-  context (`WebHost::open_window`; `bmux_html` reports `Activation::OpenWindow`, which
+  context (`WebHost::open_window`; `blib_html` reports `Activation::OpenWindow`, which
   trowser opens as a tab), as `target` links do. Without `noopener` the result is a window
   for the new page, and that page's `window.opener` one for this page: each page has its own
   heap (another tab, another worker thread), so they cannot share objects as one agent's
@@ -255,7 +255,7 @@ at the `<iframe>` before the parent's `load`.
 
 Engines with a single realm (the `quickjs` engine here) have no frames: `contentWindow` and
 `contentDocument` stay `null` and `parent` / `top` are the window itself. With the native backend
-frame documents are laid out and painted in their `<iframe>`s (see the `bmux_html` README,
+frame documents are laid out and painted in their `<iframe>`s (see the `blib_html` README,
 "Frames"), and host input reaches them: pointer input over a frame, keys and text at an
 element focused in one, and focus steps into and out of frames run in the frame's document
 and fire in its realm (host events at a frame's nodes carry the frame in their ids); a link
@@ -274,11 +274,11 @@ page.
 - Bodies have no streams: `Response.body` is `null`, and `Blob.stream()` exists
   only once a `ReadableStream` does. Hosts without a transport answer only
   `GET` and `HEAD` from their asset resolver.
-- `bmux_js` has no promise rejection tracker yet, so unhandled rejections are
+- `blib_js` has no promise rejection tracker yet, so unhandled rejections are
   not reported there, and its errors carry no `stack`.
 - `crypto.subtle` is empty. (`crypto.getRandomValues` and `randomUUID` draw from
   the operating system's cryptographically secure source through
-  `switchy_random`, or from the run's seeded generator in a simulation build;
+  `blib_random`, or from the run's seeded generator in a simulation build;
   `Math.random` stays the script engine's fast PRNG.)
 - History traversal past the document's own entries is left to the host and
   not reported.
@@ -296,7 +296,7 @@ page.
 
 `tests/contract/` is the `JsRuntime` contract written against the traits only;
 `tests/quickjs_runtime.rs` and `tests/bmux_js_runtime.rs` run it on each engine. The
-web platform itself is tested through `bmux_html` against every DOM backend:
+web platform itself is tested through `blib_html` against every DOM backend:
 `tests/scripts.rs`, `tests/libraries.rs` (Chart.js, D3, Mermaid),
 `tests/web_platform.rs` (the SPA essentials above), `tests/web_compat.rs`
 (exception reporting, blobs, beacons, performance, visibility and a

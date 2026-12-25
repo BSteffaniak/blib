@@ -1,8 +1,8 @@
-//! Inline SVG from a `bmux_dom` document renders like the same markup parsed standalone.
+//! Inline SVG from a `blib_dom` document renders like the same markup parsed standalone.
 
-use bmux_dom::Dom;
-use bmux_html_parser::ParseOpts;
-use bmux_svg::{Options, Pixmap, Transform, Tree, render};
+use blib_dom::Dom;
+use blib_html_parser::ParseOpts;
+use blib_svg::{Options, Pixmap, Transform, Tree, render};
 
 #[test]
 fn inline_svg_from_dom_matches_standalone() {

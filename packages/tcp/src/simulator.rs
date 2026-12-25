@@ -7,7 +7,7 @@
 //! * DNS simulation for hostname resolution
 //! * Ephemeral port management
 //! * Connection queue management
-//! * The faults of the run's simulated network ([`switchy_network`]): partitions, link latency
+//! * The faults of the run's simulated network ([`blib_network_sim`]): partitions, link latency
 //!   and node crashes
 //!
 //! This is useful for deterministic testing, avoiding port conflicts, and testing
@@ -16,7 +16,7 @@
 //! # Simulated network faults
 //!
 //! A listener belongs to the network node it was bound by, and a connection to the nodes at
-//! both ends: the [current network node](switchy_network::current_node), or else the
+//! both ends: the [current network node](blib_network_sim::current_node), or else the
 //! [current host](current_host). (A `simvar` simulation runs each host and client as the node
 //! of its name.) Between two known nodes:
 //!
@@ -48,13 +48,13 @@ use std::{
 use async_trait::async_trait;
 use bytes::{Bytes, BytesMut};
 use scoped_tls::scoped_thread_local;
-use switchy_async::{
+use blib_async::{
     io::{AsyncRead, AsyncWrite, ReadBuf},
     sync::mpsc::{Receiver, Sender, TrySendError},
     time,
     util::CancellationToken,
 };
-use switchy_network::Instant;
+use blib_network_sim::Instant;
 
 use crate::{
     Error, GenericTcpListener, GenericTcpStream, GenericTcpStreamReadHalf,
@@ -81,7 +81,7 @@ impl ListenerEntry {
     /// Whether the node that bound it is still up and has not crashed since.
     fn is_live(&self) -> bool {
         self.node.as_deref().is_none_or(|node| {
-            switchy_network::is_up(node) && switchy_network::incarnation(node) == self.incarnation
+            blib_network_sim::is_up(node) && blib_network_sim::incarnation(node) == self.incarnation
         })
     }
 }
@@ -264,7 +264,7 @@ pub fn current_host() -> Option<String> {
 /// # Examples
 ///
 /// ```rust
-/// use switchy_tcp::simulator::{current_host, with_host};
+/// use blib_tcp::simulator::{current_host, with_host};
 ///
 /// let expected = "test.example.com:8080".to_string();
 /// with_host(expected.clone(), |host| {
@@ -282,7 +282,7 @@ pub fn with_host<T>(addr: String, f: impl FnOnce(&str) -> T) -> T {
 /// The network node the current code acts for: the current network node, or else the current
 /// host.
 fn local_node() -> Option<String> {
-    switchy_network::current_node().or_else(current_host)
+    blib_network_sim::current_node().or_else(current_host)
 }
 
 fn is_local_host_name(addr: &str) -> bool {
@@ -358,7 +358,7 @@ impl TcpListener {
     ///
     /// ```rust
     /// # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
-    /// use switchy_tcp::simulator::TcpListener;
+    /// use blib_tcp::simulator::TcpListener;
     ///
     /// let listener = TcpListener::bind("127.0.0.1:21000").await?;
     /// listener.shutdown();
@@ -379,7 +379,7 @@ impl TcpListener {
             }
 
             let node = local_node();
-            let incarnation = node.as_deref().map_or(0, switchy_network::incarnation);
+            let incarnation = node.as_deref().map_or(0, blib_network_sim::incarnation);
             let id = NEXT_LISTENER_ID.replace(NEXT_LISTENER_ID.get() + 1);
 
             TCP_LISTENERS.with_borrow_mut(|x| {
@@ -442,7 +442,7 @@ impl TcpListener {
     ///
     /// ```rust
     /// # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
-    /// use switchy_tcp::simulator::TcpListener;
+    /// use blib_tcp::simulator::TcpListener;
     ///
     /// let listener = TcpListener::bind("127.0.0.1:22000").await?;
     /// listener.shutdown();
@@ -496,7 +496,7 @@ impl crate::SimulatorTcpListener {
     ///
     /// ```rust
     /// # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
-    /// use switchy_tcp::SimulatorTcpListener;
+    /// use blib_tcp::SimulatorTcpListener;
     ///
     /// let listener = SimulatorTcpListener::bind("127.0.0.1:24000").await?;
     /// drop(listener);
@@ -550,7 +550,7 @@ struct Link {
 
 impl Link {
     fn new(local: Option<String>, peer: Option<String>) -> Self {
-        let peer_incarnation = peer.as_deref().map_or(0, switchy_network::incarnation);
+        let peer_incarnation = peer.as_deref().map_or(0, blib_network_sim::incarnation);
         Self {
             local,
             peer,
@@ -569,8 +569,8 @@ impl Link {
     /// Fail once the peer's node has gone down or restarted since the connection was made.
     fn check(&self) -> io::Result<()> {
         if let Some(peer) = self.peer.as_deref()
-            && (!switchy_network::is_up(peer)
-                || switchy_network::incarnation(peer) != self.peer_incarnation)
+            && (!blib_network_sim::is_up(peer)
+                || blib_network_sim::incarnation(peer) != self.peer_incarnation)
         {
             return Err(io::Error::new(
                 io::ErrorKind::ConnectionReset,
@@ -583,20 +583,20 @@ impl Link {
     /// Whether a partition blocks data from the peer to us.
     fn inbound_blocked(&self) -> bool {
         self.nodes()
-            .is_some_and(|(local, peer)| switchy_network::is_blocked(peer, local))
+            .is_some_and(|(local, peer)| blib_network_sim::is_blocked(peer, local))
     }
 
     /// When data sent to the peer now arrives, if the link has a latency.
     fn arrival(&self) -> Option<Instant> {
         let (local, peer) = self.nodes()?;
         let now = Instant::now();
-        now.checked_add(switchy_network::sample_latency(local, peer))
+        now.checked_add(blib_network_sim::sample_latency(local, peer))
     }
 
     /// Wake `cx` when the network's faults change, so a stall or a peer's crash is noticed.
     fn watch(&self, cx: &Context<'_>) {
         if self.peer.is_some() {
-            switchy_network::wake_on_change(cx.waker());
+            blib_network_sim::wake_on_change(cx.waker());
         }
     }
 }
@@ -617,7 +617,7 @@ impl Future for Change {
     type Output = ();
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
-        if switchy_network::version() != self.version || Instant::now() >= self.deadline {
+        if blib_network_sim::version() != self.version || Instant::now() >= self.deadline {
             return Poll::Ready(());
         }
         // Like the simulator's sleep: poll again as the clock moves.
@@ -665,7 +665,7 @@ impl TcpStream {
     ///
     /// ```rust
     /// # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
-    /// use switchy_tcp::simulator::{TcpListener, TcpStream};
+    /// use blib_tcp::simulator::{TcpListener, TcpStream};
     ///
     /// let _listener = TcpListener::bind("127.0.0.1:23000").await?;
     /// let _stream = TcpStream::connect("127.0.0.1:23000").await?;
@@ -708,8 +708,8 @@ impl TcpStream {
                 .unwrap_or_else(Instant::now);
             loop {
                 // The handshake needs both directions.
-                if switchy_network::is_blocked(&client, &server)
-                    || switchy_network::is_blocked(&server, &client)
+                if blib_network_sim::is_blocked(&client, &server)
+                    || blib_network_sim::is_blocked(&server, &client)
                 {
                     if Instant::now() >= deadline {
                         return Err(io::Error::new(
@@ -720,7 +720,7 @@ impl TcpStream {
                         ));
                     }
                     Change {
-                        version: switchy_network::version(),
+                        version: blib_network_sim::version(),
                         deadline,
                     }
                     .await;
@@ -728,14 +728,14 @@ impl TcpStream {
                     lookup()?;
                     continue;
                 }
-                let round_trip = switchy_network::sample_latency(&client, &server)
-                    + switchy_network::sample_latency(&server, &client);
+                let round_trip = blib_network_sim::sample_latency(&client, &server)
+                    + blib_network_sim::sample_latency(&server, &client);
                 if round_trip > Duration::ZERO {
                     time::sleep(round_trip).await;
                 }
                 listener = lookup()?;
-                if !switchy_network::is_blocked(&client, &server)
-                    && !switchy_network::is_blocked(&server, &client)
+                if !blib_network_sim::is_blocked(&client, &server)
+                    && !blib_network_sim::is_blocked(&server, &client)
                 {
                     break;
                 }
@@ -743,11 +743,11 @@ impl TcpStream {
         }
 
         // FIXME: use mpmc::bounded when it's implemented
-        // let (tx1, rx1) = switchy_async::sync::mpsc::bounded(16);
-        // let (tx2, rx2) = switchy_async::sync::mpsc::bounded(16);
+        // let (tx1, rx1) = blib_async::sync::mpsc::bounded(16);
+        // let (tx2, rx2) = blib_async::sync::mpsc::bounded(16);
 
-        let (tx1, rx1) = switchy_async::sync::mpsc::unbounded();
-        let (tx2, rx2) = switchy_async::sync::mpsc::unbounded();
+        let (tx1, rx1) = blib_async::sync::mpsc::unbounded();
+        let (tx2, rx2) = blib_async::sync::mpsc::unbounded();
 
         let client_link = Link::new(client_node.clone(), listener.node.clone());
         let server_link = Link::new(listener.node.clone(), client_node);
@@ -998,12 +998,12 @@ mod test {
 
     use pretty_assertions::{assert_eq, assert_ne};
     use serial_test::serial;
-    use switchy_async::io::{AsyncReadExt, AsyncWriteExt};
-    use switchy_async::{runtime, task};
+    use blib_async::io::{AsyncReadExt, AsyncWriteExt};
+    use blib_async::{runtime, task};
 
     use super::*;
 
-    #[switchy_async::test]
+    #[blib_async::test]
     #[test_log::test]
     #[serial]
     async fn tcp_listener_can_bind() {
@@ -1017,7 +1017,7 @@ mod test {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     #[test_log::test]
     #[serial]
     async fn tcp_listener_after_bind_exists_in_tcp_listener() {
@@ -1032,7 +1032,7 @@ mod test {
         });
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     #[test_log::test]
     #[serial]
     async fn tcp_listener_addr_matches_bind_addr() {
@@ -1042,7 +1042,7 @@ mod test {
         assert_eq!(listener.addr, addr, "TcpListener address mismatch");
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     #[test_log::test]
     #[serial]
     async fn tcp_listener_rx_is_empty_initially() {
@@ -1055,7 +1055,7 @@ mod test {
         );
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     #[test_log::test]
     #[serial]
     async fn tcp_listener_shutdown_removes_from_tcp_listeners() {
@@ -1323,7 +1323,7 @@ mod test {
         runtime.wait().unwrap();
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     #[test_log::test]
     #[serial]
     async fn tcp_stream_into_split_returns_read_write_halves() {
@@ -1341,7 +1341,7 @@ mod test {
         // Verify we can split into read and write halves
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     #[test_log::test]
     #[serial]
     async fn tcp_stream_local_addr_returns_correct_address() {
@@ -1359,7 +1359,7 @@ mod test {
         assert!(local_addr.port() >= ephemeral_port_start());
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     #[test_log::test]
     #[serial]
     async fn tcp_stream_peer_addr_returns_correct_address() {
@@ -1538,7 +1538,7 @@ mod test {
         assert_eq!(second.port(), 9090);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     #[test_log::test]
     #[serial]
     async fn binding_an_address_in_use_fails() {
@@ -1782,7 +1782,7 @@ mod test {
         // dropped will eventually return a BrokenPipe error.
 
         // Create the channels directly to test the write half behavior
-        let (tx, rx) = switchy_async::sync::mpsc::unbounded::<Segment>();
+        let (tx, rx) = blib_async::sync::mpsc::unbounded::<Segment>();
 
         // Drop the receiver
         drop(rx);
@@ -1902,8 +1902,8 @@ mod test {
         };
 
         use pretty_assertions::assert_eq;
-        use switchy_network::{LinkPolicy, in_node};
-        use switchy_time::simulator::{next_step, set_step_multiplier};
+        use blib_network_sim::{LinkPolicy, in_node};
+        use blib_time::simulator::{next_step, set_step_multiplier};
 
         use super::*;
 
@@ -1922,7 +1922,7 @@ mod test {
 
         /// Run `f` in a fresh simulation context on a runtime whose clock moves.
         fn simulate<F: Future<Output = ()> + 'static>(f: impl FnOnce() -> F) {
-            switchy_simulation::with_context(switchy_simulation::Context::new(1), || {
+            blib_sim_context::with_context(blib_sim_context::Context::new(1), || {
                 set_step_multiplier(1);
                 reset();
                 let runtime = runtime::Runtime::new();
@@ -1957,13 +1957,13 @@ mod test {
             simulate(|| {
                 in_node("client", async {
                     in_node("server", serve_echo("server:80")).await;
-                    switchy_network::partition(["client"], ["server"]);
+                    blib_network_sim::partition(["client"], ["server"]);
                     let connect = task::spawn_local(in_node("client", async {
                         TcpStream::connect("server:80").await
                     }));
                     time::sleep(Duration::from_secs(1)).await;
                     assert!(!connect.is_finished(), "connected across a partition");
-                    switchy_network::heal();
+                    blib_network_sim::heal();
                     let mut stream = connect.await.unwrap().unwrap();
                     stream.write_all(b"ping").await.unwrap();
                     let mut buf = [0_u8; 4];
@@ -1980,7 +1980,7 @@ mod test {
                 in_node("client", async {
                     in_node("server", serve_echo("server:80")).await;
                     set_connect_timeout(Duration::from_millis(500));
-                    switchy_network::partition_one_way(["server"], ["client"]);
+                    blib_network_sim::partition_one_way(["server"], ["client"]);
                     let start = Instant::now();
                     let error = TcpStream::connect("server:80").await.err().unwrap();
                     assert_eq!(error.kind(), io::ErrorKind::TimedOut);
@@ -1994,7 +1994,7 @@ mod test {
         fn data_takes_the_link_latency_and_stalls_during_a_partition() {
             simulate(|| {
                 in_node("client", async {
-                    switchy_network::set_default_policy(
+                    blib_network_sim::set_default_policy(
                         LinkPolicy::reliable()
                             .with_latency(Duration::from_millis(20), Duration::from_millis(20)),
                     );
@@ -2012,7 +2012,7 @@ mod test {
                     stream.read_exact(&mut buf).await.unwrap();
                     assert!(start.elapsed() >= Duration::from_millis(40), "no latency");
 
-                    switchy_network::partition(["client"], ["server"]);
+                    blib_network_sim::partition(["client"], ["server"]);
                     stream.write_all(b"pong").await.unwrap();
                     let read = task::spawn_local(in_node("client", async move {
                         let mut buf = [0_u8; 4];
@@ -2020,7 +2020,7 @@ mod test {
                     }));
                     time::sleep(Duration::from_secs(1)).await;
                     assert!(!read.is_finished(), "data crossed a partition");
-                    switchy_network::heal();
+                    blib_network_sim::heal();
                     assert_eq!(&read.await.unwrap().unwrap(), b"pong");
                 })
             });
@@ -2039,7 +2039,7 @@ mod test {
                     }));
                     time::sleep(Duration::from_millis(10)).await;
 
-                    switchy_network::node_down("server");
+                    blib_network_sim::node_down("server");
                     let error = read.await.unwrap().unwrap_err();
                     assert_eq!(error.kind(), io::ErrorKind::ConnectionReset);
                     let error = TcpStream::connect("server:80").await.err().unwrap();
@@ -2047,7 +2047,7 @@ mod test {
 
                     // Restarted, the server binds its address again: the crashed
                     // incarnation's listener no longer holds it.
-                    switchy_network::node_up("server");
+                    blib_network_sim::node_up("server");
                     in_node("server", serve_echo("server:80")).await;
                     let mut stream = TcpStream::connect("server:80").await.unwrap();
                     stream.write_all(b"back").await.unwrap();

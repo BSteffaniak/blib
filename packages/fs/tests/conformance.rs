@@ -9,7 +9,7 @@ use std::{
 };
 
 use rustix::io::Errno;
-use switchy_fs::{FileKind, Permissions, sync::OpenOptions};
+use blib_fs::{FileKind, Permissions, sync::OpenOptions};
 
 #[track_caller]
 fn assert_errno<T: std::fmt::Debug>(result: std::io::Result<T>, expected: Errno) {
@@ -45,9 +45,9 @@ fn write_opts() -> OpenOptions {
 }
 
 fn run_std(body: impl FnOnce(&Path)) {
-    let temp = switchy_fs::standard::temp_dir::TempDir::new().unwrap();
+    let temp = blib_fs::standard::temp_dir::TempDir::new().unwrap();
     let root = std::fs::canonicalize(temp.path()).unwrap();
-    switchy_fs::standard::sync::set_permissions(&root, Permissions::from_mode(0o700)).unwrap();
+    blib_fs::standard::sync::set_permissions(&root, Permissions::from_mode(0o700)).unwrap();
     body(&root);
     // Restore permissions so cleanup can descend everywhere.
     restore_permissions(&root);
@@ -69,13 +69,13 @@ fn restore_permissions(path: &Path) {
 }
 
 fn run_sim(body: impl FnOnce(&Path)) {
-    use switchy_fs::simulator::{Filesystem, with_filesystem};
+    use blib_fs::simulator::{Filesystem, with_filesystem};
     let uid = rustix::process::geteuid().as_raw();
     let gid = rustix::process::getegid().as_raw();
     let filesystem = Arc::new(Filesystem::with_credentials(uid, gid));
     with_filesystem(&filesystem, || {
-        switchy_fs::simulator::sync::create_dir_all("/conformance/root").unwrap();
-        switchy_fs::simulator::sync::set_permissions(
+        blib_fs::simulator::sync::create_dir_all("/conformance/root").unwrap();
+        blib_fs::simulator::sync::set_permissions(
             "/conformance/root",
             Permissions::from_mode(0o700),
         )
@@ -89,7 +89,7 @@ macro_rules! conformance {
         mod std_backend {
             #[allow(unused_imports)]
             use super::*;
-            use switchy_fs::standard::sync as fs;
+            use blib_fs::standard::sync as fs;
 
             $(
                 #[test]
@@ -102,7 +102,7 @@ macro_rules! conformance {
         mod sim_backend {
             #[allow(unused_imports)]
             use super::*;
-            use switchy_fs::simulator::sync as fs;
+            use blib_fs::simulator::sync as fs;
 
             $(
                 #[test]

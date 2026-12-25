@@ -2,7 +2,7 @@
 
 use std::time::{Duration, SystemTime};
 
-use switchy_http_wire::Headers;
+use blib_http_wire::Headers;
 
 use crate::directives::{CacheControl, parse_http_date};
 

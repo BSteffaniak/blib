@@ -60,10 +60,10 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_transformer = { path = "../hyperchad/transformer" }
+blib_ui_transformer = { path = "../hyperchad/transformer" }
 
 # Or enable additional features
-# hyperchad_transformer = { path = "../hyperchad/transformer", features = ["html", "layout", "layout-offset"] }
+# blib_ui_transformer = { path = "../hyperchad/transformer", features = ["html", "layout", "layout-offset"] }
 ```
 
 ## Usage
@@ -71,9 +71,9 @@ hyperchad_transformer = { path = "../hyperchad/transformer" }
 ### Basic Container Creation
 
 ```rust
-use hyperchad_transformer::{Container, Element, Number};
-use hyperchad_transformer::models::LayoutDirection;
-use hyperchad_color::Color;
+use blib_ui_transformer::{Container, Element, Number};
+use blib_ui_transformer::models::LayoutDirection;
+use blib_ui_color::Color;
 
 let mut container = Container {
     element: Element::Div,
@@ -90,7 +90,7 @@ let mut container = Container {
 ### HTML Generation
 
 ```rust
-use hyperchad_transformer::Container;
+use blib_ui_transformer::Container;
 
 let container = Container::default();
 
@@ -109,7 +109,7 @@ let debug_html = container.display_to_string_default(true, true)
 ### HTML Parsing (with `html` feature)
 
 ```rust
-use hyperchad_transformer::Container;
+use blib_ui_transformer::Container;
 
 let container = Container::try_from("<div id=\"root\">Hello</div>")
     .expect("Failed to parse HTML");
@@ -122,7 +122,7 @@ if let Some(element) = container.find_element_by_str_id("root") {
 ### Layout Calculations
 
 ```rust
-use hyperchad_transformer::{Number, Calculation};
+use blib_ui_transformer::{Number, Calculation};
 
 // CSS calc() expressions
 let width = Number::Calc(Calculation::Subtract(
@@ -138,8 +138,8 @@ let font_size = Number::RealDvw(4.0); // 4dvw
 ### Element Types
 
 ```rust
-use hyperchad_transformer::{Element, Input, HeaderSize};
-use hyperchad_transformer::models::{ImageFit, ImageLoading, LinkTarget};
+use blib_ui_transformer::{Element, Input, HeaderSize};
+use blib_ui_transformer::models::{ImageFit, ImageLoading, LinkTarget};
 
 // Form input
 let text_input = Element::Input {
@@ -178,7 +178,7 @@ let link = Element::Anchor {
 ### Tree Traversal
 
 ```rust
-use hyperchad_transformer::Container;
+use blib_ui_transformer::Container;
 
 let mut root = Container::default();
 // ... populate with children
@@ -203,7 +203,7 @@ if let Some(element) = root.find_element_by_class("button") {
 ### Element Replacement
 
 ```rust
-use hyperchad_transformer::Container;
+use blib_ui_transformer::Container;
 
 let mut root = Container::default();
 let new_elements = vec![Container::default()];
@@ -228,8 +228,8 @@ if let Some(old_element) = root.replace_str_id_with_elements(
 ### Responsive Design
 
 ```rust
-use hyperchad_transformer::{Container, ConfigOverride, OverrideCondition, OverrideItem, Number};
-use hyperchad_transformer::models::LayoutDirection;
+use blib_ui_transformer::{Container, ConfigOverride, OverrideCondition, OverrideItem, Number};
+use blib_ui_transformer::models::LayoutDirection;
 
 let mut container = Container::default();
 
@@ -250,10 +250,10 @@ container.overrides.push(ConfigOverride {
 
 ```rust
 #[cfg(feature = "layout")]
-use hyperchad_transformer::Container;
+use blib_ui_transformer::Container;
 
 #[cfg(feature = "layout")]
-use hyperchad_transformer::layout::Calc;
+use blib_ui_transformer::layout::Calc;
 
 #[cfg(feature = "layout")]
 {
@@ -276,7 +276,7 @@ use hyperchad_transformer::layout::Calc;
 ### Table Operations
 
 ```rust
-use hyperchad_transformer::{Container, Element};
+use blib_ui_transformer::{Container, Element};
 
 let mut table = Container {
     element: Element::Table,
@@ -303,7 +303,7 @@ for row in table_iter.rows {
 ### Input Elements
 
 ```rust
-use hyperchad_transformer::{Element, Input};
+use blib_ui_transformer::{Element, Input};
 
 // Text input
 let text_input = Element::Input {
@@ -340,7 +340,7 @@ let password = Element::Input {
 ### Basic Numbers
 
 ```rust
-use hyperchad_transformer::Number;
+use blib_ui_transformer::Number;
 
 let pixels = Number::Real(300.0);
 let percentage = Number::RealPercent(50.0);
@@ -351,7 +351,7 @@ let viewport_height = Number::RealVh(50.0);
 ### Calculations
 
 ```rust
-use hyperchad_transformer::{Number, Calculation};
+use blib_ui_transformer::{Number, Calculation};
 
 let calc = Number::Calc(Calculation::Add(
     Box::new(Calculation::Number(Box::new(Number::RealPercent(50.0)))),

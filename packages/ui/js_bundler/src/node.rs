@@ -11,7 +11,7 @@ use std::{
     sync::LazyLock,
 };
 
-use switchy_env::var;
+use blib_env::var;
 
 /// Available npm package manager commands in priority order.
 ///

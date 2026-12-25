@@ -20,16 +20,16 @@ path = "src/main.rs"
 
 [dependencies]
 async-trait   = { workspace = true }
-switchy_async = { workspace = true, features = ["macros", "time", "tokio"] }
+blib_async = { workspace = true, features = ["macros", "time", "tokio"] }
 # This example deliberately demonstrates legacy SQL migrations.
-switchy_database          = { workspace = true, features = ["raw-sql", "schema"] }
-switchy_schema            = { workspace = true, features = ["raw-sql"] }
-switchy_schema_test_utils = { workspace = true, features = ["sqlite"] }
+blib_database          = { workspace = true, features = ["raw-sql", "schema"] }
+blib_schema            = { workspace = true, features = ["raw-sql"] }
+blib_schema_test_utils = { workspace = true, features = ["sqlite"] }
 
 [features]
 fail-on-warnings = [
-    "switchy_async/fail-on-warnings",
-    "switchy_database/fail-on-warnings",
-    "switchy_schema/fail-on-warnings",
-    "switchy_schema_test_utils/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_database/fail-on-warnings",
+    "blib_schema/fail-on-warnings",
+    "blib_schema_test_utils/fail-on-warnings",
 ]

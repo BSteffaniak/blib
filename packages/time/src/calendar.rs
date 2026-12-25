@@ -6,7 +6,7 @@
 //!
 //! ```rust
 //! use std::time::{Duration, UNIX_EPOCH};
-//! use switchy_time::calendar::{Date, UtcDateTime};
+//! use blib_time::calendar::{Date, UtcDateTime};
 //!
 //! let at = UtcDateTime::from(UNIX_EPOCH + Duration::from_secs(1_796_083_199));
 //! assert_eq!(at.date(), Date::from_ymd(2026, 11, 30).unwrap());

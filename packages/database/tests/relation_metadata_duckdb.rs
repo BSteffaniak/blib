@@ -5,8 +5,8 @@
 use std::sync::Arc;
 
 use ::duckdb::Connection;
-use switchy_async::sync::Mutex;
-use switchy_database::{
+use blib_async::sync::Mutex;
+use blib_database::{
     Database, DatabaseValue,
     duckdb::DuckDbDatabase,
     schema::{DataType, ForeignKeyScope, GeneratedKind, RelationKind, RelationRef},
@@ -40,7 +40,7 @@ fn setup() -> DuckDbDatabase {
     DuckDbDatabase::new(vec![Arc::new(Mutex::new(conn))])
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn lists_schemas_with_default_and_system_flags() {
     let db = setup();
     let schemas = db.list_schemas().await.unwrap();
@@ -57,7 +57,7 @@ async fn lists_schemas_with_default_and_system_flags() {
     );
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn lists_databases_with_current_and_system_flags() {
     let db = setup();
     let databases = db.list_databases().await.unwrap();
@@ -75,7 +75,7 @@ async fn lists_databases_with_current_and_system_flags() {
     tx.rollback().await.unwrap();
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn lists_relations_in_default_and_named_schema() {
     let db = setup();
     let default = db.list_relations(None).await.unwrap();
@@ -100,7 +100,7 @@ async fn lists_relations_in_default_and_named_schema() {
     assert!(db.get_table_info("items").await.unwrap().is_none());
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn relation_info_reports_enum_values_and_generated_columns() {
     let db = setup();
     db.exec_raw(
@@ -163,7 +163,7 @@ async fn relation_info_reports_enum_values_and_generated_columns() {
     );
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn relation_info_reports_native_types_indexes_and_foreign_keys() {
     let db = setup();
     let info = db
@@ -226,7 +226,7 @@ async fn relation_info_reports_native_types_indexes_and_foreign_keys() {
     );
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn view_definition_is_returned_for_views_only() {
     let db = setup();
     let definition = db
@@ -243,7 +243,7 @@ async fn view_definition_is_returned_for_views_only() {
     );
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn decodes_rich_types_without_errors() {
     let db = setup();
     db.exec_raw(
@@ -288,7 +288,7 @@ async fn decodes_rich_types_without_errors() {
     assert_eq!(row[8].as_time().unwrap().to_string(), "07:08:09");
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn raw_result_reports_columns_for_empty_results_and_duplicates() {
     let db = setup();
     let result = db
@@ -329,7 +329,7 @@ async fn raw_result_reports_columns_for_empty_results_and_duplicates() {
     tx.commit().await.unwrap();
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn binds_new_value_variants() {
     let db = setup();
     db.exec_raw("CREATE TABLE typed (b BLOB, d DATE, t TIME, tz TIMESTAMPTZ, s VARCHAR)")
@@ -362,7 +362,7 @@ async fn binds_new_value_variants() {
     assert!(row.get("s").unwrap().is_null());
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn query_builder_keeps_placeholders_aligned_for_new_null_variants() {
     let db = setup();
     db.exec_raw("CREATE TABLE nulls (b BLOB, d DATE, s VARCHAR)")
@@ -384,9 +384,9 @@ async fn query_builder_keeps_placeholders_aligned_for_new_null_variants() {
     assert_eq!(rows[0].get("s").unwrap().as_str(), Some("after"));
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn lists_sequences_and_types() {
-    use switchy_database::schema::UserTypeKind;
+    use blib_database::schema::UserTypeKind;
     let db = setup();
     db.exec_raw("CREATE SEQUENCE app.order_no START 10")
         .await
@@ -416,9 +416,9 @@ async fn lists_sequences_and_types() {
     assert!(db.list_roles().await.is_err());
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn lists_builtin_and_user_routines() {
-    use switchy_database::schema::RoutineKind;
+    use blib_database::schema::RoutineKind;
     let db = setup();
     db.exec_raw("CREATE MACRO app.add_one(x) AS x + 1")
         .await
@@ -445,7 +445,7 @@ async fn lists_builtin_and_user_routines() {
     assert_eq!(numbers.arguments.as_deref(), Some("n"));
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn composite_keys_constraint_indexes_and_default_text() {
     let conn = Connection::open_in_memory().unwrap();
     conn.execute_batch(

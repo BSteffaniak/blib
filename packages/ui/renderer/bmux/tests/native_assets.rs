@@ -2,7 +2,7 @@
 use std::io::Cursor;
 
 use bmux_tui::geometry::Rect;
-use hyperchad_renderer_bmux::graphics::{
+use blib_ui_bmux::graphics::{
     GraphicsFit, GraphicsPlacement, GraphicsSource, GraphicsStore, SourcePolicy,
 };
 

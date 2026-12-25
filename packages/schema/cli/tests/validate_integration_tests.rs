@@ -2,7 +2,7 @@ use assert_cmd::cargo::cargo_bin_cmd;
 use insta::assert_snapshot;
 use regex::Regex;
 use std::path::{Path, PathBuf};
-use switchy_fs::TempDir;
+use blib_fs::TempDir;
 
 /// Get path to test migrations directory
 fn load_test_migrations(scenario: &str) -> PathBuf {
@@ -29,7 +29,7 @@ fn create_test_db_url() -> String {
     url
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_validate_with_valid_migrations() {
     let migrations_dir = load_test_migrations("valid");
     let db_url = create_test_db_url();
@@ -61,7 +61,7 @@ async fn test_validate_with_valid_migrations() {
     assert!(output.status.success());
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_validate_empty_database() {
     let migrations_dir = load_test_migrations("valid");
     let db_url = create_test_db_url();
@@ -93,7 +93,7 @@ async fn test_validate_empty_database() {
     assert!(output.status.success());
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_validate_verbose_mode() {
     let migrations_dir = load_test_migrations("valid");
     let db_url = create_test_db_url();

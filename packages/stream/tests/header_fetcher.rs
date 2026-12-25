@@ -9,7 +9,7 @@ use std::{
 };
 
 use futures::StreamExt as _;
-use moosicbox_stream_utils::{http_fetcher::HttpFetcher, http_range_source::HeaderHttpFetcher};
+use blib_stream::{http_fetcher::HttpFetcher, http_range_source::HeaderHttpFetcher};
 
 /// Serves one request with `status`, sending back the request's header lines.
 fn serve_once(status: &'static str) -> (String, mpsc::Receiver<Vec<String>>) {
@@ -47,7 +47,7 @@ fn fetcher() -> HeaderHttpFetcher {
 
 #[test]
 fn headers_are_sent_and_a_partial_response_is_read() {
-    switchy_async::runtime::Builder::new()
+    blib_async::runtime::Builder::new()
         .build()
         .unwrap()
         .block_on(async {
@@ -69,7 +69,7 @@ fn headers_are_sent_and_a_partial_response_is_read() {
 
 #[test]
 fn a_whole_body_answering_a_range_is_refused() {
-    switchy_async::runtime::Builder::new()
+    blib_async::runtime::Builder::new()
         .build()
         .unwrap()
         .block_on(async {

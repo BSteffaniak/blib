@@ -4,7 +4,7 @@ A state management package for the HyperChad framework, providing in-memory cach
 
 ## Overview
 
-`hyperchad_state` provides a `StateStore` that combines in-memory caching with pluggable persistence backends. Currently supports SQLite persistence and has provisions for iOS-specific storage.
+`blib_ui_state` provides a `StateStore` that combines in-memory caching with pluggable persistence backends. Currently supports SQLite persistence and has provisions for iOS-specific storage.
 
 ## What it provides
 
@@ -18,7 +18,7 @@ A state management package for the HyperChad framework, providing in-memory cach
 ## Basic usage
 
 ```rust
-use hyperchad_state::{StateStore, sqlite::SqlitePersistence};
+use blib_ui_state::{StateStore, sqlite::SqlitePersistence};
 use serde::{Serialize, Deserialize};
 
 #[derive(Serialize, Deserialize)]
@@ -87,8 +87,8 @@ Creates a `state` table with `key` and `value` columns.
 
 ```rust
 pub enum Error {
-    Database(switchy::database::DatabaseError),     // SQLite errors
-    InitDb(switchy::database_connection::InitDbError), // DB init errors
+    Database(blib::database::DatabaseError),     // SQLite errors
+    InitDb(blib::database_connection::InitDbError), // DB init errors
     InvalidDbConfiguration,                         // Invalid DB config
     Serde(serde_json::Error),                      // JSON serialization errors
 }

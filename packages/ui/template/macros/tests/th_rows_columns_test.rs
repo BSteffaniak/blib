@@ -1,7 +1,7 @@
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 
-use hyperchad_template_macros::container;
-use hyperchad_transformer::{Element, Number};
+use blib_ui_template_macros::container;
+use blib_ui_transformer::{Element, Number};
 
 #[test]
 fn test_th_no_span() {

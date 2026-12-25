@@ -1,9 +1,9 @@
-//! The native backend's pixel path: `bmux_paint`'s display list rasterized.
+//! The native backend's pixel path: `blib_paint`'s display list rasterized.
 
 #![cfg(feature = "native")]
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{PagePolicy, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{PagePolicy, Viewport};
 
 #[test]
 fn screenshots_paint_backgrounds_and_text() {

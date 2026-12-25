@@ -17,8 +17,8 @@
 //! # Example
 //!
 //! ```rust
-//! use switchy_web_server::simulator::{SimulatorWebServer, SimulationRequest};
-//! use switchy_web_server::{Scope, Route, Method, HttpResponse};
+//! use blib_web_server::simulator::{SimulatorWebServer, SimulationRequest};
+//! use blib_web_server::{Scope, Route, Method, HttpResponse};
 //!
 //! # async fn example() {
 //! // Create a simulator server with routes
@@ -37,7 +37,7 @@
 //! The simulator supports parameterized routes using `{param}` syntax:
 //!
 //! ```rust
-//! use switchy_web_server::simulator::{parse_path_pattern, match_path};
+//! use blib_web_server::simulator::{parse_path_pattern, match_path};
 //!
 //! let pattern = parse_path_pattern("/users/{id}/posts/{post_id}");
 //! let params = match_path(&pattern, "/users/123/posts/456").unwrap();
@@ -54,8 +54,8 @@ use std::{
 };
 
 use bytes::Bytes;
-use switchy_http_models::Method;
-use switchy_web_server_core::WebServer;
+use blib_http_models::Method;
+use blib_web_server_core::WebServer;
 
 use crate::{PathParams, RouteHandler, StaticFiles, WebServerBuilder};
 
@@ -156,7 +156,7 @@ impl PathPattern {
 /// # Examples
 ///
 /// ```
-/// use switchy_web_server::simulator::{parse_path_pattern, PathSegment};
+/// use blib_web_server::simulator::{parse_path_pattern, PathSegment};
 ///
 /// let pattern = parse_path_pattern("/users/{id}/profile");
 /// assert_eq!(pattern.segments().len(), 3);
@@ -196,7 +196,7 @@ pub fn parse_path_pattern(path: &str) -> PathPattern {
 /// # Examples
 ///
 /// ```
-/// use switchy_web_server::simulator::{parse_path_pattern, match_path};
+/// use blib_web_server::simulator::{parse_path_pattern, match_path};
 ///
 /// // Exact match
 /// let pattern = parse_path_pattern("/users/profile");
@@ -276,56 +276,56 @@ fn convert_http_response_to_simulation_response(
 }
 
 /// Maps `StatusCode` enum to u16 for `SimulationResponse`
-const fn status_code_to_u16(status_code: switchy_http_models::StatusCode) -> u16 {
+const fn status_code_to_u16(status_code: blib_http_models::StatusCode) -> u16 {
     match status_code {
-        switchy_http_models::StatusCode::Ok => 200,
-        switchy_http_models::StatusCode::Created => 201,
-        switchy_http_models::StatusCode::Accepted => 202,
-        switchy_http_models::StatusCode::NoContent => 204,
-        switchy_http_models::StatusCode::MovedPermanently => 301,
-        switchy_http_models::StatusCode::Found => 302,
-        switchy_http_models::StatusCode::SeeOther => 303,
-        switchy_http_models::StatusCode::NotModified => 304,
-        switchy_http_models::StatusCode::TemporaryRedirect => 307,
-        switchy_http_models::StatusCode::PermanentRedirect => 308,
-        switchy_http_models::StatusCode::BadRequest => 400,
-        switchy_http_models::StatusCode::Unauthorized => 401,
-        switchy_http_models::StatusCode::PaymentRequired => 402,
-        switchy_http_models::StatusCode::Forbidden => 403,
-        switchy_http_models::StatusCode::NotFound => 404,
-        switchy_http_models::StatusCode::MethodNotAllowed => 405,
-        switchy_http_models::StatusCode::NotAcceptable => 406,
-        switchy_http_models::StatusCode::ProxyAuthenticationRequired => 407,
-        switchy_http_models::StatusCode::RequestTimeout => 408,
-        switchy_http_models::StatusCode::Conflict => 409,
-        switchy_http_models::StatusCode::Gone => 410,
-        switchy_http_models::StatusCode::LengthRequired => 411,
-        switchy_http_models::StatusCode::PreconditionFailed => 412,
-        switchy_http_models::StatusCode::ContentTooLarge => 413,
-        switchy_http_models::StatusCode::URITooLong => 414,
-        switchy_http_models::StatusCode::UnsupportedMediaType => 415,
-        switchy_http_models::StatusCode::RangeNotSatisfiable => 416,
-        switchy_http_models::StatusCode::ExpectationFailed => 417,
-        switchy_http_models::StatusCode::ImATeapot => 418,
-        switchy_http_models::StatusCode::MisdirectedRequest => 421,
-        switchy_http_models::StatusCode::UncompressableContent => 422,
-        switchy_http_models::StatusCode::Locked => 423,
-        switchy_http_models::StatusCode::FailedDependency => 424,
-        switchy_http_models::StatusCode::UpgradeRequired => 426,
-        switchy_http_models::StatusCode::PreconditionRequired => 428,
-        switchy_http_models::StatusCode::TooManyRequests => 429,
-        switchy_http_models::StatusCode::RequestHeaderFieldsTooLarge => 431,
-        switchy_http_models::StatusCode::UnavailableForLegalReasons => 451,
-        switchy_http_models::StatusCode::NotImplemented => 501,
-        switchy_http_models::StatusCode::BadGateway => 502,
-        switchy_http_models::StatusCode::ServiceUnavailable => 503,
-        switchy_http_models::StatusCode::GatewayTimeout => 504,
-        switchy_http_models::StatusCode::HTTPVersionNotSupported => 505,
-        switchy_http_models::StatusCode::VariantAlsoNegotiates => 506,
-        switchy_http_models::StatusCode::InsufficientStorage => 507,
-        switchy_http_models::StatusCode::LoopDetected => 508,
-        switchy_http_models::StatusCode::NotExtended => 510,
-        switchy_http_models::StatusCode::NetworkAuthenticationRequired => 511,
+        blib_http_models::StatusCode::Ok => 200,
+        blib_http_models::StatusCode::Created => 201,
+        blib_http_models::StatusCode::Accepted => 202,
+        blib_http_models::StatusCode::NoContent => 204,
+        blib_http_models::StatusCode::MovedPermanently => 301,
+        blib_http_models::StatusCode::Found => 302,
+        blib_http_models::StatusCode::SeeOther => 303,
+        blib_http_models::StatusCode::NotModified => 304,
+        blib_http_models::StatusCode::TemporaryRedirect => 307,
+        blib_http_models::StatusCode::PermanentRedirect => 308,
+        blib_http_models::StatusCode::BadRequest => 400,
+        blib_http_models::StatusCode::Unauthorized => 401,
+        blib_http_models::StatusCode::PaymentRequired => 402,
+        blib_http_models::StatusCode::Forbidden => 403,
+        blib_http_models::StatusCode::NotFound => 404,
+        blib_http_models::StatusCode::MethodNotAllowed => 405,
+        blib_http_models::StatusCode::NotAcceptable => 406,
+        blib_http_models::StatusCode::ProxyAuthenticationRequired => 407,
+        blib_http_models::StatusCode::RequestTimeout => 408,
+        blib_http_models::StatusCode::Conflict => 409,
+        blib_http_models::StatusCode::Gone => 410,
+        blib_http_models::StatusCode::LengthRequired => 411,
+        blib_http_models::StatusCode::PreconditionFailed => 412,
+        blib_http_models::StatusCode::ContentTooLarge => 413,
+        blib_http_models::StatusCode::URITooLong => 414,
+        blib_http_models::StatusCode::UnsupportedMediaType => 415,
+        blib_http_models::StatusCode::RangeNotSatisfiable => 416,
+        blib_http_models::StatusCode::ExpectationFailed => 417,
+        blib_http_models::StatusCode::ImATeapot => 418,
+        blib_http_models::StatusCode::MisdirectedRequest => 421,
+        blib_http_models::StatusCode::UncompressableContent => 422,
+        blib_http_models::StatusCode::Locked => 423,
+        blib_http_models::StatusCode::FailedDependency => 424,
+        blib_http_models::StatusCode::UpgradeRequired => 426,
+        blib_http_models::StatusCode::PreconditionRequired => 428,
+        blib_http_models::StatusCode::TooManyRequests => 429,
+        blib_http_models::StatusCode::RequestHeaderFieldsTooLarge => 431,
+        blib_http_models::StatusCode::UnavailableForLegalReasons => 451,
+        blib_http_models::StatusCode::NotImplemented => 501,
+        blib_http_models::StatusCode::BadGateway => 502,
+        blib_http_models::StatusCode::ServiceUnavailable => 503,
+        blib_http_models::StatusCode::GatewayTimeout => 504,
+        blib_http_models::StatusCode::HTTPVersionNotSupported => 505,
+        blib_http_models::StatusCode::VariantAlsoNegotiates => 506,
+        blib_http_models::StatusCode::InsufficientStorage => 507,
+        blib_http_models::StatusCode::LoopDetected => 508,
+        blib_http_models::StatusCode::NotExtended => 510,
+        blib_http_models::StatusCode::NetworkAuthenticationRequired => 511,
         // Handle any other status codes (including InternalServerError)
         _ => 500, // Default to Internal Server Error
     }
@@ -596,8 +596,8 @@ impl crate::request::HttpRequestTrait for SimulationStub {
 /// # Example
 ///
 /// ```rust
-/// use switchy_web_server::simulator::SimulatorWebServer;
-/// use switchy_web_server::{Scope, Method, HttpResponse};
+/// use blib_web_server::simulator::SimulatorWebServer;
+/// use blib_web_server::{Scope, Method, HttpResponse};
 ///
 /// # async fn example() {
 /// let server = SimulatorWebServer::with_test_routes();
@@ -883,8 +883,8 @@ impl SimulatorWebServer {
     /// # Example
     ///
     /// ```rust,ignore
-    /// use switchy_web_server::simulator::SimulatorWebServer;
-    /// use switchy_web_server::StaticFiles;
+    /// use blib_web_server::simulator::SimulatorWebServer;
+    /// use blib_web_server::StaticFiles;
     ///
     /// let server = SimulatorWebServer::with_static_files(
     ///     Vec::new(),
@@ -920,7 +920,7 @@ impl SimulatorWebServer {
         let file_path = config.directory().join(relative_path);
 
         // Read file using switchy async fs
-        let contents = switchy_fs::unsync::read(&file_path).await.ok()?;
+        let contents = blib_fs::unsync::read(&file_path).await.ok()?;
 
         // Determine MIME type
         let mime_type = Self::get_mime_type(request_path);
@@ -1463,19 +1463,19 @@ mod tests {
 
         // Test 500 Internal Server Error
         let error_response =
-            HttpResponse::from_status_code(switchy_http_models::StatusCode::InternalServerError);
+            HttpResponse::from_status_code(blib_http_models::StatusCode::InternalServerError);
         let sim_response = convert_http_response_to_simulation_response(error_response);
         assert_eq!(sim_response.status, 500);
 
         // Test 201 Created
         let created_response =
-            HttpResponse::from_status_code(switchy_http_models::StatusCode::Created);
+            HttpResponse::from_status_code(blib_http_models::StatusCode::Created);
         let sim_response = convert_http_response_to_simulation_response(created_response);
         assert_eq!(sim_response.status, 201);
 
         // Test 401 Unauthorized
         let unauthorized_response =
-            HttpResponse::from_status_code(switchy_http_models::StatusCode::Unauthorized);
+            HttpResponse::from_status_code(blib_http_models::StatusCode::Unauthorized);
         let sim_response = convert_http_response_to_simulation_response(unauthorized_response);
         assert_eq!(sim_response.status, 401);
     }

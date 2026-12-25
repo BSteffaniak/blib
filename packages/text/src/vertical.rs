@@ -7,7 +7,7 @@
 
 use core::ops::Range;
 
-use bmux_unicode_segmentation::grapheme_indices;
+use blib_unicode_segmentation::grapheme_indices;
 
 use crate::props::{VerticalOrientation, vertical_orientation};
 

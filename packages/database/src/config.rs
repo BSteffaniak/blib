@@ -9,10 +9,10 @@
 //! Initialize the global database instance at application startup:
 //!
 //! ```rust,ignore
-//! use switchy_database::config;
+//! use blib_database::config;
 //! use std::sync::Arc;
 //!
-//! # async fn example(db: Box<dyn switchy_database::Database>) {
+//! # async fn example(db: Box<dyn blib_database::Database>) {
 //! // Initialize global database
 //! config::init(Arc::new(db));
 //!
@@ -28,7 +28,7 @@
 //!
 //! ```rust,ignore
 //! use actix_web::{web, HttpResponse};
-//! use switchy_database::config::ConfigDatabase;
+//! use blib_database::config::ConfigDatabase;
 //!
 //! async fn my_handler(db: ConfigDatabase) -> HttpResponse {
 //!     // Use db as &dyn Database via Deref
@@ -75,7 +75,7 @@ pub fn init(database: Arc<Box<dyn Database>>) {
 ///
 /// ```rust,ignore
 /// use actix_web::{web, HttpResponse};
-/// use switchy_database::config::ConfigDatabase;
+/// use blib_database::config::ConfigDatabase;
 ///
 /// async fn my_handler(db: ConfigDatabase) -> HttpResponse {
 ///     let users = db.select("users").execute(&*db).await.unwrap();

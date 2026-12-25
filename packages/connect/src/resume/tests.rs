@@ -7,13 +7,13 @@ use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
 
 use pretty_assertions::assert_eq;
-use switchy_async::io::{
+use blib_async::io::{
     AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _, DuplexStream, ReadBuf, ReadHalf,
     WriteHalf, duplex, split,
 };
-use switchy_async::sync::{mpsc, watch};
-use switchy_async::task::spawn;
-use switchy_async::time::{sleep, timeout};
+use blib_async::sync::{mpsc, watch};
+use blib_async::task::spawn;
+use blib_async::time::{sleep, timeout};
 
 use super::stream::{Event, Stream, reopen};
 use super::wire::{FRAME_ACK, FRAME_DATA, Frame, Header, MAX_FRAME, OP_RESUME};
@@ -322,7 +322,7 @@ async fn read_all(mut stream: ReadHalf<DuplexStream>) -> Vec<u8> {
     out
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn bytes_cross_both_ways_and_both_ends_finish() {
     let _clock = Clock::drive();
     let Pair {
@@ -336,7 +336,7 @@ async fn bytes_cross_both_ways_and_both_ends_finish() {
     let up = pattern(300_000, 1);
     let down = pattern(500_000, 2);
     let tasks = async {
-        switchy_async::join!(
+        blib_async::join!(
             write_then_finish(client_write, up.clone()),
             write_then_finish(host_write, down.clone()),
             read_all(host_read),
@@ -352,7 +352,7 @@ async fn bytes_cross_both_ways_and_both_ends_finish() {
 
 /// Cut the route under a stream while both directions carry more than a
 /// window: every byte arrives once, in order, over the next route.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_cut_route_resumes_on_the_next_without_a_gap_or_a_repeat() {
     let _clock = Clock::drive();
     let Pair {
@@ -388,7 +388,7 @@ async fn a_cut_route_resumes_on_the_next_without_a_gap_or_a_repeat() {
         }
     };
     let tasks = async {
-        switchy_async::join!(
+        blib_async::join!(
             write_then_finish(client_write, up.clone()),
             write_then_finish(host_write, down.clone()),
             cutting_reader,
@@ -413,7 +413,7 @@ async fn a_cut_route_resumes_on_the_next_without_a_gap_or_a_repeat() {
 
 /// A switch moves the stream to the new route before the old one goes:
 /// cutting the old route afterwards loses nothing.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_switch_moves_the_stream_before_the_old_route_goes() {
     let _clock = Clock::drive();
     let Pair {
@@ -447,7 +447,7 @@ async fn a_switch_moves_the_stream_before_the_old_route_goes() {
 }
 
 /// With no carrier back within the window, both ends fail instead of hanging.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_stream_without_a_carrier_past_its_window_fails() {
     let _clock = Clock::drive();
     let Pair {
@@ -483,7 +483,7 @@ impl Opener for StalledOpener {
 
 /// Opening a stream whose carrier never comes fails within the window
 /// instead of hanging.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_stream_whose_carrier_never_opens_fails_within_its_window() {
     let _clock = Clock::drive();
     let (_changes_tx, changes) = watch::channel(0);
@@ -505,7 +505,7 @@ async fn a_stream_whose_carrier_never_opens_fails_within_its_window() {
 
 /// Past its stream limit an acceptor refuses new streams, and a resume of a
 /// stream it does not have is refused as unknown.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn an_acceptor_refuses_streams_past_its_limit_and_unknown_resumes() {
     let _clock = Clock::drive();
     let config = Arc::new(config(Some(1), None));
@@ -541,7 +541,7 @@ async fn an_acceptor_refuses_streams_past_its_limit_and_unknown_resumes() {
     drop(first);
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn frames_round_trip_and_malformed_ones_are_refused() {
     let frames = [
         Frame::Data {
@@ -576,7 +576,7 @@ async fn frames_round_trip_and_malformed_ones_are_refused() {
     }
 }
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_stream_refuses_data_past_what_it_received_and_acks_of_unsent_bytes() {
     let (events, _) = mpsc::unbounded_channel::<Event>();
     let config = config(Some(8), None);
@@ -630,7 +630,7 @@ async fn a_stream_refuses_data_past_what_it_received_and_acks_of_unsent_bytes() 
 /// limit: it says which kinds it takes, hands each stream over with its
 /// kind, refuses a kind it does not take, and counts each kind's streams and
 /// bytes in its ledger.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn streams_carry_their_kind_within_each_kinds_limit() {
     let _clock = Clock::drive();
     let config = Arc::new(config(Some(2), Some(1)));
@@ -729,7 +729,7 @@ async fn streams_carry_their_kind_within_each_kinds_limit() {
 /// A kind this side does not configure cannot be opened, and an acceptor
 /// refuses a kind it does not configure as unsupported (and leaves kinds
 /// the asking side does not know out of its answer).
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn unknown_kinds_are_refused_on_both_sides() {
     let _clock = Clock::drive();
     let wider = Arc::new(config(Some(2), Some(2)).with_kind(StreamKind::new(9, "extra")));
@@ -782,7 +782,7 @@ async fn unknown_kinds_are_refused_on_both_sides() {
 /// a new stream of a kind nor the question, and closes the carrier without
 /// an answer: the opener reads that as [`Accepts::Unanswered`], on the
 /// carrier's route.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn an_acceptor_from_before_kinds_leaves_the_question_unanswered() {
     let _clock = Clock::drive();
     let (link, mut carriers) = FakeLink::new();
@@ -814,7 +814,7 @@ const STREAMS: u8 = 4;
 /// with their bytes intact: past the budget each sends a frame at a time,
 /// and what the ledger holds never strays much past it and drains to
 /// nothing.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn streams_share_the_links_budget_and_all_finish() {
     let _clock = Clock::drive();
     let config = Arc::new(config(None, Some(usize::from(STREAMS))).with_link_budget(BUDGET));
@@ -864,7 +864,7 @@ async fn streams_share_the_links_budget_and_all_finish() {
                 }
             };
             let (read, ()) =
-                switchy_async::join!(reader, write_then_finish(client_write, bytes.clone()));
+                blib_async::join!(reader, write_then_finish(client_write, bytes.clone()));
             assert!(same(&read, &bytes), "stream {seed} read other bytes");
         }));
     }
@@ -888,7 +888,7 @@ async fn streams_share_the_links_budget_and_all_finish() {
 /// A stream whose window is full while its application has more to send
 /// reports holding data back (to the link and in the ledger), and stops as
 /// soon as the peer reads.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn a_full_window_holds_back_until_the_peer_reads() {
     let _clock = Clock::drive();
     let config = Arc::new(
@@ -940,7 +940,7 @@ async fn a_full_window_holds_back_until_the_peer_reads() {
 /// With a stream credit, the acceptor keeps every stream of the link within
 /// it (less the reserved streams): past it, a stream within its kind's
 /// limit is refused as busy.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn an_acceptor_keeps_streams_within_the_routes_credit() {
     let _clock = Clock::drive();
     let config = Arc::new(
@@ -1069,7 +1069,7 @@ fn the_wire_matches_the_fixtures() {
 
 /// An acceptor answers which kinds it takes as the fixtures say: the
 /// answer an acceptor taking sessions (and forwards) wrote.
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn the_kinds_answer_matches_the_fixtures() {
     for (sessions_only, name) in [(true, "kinds_answer1"), (false, "kinds_answer2")] {
         let config = Arc::new(

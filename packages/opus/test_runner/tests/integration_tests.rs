@@ -6,7 +6,7 @@
 //! known CELT/hybrid failures, is enforced by the strict scoreboard executable.
 //! No delay compensation, SNR acceptance, prefix trimming, or ignored codec tests.
 
-use moosicbox_opus_native_test_vectors::{calculate_snr, test_vectors_dir};
+use blib_opus_test_vectors::{calculate_snr, test_vectors_dir};
 
 #[test]
 fn snr_utility_distinguishes_length_failure_from_identical_pcm() {
@@ -17,8 +17,8 @@ fn snr_utility_distinguishes_length_failure_from_identical_pcm() {
 #[cfg(feature = "silk")]
 #[test]
 fn supported_silk_reference_pcm_is_raw_and_exact() {
-    use moosicbox_opus_native::{Channels, Decoder, SampleRate};
-    use moosicbox_opus_native_test_vectors::TestVector;
+    use blib_opus::{Channels, Decoder, SampleRate};
+    use blib_opus_test_vectors::TestVector;
     let inventory: serde_json::Value =
         serde_json::from_slice(&std::fs::read(test_vectors_dir().join("inventory.json")).unwrap())
             .unwrap();

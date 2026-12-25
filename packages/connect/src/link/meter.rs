@@ -93,8 +93,8 @@ use std::collections::VecDeque;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use switchy_async::time::Instant;
-use switchy_p2p::RouteInfo;
+use blib_async::time::Instant;
+use blib_p2p::RouteInfo;
 
 use super::stream::Counters;
 use crate::observe::{ThrottleEvidence, ThrottleSource};
@@ -352,7 +352,7 @@ impl Meter {
 mod tests {
     use std::sync::atomic::Ordering;
 
-    use switchy_p2p::RouteKind;
+    use blib_p2p::RouteKind;
 
     use super::*;
 
@@ -363,7 +363,7 @@ mod tests {
             rtt: Some(Duration::from_millis(rtt_ms)),
             selected: true,
             stats: None,
-            details: switchy_p2p::Details::new(),
+            details: blib_p2p::Details::new(),
         }
     }
 
@@ -388,7 +388,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_plateau_under_load_with_rising_rtt_is_throttling() {
         let counters = Counters::default();
         let mut meter = Meter::default();
@@ -418,7 +418,7 @@ mod tests {
         assert!(!meter.is_throttled(now + THROTTLE_HOLD));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn no_throttling_without_demand_rtt_rise_or_plateau() {
         let counters = Counters::default();
         let mut now = Instant::now();
@@ -456,7 +456,7 @@ mod tests {
     /// A transport sends in whole-packet bursts, so behind a limit of a few
     /// packets a second consecutive intervals alternate between more and
     /// fewer packets; the rate over spans of them is still flat.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_bursty_plateau_is_still_a_plateau() {
         let counters = Counters::default();
         let mut meter = Meter::default();
@@ -475,7 +475,7 @@ mod tests {
     /// A distant route under load (its round trip high but never far above
     /// its lowest) and a near one whose round trip jitters by a
     /// millisecond or two are not throttled, however flat their rate.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_slow_or_jittery_route_is_not_throttled() {
         let counters = Counters::default();
         let mut now = Instant::now();
@@ -498,7 +498,7 @@ mod tests {
 
     /// A writer stalled through whole intervals (it waits, and is not woken
     /// to try again) is demand all the same.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_writer_still_waiting_is_demand() {
         let counters = Counters::default();
         let mut meter = Meter::default();
@@ -519,7 +519,7 @@ mod tests {
     /// A writer holding data back for its peer's acknowledgements never
     /// waits on the route, but behind a route out of capacity it is demand:
     /// a plateau with a rising round trip while it holds back is throttling.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_writer_holding_back_is_demand() {
         let counters = Counters::default();
         let mut meter = Meter::default();
@@ -546,7 +546,7 @@ mod tests {
 
     /// A writer holding back on a route carrying next to nothing (its peer
     /// stopped acknowledging, not the route) is not demand.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_writer_holding_back_on_an_idle_route_is_not_demand() {
         for rate in [0, 40, MIN_WAITING_RATE - 1] {
             let counters = Counters::default();
@@ -567,7 +567,7 @@ mod tests {
     /// reading that stream, or the write was abandoned after it had to
     /// wait) on a route carrying next to nothing is not demand: the route
     /// keeps the throughput it measured, and is not throttled.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_writer_waiting_on_an_idle_route_is_not_demand() {
         for rate in [0, 40, MIN_WAITING_RATE - 1] {
             let counters = Counters::default();
@@ -632,7 +632,7 @@ mod tests {
     /// the next only the wait. Judged interval by interval, every other one
     /// is idle and the plateau never forms; judged over rounds of at least
     /// a round trip, the route is caught carrying the rate it carries.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_round_trip_longer_than_the_interval_is_measured_over_rounds() {
         let settings = MeterSettings {
             plateau_intervals: 4,
@@ -675,7 +675,7 @@ mod tests {
     /// trip (2s) is twice the default interval sends a window every other
     /// reading, and is caught throttling (where every other reading would
     /// otherwise have cleared the plateau).
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_round_trip_longer_than_the_default_interval_is_caught() {
         let interval = crate::RoutePolicy::default().interval;
         let counters = Counters::default();
@@ -695,7 +695,7 @@ mod tests {
 
     /// Rounds of a long round trip do not make an idle route, or one whose
     /// writer holds back while it carries next to nothing, into demand.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_long_round_trip_does_not_make_an_idle_route_demand() {
         let interval = Duration::from_millis(250);
         for (window, label) in [(0, "idle"), (40, "carrying next to nothing")] {
@@ -767,7 +767,7 @@ mod tests {
     /// catches a throttle within a second of load, and holds it for the
     /// configured hold; the defaults on the same readings have not caught
     /// it yet.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_short_window_catches_a_throttle_quickly() {
         let settings = MeterSettings {
             plateau_intervals: 3,
@@ -810,7 +810,7 @@ mod tests {
         assert!(!fast.is_throttled(now + Duration::from_secs(5)));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn out_of_range_settings_are_clamped() {
         let settings = MeterSettings {
             plateau_intervals: usize::MAX,
@@ -833,7 +833,7 @@ mod tests {
 
     /// A hold of `Duration::MAX` ("never go back") is a long hold, not an
     /// overflowing deadline that panics in the link's tick.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn an_unbounded_hold_is_held_at_the_limit() {
         let counters = Counters::default();
         let mut meter = Meter::new(MeterSettings {
@@ -855,7 +855,7 @@ mod tests {
 
     /// The window never grows past the clamped plateau, however long a
     /// loaded route stays flat without its round trip rising.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn a_huge_plateau_setting_keeps_a_bounded_window() {
         let counters = Counters::default();
         let mut meter = Meter::new(MeterSettings {
@@ -877,7 +877,7 @@ mod tests {
         assert!(!meter.is_throttled(now));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn the_hold_grows_for_a_route_caught_again() {
         let counters = Counters::default();
         let mut meter = Meter::default();

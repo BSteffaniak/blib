@@ -14,7 +14,7 @@
 //! # Examples
 //!
 //! ```
-//! use switchy_regex::Regex;
+//! use blib_regex::Regex;
 //!
 //! let re = Regex::new(r"(?m)^(?<key>\w+)=(\d+)$").unwrap();
 //! let text = "a=1\nbb=22\n";
@@ -175,7 +175,7 @@ macro_rules! regex_api {
             /// engine accepts reject them too.
             ///
             /// ```
-            /// use switchy_regex::Regex;
+            /// use blib_regex::Regex;
             ///
             /// assert!(Regex::new(r"\bword").unwrap().has_unicode_word_boundary());
             /// assert!(!Regex::new(r"(?-u:\b)word").unwrap().has_unicode_word_boundary());

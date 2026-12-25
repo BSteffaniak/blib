@@ -73,7 +73,7 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! use switchy_database::{Database, query::FilterableQuery, mssql::MssqlDatabase};
+//! use blib_database::{Database, query::FilterableQuery, mssql::MssqlDatabase};
 //!
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! let db = MssqlDatabase::builder("db.example")

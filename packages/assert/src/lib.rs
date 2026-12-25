@@ -22,7 +22,7 @@
 //! Basic assertion that exits when enabled, does nothing when disabled:
 //!
 //! ```rust,no_run
-//! use moosicbox_assert::assert;
+//! use blib_assert::assert;
 //!
 //! unsafe { std::env::set_var("ENABLE_ASSERT", "1"); }
 //! let value = 42;
@@ -32,7 +32,7 @@
 //! Assertion that returns an error when disabled:
 //!
 //! ```rust,no_run
-//! use moosicbox_assert::assert_or_err;
+//! use blib_assert::assert_or_err;
 //!
 //! #[derive(Debug)]
 //! enum Error { Invalid }
@@ -70,13 +70,13 @@
 /// separate dependency.
 pub use colored::Colorize;
 
-/// Re-export of the `moosicbox_env_utils` crate for environment variable utilities.
+/// Re-export of the `blib_env_utils` crate for environment variable utilities.
 ///
 /// This module provides the `default_env!` macro used internally by assertion macros
 /// to read the `ENABLE_ASSERT` environment variable. It's re-exported to allow users
-/// to access environment utilities without adding `moosicbox_env_utils` as a separate
+/// to access environment utilities without adding `blib_env_utils` as a separate
 /// dependency.
-pub use moosicbox_env_utils;
+pub use blib_env_utils;
 
 /// Conditional assertion that exits the process on failure when assertions are enabled.
 ///
@@ -91,7 +91,7 @@ pub use moosicbox_env_utils;
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::assert;
+/// use blib_assert::assert;
 ///
 /// unsafe { std::env::set_var("ENABLE_ASSERT", "1"); }
 /// let value = 42;
@@ -105,7 +105,7 @@ pub use moosicbox_env_utils;
 #[macro_export]
 macro_rules! assert {
     ($evaluate:expr $(,)?) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
             && !($evaluate)
         {
             eprintln!(
@@ -123,7 +123,7 @@ macro_rules! assert {
         }
     };
     ($evaluate:expr, $($message:tt)+) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
             && !($evaluate)
         {
             eprintln!(
@@ -156,7 +156,7 @@ macro_rules! assert {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::assert_or_err;
+/// use blib_assert::assert_or_err;
 ///
 /// #[derive(Debug)]
 /// enum MyError {
@@ -180,7 +180,7 @@ macro_rules! assert {
 #[macro_export]
 macro_rules! assert_or_err {
     ($evaluate:expr, $err:expr, $(,)?) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
             && !($evaluate)
         {
             $crate::assert!($evaluate, "{:?}", $err)
@@ -189,7 +189,7 @@ macro_rules! assert_or_err {
         }
     };
     ($evaluate:expr, $err:expr, $($message:tt)+) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
             && !($evaluate)
         {
             $crate::assert!($evaluate, $($message)*)
@@ -212,7 +212,7 @@ macro_rules! assert_or_err {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::assert_or_error;
+/// use blib_assert::assert_or_error;
 ///
 /// fn process_data(data: &[u8]) {
 ///     assert_or_error!(!data.is_empty(), "Cannot process empty data");
@@ -226,7 +226,7 @@ macro_rules! assert_or_err {
 #[macro_export]
 macro_rules! assert_or_error {
     ($evaluate:expr, $($message:tt)+) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
             && !($evaluate)
         {
             $crate::assert!($evaluate, $($message)*)
@@ -249,7 +249,7 @@ macro_rules! assert_or_error {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::assert_or_unimplemented;
+/// use blib_assert::assert_or_unimplemented;
 ///
 /// fn experimental_feature(enabled: bool) {
 ///     assert_or_unimplemented!(enabled, "Feature not yet implemented");
@@ -265,7 +265,7 @@ macro_rules! assert_or_error {
 macro_rules! assert_or_unimplemented {
     ($evaluate:expr, $(,)?) => {
         let success = ($evaluate);
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
             && !success
         {
             $crate::assert!(success)
@@ -285,7 +285,7 @@ macro_rules! assert_or_unimplemented {
     };
     ($evaluate:expr, $($message:tt)+) => {
         let success = ($evaluate);
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
             && !success
         {
             $crate::assert!(success, $($message)*)
@@ -318,7 +318,7 @@ macro_rules! assert_or_unimplemented {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::assert_or_panic;
+/// use blib_assert::assert_or_panic;
 ///
 /// fn critical_operation(value: i32) {
 ///     assert_or_panic!(value > 0, "Value must be positive, got {}", value);
@@ -333,7 +333,7 @@ macro_rules! assert_or_unimplemented {
 macro_rules! assert_or_panic {
     ($evaluate:expr, $(,)?) => {{
         let success = ($evaluate);
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
             && !success
         {
             $crate::assert!(success)
@@ -353,7 +353,7 @@ macro_rules! assert_or_panic {
     }};
     ($evaluate:expr, $($message:tt)+) => {{
         let success = ($evaluate);
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
             && !success
         {
             $crate::assert!(success, $($message)*)
@@ -386,7 +386,7 @@ macro_rules! assert_or_panic {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::die;
+/// use blib_assert::die;
 ///
 /// fn check_value(value: i32) {
 ///     if value < 0 {
@@ -401,7 +401,7 @@ macro_rules! assert_or_panic {
 #[macro_export]
 macro_rules! die {
     () => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
             eprintln!(
                 "{}",
                 $crate::Colorize::on_red($crate::Colorize::white($crate::Colorize::bold(
@@ -413,7 +413,7 @@ macro_rules! die {
         }
     };
     ($($message:tt)+) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
             eprintln!(
                 "{}",
                 $crate::Colorize::on_red($crate::Colorize::white($crate::Colorize::bold(
@@ -444,7 +444,7 @@ macro_rules! die {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::die_or_warn;
+/// use blib_assert::die_or_warn;
 ///
 /// fn deprecated_function() {
 ///     die_or_warn!("This function is deprecated and will be removed");
@@ -457,7 +457,7 @@ macro_rules! die {
 #[macro_export]
 macro_rules! die_or_warn {
     ($($message:tt)+) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
             eprintln!(
                 "{}",
                 $crate::Colorize::on_yellow($crate::Colorize::white($crate::Colorize::bold(
@@ -500,7 +500,7 @@ macro_rules! die_or_warn {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::die_or_err;
+/// use blib_assert::die_or_err;
 ///
 /// #[derive(Debug)]
 /// enum MyError {
@@ -522,7 +522,7 @@ macro_rules! die_or_warn {
 #[macro_export]
 macro_rules! die_or_err {
     ($err:expr, $($message:tt)+) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1"
         {
             $crate::die!($($message)*);
             unreachable!();
@@ -545,7 +545,7 @@ macro_rules! die_or_err {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::die_or_error;
+/// use blib_assert::die_or_error;
 ///
 /// fn check_invariant(valid: bool) {
 ///     if !valid {
@@ -560,7 +560,7 @@ macro_rules! die_or_err {
 #[macro_export]
 macro_rules! die_or_error {
     ($($message:tt)+) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
             eprintln!(
                 "{}",
                 $crate::Colorize::on_red($crate::Colorize::white($crate::Colorize::bold(
@@ -603,7 +603,7 @@ macro_rules! die_or_error {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::die_or_propagate;
+/// use blib_assert::die_or_propagate;
 ///
 /// fn process_result() -> Result<(), String> {
 ///     die_or_propagate!(Ok::<(), String>(()), "Failed to process");
@@ -622,7 +622,7 @@ macro_rules! die_or_error {
 #[macro_export]
 macro_rules! die_or_propagate {
     ($evaluate:expr, $($message:tt)+) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
             match $evaluate {
                 Ok(x) => x,
                 Err(e) => $crate::die!($($message)*),
@@ -633,7 +633,7 @@ macro_rules! die_or_propagate {
     };
 
     ($evaluate:expr $(,)?) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
             match $evaluate {
                 Ok(x) => x,
                 Err(_e) => $crate::die!(),
@@ -657,7 +657,7 @@ macro_rules! die_or_propagate {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::die_or_panic;
+/// use blib_assert::die_or_panic;
 ///
 /// fn critical_failure() {
 ///     die_or_panic!("Unrecoverable error occurred");
@@ -671,7 +671,7 @@ macro_rules! die_or_propagate {
 #[macro_export]
 macro_rules! die_or_panic {
     ($($message:tt)+) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
             eprintln!(
                 "{}",
                 $crate::Colorize::on_red($crate::Colorize::white($crate::Colorize::bold(
@@ -714,7 +714,7 @@ macro_rules! die_or_panic {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_assert::die_or_unimplemented;
+/// use blib_assert::die_or_unimplemented;
 ///
 /// fn not_ready_yet() {
 ///     die_or_unimplemented!("This code path is not implemented");
@@ -728,7 +728,7 @@ macro_rules! die_or_panic {
 #[macro_export]
 macro_rules! die_or_unimplemented {
     ($($message:tt)+) => {
-        if $crate::moosicbox_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
+        if $crate::blib_env_utils::default_env!("ENABLE_ASSERT", "false") == "1" {
             eprintln!(
                 "{}",
                 $crate::Colorize::on_red($crate::Colorize::white($crate::Colorize::bold(

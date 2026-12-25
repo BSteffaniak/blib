@@ -7,15 +7,15 @@ use std::{
     time::SystemTime,
 };
 
-use switchy_fs::{
+use blib_fs::{
     simulator::{Filesystem, with_filesystem},
     sync::{
         Metadata, OpenOptions, create_dir, metadata, read_dir_sorted, read_link, remove_file,
         rename, symlink, symlink_metadata, write,
     },
 };
-use switchy_simulation::{Context, with_context};
-use switchy_time::simulator::set_step;
+use blib_sim_context::{Context, with_context};
+use blib_time::simulator::set_step;
 
 /// Run `work` in a fresh simulation run with its own filesystem.
 fn simulate<T>(seed: u64, work: impl FnOnce() -> T) -> T {
@@ -27,7 +27,7 @@ fn simulate<T>(seed: u64, work: impl FnOnce() -> T) -> T {
 /// The simulated time at `step`, leaving the clock there.
 fn at(step: u64) -> SystemTime {
     let _ = set_step(step);
-    switchy_time::now()
+    blib_time::now()
 }
 
 fn times(metadata: &Metadata) -> (SystemTime, SystemTime, SystemTime) {

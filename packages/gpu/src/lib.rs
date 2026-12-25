@@ -15,7 +15,7 @@ mod shared;
 mod tests;
 
 pub use adapters::enumerate;
-pub use bmux_render_policy as policy;
+pub use blib_render_policy as policy;
 pub use check::check_device;
 pub use context::{
     ContextId, ContextOptions, CreateError, Created, GpuContext, Granted, WindowTarget,

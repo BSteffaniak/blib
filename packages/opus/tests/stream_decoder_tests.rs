@@ -5,7 +5,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+use blib_opus::{Channels, Decoder, SampleRate};
 use std::{path::Path, process::Command};
 
 fn word(bytes: &[u8], offset: &mut usize) -> usize {
@@ -15,10 +15,10 @@ fn word(bytes: &[u8], offset: &mut usize) -> usize {
 }
 
 fn has_lbrr(packet: &[u8], ms: usize) -> bool {
-    let toc = moosicbox_opus_native::Toc::parse(packet[0]);
+    let toc = blib_opus::Toc::parse(packet[0]);
     let frames = if ms <= 20 { 1 } else { ms / 20 };
-    let payloads = moosicbox_opus_native::framing::parse_frames(packet).unwrap();
-    let mut range = moosicbox_opus_native::range::RangeDecoder::new(payloads[0]).unwrap();
+    let payloads = blib_opus::framing::parse_frames(packet).unwrap();
+    let mut range = blib_opus::range::RangeDecoder::new(payloads[0]).unwrap();
     let mut redundant = false;
     for _ in 0..toc.channels() as usize {
         for _ in 0..frames {
@@ -134,7 +134,7 @@ fn explicit_loss_duration_validates_without_touching_output() {
     for size in [0, 1, 119, 121, 5880] {
         assert!(matches!(
             decoder.decode_loss(&mut output, size),
-            Err(moosicbox_opus_native::Error::InvalidPacket(_))
+            Err(blib_opus::Error::InvalidPacket(_))
         ));
         assert!(output.iter().all(|&sample| sample == 47));
     }
@@ -426,7 +426,7 @@ fn legal_empty_second_constituent_matches_explicit_loss_and_recovery() {
         // payload bytes follow. Unlike a legal empty second frame, this must
         // fail framing preflight without touching output or decoder state.
         rejected.decode(Some(&[0xfa, 3, 0xff, 0xfe]), &mut sentinel, false),
-        Err(moosicbox_opus_native::Error::InvalidPacket(_))
+        Err(blib_opus::Error::InvalidPacket(_))
     ));
     assert!(sentinel.iter().all(|sample| *sample == 123));
     let mut after = vec![0; 960];

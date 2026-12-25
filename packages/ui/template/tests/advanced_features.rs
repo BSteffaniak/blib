@@ -1,4 +1,4 @@
-use hyperchad_template::{ContainerVecExt, container};
+use blib_ui_template::{ContainerVecExt, container};
 
 #[test]
 fn htmx_attributes() {
@@ -77,7 +77,7 @@ fn flexbox_layout() {
     let container = &result[0];
     assert_eq!(
         container.direction,
-        hyperchad_transformer_models::LayoutDirection::Row
+        blib_ui_transformer_models::LayoutDirection::Row
     );
     assert!(container.justify_content.is_some());
     assert!(container.align_items.is_some());
@@ -276,7 +276,7 @@ fn dynamic_classes() {
 
 #[test]
 fn nested_components() {
-    fn card(title: &str, content: &str) -> Vec<hyperchad_transformer::Container> {
+    fn card(title: &str, content: &str) -> Vec<blib_ui_transformer::Container> {
         container! {
             div.card {
                 div.card-header {
@@ -501,7 +501,7 @@ fn layout_positioning() {
     let container = &result[0];
     assert!(matches!(
         container.position,
-        Some(hyperchad_transformer_models::Position::Relative)
+        Some(blib_ui_transformer_models::Position::Relative)
     ));
     assert!(container.width.is_some());
     assert!(container.height.is_some());
@@ -509,7 +509,7 @@ fn layout_positioning() {
     let child = &result[0].children[0];
     assert!(matches!(
         child.position,
-        Some(hyperchad_transformer_models::Position::Absolute)
+        Some(blib_ui_transformer_models::Position::Absolute)
     ));
     assert!(child.top.is_some());
     assert!(child.left.is_some());

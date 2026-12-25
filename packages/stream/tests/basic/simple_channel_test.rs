@@ -1,6 +1,6 @@
-use switchy_async::sync::mpsc::unbounded;
+use blib_async::sync::mpsc::unbounded;
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn simple_channel_test() {
     println!("Creating channel");
     let (sender, mut receiver) = unbounded();

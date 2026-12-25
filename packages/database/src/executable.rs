@@ -15,9 +15,9 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use switchy_database::{Database, Executable};
+//! use blib_database::{Database, Executable};
 //!
-//! async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+//! async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 //!     // Execute raw SQL
 //!     "CREATE TABLE temp (id INT)".execute(db).await?;
 //!

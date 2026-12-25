@@ -5,7 +5,7 @@
 #![allow(clippy::multiple_crate_versions)]
 
 use std::{future::Future, task::Context};
-use switchy_async::sync::Notify;
+use blib_async::sync::Notify;
 
 #[test]
 fn one_permit_is_retained_and_coalesced() {

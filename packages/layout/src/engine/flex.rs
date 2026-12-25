@@ -11,10 +11,10 @@ mod balance;
 
 use std::sync::Arc;
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::keywords::{FlexDirection, Overflow};
-use bmux_css::properties::values::{AlignKeyword, FlexBasis, Gap, Size as CssSize};
-use bmux_css::values::length::ComputedLengthPercentage;
+use blib_css::properties::ComputedValues;
+use blib_css::properties::keywords::{FlexDirection, Overflow};
+use blib_css::properties::values::{AlignKeyword, FlexBasis, Gap, Size as CssSize};
+use blib_css::values::length::ComputedLengthPercentage;
 
 use super::{
     Engine, Hoisted, Input, Mode, Output, Sizing, StaticAlign, apply_ratio, child_first_baseline,
@@ -695,7 +695,7 @@ fn generate_items(
             let border_box = cs.is_border_box();
             let margin = cs.margin(c.inner.width);
             let relative =
-                if cs.position_value() == bmux_css::properties::keywords::Position::Relative {
+                if cs.position_value() == blib_css::properties::keywords::Position::Relative {
                     let inset = cs.inset(c.inner);
                     relative_inset(inset, c)
                 } else {

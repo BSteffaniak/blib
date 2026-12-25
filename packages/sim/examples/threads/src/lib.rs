@@ -7,8 +7,8 @@
 
 use std::time::Duration;
 
-use simvar::{Sim, SimBootstrap, SimConfig};
-use switchy_thread::{
+use blib_sim::{Sim, SimBootstrap, SimConfig};
+use blib_thread::{
     sync::{Arc, Mutex, mpsc},
     thread,
 };
@@ -129,7 +129,7 @@ fn teller(
 /// Record every transfer in the run's trace, until the tellers are done.
 fn audit(ledger: &mpsc::Receiver<(usize, usize, u64)>) {
     for (from, to, amount) in ledger {
-        simvar::record(((from as u64) << 32) | ((to as u64) << 16) | amount);
+        blib_sim::record(((from as u64) << 32) | ((to as u64) << 16) | amount);
     }
 }
 
@@ -137,7 +137,7 @@ fn audit(ledger: &mpsc::Receiver<(usize, usize, u64)>) {
 fn balances(accounts: &[Mutex<u64>]) -> Vec<u64> {
     let balances: Vec<u64> = accounts.iter().map(|a| *a.lock().unwrap()).collect();
     for &balance in &balances {
-        simvar::record(balance);
+        blib_sim::record(balance);
     }
     balances
 }
@@ -182,7 +182,7 @@ pub fn run_bank(nondeterministic: bool, racy: bool) -> Vec<u64> {
 ///
 /// * If a teller or the auditor panics
 pub async fn run_bank_async(nondeterministic: bool, racy: bool) -> Vec<u64> {
-    use simvar::switchy::unsync::{task::spawn_blocking, time::sleep};
+    use blib_sim::blib::unsync::{task::spawn_blocking, time::sleep};
 
     let accounts = new_accounts();
     let (ledger_tx, ledger_rx) = mpsc::sync_channel(4);

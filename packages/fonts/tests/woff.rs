@@ -1,8 +1,8 @@
 //! WOFF 1.0 and WOFF 2.0 decoding. Both fixtures are the same upstream Source Code Pro
 //! release: the WOFF2 one has transformed `glyf` / `loca` and a real Brotli stream, so it
-//! goes through `switchy_brotli`, the `glyf` / `hmtx` reconstruction and `decode_font`.
+//! goes through `blib_brotli`, the `glyf` / `hmtx` reconstruction and `decode_font`.
 
-use bmux_fonts::{Face, FontError, Path};
+use blib_fonts::{Face, FontError, Path};
 
 const FONTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fonts");
 const WOFF2: &str = "SourceCodePro-Regular.ttf.woff2";
@@ -13,15 +13,15 @@ fn read(name: &str) -> Vec<u8> {
 
 /// The built-in decoder through the callback entry point, to exercise `decode_with`.
 fn brotli(input: &[u8], expected: usize) -> Option<Vec<u8>> {
-    switchy_brotli::decompress(input, expected).ok()
+    blib_brotli::decompress(input, expected).ok()
 }
 
 fn woff1() -> Vec<u8> {
-    bmux_fonts::woff::decode(&read("SourceCodePro-Regular.ttf.woff"), 1 << 24).unwrap()
+    blib_fonts::woff::decode(&read("SourceCodePro-Regular.ttf.woff"), 1 << 24).unwrap()
 }
 
 fn woff2() -> Vec<u8> {
-    bmux_fonts::woff2::decode(&read(WOFF2), 1 << 24).unwrap()
+    blib_fonts::woff2::decode(&read(WOFF2), 1 << 24).unwrap()
 }
 
 #[test]
@@ -63,15 +63,15 @@ fn woff2_decodes_through_decode_font_and_every_entry_point() {
     let data = read(WOFF2);
     let sfnt = woff2();
     assert_eq!(
-        bmux_fonts::decode_font(&data, 1 << 24).unwrap().as_ref(),
+        blib_fonts::decode_font(&data, 1 << 24).unwrap().as_ref(),
         sfnt.as_slice()
     );
     assert_eq!(
-        bmux_fonts::woff2::decode_face(&data, 0, 1 << 24).unwrap(),
+        blib_fonts::woff2::decode_face(&data, 0, 1 << 24).unwrap(),
         sfnt
     );
     assert_eq!(
-        bmux_fonts::woff2::decode_with(&data, 0, 1 << 24, &brotli).unwrap(),
+        blib_fonts::woff2::decode_with(&data, 0, 1 << 24, &brotli).unwrap(),
         sfnt
     );
     let face = Face::parse(&sfnt, 0).unwrap();
@@ -84,22 +84,22 @@ fn woff2_decodes_through_decode_font_and_every_entry_point() {
 fn woff2_limits_and_bad_input_are_errors() {
     let data = read(WOFF2);
     assert_eq!(
-        bmux_fonts::woff2::decode(&data, 1000),
+        blib_fonts::woff2::decode(&data, 1000),
         Err(FontError::LimitExceeded)
     );
     assert_eq!(
-        bmux_fonts::woff2::decode_face(&data, 1, 1 << 24),
+        blib_fonts::woff2::decode_face(&data, 1, 1 << 24),
         Err(FontError::FaceIndexOutOfRange)
     );
     assert_eq!(
-        bmux_fonts::woff2::decode(b"not a font", 1 << 24),
+        blib_fonts::woff2::decode(b"not a font", 1 << 24),
         Err(FontError::UnknownFormat)
     );
     // A Brotli stream cut short does not decompress to the declared size.
     let mut cut = data.clone();
     cut.truncate(data.len() - 64);
     assert!(matches!(
-        bmux_fonts::woff2::decode(&cut, 1 << 24),
+        blib_fonts::woff2::decode(&cut, 1 << 24),
         Err(FontError::Malformed(_))
     ));
 }
@@ -116,8 +116,8 @@ fn corrupted_woff_data_is_an_error_not_a_panic() {
         state
     };
     for cut in [0, 10, 44, 48, 100, 1000, w1.len() / 2] {
-        let _ = bmux_fonts::woff::decode(&w1[..cut.min(w1.len())], 1 << 24);
-        let _ = bmux_fonts::woff2::decode(&w2[..cut.min(w2.len())], 1 << 24);
+        let _ = blib_fonts::woff::decode(&w1[..cut.min(w1.len())], 1 << 24);
+        let _ = blib_fonts::woff2::decode(&w2[..cut.min(w2.len())], 1 << 24);
     }
     for _ in 0..60 {
         let mut a = w1.clone();
@@ -128,12 +128,12 @@ fn corrupted_woff_data_is_an_error_not_a_panic() {
             let j = next() as usize % b.len();
             b[j] ^= 1 << (next() % 8);
         }
-        if let Ok(sfnt) = bmux_fonts::woff::decode(&a, 1 << 24)
+        if let Ok(sfnt) = blib_fonts::woff::decode(&a, 1 << 24)
             && let Ok(face) = Face::parse(&sfnt, 0)
         {
             let _ = face.glyph_path(face.glyph_index('a'));
         }
-        if let Ok(sfnt) = bmux_fonts::woff2::decode(&b, 1 << 24)
+        if let Ok(sfnt) = blib_fonts::woff2::decode(&b, 1 << 24)
             && let Ok(face) = Face::parse(&sfnt, 0)
         {
             for g in 0..face.glyph_count().min(50) {
@@ -142,7 +142,7 @@ fn corrupted_woff_data_is_an_error_not_a_panic() {
         }
     }
     assert_eq!(
-        bmux_fonts::woff::decode(&w1, 1000),
+        blib_fonts::woff::decode(&w1, 1000),
         Err(FontError::LimitExceeded)
     );
 }

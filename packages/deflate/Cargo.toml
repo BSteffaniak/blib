@@ -5,7 +5,7 @@ description = "Switchy owned DEFLATE, zlib and gzip compression and streaming de
 edition     = { workspace = true }
 keywords    = ["compression", "deflate", "gzip", "inflate", "zlib"]
 license     = { workspace = true }
-name        = "switchy_deflate"
+name        = "blib_deflate"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -22,7 +22,7 @@ group = "switchy"
 flate2   = { workspace = true }
 proptest = { workspace = true }
 # The vendored fixtures record decompressed outputs as SHA-256 digests.
-switchy_digest = { workspace = true, features = ["std"] }
+blib_digest = { workspace = true, features = ["std"] }
 
 [features]
 default = []

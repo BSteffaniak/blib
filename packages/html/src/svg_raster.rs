@@ -1,4 +1,4 @@
-//! The SVG rasterizer: SVG islands and SVG images drawn with `bmux_svg`, and decoded images
+//! The SVG rasterizer: SVG islands and SVG images drawn with `blib_svg`, and decoded images
 //! scaled to the requested size.
 //!
 //! SVG text is set in the page fonts (`crate::fonts`: system fonts by CSS font matching,
@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use bmux_svg::{FontResolver, Options, Pixmap, Transform, Tree};
+use blib_svg::{FontResolver, Options, Pixmap, Transform, Tree};
 
 use crate::models::{ErrorKind, HtmlError, PixelSize, RasterImage};
 use crate::raster::{fit_within, scale_pixels};
@@ -32,7 +32,7 @@ fn prepared(tree: Tree) -> PreparedSvg {
     }
 }
 
-fn invalid(error: &bmux_svg::Error) -> HtmlError {
+fn invalid(error: &blib_svg::Error) -> HtmlError {
     HtmlError::new(ErrorKind::Raster, format!("invalid SVG: {error}"))
 }
 
@@ -59,19 +59,19 @@ pub fn prepare_data(data: &[u8]) -> Result<PreparedSvg, HtmlError> {
         .map_err(|error| invalid(&error))
 }
 
-/// Lower an inline `<svg>` element of a `bmux_dom` document.
+/// Lower an inline `<svg>` element of a `blib_dom` document.
 ///
 /// # Errors
 ///
 /// * The element is not an SVG `<svg>` element or the subtree exceeds the limits.
 #[cfg(feature = "native")]
-pub fn prepare_dom(dom: &bmux_dom::Dom, svg: bmux_dom::NodeId) -> Result<PreparedSvg, HtmlError> {
+pub fn prepare_dom(dom: &blib_dom::Dom, svg: blib_dom::NodeId) -> Result<PreparedSvg, HtmlError> {
     Tree::from_dom(dom, svg, &options())
         .map(prepared)
         .map_err(|error| invalid(&error))
 }
 
-/// Draws SVG with `bmux_svg` and scales decoded images.
+/// Draws SVG with `blib_svg` and scales decoded images.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct SvgRasterizer;
 
@@ -104,7 +104,7 @@ fn draw(tree: &Tree, size: PixelSize) -> RasterImage {
         f32::mul_add(natural.height(), -scale, h) / 2.0,
     );
     let mut pixmap = Pixmap::new(width as usize, height as usize);
-    bmux_svg::render(
+    blib_svg::render(
         tree,
         Transform {
             m: [scale, 0.0, 0.0, scale, dx, dy],
@@ -156,7 +156,7 @@ mod tests {
     /// Text is painted as wide as script measurement says, whatever face this machine
     /// matches: the ink of a run of letters spans its measured advance (less side
     /// bearings).
-    #[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+    #[cfg(any(feature = "blib_js", feature = "quickjs"))]
     #[test]
     fn painted_text_spans_its_measured_width() {
         for family in ["serif", "sans-serif", "monospace"] {

@@ -17,7 +17,7 @@
 //! ```rust
 //! use sha2::Sha256;
 //! use sha2::Digest as _;
-//! use switchy_schema::Digest as DigestTrait;
+//! use blib_schema::Digest as DigestTrait;
 //!
 //! struct MyType {
 //!     value: String,

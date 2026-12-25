@@ -1,6 +1,6 @@
 //! Watch channel state and cancellation contracts for both executors.
 // Tests on a runtime of the backend's own: the injected backend has none (its tests are in
-// `switchy_async_injected_tests`).
+// `blib_async_injected_tests`).
 #![cfg(not(switchy_injected))]
 #![cfg(all(feature = "sync", feature = "macros", feature = "time"))]
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
@@ -8,14 +8,14 @@
 #![allow(clippy::multiple_crate_versions)]
 
 use std::{future::Future, task::Context};
-use switchy_async::sync::watch;
+use blib_async::sync::watch;
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn biased_watch_cancellation_wins_over_ready_work() {
     let (sender, mut receiver) = watch::channel(false);
     sender.send_replace(true);
     let operation = std::pin::pin!(std::future::ready(7));
-    let result = switchy_async::select! {
+    let result = blib_async::select! {
         biased;
         () = async {
             while !*receiver.borrow() {
@@ -27,19 +27,19 @@ async fn biased_watch_cancellation_wins_over_ready_work() {
     assert_eq!(result, None);
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn closed_watch_cancels_pending_work() {
     let (sender, mut receiver) = watch::channel(false);
     drop(sender);
     let operation = std::pin::pin!(std::future::pending::<()>());
-    switchy_async::select! {
+    blib_async::select! {
         biased;
         result = receiver.changed() => assert!(result.is_err()),
         () = operation => panic!("pending work cannot complete"),
     }
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn updates_coalesce_and_final_unseen_value_precedes_close() {
     let (sender, mut receiver) = watch::channel(0);
     sender.send_replace(1);
@@ -50,7 +50,7 @@ async fn updates_coalesce_and_final_unseen_value_precedes_close() {
     assert!(receiver.changed().await.is_err());
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn cancelled_change_does_not_mark_update_seen() {
     let (sender, mut receiver) = watch::channel(false);
     {
@@ -66,7 +66,7 @@ async fn cancelled_change_does_not_mark_update_seen() {
     assert!(!receiver.has_changed().unwrap());
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn late_subscriber_sees_replacement_without_rebroadcast() {
     let (sender, receiver) = watch::channel(false);
     drop(receiver);
@@ -76,7 +76,7 @@ async fn late_subscriber_sees_replacement_without_rebroadcast() {
     assert!(!receiver.has_changed().unwrap());
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn send_without_receivers_returns_the_value_but_replace_stores_it() {
     let (sender, receiver) = watch::channel(1);
     assert_eq!(sender.receiver_count(), 1);
@@ -90,7 +90,7 @@ async fn send_without_receivers_returns_the_value_but_replace_stores_it() {
     assert!(!sender.borrow().has_changed());
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn unmodified_send_neither_notifies_nor_marks_changed() {
     let (sender, mut receiver) = watch::channel(5);
     assert!(!sender.send_if_modified(|value| *value == 0));
@@ -110,7 +110,7 @@ async fn unmodified_send_neither_notifies_nor_marks_changed() {
     assert!(!receiver.borrow().has_changed());
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn mark_changed_and_unchanged_control_the_next_change() {
     let (sender, mut receiver) = watch::channel(0);
     receiver.mark_changed();
@@ -122,16 +122,16 @@ async fn mark_changed_and_unchanged_control_the_next_change() {
     assert!(!receiver.borrow().has_changed());
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn wait_for_checks_the_current_value_then_waits() {
     let (sender, mut receiver) = watch::channel(3);
     assert_eq!(*receiver.wait_for(|value| *value == 3).await.unwrap(), 3);
-    let waiter = switchy_async::task::spawn(async move {
+    let waiter = blib_async::task::spawn(async move {
         let value = *receiver.wait_for(|value| *value >= 10).await.unwrap();
         (value, receiver)
     });
     for value in [4, 10, 11] {
-        switchy_async::task::yield_now().await;
+        blib_async::task::yield_now().await;
         sender.send_replace(value);
     }
     let (value, mut receiver) = waiter.await.unwrap();
@@ -143,7 +143,7 @@ async fn wait_for_checks_the_current_value_then_waits() {
     assert!(receiver.wait_for(|value| *value == 99).await.is_err());
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn closed_waits_for_every_receiver() {
     let (sender, receiver) = watch::channel(());
     let second = sender.subscribe();
@@ -155,11 +155,11 @@ async fn closed_waits_for_every_receiver() {
     assert_eq!(sender.sender_count(), 2);
     assert!(other.same_channel(&sender));
     drop(other);
-    let dropper = switchy_async::task::spawn(async move {
+    let dropper = blib_async::task::spawn(async move {
         drop(receiver);
-        switchy_async::task::yield_now().await;
+        blib_async::task::yield_now().await;
         drop(second);
-        switchy_async::task::yield_now().await;
+        blib_async::task::yield_now().await;
         drop(third);
     });
     sender.closed().await;
@@ -167,7 +167,7 @@ async fn closed_waits_for_every_receiver() {
     dropper.await.unwrap();
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn subscriber_and_clone_inherit_seen_state() {
     let (sender, mut receiver) = watch::channel(0);
     sender.send_replace(1);
@@ -286,9 +286,9 @@ fn simulator_task_wake_order_follows_the_seed() {
     };
 
     fn order(seed: u64) -> Vec<usize> {
-        let outcome = switchy_thread::simulator::run(seed, || {
-            switchy_random::simulator::reset_rng();
-            let runtime = switchy_async::simulator::runtime::Runtime::new();
+        let outcome = blib_thread::simulator::run(seed, || {
+            blib_random::simulator::reset_rng();
+            let runtime = blib_async::simulator::runtime::Runtime::new();
             let order = runtime.block_on(async {
                 let (sender, _) = watch::channel(0_u32);
                 let waiting = Arc::new(AtomicUsize::new(0));
@@ -298,7 +298,7 @@ fn simulator_task_wake_order_follows_the_seed() {
                         let mut receiver = sender.subscribe();
                         let waiting = waiting.clone();
                         let log = log.clone();
-                        switchy_async::task::spawn(async move {
+                        blib_async::task::spawn(async move {
                             for _ in 0..3 {
                                 waiting.fetch_add(1, Ordering::SeqCst);
                                 receiver.changed().await.unwrap();
@@ -309,7 +309,7 @@ fn simulator_task_wake_order_follows_the_seed() {
                     .collect();
                 for round in 1..=3 {
                     while waiting.load(Ordering::SeqCst) < 16 * round {
-                        switchy_async::task::yield_now().await;
+                        blib_async::task::yield_now().await;
                     }
                     sender.send_replace(u32::try_from(round).unwrap());
                 }
@@ -342,9 +342,9 @@ fn simulator_send_waits_for_a_simulated_thread_holding_the_value() {
     use std::time::Duration;
 
     fn run(seed: u64) -> (Vec<u32>, u64) {
-        let outcome = switchy_thread::simulator::run(seed, || {
-            switchy_random::simulator::reset_rng();
-            let runtime = switchy_async::simulator::runtime::Runtime::new();
+        let outcome = blib_thread::simulator::run(seed, || {
+            blib_random::simulator::reset_rng();
+            let runtime = blib_async::simulator::runtime::Runtime::new();
             let handle = runtime.handle();
             let values = runtime.block_on(async move {
                 let (sender, receiver) = watch::channel(0_u32);
@@ -352,15 +352,15 @@ fn simulator_send_waits_for_a_simulated_thread_holding_the_value() {
                     let mut values = Vec::new();
                     for _ in 0..4 {
                         let value = receiver.borrow();
-                        switchy_thread::thread::sleep(Duration::from_millis(1));
+                        blib_thread::thread::sleep(Duration::from_millis(1));
                         values.push(*value);
                         drop(value);
-                        switchy_thread::thread::yield_now();
+                        blib_thread::thread::yield_now();
                     }
                     values
                 });
                 for value in 1..=4 {
-                    switchy_async::task::yield_now().await;
+                    blib_async::task::yield_now().await;
                     sender.send_replace(value);
                 }
                 reader.await.unwrap()

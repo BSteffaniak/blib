@@ -1,6 +1,6 @@
 #![cfg(all(feature = "turso", feature = "schema", feature = "raw-sql"))]
 
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     schema::{DataType, RelationKind, RelationRef},
     turso::TursoDatabase,
@@ -33,7 +33,7 @@ async fn setup() -> TursoDatabase {
     db
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn lists_schemas_with_main_default() {
     let db = setup().await;
     let schemas = db.list_schemas().await.unwrap();
@@ -43,7 +43,7 @@ async fn lists_schemas_with_main_default() {
     assert_eq!(schemas.iter().filter(|s| s.is_default).count(), 1);
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn lists_databases_with_main_current() {
     let db = setup().await;
     let databases = db.list_databases().await.unwrap();
@@ -53,7 +53,7 @@ async fn lists_databases_with_main_current() {
     assert_eq!(databases.iter().filter(|d| d.is_current).count(), 1);
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn lists_tables_and_views() {
     let db = setup().await;
     let relations = db.list_relations(None).await.unwrap();
@@ -87,7 +87,7 @@ async fn lists_tables_and_views() {
     assert_eq!(tables, vec!["children", "parents"]);
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn relation_info_for_tables_and_views() {
     let db = setup().await;
 
@@ -143,7 +143,7 @@ async fn relation_info_for_tables_and_views() {
     );
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn view_definitions() {
     let db = setup().await;
     let definition = db
@@ -160,7 +160,7 @@ async fn view_definitions() {
     );
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn blobs_and_new_values_round_trip() {
     let db = setup().await;
     db.exec_raw_params(
@@ -200,7 +200,7 @@ async fn blobs_and_new_values_round_trip() {
     assert_eq!(rows[1].get("weird").unwrap().as_str(), Some("other text"));
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn query_raw_result_preserves_columns() {
     let db = setup().await;
 
@@ -244,7 +244,7 @@ async fn query_raw_result_preserves_columns() {
     );
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn transaction_introspection_sees_uncommitted_objects() {
     let db = setup().await;
     let tx = db.begin_transaction().await.unwrap();
@@ -273,7 +273,7 @@ async fn transaction_introspection_sees_uncommitted_objects() {
     tx.rollback().await.unwrap();
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn query_builder_binds_new_variants() {
     let db = setup().await;
     db.insert("children")
@@ -315,7 +315,7 @@ async fn query_builder_binds_new_variants() {
 /// columns behind its experimental `generated_columns` feature, which
 /// `TursoDatabase` does not enable; the `hidden` mapping is unit-tested in
 /// `sqlite_common`.)
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn regular_columns_are_not_generated_or_enums() {
     let db = setup().await;
     let info = db
@@ -337,9 +337,9 @@ async fn regular_columns_are_not_generated_or_enums() {
     assert!(view.columns.values().all(|c| c.generated.is_none()));
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn lists_foreign_keys_in_both_directions() {
-    use switchy_database::schema::ForeignKeyScope;
+    use blib_database::schema::ForeignKeyScope;
     let db = setup().await;
     let keys = db
         .list_foreign_keys(&ForeignKeyScope::Relation(RelationRef::new("parents")))
@@ -357,9 +357,9 @@ async fn lists_foreign_keys_in_both_directions() {
     assert_eq!(referencing, keys);
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn composite_foreign_keys_report_every_column() {
-    use switchy_database::schema::ForeignKeyScope;
+    use blib_database::schema::ForeignKeyScope;
     let db = TursoDatabase::new(":memory:").await.unwrap();
     db.exec_raw(
         "CREATE TABLE regions (country TEXT, \"region code\" TEXT, \
@@ -397,7 +397,7 @@ async fn composite_foreign_keys_report_every_column() {
     assert_eq!(referencing[0].foreign_key, *key);
 }
 
-#[test_log::test(switchy_async::test(no_simulator))]
+#[test_log::test(blib_async::test(no_simulator))]
 async fn statistics_list_tables_without_row_counts_before_analyze() {
     let db = setup().await;
     let statistics = db.list_relation_statistics(None).await.unwrap();

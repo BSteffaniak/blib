@@ -6,9 +6,9 @@ Those assertions intentionally fail for real mismatches; full CELT/hybrid known
 failures execute in the strict scoreboard, not ignored compensated tests.
 
 ```sh
-CARGO_BUILD_JOBS=2 cargo run --locked --offline -p moosicbox_opus_native_test_runner -- > strict.jsonl
-CARGO_BUILD_JOBS=2 cargo run --locked --offline -p moosicbox_opus_native_test_runner -- --diagnostic > baseline.jsonl
-CARGO_BUILD_JOBS=2 cargo run --locked --offline -p moosicbox_opus_native_test_runner -- --case sequences/celt_fb_mono --baseline baseline.jsonl
+CARGO_BUILD_JOBS=2 cargo run --locked --offline -p blib_opus_test_runner -- > strict.jsonl
+CARGO_BUILD_JOBS=2 cargo run --locked --offline -p blib_opus_test_runner -- --diagnostic > baseline.jsonl
+CARGO_BUILD_JOBS=2 cargo run --locked --offline -p blib_opus_test_runner -- --case sequences/celt_fb_mono --baseline baseline.jsonl
 ```
 
 Default strict mode exits nonzero for every non-pass status, including unsupported
@@ -63,8 +63,8 @@ claim encode, PLC/FEC, cross-platform determinism, or end-to-end player acceptan
 Focused harness validation:
 
 ```sh
-CARGO_BUILD_JOBS=2 cargo test --locked --offline -p moosicbox_opus_native_test_runner --bin moosicbox_opus_native_test_runner
-CARGO_BUILD_JOBS=2 cargo clippy --locked --offline -p moosicbox_opus_native_test_runner --bin moosicbox_opus_native_test_runner --tests --no-deps -- -D warnings
+CARGO_BUILD_JOBS=2 cargo test --locked --offline -p blib_opus_test_runner --bin blib_opus_test_runner
+CARGO_BUILD_JOBS=2 cargo clippy --locked --offline -p blib_opus_test_runner --bin blib_opus_test_runner --tests --no-deps -- -D warnings
 ```
 
 ## Schema 3 and process isolation

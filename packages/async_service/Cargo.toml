@@ -5,7 +5,7 @@ description = "MoosicBox async service package"
 edition     = { workspace = true }
 keywords    = ["async", "service", "util", "utilities", "utils"]
 license     = { workspace = true }
-name        = "moosicbox_async_service"
+name        = "blib_async_service"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -18,7 +18,7 @@ async-trait = { workspace = true }
 flume = { workspace = true }
 futures = { workspace = true }
 log = { workspace = true }
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "macros",
     "sync",
     "tokio",
@@ -34,4 +34,4 @@ tokio             = { workspace = true, features = ["macros", "rt"] }
 [features]
 default = []
 
-fail-on-warnings = ["switchy_async/fail-on-warnings"]
+fail-on-warnings = ["blib_async/fail-on-warnings"]

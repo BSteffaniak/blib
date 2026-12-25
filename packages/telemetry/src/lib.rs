@@ -14,7 +14,7 @@
 //! Initialize a tracer for your service:
 //!
 //! ```rust,no_run
-//! use switchy_telemetry::init_tracer;
+//! use blib_telemetry::init_tracer;
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! let layer = init_tracer("my-service")?;
@@ -26,7 +26,7 @@
 //! With the `actix` feature, serve metrics via HTTP:
 //!
 //! ```rust,ignore
-//! use switchy_telemetry::{get_http_metrics_handler, metrics, RequestTracing};
+//! use blib_telemetry::{get_http_metrics_handler, metrics, RequestTracing};
 //! use actix_web::{App, HttpServer, web};
 //!
 //! let handler = get_http_metrics_handler();
@@ -60,7 +60,7 @@ use actix_web_opentelemetry::RequestMetrics;
 pub use actix_web_opentelemetry::RequestTracing;
 #[cfg(feature = "actix")]
 use futures_util::future::LocalBoxFuture;
-use moosicbox_log_runtime::DynLayer;
+use blib_log_runtime::DynLayer;
 use opentelemetry::KeyValue;
 use opentelemetry_otlp::ExporterBuildError;
 use opentelemetry_sdk::Resource;
@@ -92,7 +92,7 @@ pub fn init_tracer(#[allow(unused)] name: &'static str) -> Result<DynLayer, Expo
             .with_batch_exporter(
                 opentelemetry_otlp::SpanExporter::builder()
                     .with_tonic()
-                    .with_endpoint(switchy_env::var_or(
+                    .with_endpoint(blib_env::var_or(
                         "OTEL_ENDPOINT",
                         "http://127.0.0.1:4317",
                     ))

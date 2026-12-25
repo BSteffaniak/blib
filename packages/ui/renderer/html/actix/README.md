@@ -17,7 +17,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-hyperchad_renderer_html_actix = "0.1.4"
+blib_ui_html_actix = "0.1.4"
 ```
 
 ### Features
@@ -36,8 +36,8 @@ hyperchad_renderer_html_actix = "0.1.4"
 Implement the `ActixResponseProcessor` trait to handle HTTP request/response conversion:
 
 ```rust
-use hyperchad_renderer_html_actix::{ActixApp, ActixResponseProcessor};
-use hyperchad_renderer::{RendererEvent, Content};
+use blib_ui_html_actix::{ActixApp, ActixResponseProcessor};
+use blib_ui_renderer::{RendererEvent, Content};
 use actix_web::{HttpRequest, HttpResponse};
 use bytes::Bytes;
 use std::sync::Arc;
@@ -112,7 +112,7 @@ retain the previous CORS behavior.
 Configure the app before starting the renderer:
 
 ```rust,ignore
-use hyperchad_renderer_html_actix::HttpPolicy;
+use blib_ui_html_actix::HttpPolicy;
 
 app.set_http_policy(
     HttpPolicy::new(1024 * 1024)

@@ -5,7 +5,7 @@ description = "Lightweight runtime metrics for bcode"
 edition     = { workspace = true }
 keywords    = ["bcode", "metrics"]
 license     = { workspace = true }
-name        = "bcode_metrics"
+name        = "blib_metrics"
 readme      = { workspace = true }
 repository  = { workspace = true }
 version     = { workspace = true }

@@ -1,15 +1,15 @@
 //! Computed values mapped to the painted style subset: colours, borders, text attributes.
 
-use bmux_css::properties::keywords::{
+use blib_css::properties::keywords::{
     BorderStyle, Overflow as CssOverflow, Visibility as CssVisibility,
 };
-use bmux_css::properties::values::{
+use blib_css::properties::values::{
     FontStyle, GradientItem, GradientKind, Image, TextDecorationLine, TextOverflow, ZIndex,
 };
-use bmux_css::properties::{ComputedColor, ComputedValues};
-use bmux_css::values::color::AbsoluteColor;
-use bmux_css::values::length::ComputedLengthPercentage;
-use bmux_html_models::{
+use blib_css::properties::{ComputedColor, ComputedValues};
+use blib_css::values::color::AbsoluteColor;
+use blib_css::values::length::ComputedLengthPercentage;
+use blib_html_models::{
     BorderEdge, Borders, ComputedStyle, LineStyle, Overflow, Rgba, TextStyle, Visibility,
 };
 
@@ -125,7 +125,7 @@ pub fn composite(color: Rgba, under: Rgba) -> Rgba {
 }
 
 fn corner_radius(
-    radius: &bmux_css::properties::values::CornerRadius<ComputedLengthPercentage>,
+    radius: &blib_css::properties::values::CornerRadius<ComputedLengthPercentage>,
     basis: f32,
 ) -> f32 {
     radius
@@ -149,7 +149,7 @@ pub fn radii(style: &ComputedValues, width: f32) -> [f32; 4] {
 }
 
 fn corner_rounded(
-    radius: &bmux_css::properties::values::CornerRadius<ComputedLengthPercentage>,
+    radius: &blib_css::properties::values::CornerRadius<ComputedLengthPercentage>,
 ) -> bool {
     let positive = |value: &ComputedLengthPercentage| value.resolve(100.0) > 0.0;
     positive(&radius.horizontal) || positive(&radius.vertical)

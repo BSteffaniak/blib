@@ -2,7 +2,7 @@
 //! `loca` and `hmtx` transforms, reassembled into SFNT.
 //!
 //! The compressed stream is Brotli. [`decode`] and [`decode_face`] decompress it with
-//! `switchy_brotli`; [`decode_with`] takes any `decompress(input, expected_len)` callback.
+//! `blib_brotli`; [`decode_with`] takes any `decompress(input, expected_len)` callback.
 
 use crate::reader::{Reader, Tag};
 use crate::sfnt::{FontError, build_sfnt};
@@ -69,7 +69,7 @@ pub fn decode(data: &[u8], limit: usize) -> Result<Vec<u8>, FontError> {
 }
 
 /// Decode face `index` of WOFF2 `data` into SFNT bytes with the built-in Brotli decoder
-/// (`switchy_brotli`), refusing output larger than `limit`.
+/// (`blib_brotli`), refusing output larger than `limit`.
 ///
 /// # Errors
 ///
@@ -81,7 +81,7 @@ pub fn decode_face(data: &[u8], index: u32, limit: usize) -> Result<Vec<u8>, Fon
 /// The table data stream decompresses to exactly `expected` bytes: anything more fails at
 /// the limit, anything less fails the length check in [`finish`].
 fn brotli(input: &[u8], expected: usize) -> Option<Vec<u8>> {
-    switchy_brotli::decompress(input, expected).ok()
+    blib_brotli::decompress(input, expected).ok()
 }
 
 /// Decode face `index` of WOFF2 `data` into SFNT bytes (a collection decodes to one face),

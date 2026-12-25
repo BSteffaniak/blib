@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use switchy_http_wire::{
+use blib_http_wire::{
     Headers,
     h2::{
         Config, Connection, ConnectionError, ErrorCode, Event, Field, Frame, SendError, Setting,
@@ -654,7 +654,7 @@ fn stream_identifier_rules() {
     server
         .receive(&encode(&[Frame::Priority {
             stream: 9,
-            priority: switchy_http_wire::h2::frame::Priority {
+            priority: blib_http_wire::h2::frame::Priority {
                 exclusive: false,
                 dependency: 0,
                 weight: 1,
@@ -792,7 +792,7 @@ fn malformed_requests_are_stream_errors() {
             fragment: headers_block(&get("/")),
             end_stream: true,
             end_headers: true,
-            priority: Some(switchy_http_wire::h2::frame::Priority {
+            priority: Some(blib_http_wire::h2::frame::Priority {
                 exclusive: false,
                 dependency: 1,
                 weight: 0,

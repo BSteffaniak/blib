@@ -15,8 +15,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use bmux_svg::fonts::{Family, FontDatabase};
-use bmux_svg::{FontDb, Options, Pixmap, Transform, Tree, render};
+use blib_svg::fonts::{Family, FontDatabase};
+use blib_svg::{FontDb, Options, Pixmap, Transform, Tree, render};
 
 const CHANNEL_TOLERANCE: u8 = 40;
 const PIXEL_TOLERANCE: f64 = 0.002;
@@ -66,7 +66,7 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
 /// Fraction of differing pixels, or `None` when the test could not render.
 fn compare(svg: &Path, options: &Options) -> Option<f64> {
     let data = std::fs::read(svg).ok()?;
-    let reference = bmux_raster::decode(
+    let reference = blib_raster::decode(
         &std::fs::read(svg.with_extension("png")).ok()?,
         4096,
         4096,
@@ -104,7 +104,7 @@ fn compare(svg: &Path, options: &Options) -> Option<f64> {
     let expected: Vec<[u8; 4]> = reference
         .rgba
         .chunks(4)
-        .map(|p| bmux_raster::path::composite::premultiply([p[0], p[1], p[2], p[3]]))
+        .map(|p| blib_raster::path::composite::premultiply([p[0], p[1], p[2], p[3]]))
         .collect();
     let actual = &pixmap.data;
     let mut differing = 0usize;
@@ -145,7 +145,7 @@ fn compare(svg: &Path, options: &Options) -> Option<f64> {
             out[row + pw * 4..row + pw * 8].copy_from_slice(&ours[y * pw * 4..(y + 1) * pw * 4]);
         }
         let name = svg.to_string_lossy().replace('/', "_");
-        if let Ok(png) = bmux_raster::encode_png(
+        if let Ok(png) = blib_raster::encode_png(
             u32::try_from(pw * 2).ok()?,
             u32::try_from(ph).ok()?,
             4,

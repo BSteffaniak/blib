@@ -1,4 +1,4 @@
-# bmux_render_policy
+# blib_render_policy
 
 Decides what a renderer runs on: which GPU adapter or the CPU, how many threads
 and which SIMD level, and says why. It is pure data and pure functions: it
@@ -7,8 +7,8 @@ and tests can use it on a machine without a GPU.
 
 - `Settings` are a consumer's merged settings, each value with the place it came
   from (`Settings::layer` applies one more place over the last).
-- `AdapterInfo` describes one adapter, as `bmux_gpu` enumerates them.
-- `choose` picks an adapter for an `AdapterRequest`. `bmux_gpu` picks through the
+- `AdapterInfo` describes one adapter, as `blib_gpu` enumerates them.
+- `choose` picks an adapter for an `AdapterRequest`. `blib_gpu` picks through the
   same function when it creates a device, so a listing says what really happens.
 - `gpu_request` is the `AdapterRequest` a consumer should make under its settings, or
   `None` when it should leave the GPU alone.

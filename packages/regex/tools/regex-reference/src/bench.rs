@@ -1,11 +1,11 @@
-//! Times switchy_regex against regex 1.13.2 on the workloads of the code that calls it, in
+//! Times blib_regex against regex 1.13.2 on the workloads of the code that calls it, in
 //! alternating trials (the machine is shared, so single runs lie): best and median per side.
 //!
 //! * agent screen rules: every `regex` / `line_regex` pattern in BMUX's bundled agent rule files
 //!   (`plugins/agents-plugin/rules`, given on the command line), compiled with the rules' 1 MiB
 //!   size limit and evaluated as the rules engine does (`is_match` over the screen, and over each
 //!   line for `line_regex`) on agent-like screens;
-//! * log filters (moosicbox_log_watch): `unicode(false)` filters, case-sensitive and not, over
+//! * log filters (blib_log_watch): `unicode(false)` filters, case-sensitive and not, over
 //!   many log lines;
 //! * pane text rules (bmux_plugin): `find_iter` over every row of a screen;
 //! * playbook waits: `(?m)^...$` over a screen;
@@ -187,7 +187,7 @@ pub fn per_pattern(rules_dir: &Path) {
             .size_limit(1 << 20)
             .build()
             .unwrap();
-        let o = switchy_regex::RegexBuilder::new(pattern)
+        let o = blib_regex::RegexBuilder::new(pattern)
             .size_limit(1 << 20)
             .build()
             .unwrap();
@@ -230,7 +230,7 @@ pub fn run(rules_dir: &Path) {
             .unwrap()
     };
     let build_ours = |p: &String| {
-        switchy_regex::RegexBuilder::new(p)
+        blib_regex::RegexBuilder::new(p)
             .size_limit(1 << 20)
             .build()
             .unwrap()
@@ -336,7 +336,7 @@ pub fn run(rules_dir: &Path) {
             .case_insensitive(ci)
             .build()
             .unwrap();
-        let o = switchy_regex::RegexBuilder::new(pattern)
+        let o = blib_regex::RegexBuilder::new(pattern)
             .unicode(false)
             .case_insensitive(ci)
             .build()
@@ -356,7 +356,7 @@ pub fn run(rules_dir: &Path) {
         ("pane text rule: literal", r"cargo"),
     ] {
         let t = regex::Regex::new(pattern).unwrap();
-        let o = switchy_regex::Regex::new(pattern).unwrap();
+        let o = blib_regex::Regex::new(pattern).unwrap();
         compare(
             name,
             Box::new(|| {
@@ -373,7 +373,7 @@ pub fn run(rules_dir: &Path) {
     }
 
     let t = regex::Regex::new(r"(?m)^hello_world_test *$").unwrap();
-    let o = switchy_regex::Regex::new(r"(?m)^hello_world_test *$").unwrap();
+    let o = blib_regex::Regex::new(r"(?m)^hello_world_test *$").unwrap();
     let mut screen = screens[2].clone();
     screen.push_str("\nhello_world_test   \n$ ");
     compare(
@@ -382,7 +382,7 @@ pub fn run(rules_dir: &Path) {
         Box::new(|| (0..200).filter(|_| o.is_match(&screen)).count()),
     );
     let t = regex::Regex::new(r"(?m)^(\w+)=(\d+)$").unwrap();
-    let o = switchy_regex::Regex::new(r"(?m)^(\w+)=(\d+)$").unwrap();
+    let o = blib_regex::Regex::new(r"(?m)^(\w+)=(\d+)$").unwrap();
     let text = (0..200)
         .map(|i| format!("key{i}={i}\n"))
         .collect::<String>();
@@ -454,7 +454,7 @@ pub fn per_call(only: Option<(&str, usize, u32)>) {
             .unicode(unicode)
             .build()
             .unwrap();
-        let o = switchy_regex::RegexBuilder::new(pattern)
+        let o = blib_regex::RegexBuilder::new(pattern)
             .unicode(unicode)
             .build()
             .unwrap();
@@ -519,7 +519,7 @@ pub fn compile_loop(rules_dir: &Path, side: usize, rounds: usize) {
                 );
             } else {
                 black_box(
-                    switchy_regex::RegexBuilder::new(p)
+                    blib_regex::RegexBuilder::new(p)
                         .size_limit(1 << 20)
                         .build()
                         .unwrap(),

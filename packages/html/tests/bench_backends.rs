@@ -1,13 +1,13 @@
 //! Load and layout times of the native backend on the conformance pages.
 //!
-//! `cargo test --release -p bmux_html --features native --test bench_backends -- --ignored --nocapture`
+//! `cargo test --release -p blib_html --features native --test bench_backends -- --ignored --nocapture`
 
 #![cfg(feature = "native")]
 
 use std::time::{Duration, Instant};
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{PagePolicy, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{PagePolicy, Viewport};
 
 const PAGES: [(&str, &str); 4] = [
     ("guide", include_str!("fixtures/streaming/guide.html")),

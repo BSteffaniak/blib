@@ -5,7 +5,7 @@ description = "MoosicBox audio pipeline models package"
 edition     = { workspace = true }
 keywords    = ["audio", "models", "pipeline", "signal", "stream"]
 license     = { workspace = true }
-name        = "moosicbox_audio_pipeline_models"
+name        = "blib_audio_pipeline_models"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

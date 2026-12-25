@@ -21,13 +21,13 @@ use actix_web::HttpResponse;
 use async_trait::async_trait;
 use bytes::Bytes;
 use flume::Receiver;
-use hyperchad_renderer::{Color, Content, HtmlTagRenderer, RendererEvent};
-use hyperchad_renderer_html_actix::actix_web::{
+use blib_ui_renderer::{Color, Content, HtmlTagRenderer, RendererEvent};
+use blib_ui_html_actix::actix_web::{
     error::ErrorInternalServerError, http::header::USER_AGENT,
 };
-use hyperchad_router::{ClientInfo, ClientOs, RequestInfo, RouteRequest, Router};
-use hyperchad_transformer::ResponsiveTrigger;
-use switchy::http::models::Method;
+use blib_ui_router::{ClientInfo, ClientOs, RequestInfo, RouteRequest, Router};
+use blib_ui_transformer::ResponsiveTrigger;
+use blib::http::models::Method;
 use uaparser::{Parser as _, UserAgentParser};
 
 use crate::{
@@ -35,7 +35,7 @@ use crate::{
     html::{container_element_to_html, container_to_html},
 };
 
-pub use hyperchad_renderer_html_actix::*;
+pub use blib_ui_html_actix::*;
 
 /// Converts a hyperchad router to an Actix-compatible HTML renderer.
 ///
@@ -44,15 +44,15 @@ pub use hyperchad_renderer_html_actix::*;
 #[must_use]
 pub fn router_to_actix<T: HtmlTagRenderer + Clone + Send + Sync + 'static>(
     tag_renderer: T,
-    value: hyperchad_router::Router,
+    value: blib_ui_router::Router,
 ) -> HtmlRenderer<
-    hyperchad_renderer_html_actix::ActixApp<PreparedRequest, HtmlActixResponseProcessor<T>>,
+    blib_ui_html_actix::ActixApp<PreparedRequest, HtmlActixResponseProcessor<T>>,
 > {
     let (publisher, event_rx) = crate::extend::HtmlRendererEventPub::new();
     let subscription_publisher = publisher.clone();
 
     HtmlRenderer::new(
-        hyperchad_renderer_html_actix::ActixApp::new(
+        blib_ui_html_actix::ActixApp::new(
             HtmlActixResponseProcessor::new(tag_renderer, value),
             event_rx,
         )
@@ -166,7 +166,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
             .add_responsive_trigger(name, trigger);
     }
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         self.processor.tag_renderer.set_element_defaults(defaults);
     }
 
@@ -224,7 +224,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[cfg(feature = "assets")]
     fn with_static_asset_routes(
         mut self,
-        paths: impl Into<Vec<hyperchad_renderer::assets::StaticAssetRoute>>,
+        paths: impl Into<Vec<blib_ui_renderer::assets::StaticAssetRoute>>,
     ) -> Self {
         self.static_asset_routes = paths.into();
         self
@@ -233,14 +233,14 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[cfg(feature = "assets")]
     fn static_asset_routes(
         &self,
-    ) -> impl Iterator<Item = &hyperchad_renderer::assets::StaticAssetRoute> {
+    ) -> impl Iterator<Item = &blib_ui_renderer::assets::StaticAssetRoute> {
         self.static_asset_routes.iter()
     }
 
     #[cfg(feature = "assets")]
     fn with_asset_not_found_behavior(
         mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) -> Self {
         self.asset_not_found_behavior = behavior;
         self
@@ -249,7 +249,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
     #[cfg(feature = "assets")]
     fn set_asset_not_found_behavior(
         &mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) {
         self.asset_not_found_behavior = behavior;
     }
@@ -295,12 +295,12 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync> HtmlApp
 }
 
 fn response_cookie(
-    cookie: hyperchad_renderer::ResponseCookie,
+    cookie: blib_ui_renderer::ResponseCookie,
 ) -> actix_web::cookie::Cookie<'static> {
     let same_site = match cookie.same_site {
-        hyperchad_renderer::SameSite::Strict => actix_web::cookie::SameSite::Strict,
-        hyperchad_renderer::SameSite::Lax => actix_web::cookie::SameSite::Lax,
-        hyperchad_renderer::SameSite::None => actix_web::cookie::SameSite::None,
+        blib_ui_renderer::SameSite::Strict => actix_web::cookie::SameSite::Strict,
+        blib_ui_renderer::SameSite::Lax => actix_web::cookie::SameSite::Lax,
+        blib_ui_renderer::SameSite::None => actix_web::cookie::SameSite::None,
     };
     let mut builder = actix_web::cookie::Cookie::build(cookie.name, cookie.value)
         .path(cookie.path)
@@ -324,7 +324,7 @@ pub struct PreparedRequest {
 
 #[async_trait]
 impl<T: HtmlTagRenderer + Clone + Send + Sync>
-    hyperchad_renderer_html_actix::ActixResponseProcessor<PreparedRequest>
+    blib_ui_html_actix::ActixResponseProcessor<PreparedRequest>
     for HtmlActixResponseProcessor<T>
 {
     fn event_scope(&self, data: &PreparedRequest) -> Option<String> {
@@ -407,22 +407,22 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
         match content {
             Some(content) => {
                 let response_metadata = match &content {
-                    hyperchad_renderer::Content::View(view) => view.response.clone(),
-                    hyperchad_renderer::Content::Raw { .. } => {
-                        hyperchad_renderer::ResponseMetadata::default()
+                    blib_ui_renderer::Content::View(view) => view.response.clone(),
+                    blib_ui_renderer::Content::Raw { .. } => {
+                        blib_ui_renderer::ResponseMetadata::default()
                     }
                     #[cfg(feature = "json")]
-                    hyperchad_renderer::Content::Json(_) => {
-                        hyperchad_renderer::ResponseMetadata::default()
+                    blib_ui_renderer::Content::Json(_) => {
+                        blib_ui_renderer::ResponseMetadata::default()
                     }
                 };
-                let has_fragments = matches!(&content, hyperchad_renderer::Content::View(v) if !v.fragments.is_empty());
-                let title = if let hyperchad_renderer::Content::View(view) = &content {
+                let has_fragments = matches!(&content, blib_ui_renderer::Content::View(v) if !v.fragments.is_empty());
+                let title = if let blib_ui_renderer::Content::View(view) = &content {
                     view.title.clone()
                 } else {
                     None
                 };
-                let delete_selectors = if let hyperchad_renderer::Content::View(v) = &content {
+                let delete_selectors = if let blib_ui_renderer::Content::View(v) = &content {
                     if v.delete_selectors.is_empty() {
                         None
                     } else {
@@ -442,7 +442,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
                 // A native client can't read the page's CSRF meta tags, so it is
                 // told which cookie to echo in its shared-state requests.
                 #[cfg(feature = "native-views")]
-                let native = hyperchad_renderer::accepts_native_view(&req.req.headers);
+                let native = blib_ui_renderer::accepts_native_view(&req.req.headers);
                 #[cfg(feature = "native-views")]
                 let native_csrf_cookie = native.then(|| self.csrf_cookie_name.clone()).flatten();
                 // Breakpoints are the app's, not any one view's: a native client
@@ -465,7 +465,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
                     && let (Some(csrf_cookie_name), Some(csrf_token)) =
                         (&self.csrf_cookie_name, &self.csrf_token)
                 {
-                    let mut cookie = hyperchad_renderer::ResponseCookie::secure(
+                    let mut cookie = blib_ui_renderer::ResponseCookie::secure(
                         csrf_cookie_name.clone(),
                         csrf_token.clone(),
                     );
@@ -478,11 +478,11 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
                 }
                 #[cfg(feature = "native-views")]
                 if let Some(name) = native_csrf_cookie {
-                    response.append_header((hyperchad_renderer::NATIVE_CSRF_COOKIE_HEADER, name));
+                    response.append_header((blib_ui_renderer::NATIVE_CSRF_COOKIE_HEADER, name));
                 }
                 #[cfg(feature = "native-views")]
                 if let Some(triggers) = native_triggers {
-                    response.append_header((hyperchad_renderer::NATIVE_TRIGGERS_HEADER, triggers));
+                    response.append_header((blib_ui_renderer::NATIVE_TRIGGERS_HEADER, triggers));
                 }
                 if let Some(title) = title {
                     response
@@ -529,16 +529,16 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
 
         Ok(match content {
             #[cfg(feature = "native-views")]
-            hyperchad_renderer::Content::View(view)
-                if hyperchad_renderer::accepts_native_view(&req.req.headers) =>
+            blib_ui_renderer::Content::View(view)
+                if blib_ui_renderer::accepts_native_view(&req.req.headers) =>
             {
                 let body = serde_json::to_vec(&*view).map_err(ErrorInternalServerError)?;
                 (
                     Bytes::from(body),
-                    hyperchad_renderer::NATIVE_VIEW_MEDIA_TYPE.to_string(),
+                    blib_ui_renderer::NATIVE_VIEW_MEDIA_TYPE.to_string(),
                 )
             }
-            hyperchad_renderer::Content::View(view) => {
+            blib_ui_renderer::Content::View(view) => {
                 let mut parts = Vec::new();
 
                 // Render primary content
@@ -593,7 +593,7 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
                 (Bytes::from(body), content_type)
             }
             #[cfg(feature = "json")]
-            hyperchad_renderer::Content::Json(x) => {
+            blib_ui_renderer::Content::Json(x) => {
                 let content = serde_json::to_string(&x)
                     .map_err(ErrorInternalServerError)?
                     .as_bytes()
@@ -604,13 +604,13 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
 
                 (content, content_type)
             }
-            hyperchad_renderer::Content::Raw { data, content_type } => (data, content_type),
+            blib_ui_renderer::Content::Raw { data, content_type } => (data, content_type),
         })
     }
 
     async fn to_fragment_body(
         &self,
-        fragment: &hyperchad_renderer::ReplaceContainer,
+        fragment: &blib_ui_renderer::ReplaceContainer,
         _req: PreparedRequest,
     ) -> Result<(Bytes, String), actix_web::Error> {
         static HEADERS: LazyLock<BTreeMap<String, String>> = LazyLock::new(BTreeMap::new);
@@ -634,11 +634,11 @@ impl<T: HtmlTagRenderer + Clone + Send + Sync>
 mod tests {
     use super::*;
     use crate::DefaultHtmlTagRenderer;
-    use hyperchad_renderer::View;
-    use hyperchad_router::{RequestInfo, RouteRequest};
-    use hyperchad_transformer::{Element, HeaderSize};
+    use blib_ui_renderer::View;
+    use blib_ui_router::{RequestInfo, RouteRequest};
+    use blib_ui_transformer::{Element, HeaderSize};
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn full_page_response_synchronizes_csrf_cookie() {
         let router = Router::new().with_route("/", |_req| async { "CSRF test" });
         let mut processor =
@@ -650,11 +650,11 @@ mod tests {
             .uri("/")
             .cookie(actix_web::cookie::Cookie::new("custom-csrf", "old-token"))
             .to_http_request();
-        let prepared = hyperchad_renderer_html_actix::ActixResponseProcessor::prepare_request(
+        let prepared = blib_ui_html_actix::ActixResponseProcessor::prepare_request(
             &processor, request, None,
         )
         .expect("request should prepare");
-        let response = hyperchad_renderer_html_actix::ActixResponseProcessor::to_response(
+        let response = blib_ui_html_actix::ActixResponseProcessor::to_response(
             &processor, prepared,
         )
         .await
@@ -671,7 +671,7 @@ mod tests {
         assert!(!set_cookie.contains("HttpOnly"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn development_full_page_response_uses_non_secure_csrf_cookie() {
         let router = Router::new().with_route("/", |_req| async { "CSRF test" });
         let mut processor =
@@ -682,11 +682,11 @@ mod tests {
         let request = actix_web::test::TestRequest::get()
             .uri("/")
             .to_http_request();
-        let prepared = hyperchad_renderer_html_actix::ActixResponseProcessor::prepare_request(
+        let prepared = blib_ui_html_actix::ActixResponseProcessor::prepare_request(
             &processor, request, None,
         )
         .expect("request should prepare");
-        let response = hyperchad_renderer_html_actix::ActixResponseProcessor::to_response(
+        let response = blib_ui_html_actix::ActixResponseProcessor::to_response(
             &processor, prepared,
         )
         .await
@@ -709,7 +709,7 @@ mod tests {
         let router = Router::new().with_route("/", move |_req| async move {
             View {
                 title: title.map(str::to_owned),
-                ..View::from(hyperchad_transformer::Container::default())
+                ..View::from(blib_ui_transformer::Container::default())
             }
         });
         let mut processor =
@@ -719,13 +719,13 @@ mod tests {
         if partial {
             request = request.insert_header(("hx-request", "true"));
         }
-        let prepared = hyperchad_renderer_html_actix::ActixResponseProcessor::prepare_request(
+        let prepared = blib_ui_html_actix::ActixResponseProcessor::prepare_request(
             &processor,
             request.to_http_request(),
             None,
         )
         .expect("request should prepare");
-        hyperchad_renderer_html_actix::ActixResponseProcessor::to_response(&processor, prepared)
+        blib_ui_html_actix::ActixResponseProcessor::to_response(&processor, prepared)
             .await
             .expect("response should render")
     }
@@ -738,7 +738,7 @@ mod tests {
         String::from_utf8(bytes.to_vec()).expect("UTF-8 body")
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn view_titles_name_full_pages_and_travel_with_partial_responses() {
         let full = titled_response(Some("Café – MoosicBox"), false).await;
         assert!(full.headers().get(crate::TITLE_HEADER).is_some());
@@ -764,7 +764,7 @@ mod tests {
         assert!(untitled.headers().get(crate::TITLE_HEADER).is_none());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn partial_response_does_not_synchronize_csrf_cookie() {
         let router = Router::new().with_route("/", |_req| async { "CSRF test" });
         let mut processor =
@@ -776,11 +776,11 @@ mod tests {
             .uri("/")
             .insert_header(("hx-request", "true"))
             .to_http_request();
-        let prepared = hyperchad_renderer_html_actix::ActixResponseProcessor::prepare_request(
+        let prepared = blib_ui_html_actix::ActixResponseProcessor::prepare_request(
             &processor, request, None,
         )
         .expect("request should prepare");
-        let response = hyperchad_renderer_html_actix::ActixResponseProcessor::to_response(
+        let response = blib_ui_html_actix::ActixResponseProcessor::to_response(
             &processor, prepared,
         )
         .await
@@ -794,20 +794,20 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_to_fragment_body_renders_outer_element() {
         let processor =
             HtmlActixResponseProcessor::new(DefaultHtmlTagRenderer::default(), Router::new());
-        let fragment = hyperchad_renderer::ReplaceContainer {
-            selector: hyperchad_renderer::transformer::models::Selector::Id(
+        let fragment = blib_ui_renderer::ReplaceContainer {
+            selector: blib_ui_renderer::transformer::models::Selector::Id(
                 "counter-value".to_string(),
             ),
-            container: hyperchad_router::Container {
+            container: blib_ui_router::Container {
                 element: Element::Heading {
                     size: HeaderSize::H2,
                 },
                 str_id: Some("counter-value".to_string()),
-                children: vec![hyperchad_router::Container {
+                children: vec![blib_ui_router::Container {
                     element: Element::Raw {
                         value: "2".to_string(),
                     },
@@ -823,7 +823,7 @@ mod tests {
         };
 
         let (body, _content_type) =
-            hyperchad_renderer_html_actix::ActixResponseProcessor::to_fragment_body(
+            blib_ui_html_actix::ActixResponseProcessor::to_fragment_body(
                 &processor, &fragment, prepared,
             )
             .await
@@ -835,17 +835,17 @@ mod tests {
         assert!(body.contains(">2</h2>"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_to_body_fragments_include_outer_element() {
         let processor =
             HtmlActixResponseProcessor::new(DefaultHtmlTagRenderer::default(), Router::new());
         let view = View::builder()
-            .with_fragment(hyperchad_router::Container {
+            .with_fragment(blib_ui_router::Container {
                 element: Element::Heading {
                     size: HeaderSize::H2,
                 },
                 str_id: Some("counter-value".to_string()),
-                children: vec![hyperchad_router::Container {
+                children: vec![blib_ui_router::Container {
                     element: Element::Raw {
                         value: "3".to_string(),
                     },
@@ -860,7 +860,7 @@ mod tests {
             req: RouteRequest::from_path("/", RequestInfo::default()),
         };
 
-        let (body, _content_type) = hyperchad_renderer_html_actix::ActixResponseProcessor::to_body(
+        let (body, _content_type) = blib_ui_html_actix::ActixResponseProcessor::to_body(
             &processor,
             Content::View(Box::new(view)),
             prepared,

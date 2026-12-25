@@ -1,4 +1,4 @@
-# bmux_color
+# blib_color
 
 Terminal-independent color values and perceptual color math.
 

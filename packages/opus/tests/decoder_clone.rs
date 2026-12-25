@@ -3,7 +3,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+use blib_opus::{Channels, Decoder, SampleRate};
 
 #[test]
 fn fresh_snapshot_has_independent_gain_and_loss_state() {

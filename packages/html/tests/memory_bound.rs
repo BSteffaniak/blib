@@ -1,4 +1,4 @@
-//! A page that hoards memory stops at its script memory bound promptly on `bmux_js`: the bound
+//! A page that hoards memory stops at its script memory bound promptly on `blib_js`: the bound
 //! counts the element buffers and other storage scripts size outside the engine's cell heap,
 //! so the scripts stop within about a second and with the process's resident set within about
 //! twice the bound (each page runs in its own child process, so the resident set is its own).
@@ -7,12 +7,12 @@
 //! argument lists) are held to the resident set too, however they end, and every page must
 //! still render and give its memory back once its scripts stopped.
 
-#![cfg(all(feature = "bmux_js", feature = "native"))]
+#![cfg(all(feature = "blib_js", feature = "native"))]
 
 use std::time::{Duration, Instant};
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{PagePolicy, ResourceLimits, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{PagePolicy, ResourceLimits, Viewport};
 
 /// The script memory bound of every page.
 const BOUND: u64 = 48 * 1024 * 1024;

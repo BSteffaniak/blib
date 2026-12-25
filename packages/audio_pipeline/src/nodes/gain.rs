@@ -1,6 +1,6 @@
 //! Volume.
 
-use moosicbox_audio_pipeline_models::{NodeDescriptor, PortKind};
+use blib_audio_pipeline_models::{NodeDescriptor, PortKind};
 
 use crate::{
     error::Result,

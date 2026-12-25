@@ -1,4 +1,4 @@
-# bcode_tesseract_ocr
+# blib_tesseract
 
 Safe Tesseract OCR wrapper with system/linked and bundled runtime support.
 
@@ -31,7 +31,7 @@ linkage, and the build fails otherwise.
 ## High-level API
 
 ```rust
-use bcode_tesseract_ocr::{ImageView, PageSegMode, RuntimeSelection, TesseractEngine};
+use blib_tesseract::{ImageView, PageSegMode, RuntimeSelection, TesseractEngine};
 
 let engine = TesseractEngine::builder()
     .runtime(RuntimeSelection::BundledDefault)
@@ -75,7 +75,7 @@ Default cache root is `$XDG_CACHE_HOME/bcode` or `$HOME/.cache/bcode`.
 ## Packaging and smoke test
 
 ```sh
-cargo run --package bcode_tesseract_ocr --bin tesseract-smoke --features bundled-tesseract-default
+cargo run --package blib_tesseract --bin tesseract-smoke --features bundled-tesseract-default
 ```
 
 Static builds need no packaging step. For dynamic builds:
@@ -94,7 +94,7 @@ Linked builds (static bundled, system, vendored) also expose words and lines wit
 and confidences, and can restrict recognition to a rectangle:
 
 ```rust
-use bcode_tesseract_ocr::{BoundingBox, DetailedOptions, PageSegMode};
+use blib_tesseract::{BoundingBox, DetailedOptions, PageSegMode};
 
 let page = engine.recognize_detailed(image, &DetailedOptions {
     page_seg_mode: Some(PageSegMode::Auto),
@@ -109,7 +109,7 @@ for line in &page.lines {
 
 ## Leptonica document cleanup
 
-`bcode_tesseract_ocr::leptonica` wraps the Leptonica image operations that matter before OCR of
+`blib_tesseract::leptonica` wraps the Leptonica image operations that matter before OCR of
 photographed pages, on owned 8-bit grayscale buffers (`GrayImage`): `background_normalize`,
 `contrast_normalize`, `sauvola_binarize`, `deskew`, and `dewarp` (text-line page-curl model).
 
@@ -120,7 +120,7 @@ Static bundled builds cross-compile for Android `arm64-v8a` and `x86_64` with
 
 ```sh
 export ANDROID_NDK_HOME=/path/to/ndk
-cargo ndk -t arm64-v8a -P 29 build -p bcode_tesseract_ocr --features bundled-tesseract
+cargo ndk -t arm64-v8a -P 29 build -p blib_tesseract --features bundled-tesseract
 ```
 
 * The CMake builds use the NDK's `android.toolchain.cmake` with `ANDROID_ABI` derived from the

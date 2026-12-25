@@ -13,7 +13,7 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use switchy_web_server::request::{HttpRequest, HttpRequestTrait};
+//! use blib_web_server::request::{HttpRequest, HttpRequestTrait};
 //!
 //! fn handle_request(req: HttpRequest) {
 //!     println!("Path: {}", req.path());
@@ -24,7 +24,7 @@
 use std::{any::TypeId, collections::BTreeMap, sync::Arc};
 
 use bytes::Bytes;
-use switchy_http_models::Method;
+use blib_http_models::Method;
 
 use crate::PathParams;
 
@@ -106,7 +106,7 @@ pub trait HttpRequestTrait: Send + Sync {
 /// Use [`HttpRequest::new`] to wrap a backend-specific request type:
 ///
 /// ```rust,ignore
-/// use switchy_web_server::request::HttpRequest;
+/// use blib_web_server::request::HttpRequest;
 ///
 /// // Backend creates its specific request type
 /// let backend_request = MyBackendRequest::new(...);
@@ -256,7 +256,7 @@ impl HttpRequest {
 /// # Example
 ///
 /// ```rust
-/// use switchy_web_server::request::{HttpRequest, EmptyRequest};
+/// use blib_web_server::request::{HttpRequest, EmptyRequest};
 ///
 /// let request = HttpRequest::new(EmptyRequest);
 /// assert_eq!(request.path(), "");

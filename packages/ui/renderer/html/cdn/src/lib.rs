@@ -8,8 +8,8 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use hyperchad_renderer::Content;
-use hyperchad_router::Router;
+use blib_ui_renderer::Content;
+use blib_ui_router::Router;
 
 /// Setup CDN optimization for HTML applications
 ///
@@ -38,8 +38,8 @@ use hyperchad_router::Router;
 /// # Examples
 ///
 /// ```rust
-/// use hyperchad_router::Router;
-/// use hyperchad_renderer_html_cdn::setup_cdn_optimization;
+/// use blib_ui_router::Router;
+/// use blib_ui_html_cdn::setup_cdn_optimization;
 ///
 /// let router = Router::new()
 ///     .with_route("/", |_req| async move { "Hello, World!" });
@@ -123,7 +123,7 @@ pub fn setup_cdn_optimization(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyperchad_router::{RequestInfo, RouteRequest};
+    use blib_ui_router::{RequestInfo, RouteRequest};
     use pretty_assertions::assert_eq;
 
     #[test_log::test]
@@ -151,7 +151,7 @@ mod tests {
         assert!(!result.has_route("/__hyperchad_dynamic_root__"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_setup_cdn_optimization_with_dynamic_root_route() {
         // Router with dynamic root route should be transformed
         let router = Router::new().with_route("/", |_req| async { "Dynamic content" });
@@ -208,7 +208,7 @@ mod tests {
         assert!(result.has_route("/__hyperchad_dynamic_root__"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_setup_cdn_optimization_preserves_dynamic_root() {
         // Create a router with a dynamic root that returns specific content
         let expected_content = "Original dynamic content from handler";
@@ -221,7 +221,7 @@ mod tests {
         let req = RouteRequest::from_path(
             "/__hyperchad_dynamic_root__",
             RequestInfo {
-                client: hyperchad_router::DEFAULT_CLIENT_INFO.clone(),
+                client: blib_ui_router::DEFAULT_CLIENT_INFO.clone(),
             },
         );
         let content = result
@@ -283,7 +283,7 @@ mod tests {
         assert!(result2.has_route("/__hyperchad_dynamic_root__"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_skeleton_html_content_structure() {
         // Setup CDN optimization with title and viewport
         let router = Router::new().with_route("/", |_req| async { "Dynamic content" });
@@ -307,7 +307,7 @@ mod tests {
         let req = RouteRequest::from_path(
             "/",
             RequestInfo {
-                client: hyperchad_router::DEFAULT_CLIENT_INFO.clone(),
+                client: blib_ui_router::DEFAULT_CLIENT_INFO.clone(),
             },
         );
 
@@ -349,7 +349,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_skeleton_html_without_title_or_viewport() {
         // Setup CDN optimization without title or viewport
         let router = Router::new().with_route("/", |_req| async { "Dynamic content" });
@@ -369,7 +369,7 @@ mod tests {
         let req = RouteRequest::from_path(
             "/",
             RequestInfo {
-                client: hyperchad_router::DEFAULT_CLIENT_INFO.clone(),
+                client: blib_ui_router::DEFAULT_CLIENT_INFO.clone(),
             },
         );
 

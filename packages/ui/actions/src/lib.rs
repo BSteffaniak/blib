@@ -24,8 +24,8 @@
 //! # Example
 //!
 //! ```rust
-//! use hyperchad_actions::{Action, ActionTrigger, ActionType};
-//! use hyperchad_transformer_models::Visibility;
+//! use blib_ui_actions::{Action, ActionTrigger, ActionType};
+//! use blib_ui_transformer_models::Visibility;
 //!
 //! // Create an action that hides an element when clicked
 //! let action = Action {
@@ -44,7 +44,7 @@ extern crate alloc;
 
 use alloc::{boxed::Box, collections::BTreeMap, string::String, vec, vec::Vec};
 
-use hyperchad_transformer_models::Visibility;
+use blib_ui_transformer_models::Visibility;
 
 /// Logic and conditional evaluation for actions
 #[cfg(feature = "logic")]
@@ -61,7 +61,7 @@ pub mod handler;
 /// Domain-specific language (DSL) for defining actions in templates
 pub mod dsl;
 
-pub use hyperchad_transformer_models::{ElementTarget, Target};
+pub use blib_ui_transformer_models::{ElementTarget, Target};
 
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
@@ -887,13 +887,13 @@ impl ActionType {
         Self::Logic(crate::logic::If {
             condition: crate::logic::Condition::Eq(
                 crate::logic::get_visibility_by_id(&target).into(),
-                crate::logic::Value::Visibility(hyperchad_transformer_models::Visibility::Visible),
+                crate::logic::Value::Visibility(blib_ui_transformer_models::Visibility::Visible),
             ),
             actions: vec![crate::ActionEffect {
                 action: Self::Style {
                     target: crate::ElementTarget::ById(target.clone()),
                     action: crate::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Hidden,
+                        blib_ui_transformer_models::Visibility::Hidden,
                     ),
                 },
                 ..Default::default()
@@ -902,7 +902,7 @@ impl ActionType {
                 action: Self::Style {
                     target: crate::ElementTarget::ById(target),
                     action: crate::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Visible,
+                        blib_ui_transformer_models::Visibility::Visible,
                     ),
                 },
                 ..Default::default()
@@ -918,13 +918,13 @@ impl ActionType {
         Self::Logic(crate::logic::If {
             condition: crate::logic::Condition::Eq(
                 crate::logic::get_visibility_selector(&target).into(),
-                crate::logic::Value::Visibility(hyperchad_transformer_models::Visibility::Visible),
+                crate::logic::Value::Visibility(blib_ui_transformer_models::Visibility::Visible),
             ),
             actions: vec![crate::ActionEffect {
                 action: Self::Style {
                     target: crate::ElementTarget::Selector(target.clone()),
                     action: crate::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Hidden,
+                        blib_ui_transformer_models::Visibility::Hidden,
                     ),
                 },
                 ..Default::default()
@@ -933,7 +933,7 @@ impl ActionType {
                 action: Self::Style {
                     target: crate::ElementTarget::Selector(target),
                     action: crate::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Visible,
+                        blib_ui_transformer_models::Visibility::Visible,
                     ),
                 },
                 ..Default::default()

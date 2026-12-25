@@ -5,7 +5,7 @@ description = "MoosicBox resampler package"
 edition     = { workspace = true }
 keywords    = ["audio", "pcm", "resample", "resampler", "samples"]
 license     = { workspace = true }
-name        = "moosicbox_resampler"
+name        = "blib_resampler"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

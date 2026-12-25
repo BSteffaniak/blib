@@ -1,10 +1,10 @@
 //! Frozen outputs from registry `uuid` 1.29.0 and 1.29.3 (identical), `serde_json`
-//! 1.0.154 and `bmux_codec` 0.0.1-alpha.4 stable mode. Do not regenerate from Switchy.
+//! 1.0.154 and `blib_codec` 0.0.1-alpha.4 stable mode. Do not regenerate from Switchy.
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use switchy_uuid::Uuid;
+use blib_uuid::Uuid;
 
 #[test]
 fn frozen_parse_and_wire_contract() {
@@ -36,8 +36,8 @@ fn frozen_parse_and_wire_contract() {
                 .step_by(2)
                 .map(|i| u8::from_str_radix(&binary[i..i + 2], 16).unwrap())
                 .collect();
-            assert_eq!(bmux_codec::to_vec(&id).unwrap(), bytes);
-            assert_eq!(bmux_codec::from_bytes::<Uuid>(&bytes).unwrap(), id);
+            assert_eq!(blib_codec::to_vec(&id).unwrap(), bytes);
+            assert_eq!(blib_codec::from_bytes::<Uuid>(&bytes).unwrap(), id);
             assert_eq!(serde_json::to_string(&id).unwrap(), json);
             assert_eq!(serde_json::from_str::<Uuid>(json).unwrap(), id);
         }
@@ -50,7 +50,7 @@ fn rejects_wrong_binary_lengths_and_invalid_json() {
     for length in [0u8, 15, 17] {
         let mut bytes = vec![0; usize::from(length) + 1];
         bytes[0] = length;
-        assert!(bmux_codec::from_bytes::<Uuid>(&bytes).is_err());
+        assert!(blib_codec::from_bytes::<Uuid>(&bytes).is_err());
     }
     assert!(serde_json::from_str::<Uuid>(r#""{bad}""#).is_err());
 }

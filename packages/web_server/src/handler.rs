@@ -15,8 +15,8 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use switchy_web_server::{HttpResponse, Error};
-//! use switchy_web_server::extractors::Query;
+//! use blib_web_server::{HttpResponse, Error};
+//! use blib_web_server::extractors::Query;
 //! use serde::Deserialize;
 //!
 //! #[derive(Deserialize)]

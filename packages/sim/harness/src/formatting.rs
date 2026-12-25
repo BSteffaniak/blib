@@ -13,7 +13,7 @@ pub trait TimeFormat {
     /// # Examples
     ///
     /// ```
-    /// use simvar_harness::formatting::TimeFormat;
+    /// use blib_sim_harness::formatting::TimeFormat;
     /// let formatted = 5000u64.into_formatted();
     /// assert_eq!(formatted, "5s, 0ms");
     /// ```

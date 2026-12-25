@@ -311,19 +311,19 @@ impl HeaderList {
         out
     }
 
-    /// Converts to `switchy_http_wire` headers, skipping entries it rejects.
+    /// Converts to `blib_http_wire` headers, skipping entries it rejects.
     #[must_use]
-    pub fn to_wire(&self) -> switchy_http_wire::Headers {
-        let mut headers = switchy_http_wire::Headers::new();
+    pub fn to_wire(&self) -> blib_http_wire::Headers {
+        let mut headers = blib_http_wire::Headers::new();
         for (name, value) in &self.entries {
             let _ = headers.append(name, value);
         }
         headers
     }
 
-    /// Converts from `switchy_http_wire` headers.
+    /// Converts from `blib_http_wire` headers.
     #[must_use]
-    pub fn from_wire(headers: &switchy_http_wire::Headers) -> Self {
+    pub fn from_wire(headers: &blib_http_wire::Headers) -> Self {
         let mut list = Self::new();
         for (name, value) in headers.iter() {
             list.entries.push((name.to_string(), value.to_vec()));

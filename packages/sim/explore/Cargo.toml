@@ -5,7 +5,7 @@ description = "Model checking for simvar: exhaustive and random-walk state space
 edition     = { workspace = true }
 keywords    = ["deterministic", "model-checking", "simulator", "test"]
 license     = { workspace = true }
-name        = "simvar_explore"
+name        = "blib_sim_explore"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,9 +17,9 @@ examples = true
 group = "simvar"
 
 [dependencies]
-switchy_simulation = { workspace = true }
+blib_sim_context = { workspace = true }
 
 [features]
 default = []
 
-fail-on-warnings = ["switchy_simulation/fail-on-warnings"]
+fail-on-warnings = ["blib_sim_context/fail-on-warnings"]

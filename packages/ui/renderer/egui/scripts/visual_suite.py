@@ -53,7 +53,7 @@ TARGETS = {
         "args": ["serve"],
         "build": [
             "cargo", "build", "-p", "moosicbox_app_native",
-            "-p", "hyperchad_renderer_egui", "--no-default-features",
+            "-p", "blib_ui_egui", "--no-default-features",
             "--features",
             "moosicbox_app_native/dev,moosicbox_app_native/egui-wgpu,"
             "moosicbox_app_native/x11,moosicbox_app_native/wayland,"
@@ -61,7 +61,7 @@ TARGETS = {
             # The YouTube source and its settings section: the seeded
             # server's YouTube is a stand-in (fake_youtube.py)
             "moosicbox_app_native/youtube,"
-            "moosicbox_app_native/cpal,hyperchad_renderer_egui/feedback",
+            "moosicbox_app_native/cpal,blib_ui_egui/feedback",
             "--bin", "moosicbox-app-native",
         ],
     },
@@ -71,10 +71,10 @@ TARGETS = {
         "args": [],
         "build": [
             "cargo", "build", "-p", "moosicbox_app_native",
-            "-p", "hyperchad_renderer_egui", "--no-default-features",
+            "-p", "blib_ui_egui", "--no-default-features",
             "--features",
             "moosicbox_app_native/egui-glow,moosicbox_app_native/x11,"
-            "hyperchad_renderer_egui/feedback",
+            "blib_ui_egui/feedback",
             "--example", "egui_acceptance",
         ],
     },
@@ -83,7 +83,7 @@ TARGETS = {
         "path": "target/debug/examples/feedback",
         "args": [],
         "build": [
-            "cargo", "build", "-p", "hyperchad_renderer_egui",
+            "cargo", "build", "-p", "blib_ui_egui",
             "--features", "feedback", "--example", "feedback",
         ],
     },

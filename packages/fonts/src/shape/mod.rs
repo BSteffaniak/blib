@@ -5,8 +5,8 @@
 //! and font:
 //!
 //! ```no_run
-//! use bmux_fonts::Face;
-//! use bmux_fonts::shape::{Feature, Script, shape};
+//! use blib_fonts::Face;
+//! use blib_fonts::shape::{Feature, Script, shape};
 //! # let data: Vec<u8> = Vec::new();
 //! let face = Face::parse(&data, 0).unwrap();
 //! let glyphs = shape("office", Script::LATIN, None, &[Feature::off(*b"liga")], &face);
@@ -32,7 +32,7 @@
 //!
 //! Unicode decomposition and composition data plug in through [`Normalizer`]
 //! ([`shape_with`]); with the `normalization` feature the default is
-//! `switchy_unicode_normalization`, otherwise only shaper-specific decompositions apply.
+//! `blib_unicode_normalization`, otherwise only shaper-specific decompositions apply.
 
 mod apply;
 pub mod arabic;

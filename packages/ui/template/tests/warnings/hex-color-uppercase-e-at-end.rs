@@ -5,7 +5,7 @@
 //!
 //! Workaround: Use string literal syntax instead: color="#12E"
 
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 fn main() {
     // This will fail with: "expected at least one digit in exponent"

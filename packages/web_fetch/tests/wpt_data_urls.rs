@@ -3,7 +3,7 @@
 
 mod common;
 
-use bmux_web_fetch::{Request, Url};
+use blib_web_fetch::{Request, Url};
 use serde_json::Value;
 
 fn run_fetch(h: &common::Harness, input: &str) -> Option<(String, Vec<u8>)> {

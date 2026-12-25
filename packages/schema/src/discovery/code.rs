@@ -10,8 +10,8 @@
 //! ```rust
 //! # #[cfg(feature = "raw-sql")]
 //! # {
-//! use switchy_schema::discovery::code::{CodeMigration, CodeMigrationSource};
-//! use switchy_database::Executable;
+//! use blib_schema::discovery::code::{CodeMigration, CodeMigrationSource};
+//! use blib_database::Executable;
 //!
 //! // Create a migration with owned SQL strings
 //! let migration = CodeMigration::new(
@@ -31,8 +31,8 @@
 //! Using type-safe query builders from the database package:
 //!
 //! ```rust
-//! use switchy_schema::discovery::code::CodeMigration;
-//! use switchy_database::schema::{create_table, Column, DataType};
+//! use blib_schema::discovery::code::CodeMigration;
+//! use blib_database::schema::{create_table, Column, DataType};
 //!
 //! // Create a migration using query builders
 //! let create_table_stmt = create_table("users")
@@ -65,8 +65,8 @@
 //! Advanced usage with borrowed data and explicit lifetimes:
 //!
 //! ```rust
-//! use switchy_schema::discovery::code::CodeMigration;
-//! use switchy_database::schema::{create_table, Column, DataType};
+//! use blib_schema::discovery::code::CodeMigration;
+//! use blib_database::schema::{create_table, Column, DataType};
 //!
 //! fn create_table_migration<'a>(table_name: &'a str, id_column: &'a str) -> CodeMigration<'a> {
 //!     let stmt = create_table(table_name)
@@ -97,10 +97,10 @@
 //! ```rust
 //! # #[cfg(feature = "raw-sql")]
 //! # {
-//! use switchy_schema::discovery::code::{CodeMigration, CodeMigrationSource};
-//! use switchy_schema::migration::MigrationSource;
+//! use blib_schema::discovery::code::{CodeMigration, CodeMigrationSource};
+//! use blib_schema::migration::MigrationSource;
 //!
-//! # async fn example() -> switchy_schema::Result<()> {
+//! # async fn example() -> blib_schema::Result<()> {
 //! let mut source = CodeMigrationSource::new();
 //!
 //! // Add multiple migrations
@@ -129,9 +129,9 @@
 //!
 //! ```rust
 //! # #[cfg(feature = "auto-reverse")]
-//! use switchy_schema::discovery::code::ReversibleCodeMigration;
-//! use switchy_database::schema::create_table;
-//! # use switchy_database::schema::{Column, DataType};
+//! use blib_schema::discovery::code::ReversibleCodeMigration;
+//! use blib_database::schema::create_table;
+//! # use blib_database::schema::{Column, DataType};
 //!
 //! # #[cfg(feature = "auto-reverse")]
 //! let create = create_table("users")
@@ -157,8 +157,8 @@
 //!
 //! ```compile_fail
 //! # #[cfg(feature = "auto-reverse")]
-//! use switchy_schema::discovery::code::ReversibleCodeMigration;
-//! use switchy_database::schema::drop_table;
+//! use blib_schema::discovery::code::ReversibleCodeMigration;
+//! use blib_database::schema::drop_table;
 //!
 //! let drop = drop_table("users");
 //!
@@ -173,12 +173,12 @@ use async_trait::async_trait;
 use crate::{
     Result, checksum_database::ChecksumDatabase, migration::Migration, migration::MigrationSource,
 };
-use switchy_database::Executable;
+use blib_database::Executable;
 
 /// Migration implementation for code-based migrations using `Executable`
 ///
 /// This struct represents a single migration defined in Rust code rather than SQL files.
-/// It uses the [`Executable`] trait from `switchy_database` to support both raw SQL strings
+/// It uses the [`Executable`] trait from `blib_database` to support both raw SQL strings
 /// and type-safe query builders.
 ///
 /// # Type Parameters
@@ -193,7 +193,7 @@ use switchy_database::Executable;
 /// ```rust
 /// # #[cfg(feature = "raw-sql")]
 /// # {
-/// use switchy_schema::discovery::code::CodeMigration;
+/// use blib_schema::discovery::code::CodeMigration;
 ///
 /// let migration = CodeMigration::new(
 ///     "001_create_users".to_string(),
@@ -208,7 +208,7 @@ use switchy_database::Executable;
 /// ```rust
 /// # #[cfg(feature = "raw-sql")]
 /// # {
-/// use switchy_schema::discovery::code::CodeMigration;
+/// use blib_schema::discovery::code::CodeMigration;
 ///
 /// let migration = CodeMigration::new(
 ///     "002_data_migration".to_string(),
@@ -251,12 +251,12 @@ impl<'a> Migration<'a> for CodeMigration<'a> {
         &self.id
     }
 
-    async fn up(&self, db: &dyn switchy_database::Database) -> Result<()> {
+    async fn up(&self, db: &dyn blib_database::Database) -> Result<()> {
         self.up_sql.execute(db).await?;
         Ok(())
     }
 
-    async fn down(&self, db: &dyn switchy_database::Database) -> Result<()> {
+    async fn down(&self, db: &dyn blib_database::Database) -> Result<()> {
         if let Some(down_sql) = &self.down_sql {
             down_sql.execute(db).await?;
         }
@@ -297,14 +297,14 @@ impl<'a> Migration<'a> for CodeMigration<'a> {
 
 /// A code migration that automatically generates its Down migration from a reversible Up operation
 #[cfg(feature = "auto-reverse")]
-pub struct ReversibleCodeMigration<'a, T: switchy_database::schema::AutoReversible + 'a> {
+pub struct ReversibleCodeMigration<'a, T: blib_database::schema::AutoReversible + 'a> {
     id: String,
     up_operation: T,
     _phantom: std::marker::PhantomData<&'a ()>,
 }
 
 #[cfg(feature = "auto-reverse")]
-impl<'a, T: switchy_database::schema::AutoReversible + 'a> ReversibleCodeMigration<'a, T> {
+impl<'a, T: blib_database::schema::AutoReversible + 'a> ReversibleCodeMigration<'a, T> {
     /// Create a new reversible code migration
     ///
     /// The down migration will be automatically generated by reversing the up operation.
@@ -327,7 +327,7 @@ impl<'a, T: switchy_database::schema::AutoReversible + 'a> ReversibleCodeMigrati
 #[cfg(feature = "auto-reverse")]
 impl<'a, T> From<ReversibleCodeMigration<'a, T>> for CodeMigration<'a>
 where
-    T: switchy_database::schema::AutoReversible + 'a,
+    T: blib_database::schema::AutoReversible + 'a,
     T::Reversed: 'a,
 {
     fn from(rev: ReversibleCodeMigration<'a, T>) -> Self {
@@ -355,7 +355,7 @@ where
 /// ```rust
 /// # #[cfg(feature = "raw-sql")]
 /// # {
-/// use switchy_schema::discovery::code::{CodeMigration, CodeMigrationSource};
+/// use blib_schema::discovery::code::{CodeMigration, CodeMigrationSource};
 ///
 /// let mut source = CodeMigrationSource::new();
 ///
@@ -415,7 +415,7 @@ mod tests {
     use super::*;
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_code_migration_creation() {
         let up_sql = Box::new("CREATE TABLE test (id INTEGER PRIMARY KEY);".to_string());
         let down_sql = Some(Box::new("DROP TABLE test;".to_string()) as Box<dyn Executable>);
@@ -426,7 +426,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_code_migration_source() {
         let mut source = CodeMigrationSource::new();
 
@@ -445,10 +445,10 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_code_migration_with_query_builder() {
         // Test using the database query builders
-        use switchy_database::schema::{Column, DataType, create_table};
+        use blib_database::schema::{Column, DataType, create_table};
 
         let create_table_stmt = create_table("users")
             .if_not_exists(true)
@@ -471,7 +471,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_code_migration_source_ordering() {
         let mut source = CodeMigrationSource::new();
 
@@ -503,7 +503,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_code_migration_source_list() {
         let mut source = CodeMigrationSource::new();
 
@@ -538,7 +538,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_code_migration_checksums() {
         use sha2::{Digest, Sha256};
 
@@ -584,7 +584,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_code_operation_changes_produce_different_checksums() {
         // Migration with INSERT operation
         let migration1 = CodeMigration::new(
@@ -647,7 +647,7 @@ mod tests {
     #[cfg(feature = "auto-reverse")]
     mod auto_reverse_tests {
         use super::*;
-        use switchy_database::schema::{Column, DataType, create_table};
+        use blib_database::schema::{Column, DataType, create_table};
 
         #[test]
         fn test_reversible_migration_conversion() {

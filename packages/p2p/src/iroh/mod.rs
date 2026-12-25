@@ -88,12 +88,12 @@ use std::time::Duration;
 
 use ::iroh::Watcher as _;
 use async_trait::async_trait;
-use switchy_async::io::{AsyncRead, AsyncWrite, ReadBuf};
-use switchy_async::tokio::io::{
+use blib_async::io::{AsyncRead, AsyncWrite, ReadBuf};
+use blib_async::tokio::io::{
     AsyncRead as TokioAsyncRead, AsyncWrite as TokioAsyncWrite, ReadBuf as TokioReadBuf,
 };
-use switchy_async::tokio::sync::watch;
-use switchy_async::tokio::task::AbortHandle;
+use blib_async::tokio::sync::watch;
+use blib_async::tokio::task::AbortHandle;
 
 pub use self::convert::CUSTOM_SCHEME;
 use self::observe::{ConnectionLog, EndpointLog};
@@ -347,7 +347,7 @@ impl IrohEndpoint {
         let id = convert::peer_id(&endpoint.id());
         let log = Arc::new(EndpointLog::new(relay_map));
         let addrs = endpoint.bound_sockets();
-        switchy_log::info!(endpoint = %id, ?addrs, "p2p.iroh.bound");
+        blib_log::info!(endpoint = %id, ?addrs, "p2p.iroh.bound");
         log.record(EndpointEvent::Bound { addrs });
         let mut watchers = Vec::new();
         {
@@ -355,7 +355,7 @@ impl IrohEndpoint {
             let closed = endpoint.closed();
             let log = Arc::clone(&log);
             watchers.push(
-                switchy_async::tokio::task::spawn(async move {
+                blib_async::tokio::task::spawn(async move {
                     closed
                         .run_until(observe::watch_endpoint(watched, Arc::clone(&log)))
                         .await;
@@ -367,7 +367,7 @@ impl IrohEndpoint {
         if !fallback.is_empty() {
             let watched = endpoint.clone();
             watchers.push(
-                switchy_async::tokio::task::spawn(endpoint.closed().run_until(
+                blib_async::tokio::task::spawn(endpoint.closed().run_until(
                     fallback::fall_back(watched, fallback, config.fallback_after, Arc::clone(&log)),
                 ))
                 .abort_handle(),
@@ -477,9 +477,9 @@ impl IrohEndpoint {
                 .collect::<Vec<_>>()
         };
         let (sender, receiver) = watch::channel(snapshot(&status.get()));
-        drop(switchy_async::tokio::task::spawn(async move {
+        drop(blib_async::tokio::task::spawn(async move {
             loop {
-                switchy_async::tokio::select! {
+                blib_async::tokio::select! {
                     updated = status.updated() => {
                         let Ok(relays) = updated else {
                             // The endpoint is gone.
@@ -600,7 +600,7 @@ impl IrohEndpoint {
         addr: &PeerAddr,
         protocol: &[u8],
         limits: &TransportLimits,
-        started: switchy_time::Instant,
+        started: blib_time::Instant,
     ) -> Result<IrohConnection, ConnectError> {
         let target = convert::endpoint_addr(addr)?;
         let options = ::iroh::endpoint::ConnectOptions::new()
@@ -763,7 +763,7 @@ impl Endpoint for IrohEndpoint {
         let attempt = log.next_attempt();
         let tag = options.tag;
         let started = observe::now();
-        switchy_log::info!(endpoint_attempt = attempt, tag = ?tag, peer = %addr.id, hints = ?addr.hints, "p2p.iroh.dial.started");
+        blib_log::info!(endpoint_attempt = attempt, tag = ?tag, peer = %addr.id, hints = ?addr.hints, "p2p.iroh.dial.started");
         log.record(EndpointEvent::DialStarted {
             attempt,
             tag,
@@ -786,7 +786,7 @@ impl Endpoint for IrohEndpoint {
             Ok(connection) => {
                 let route = observe::first_route(&connection.inner);
                 let id = connection.stable_id();
-                switchy_log::info!(
+                blib_log::info!(
                     endpoint_attempt = attempt,
                     connection = id,
                     route = ?route.as_ref().map(|route| &route.kind),
@@ -802,7 +802,7 @@ impl Endpoint for IrohEndpoint {
                 });
             }
             Err(error) => {
-                switchy_log::info!(endpoint_attempt = attempt, error = %error, ?elapsed, "p2p.iroh.dial.failed");
+                blib_log::info!(endpoint_attempt = attempt, error = %error, ?elapsed, "p2p.iroh.dial.failed");
                 log.record(EndpointEvent::DialFailed {
                     attempt,
                     tag,
@@ -819,7 +819,7 @@ impl Endpoint for IrohEndpoint {
         let log = Arc::clone(&self.shared.log);
         let attempt = log.next_attempt();
         let remote = convert::incoming_addr(&incoming);
-        switchy_log::info!(endpoint_attempt = attempt, from = ?remote, "p2p.iroh.incoming.started");
+        blib_log::info!(endpoint_attempt = attempt, from = ?remote, "p2p.iroh.incoming.started");
         log.record(EndpointEvent::IncomingStarted {
             attempt,
             from: remote.clone(),
@@ -852,7 +852,7 @@ struct Unfinished<'a> {
     attempt: u64,
     /// The dial's tag (a dial only).
     tag: Option<u64>,
-    started: switchy_time::Instant,
+    started: blib_time::Instant,
     incoming: bool,
     armed: bool,
 }
@@ -869,7 +869,7 @@ impl Drop for Unfinished<'_> {
                 "abandoned before the handshake finished",
                 Some(CloseReason::LocallyClosed),
             );
-            switchy_log::info!(endpoint_attempt = attempt, error = %error, ?elapsed, "p2p.iroh.incoming.failed");
+            blib_log::info!(endpoint_attempt = attempt, error = %error, ?elapsed, "p2p.iroh.incoming.failed");
             self.log.record(EndpointEvent::IncomingFailed {
                 attempt,
                 error,
@@ -877,7 +877,7 @@ impl Drop for Unfinished<'_> {
             });
         } else {
             let error = ConnectError::dial("the dial was abandoned");
-            switchy_log::info!(endpoint_attempt = attempt, error = %error, ?elapsed, "p2p.iroh.dial.failed");
+            blib_log::info!(endpoint_attempt = attempt, error = %error, ?elapsed, "p2p.iroh.dial.failed");
             self.log.record(EndpointEvent::DialFailed {
                 attempt,
                 tag: self.tag,
@@ -899,12 +899,12 @@ pub struct IrohIncoming {
     /// [`Shared::incoming_streams`].
     incoming_streams: Option<u32>,
     attempt: u64,
-    started: switchy_time::Instant,
+    started: blib_time::Instant,
 }
 
 impl IrohIncoming {
     fn refused(&self, reason: &str) {
-        switchy_log::info!(
+        blib_log::info!(
             endpoint_attempt = self.attempt,
             reason,
             "p2p.iroh.incoming.refused"
@@ -917,7 +917,7 @@ impl IrohIncoming {
 
     async fn handshake(
         inner: Box<::iroh::endpoint::Incoming>,
-        started: switchy_time::Instant,
+        started: blib_time::Instant,
         incoming_streams: Option<u32>,
     ) -> Result<IrohConnection, ConnectError> {
         let accepting = inner.accept().map_err(|error| {
@@ -978,7 +978,7 @@ impl Incoming for IrohIncoming {
         match &accepted {
             Ok(connection) => {
                 let id = connection.stable_id();
-                switchy_log::info!(
+                blib_log::info!(
                     endpoint_attempt = attempt,
                     connection = id,
                     peer = %connection.remote,
@@ -994,7 +994,7 @@ impl Incoming for IrohIncoming {
                 });
             }
             Err(error) => {
-                switchy_log::info!(endpoint_attempt = attempt, error = %error, ?elapsed, "p2p.iroh.incoming.failed");
+                blib_log::info!(endpoint_attempt = attempt, error = %error, ?elapsed, "p2p.iroh.incoming.failed");
                 self.log.record(EndpointEvent::IncomingFailed {
                     attempt,
                     error: error.clone(),
@@ -1309,7 +1309,7 @@ impl AsyncRead for IrohRecvStream {
         cx: &mut Context<'_>,
         buf: &mut ReadBuf<'_>,
     ) -> Poll<io::Result<()>> {
-        // `switchy_async`'s buffer is Tokio's, or (under the simulator) its
+        // `blib_async`'s buffer is Tokio's, or (under the simulator) its
         // own of the same shape: read into its unfilled part through Tokio's.
         let read = {
             let mut tokio_buf = TokioReadBuf::new(buf.initialize_unfilled());

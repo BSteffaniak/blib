@@ -72,7 +72,7 @@ runtime.wait()?;
 Coordinating between blocking operations and spawned tasks in the normal Tokio
 mode. With `--features simulator`, the example instead spawns that foreground
 future and explicitly alternates `runtime.tick()` with
-`switchy_time::simulator::next_step()` until all tasks (including nested tasks)
+`blib_time::simulator::next_step()` until all tasks (including nested tasks)
 finish. Polling alone does not advance simulated time. The driver returns an error
 after 100,000 steps rather than hanging indefinitely.
 
@@ -144,15 +144,15 @@ When built with the `simulator` feature:
 
 ### Random Number Generation
 
-- **Seeded RNG** - Uses `switchy_random` with simulation support
+- **Seeded RNG** - Uses `blib_random` with simulation support
 - **Deterministic in simulation** - Predictable random values for testing
 - **Variable delays** - Creates realistic timing variations
 
 ## Dependencies
 
-- `switchy_async` - Async runtime with task spawning (features: "time", "tokio")
-- `switchy_random` - Random number generation with simulation support (features: "simulator")
-- `switchy_time` - Time utilities with simulation support (features: "simulator")
+- `blib_async` - Async runtime with task spawning (features: "time", "tokio")
+- `blib_random` - Random number generation with simulation support (features: "simulator")
+- `blib_time` - Time utilities with simulation support (features: "simulator")
 - `pretty_env_logger` - Logging setup
 
 ## Comparison with other examples
@@ -164,6 +164,6 @@ When built with the `simulator` feature:
 
 ## Related
 
-- [`switchy_async`](../../README.md) - Main async runtime package
-- [`switchy_random`](../../../random/README.md) - Random number generation
+- [`blib_async`](../../README.md) - Main async runtime package
+- [`blib_random`](../../../random/README.md) - Random number generation
 - [Cancel Example](../cancel/README.md) - Cancellation and shutdown patterns

@@ -21,8 +21,8 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use moosicbox_opus_native::multistream::{MultistreamDecoder, MultistreamLayout};
-use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+use blib_opus::multistream::{MultistreamDecoder, MultistreamLayout};
+use blib_opus::{Channels, Decoder, SampleRate};
 use std::process::Command;
 
 struct Reader<'a>(&'a [u8]);
@@ -92,7 +92,7 @@ impl Native {
         output: &mut [i16],
         request: usize,
         fec: bool,
-    ) -> moosicbox_opus_native::Result<usize> {
+    ) -> blib_opus::Result<usize> {
         match self {
             Self::Multistream(decoder) => decoder.decode(data, output, request, fec),
             Self::Elementary(decoder, float) => {
@@ -107,7 +107,7 @@ impl Native {
                             .zip(&*output)
                             .any(|(&f, &i)| f.to_bits() != (f32::from(i) / 32768.0).to_bits())
                     {
-                        return Err(moosicbox_opus_native::Error::DecodeFailed(
+                        return Err(blib_opus::Error::DecodeFailed(
                             "float output differs from i16 output / 32768".into(),
                         ));
                     }
@@ -124,7 +124,7 @@ fn compare(
     step: usize,
     kind: u8,
     packet: &[u8],
-    result: moosicbox_opus_native::Result<usize>,
+    result: blib_opus::Result<usize>,
     (output, expected, channels): (&[i16], &[i16], usize),
 ) -> Option<String> {
     let samples = expected.len() / channels;
@@ -345,7 +345,7 @@ fn native_streams(
     variants: usize,
     filter: Option<&str>,
 ) -> (Vec<u8>, usize, usize) {
-    use moosicbox_opus_native::{Bandwidth, Encoder, EncoderConfig, EncoderControl, EncoderMode};
+    use blib_opus::{Bandwidth, Encoder, EncoderConfig, EncoderControl, EncoderMode};
     let rates = [8000_u32, 12000, 16000, 24000, 48000];
     let tenths = [25_usize, 50, 100, 200, 400, 600, 800, 1000, 1200];
     let bitrates = [

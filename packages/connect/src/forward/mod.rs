@@ -9,8 +9,8 @@
 //! policy behind them.
 //!
 //! ```no_run
-//! # async fn run(node: switchy_connect::node::Node, dial: switchy_connect::pool::Dial) {
-//! use switchy_async::io::AsyncWriteExt as _;
+//! # async fn run(node: blib_connect::node::Node, dial: blib_connect::pool::Dial) {
+//! use blib_async::io::AsyncWriteExt as _;
 //! // The dialing side: a stream to the peer's `api`, over the link when the
 //! // peer takes forwards there, else by the node's fallback.
 //! let mut forwarded = node
@@ -104,8 +104,8 @@ use std::io;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
-use switchy_p2p::PeerId;
+use blib_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
+use blib_p2p::PeerId;
 
 use crate::admission::Credential;
 use crate::resume::{KindId, StreamKind};
@@ -799,7 +799,7 @@ pub(crate) async fn request_on(
             unreachable!("open answers return above")
         })))
     };
-    let answer = switchy_async::time::timeout(config.answer_timeout, answer)
+    let answer = blib_async::time::timeout(config.answer_timeout, answer)
         .await
         .map_err(|_| {
             io::Error::new(
@@ -896,7 +896,7 @@ pub enum ForwardError {
     Link(crate::pool::PoolError),
     /// The link closed under the forward, with this reason, and dialing it
     /// again did not help.
-    LinkClosed(switchy_p2p::CloseReason),
+    LinkClosed(blib_p2p::CloseReason),
     /// The forward could not go over the link, and the node has no
     /// fallback ([`crate::node::NodeBuilder::forward_fallback`]).
     NoFallback(FallbackReason),

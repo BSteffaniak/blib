@@ -4,8 +4,8 @@
 #[test]
 fn sync_reports_backend_support_without_changing_bytes() {
     use std::io::Write as _;
-    use switchy_fs::sync::{File, read};
-    let root = switchy_fs::temp_dir::TempDir::new().unwrap();
+    use blib_fs::sync::{File, read};
+    let root = blib_fs::temp_dir::TempDir::new().unwrap();
     let path = root.path().join("data");
     let mut file = File::create(&path).unwrap();
     file.write_all(b"contents").unwrap();

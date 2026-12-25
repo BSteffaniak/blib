@@ -1,6 +1,6 @@
 //! Query system fonts: `font_query FAMILY[,FAMILY...] [WEIGHT] [STYLE] [CHAR]`.
 
-use bmux_fonts::system::{Family, FontDatabase, FontQuery, Style};
+use blib_fonts::system::{Family, FontDatabase, FontQuery, Style};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();

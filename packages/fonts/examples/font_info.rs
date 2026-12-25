@@ -1,6 +1,6 @@
 //! Print a summary of a font file: tables, names, metrics and a few glyphs.
 
-use bmux_fonts::{Face, face_count};
+use blib_fonts::{Face, face_count};
 
 fn main() {
     let Some(path) = std::env::args().nth(1) else {

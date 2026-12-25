@@ -3,7 +3,7 @@ description = "Example demonstrating details/summary collapsible elements in Hyp
 edition     = { workspace = true }
 keywords    = ["details", "example", "hyperchad", "summary", "web-server"]
 license     = { workspace = true }
-name        = "hyperchad_details_summary_example"
+name        = "blib_ui_details_summary_example"
 publish     = false
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -16,7 +16,7 @@ name = "details_summary_example"
 path = "src/main.rs"
 
 [dependencies]
-hyperchad = { workspace = true, features = [
+blib_ui = { workspace = true, features = [
     "actions",
     "app",
     "color",
@@ -35,7 +35,7 @@ hyperchad = { workspace = true, features = [
     "transformer-models",
 ] }
 
-switchy = { workspace = true, features = [
+blib = { workspace = true, features = [
     "async-net",
     "async-time",
     "async-tokio",
@@ -45,27 +45,27 @@ env_logger = { workspace = true }
 log        = { workspace = true }
 
 [features]
-actix   = ["hyperchad/renderer-html-actix"]
-assets  = ["hyperchad/renderer-assets"]
+actix   = ["blib_ui/renderer-html-actix"]
+assets  = ["blib_ui/renderer-assets"]
 default = ["actix", "dev", "vanilla-js"]
 dev     = ["assets"]
 # Run natively on egui (Wgpu, X11 and Wayland) instead of serving HTML.
 egui = [
-    "hyperchad/renderer-egui",
-    "hyperchad/renderer-egui-wayland",
-    "hyperchad/renderer-egui-wgpu",
-    "hyperchad/renderer-egui-x11",
+    "blib_ui/renderer-egui",
+    "blib_ui/renderer-egui-wayland",
+    "blib_ui/renderer-egui-wgpu",
+    "blib_ui/renderer-egui-x11",
 ]
 
-fail-on-warnings = ["hyperchad/fail-on-warnings", "switchy/fail-on-warnings"]
+fail-on-warnings = ["blib_ui/fail-on-warnings", "blib/fail-on-warnings"]
 vanilla-js = [
-    "hyperchad/renderer-vanilla-js",
-    "hyperchad/renderer-vanilla-js-plugin-actions",
-    "hyperchad/renderer-vanilla-js-plugin-canvas",
-    "hyperchad/renderer-vanilla-js-plugin-event",
-    "hyperchad/renderer-vanilla-js-plugin-form",
-    "hyperchad/renderer-vanilla-js-plugin-http-events",
-    "hyperchad/renderer-vanilla-js-plugin-idiomorph",
-    "hyperchad/renderer-vanilla-js-plugin-nav",
-    "hyperchad/renderer-vanilla-js-plugin-routing",
+    "blib_ui/renderer-vanilla-js",
+    "blib_ui/renderer-vanilla-js-plugin-actions",
+    "blib_ui/renderer-vanilla-js-plugin-canvas",
+    "blib_ui/renderer-vanilla-js-plugin-event",
+    "blib_ui/renderer-vanilla-js-plugin-form",
+    "blib_ui/renderer-vanilla-js-plugin-http-events",
+    "blib_ui/renderer-vanilla-js-plugin-idiomorph",
+    "blib_ui/renderer-vanilla-js-plugin-nav",
+    "blib_ui/renderer-vanilla-js-plugin-routing",
 ]

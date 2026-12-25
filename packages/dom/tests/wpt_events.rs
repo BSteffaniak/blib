@@ -7,8 +7,8 @@ mod support {
     pub mod wpt;
 }
 
-use bmux_dom::events::{EventPhase, MouseEventData};
-use bmux_dom::{
+use blib_dom::events::{EventPhase, MouseEventData};
+use blib_dom::{
     AttachShadowInit, DomError, Event, EventInit, EventTarget, ListenerOptions, ShadowRootMode,
     SlotAssignmentMode, dispatch, dispatch_event,
 };
@@ -33,7 +33,7 @@ fn event_defaults_and_init_event() {
     assert_eq!(event.target(), None);
     assert!(!event.default_prevented());
     assert!(event.return_value());
-    let mut created = Event::uninitialized(bmux_dom::EventData::Plain);
+    let mut created = Event::uninitialized(blib_dom::EventData::Plain);
     let mut dom = page("<body>");
     let mut host = Scripted::default();
     let b = body(&dom);
@@ -410,7 +410,7 @@ fn summary_click_toggles_details() {
 // ----- shadow-dom/event-composed-path.html / event-composed.html ----------------------------
 
 /// `host > shadow(open) > slot`, with `child` slotted from the light tree.
-fn slotted_tree(mode: ShadowRootMode) -> (bmux_dom::Dom, [bmux_dom::NodeId; 5]) {
+fn slotted_tree(mode: ShadowRootMode) -> (blib_dom::Dom, [blib_dom::NodeId; 5]) {
     let mut dom = page("<body><div id=host><span id=child></span></div>");
     let (host, child) = (by_id(&dom, "host"), by_id(&dom, "child"));
     let shadow = dom
@@ -429,7 +429,7 @@ fn slotted_tree(mode: ShadowRootMode) -> (bmux_dom::Dom, [bmux_dom::NodeId; 5]) 
     (dom, [host, child, shadow, slot, wrapper])
 }
 
-fn record_paths(dom: &mut bmux_dom::Dom, targets: &[bmux_dom::NodeId]) -> Scripted {
+fn record_paths(dom: &mut blib_dom::Dom, targets: &[blib_dom::NodeId]) -> Scripted {
     let mut host = Scripted::default();
     for &t in targets {
         let log = host.log.clone();
@@ -662,7 +662,7 @@ fn attach_shadow_validity() {
         );
     }
     let svg = dom
-        .create_element_ns(doc, Some(bmux_dom::node::SVG_NS), "div")
+        .create_element_ns(doc, Some(blib_dom::node::SVG_NS), "div")
         .unwrap();
     assert_eq!(
         dom.attach_shadow(svg, AttachShadowInit::default()),
@@ -812,14 +812,14 @@ fn declarative_shadow_dom_round_trip() {
     let data = dom.shadow_data(shadow).unwrap();
     assert_eq!(data.mode, ShadowRootMode::Closed);
     assert!(data.delegates_focus && data.clonable && !data.serializable);
-    assert_eq!(dom.get_html(h, bmux_dom::SerializeOptions::default()), "");
+    assert_eq!(dom.get_html(h, blib_dom::SerializeOptions::default()), "");
     let roots = [shadow];
     assert_eq!(
         dom.get_html(
             h,
-            bmux_dom::SerializeOptions {
+            blib_dom::SerializeOptions {
                 shadow_roots: &roots,
-                ..bmux_dom::SerializeOptions::default()
+                ..blib_dom::SerializeOptions::default()
             }
         ),
         "<template shadowrootmode=\"closed\" shadowrootdelegatesfocus=\"\" shadowrootclonable=\"\"><span>s</span></template>"

@@ -5,7 +5,7 @@ description = "Pure Rust Opus audio decoder implementation"
 edition     = { workspace = true }
 keywords    = ["audio", "codec", "decoder", "opus", "rust"]
 license     = { workspace = true }
-name        = "moosicbox_opus_native"
+name        = "blib_opus"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

@@ -17,7 +17,7 @@
 //! Basic conversion:
 //!
 //! ```rust
-//! use hyperchad_markdown::markdown_to_container;
+//! use blib_ui_markdown::markdown_to_container;
 //!
 //! let markdown = "**bold** and *italic*";
 //! let container = markdown_to_container(markdown);
@@ -26,7 +26,7 @@
 //! Conversion with custom options:
 //!
 //! ```rust
-//! use hyperchad_markdown::{markdown_to_container_with_options, MarkdownOptions};
+//! use blib_ui_markdown::{markdown_to_container_with_options, MarkdownOptions};
 //!
 //! let markdown = "| Header |\n|--------|\n| Cell   |";
 //! let options = MarkdownOptions {
@@ -41,8 +41,8 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use hyperchad_transformer::{Container, Element};
-use hyperchad_transformer_models::{
+use blib_ui_transformer::{Container, Element};
+use blib_ui_transformer_models::{
     LayoutDirection, TextDecorationLine, TextDecorationStyle, UserSelect, WhiteSpace,
 };
 use pulldown_cmark::{Event, HeadingLevel, Options, Parser, Tag, TagEnd};
@@ -98,7 +98,7 @@ impl From<HeadingLevel> for HeaderSize {
     }
 }
 
-impl From<HeaderSize> for hyperchad_transformer::HeaderSize {
+impl From<HeaderSize> for blib_ui_transformer::HeaderSize {
     fn from(size: HeaderSize) -> Self {
         match size {
             HeaderSize::H1 => Self::H1,
@@ -134,7 +134,7 @@ struct HeadingState {
 /// # Examples
 ///
 /// ```rust
-/// use hyperchad_markdown::MarkdownOptions;
+/// use blib_ui_markdown::MarkdownOptions;
 ///
 /// // Create options with only basic markdown features
 /// let options = MarkdownOptions {
@@ -348,7 +348,7 @@ fn slugify_heading_text(text: &str) -> String {
 /// # Examples
 ///
 /// ```rust
-/// use hyperchad_markdown::markdown_to_container;
+/// use blib_ui_markdown::markdown_to_container;
 ///
 /// let markdown = "# Hello World\n\nThis is **bold** and *italic* text.";
 /// let container = markdown_to_container(markdown);
@@ -369,7 +369,7 @@ pub fn markdown_to_container(markdown: &str) -> Container {
 /// # Examples
 ///
 /// ```rust
-/// use hyperchad_markdown::{markdown_to_container_with_options, MarkdownOptions};
+/// use blib_ui_markdown::{markdown_to_container_with_options, MarkdownOptions};
 ///
 /// // Create a custom configuration
 /// let options = MarkdownOptions {
@@ -393,7 +393,7 @@ pub fn markdown_to_container(markdown: &str) -> Container {
 /// ```rust
 /// # #[cfg(feature = "emoji")]
 /// # {
-/// use hyperchad_markdown::{markdown_to_container_with_options, MarkdownOptions};
+/// use blib_ui_markdown::{markdown_to_container_with_options, MarkdownOptions};
 ///
 /// let options = MarkdownOptions {
 ///     emoji_enabled: true,
@@ -529,7 +529,7 @@ fn process_event(ctx: &mut MarkdownContext, event: Event) -> Result<(), Markdown
         }),
         Event::TaskListMarker(checked) => ctx.add_child(Container {
             element: Element::Input {
-                input: hyperchad_transformer::Input::Checkbox {
+                input: blib_ui_transformer::Input::Checkbox {
                     checked: Some(checked),
                 },
                 name: None,
@@ -640,7 +640,7 @@ fn process_start_tag(ctx: &mut MarkdownContext, tag: Tag) -> Result<(), Markdown
             ctx.push(Container {
                 element: Element::Span,
                 classes: vec!["markdown-strikethrough".to_string()],
-                text_decoration: Some(hyperchad_transformer::TextDecoration {
+                text_decoration: Some(blib_ui_transformer::TextDecoration {
                     color: None,
                     line: vec![TextDecorationLine::LineThrough],
                     style: Some(TextDecorationStyle::Solid),
@@ -1088,7 +1088,7 @@ mod tests {
         let container = markdown_to_container(md);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
     }
 
@@ -1105,7 +1105,7 @@ mod tests {
         let container = markdown_to_container(md);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
         // Verify image element properties
         if let Some(paragraph) = container.children.first() {
@@ -1134,7 +1134,7 @@ mod tests {
         let container = markdown_to_container(md);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
         if let Some(code_block) = container.children.first() {
             assert!(
@@ -1152,7 +1152,7 @@ mod tests {
         let container = markdown_to_container(md);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
         if let Some(code_block) = container.children.first() {
             assert!(
@@ -1180,7 +1180,7 @@ mod tests {
         let container = markdown_to_container_with_options(md, options);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
     }
 
@@ -1200,7 +1200,7 @@ mod tests {
         let container = markdown_to_container(md);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
         if let Some(table) = container.children.first() {
             assert_eq!(table.element, Element::Table);
@@ -1310,7 +1310,7 @@ mod tests {
         // Safe HTML should pass through
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
     }
 
@@ -1336,7 +1336,7 @@ mod tests {
         let container = markdown_to_container(md);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
         if let Some(paragraph) = container.children.first() {
             let has_link = paragraph.children.iter().any(|child| {
@@ -1367,7 +1367,7 @@ mod tests {
         let container = markdown_to_container_with_options(md, options);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
     }
 
@@ -1381,7 +1381,7 @@ mod tests {
         let container = markdown_to_container_with_options(md, options);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
     }
 
@@ -1389,8 +1389,8 @@ mod tests {
     fn test_header_size_conversion_h1() {
         let size = HeaderSize::from(HeadingLevel::H1);
         assert_eq!(size, HeaderSize::H1);
-        let transformed: hyperchad_transformer::HeaderSize = size.into();
-        assert!(matches!(transformed, hyperchad_transformer::HeaderSize::H1));
+        let transformed: blib_ui_transformer::HeaderSize = size.into();
+        assert!(matches!(transformed, blib_ui_transformer::HeaderSize::H1));
     }
 
     #[test_log::test]
@@ -1429,7 +1429,7 @@ mod tests {
         let container = markdown_to_container(md);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
     }
 
@@ -1439,7 +1439,7 @@ mod tests {
         let container = markdown_to_container(md);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
     }
 
@@ -1466,7 +1466,7 @@ mod tests {
         // When tables are disabled, markdown should be treated as text
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
     }
 
@@ -1588,7 +1588,7 @@ mod tests {
         let container = markdown_to_container(md);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
         if let Some(code_block) = container.children.first() {
             assert!(
@@ -1684,7 +1684,7 @@ mod tests {
                 .flat_map(|item| &item.children)
                 .filter_map(|child| {
                     if let Element::Input {
-                        input: hyperchad_transformer::Input::Checkbox { checked },
+                        input: blib_ui_transformer::Input::Checkbox { checked },
                         ..
                     } = &child.element
                     {
@@ -2200,7 +2200,7 @@ mod tests {
             assert!(matches!(
                 heading.element,
                 Element::Heading {
-                    size: hyperchad_transformer::HeaderSize::H2
+                    size: blib_ui_transformer::HeaderSize::H2
                 }
             ));
         }
@@ -2246,7 +2246,7 @@ mod tests {
         let container = markdown_to_container(md);
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
         // Verify nested blockquote structure
         if let Some(outer) = container.children.first() {
@@ -2257,7 +2257,7 @@ mod tests {
     fn find_checkbox(container: &Container) -> Option<&Container> {
         for child in &container.children {
             if let Element::Input {
-                input: hyperchad_transformer::Input::Checkbox { .. },
+                input: blib_ui_transformer::Input::Checkbox { .. },
                 ..
             } = &child.element
             {
@@ -2323,7 +2323,7 @@ mod tests {
         // The main text paragraph should still be rendered
         assert_ne!(
             container.children,
-            [] as [hyperchad_transformer::Container; 0]
+            [] as [blib_ui_transformer::Container; 0]
         );
     }
 
@@ -2508,7 +2508,7 @@ mod tests {
             // Should still work, falling back to plain text syntax
             assert_ne!(
                 container.children,
-                [] as [hyperchad_transformer::Container; 0]
+                [] as [blib_ui_transformer::Container; 0]
             );
             if let Some(code_block) = container.children.first() {
                 assert!(
@@ -2519,7 +2519,7 @@ mod tests {
                 // Even with unknown language, should have span children
                 assert_ne!(
                     code_block.children,
-                    [] as [hyperchad_transformer::Container; 0]
+                    [] as [blib_ui_transformer::Container; 0]
                 );
             }
         }
@@ -2536,12 +2536,12 @@ mod tests {
             // Should still work with plain text
             assert_ne!(
                 container.children,
-                [] as [hyperchad_transformer::Container; 0]
+                [] as [blib_ui_transformer::Container; 0]
             );
             if let Some(code_block) = container.children.first() {
                 assert_ne!(
                     code_block.children,
-                    [] as [hyperchad_transformer::Container; 0]
+                    [] as [blib_ui_transformer::Container; 0]
                 );
             }
         }

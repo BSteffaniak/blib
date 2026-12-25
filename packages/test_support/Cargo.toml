@@ -5,20 +5,20 @@ description = "Shared helpers for bmux conformance, fuzz, oracle and wire-fixtur
 edition     = { workspace = true }
 keywords    = ["bmux", "testing"]
 license     = { workspace = true }
-name        = "bmux_test_support"
+name        = "blib_test_support"
 publish     = false
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-bmux_test_tmp = { workspace = true }
-bmux_toml     = { workspace = true }
+blib_test_tmp = { workspace = true }
+blib_toml     = { workspace = true }
 serde         = { workspace = true, features = ["derive"] }
 serde_json    = { workspace = true }
 
 [features]
 default          = []
 fail-on-warnings = [
-    "bmux_test_tmp/fail-on-warnings",
-    "bmux_toml/fail-on-warnings",
+    "blib_test_tmp/fail-on-warnings",
+    "blib_toml/fail-on-warnings",
 ]

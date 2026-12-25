@@ -29,7 +29,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::task::{Poll, Waker};
 use std::time::Duration;
 
-use switchy_network::Instant;
+use blib_network_sim::Instant;
 
 use super::wire::{
     AckInfo, CONTROL_FRAME_MAX, Frame, Hints, Packet, Params, STREAM_FRAME_OVERHEAD,
@@ -405,7 +405,7 @@ impl Conn {
         conn.peer_params = Some(hello_params);
         conn.peer_node = Some((
             hello_hints.node.clone(),
-            switchy_network::incarnation(&hello_hints.node),
+            blib_network_sim::incarnation(&hello_hints.node),
         ));
         conn.add_hint_paths(hello_hints);
         conn.heard(arrived_on, 0, now);
@@ -781,7 +781,7 @@ impl Conn {
         if !hints.node.is_empty() {
             self.peer_node = Some((
                 hints.node.clone(),
-                switchy_network::incarnation(&hints.node),
+                blib_network_sim::incarnation(&hints.node),
             ));
             self.add_hint_paths(hints);
         }

@@ -20,7 +20,7 @@
 //! # Example
 //!
 //! ```rust,ignore
-//! use hyperchad_template_actions_dsl::actions_dsl;
+//! use blib_ui_template_actions_dsl::actions_dsl;
 //!
 //! // Simple visibility control
 //! actions_dsl! {
@@ -47,7 +47,7 @@ extern crate proc_macro;
 mod evaluator;
 mod parser;
 
-use hyperchad_actions::dsl::{Dsl, Statement};
+use blib_ui_actions::dsl::{Dsl, Statement};
 use proc_macro_crate::{FoundCrate, crate_name};
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
@@ -136,7 +136,7 @@ fn expand_actions_dsl(input: &TokenStream) -> Result<TokenStream, String> {
 }
 
 fn actions_crate_path() -> Result<TokenStream, String> {
-    if let Ok(found) = crate_name("hyperchad_actions") {
+    if let Ok(found) = crate_name("blib_ui_actions") {
         return Ok(match found {
             FoundCrate::Itself => quote!(crate),
             FoundCrate::Name(name) => {
@@ -156,7 +156,7 @@ fn actions_crate_path() -> Result<TokenStream, String> {
         });
     }
 
-    Err("actions_dsl! requires either a `hyperchad_actions` dependency, or a `hyperchad` dependency with the `actions` feature enabled".to_string())
+    Err("actions_dsl! requires either a `blib_ui_actions` dependency, or a `hyperchad` dependency with the `actions` feature enabled".to_string())
 }
 
 /// Generates completely compile-time optimized DSL with zero runtime logic
@@ -178,7 +178,7 @@ fn generate_pure_compile_time_dsl(dsl: &Dsl) -> Result<TokenStream, String> {
         0 => {
             // ZERO actions - direct NoOp at compile time
             quote! {
-                hyperchad_actions::ActionType::NoOp
+                blib_ui_actions::ActionType::NoOp
             }
         }
         1 => {
@@ -201,7 +201,7 @@ fn generate_pure_compile_time_dsl(dsl: &Dsl) -> Result<TokenStream, String> {
 
     // Combine variable bindings with the result
     Ok(quote! {{
-        use #actions_crate as hyperchad_actions;
+        use #actions_crate as blib_ui_actions;
         #result
     }})
 }
@@ -267,10 +267,10 @@ mod tests {
         let result = result.to_string();
         println!("actual: {result}");
 
-        assert!(result.contains("hyperchad_actions :: ActionType :: Style"));
+        assert!(result.contains("blib_ui_actions :: ActionType :: Style"));
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Visible)"
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Visible)"
             )
         );
         // Verify NO runtime allocation or checks
@@ -292,10 +292,10 @@ mod tests {
         let result = result.to_string();
         println!("actual: {result}");
         // Should generate compile-time optimized if statement
-        assert!(result.contains("hyperchad_actions :: ActionType :: Style"));
-        assert!(result.contains("hyperchad_actions :: StyleAction :: SetVisibility"));
-        assert!(result.contains("hyperchad_transformer_models :: Visibility :: Visible"));
-        assert!(!result.contains("hyperchad_transformer_models :: Visibility :: Hidden"));
+        assert!(result.contains("blib_ui_actions :: ActionType :: Style"));
+        assert!(result.contains("blib_ui_actions :: StyleAction :: SetVisibility"));
+        assert!(result.contains("blib_ui_transformer_models :: Visibility :: Visible"));
+        assert!(!result.contains("blib_ui_transformer_models :: Visibility :: Hidden"));
         assert!(!result.contains("If"));
     }
 
@@ -320,8 +320,8 @@ mod tests {
         let result = expand_actions_dsl(&input).unwrap();
         let result = result.to_string();
         println!("actual: {result}");
-        assert!(result.contains("hyperchad_actions :: ActionType :: Parameterized"));
-        assert!(result.contains("hyperchad_actions :: ActionType :: Custom"));
+        assert!(result.contains("blib_ui_actions :: ActionType :: Parameterized"));
+        assert!(result.contains("blib_ui_actions :: ActionType :: Custom"));
         assert!(result.contains("Action :: Test"));
         assert!(!result.contains("vec !"));
     }
@@ -495,7 +495,7 @@ mod tests {
         assert!(result.contains("1000"));
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Visible)"
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Visible)"
             )
         );
     }
@@ -513,7 +513,7 @@ mod tests {
         assert!(result.contains("unique"));
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Visible)",
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Visible)",
             ),
         );
     }
@@ -786,12 +786,12 @@ mod tests {
         // Should handle mix of DSL and fallback syntax
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Visible)"
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Visible)"
             )
         );
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Hidden)"
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Hidden)"
             )
         );
         assert!(result.contains("complex_operation"));
@@ -928,7 +928,7 @@ mod tests {
 
         // The Key::Escape case now correctly transforms everything
         assert!(result.contains("get_event_value"));
-        assert!(result.contains("hyperchad_actions :: logic :: Value :: from (Key :: Escape)"));
+        assert!(result.contains("blib_ui_actions :: logic :: Value :: from (Key :: Escape)"));
         assert!(result.contains("ActionType :: Style"));
         assert!(result.contains("SetVisibility"));
         assert!(result.contains("Visible"));
@@ -1047,11 +1047,11 @@ mod tests {
         // Should handle struct-style enum variants
         assert!(result.contains("Parameterized"));
         assert!(result.contains("Action :: UpdateTrack"));
-        assert!(result.contains("id : hyperchad_actions :: dsl :: Expression :: Literal"));
-        assert!(result.contains("hyperchad_actions :: dsl :: Literal :: Integer (123i64)"));
+        assert!(result.contains("id : blib_ui_actions :: dsl :: Expression :: Literal"));
+        assert!(result.contains("blib_ui_actions :: dsl :: Literal :: Integer (123i64)"));
         assert!(
             result.contains(
-                "hyperchad_actions :: dsl :: Literal :: String (\"test\" . to_string ())"
+                "blib_ui_actions :: dsl :: Literal :: String (\"test\" . to_string ())"
             )
         );
     }
@@ -1066,7 +1066,7 @@ mod tests {
         println!("actual: {result}");
 
         // Should handle element function with method call
-        assert!(result.contains(r#"hyperchad_actions :: ActionType :: show_str_class (hyperchad_actions :: Target :: literal ("selector"))"#));
+        assert!(result.contains(r#"blib_ui_actions :: ActionType :: show_str_class (blib_ui_actions :: Target :: literal ("selector"))"#));
     }
 
     #[test]
@@ -1081,7 +1081,7 @@ mod tests {
 
         // Should handle multiple element calls
         assert!(result.contains("vec !"));
-        assert!(result.contains(r#"hyperchad_actions :: ActionType :: show_str_class (hyperchad_actions :: Target :: literal ("modal"))"#));
+        assert!(result.contains(r#"blib_ui_actions :: ActionType :: show_str_class (blib_ui_actions :: Target :: literal ("modal"))"#));
     }
 
     #[test]
@@ -1094,7 +1094,7 @@ mod tests {
         println!("actual: {result}");
 
         // Should contain optimized element method call
-        assert!(result.contains(r#"hyperchad_actions :: ActionType :: show_str_class (hyperchad_actions :: Target :: literal ("modal"))"#));
+        assert!(result.contains(r#"blib_ui_actions :: ActionType :: show_str_class (blib_ui_actions :: Target :: literal ("modal"))"#));
     }
 
     #[test]
@@ -1107,7 +1107,7 @@ mod tests {
         println!("actual: {result}");
 
         // Should contain optimized visibility call
-        assert!(result.contains(r#"hyperchad_actions :: ActionType :: set_visibility_class (Visibility :: Visible , hyperchad_actions :: Target :: literal ("highlight"))"#));
+        assert!(result.contains(r#"blib_ui_actions :: ActionType :: set_visibility_class (Visibility :: Visible , blib_ui_actions :: Target :: literal ("highlight"))"#));
     }
 
     #[test]
@@ -1137,16 +1137,16 @@ mod tests {
         let result = result.to_string();
         println!("actual: {result}");
 
-        assert!(result.contains("hyperchad_actions :: ActionType :: Style"));
+        assert!(result.contains("blib_ui_actions :: ActionType :: Style"));
         assert!(result.contains("vec ! ["));
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Visible)"
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Visible)"
             )
         );
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Hidden)"
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Hidden)"
             )
         );
         assert!(result.contains("Log"));
@@ -1163,7 +1163,7 @@ mod tests {
         let result = result.to_string();
         println!("actual: {result}");
 
-        assert!(result.contains("hyperchad_actions :: ActionType :: NoOp"));
+        assert!(result.contains("blib_ui_actions :: ActionType :: NoOp"));
         // Verify NO runtime allocation or checks
         assert!(!result.contains(".into_iter()"));
         assert!(!result.contains(".collect()"));
@@ -1181,7 +1181,7 @@ mod tests {
 
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Visible)"
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Visible)"
             )
         );
     }
@@ -1201,12 +1201,12 @@ mod tests {
         assert!(result.contains(":: Style {"));
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Visible)"
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Visible)"
             )
         );
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Hidden)"
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Hidden)"
             )
         );
         assert!(result.contains("Log"));
@@ -1228,12 +1228,12 @@ mod tests {
         assert!(result.contains("test-modal"));
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Visible)"
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Visible)"
             )
         );
         assert!(
             result.contains(
-                ":: SetVisibility (hyperchad_transformer_models :: Visibility :: Hidden)"
+                ":: SetVisibility (blib_ui_transformer_models :: Visibility :: Hidden)"
             )
         );
     }
@@ -1250,7 +1250,7 @@ mod tests {
         let result = result.to_string();
         assert_eq!(
             result,
-            "{ use :: hyperchad_actions as hyperchad_actions ; hyperchad_actions :: ActionType :: NoOp }"
+            "{ use :: blib_ui_actions as blib_ui_actions ; blib_ui_actions :: ActionType :: NoOp }"
         );
     }
 
@@ -1331,7 +1331,7 @@ mod tests {
 
         // Should handle if statement with semicolon (transforms consistently)
         assert!(result.contains("ActionType"));
-        assert!(result.contains("hyperchad_actions :: logic :: Value :: from (Key :: Escape)"));
+        assert!(result.contains("blib_ui_actions :: logic :: Value :: from (Key :: Escape)"));
         assert!(result.contains("SetVisibility"));
     }
 
@@ -1395,9 +1395,9 @@ mod tests {
         println!("generic enum variants: {result}");
 
         // Should handle different enum types generically
-        assert!(result.contains("hyperchad_actions :: logic :: Value :: from (Key :: Enter)"));
+        assert!(result.contains("blib_ui_actions :: logic :: Value :: from (Key :: Enter)"));
         assert!(
-            result.contains("hyperchad_actions :: logic :: Value :: from (Visibility :: Hidden)")
+            result.contains("blib_ui_actions :: logic :: Value :: from (Visibility :: Hidden)")
         );
         assert!(result.contains("ActionType :: Style"));
         assert!(result.contains("ActionType :: Log"));

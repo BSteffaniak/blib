@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use bmux_canvas::{
+use blib_canvas::{
     Canvas2d, CanvasError, FillRule, Image, ImageData, LineCap, Matrix, Path2D, SmoothingQuality,
     Style, TextAlign, TextBaseline,
 };

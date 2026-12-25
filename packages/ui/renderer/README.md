@@ -49,10 +49,10 @@ Add this to your `Cargo.toml`:
 ```toml
 [dependencies]
 # With default features (assets, canvas, html, viewport, viewport-immediate, viewport-retained)
-hyperchad_renderer = { path = "../hyperchad/renderer" }
+blib_ui_renderer = { path = "../hyperchad/renderer" }
 
 # With custom features
-hyperchad_renderer = {
+blib_ui_renderer = {
     path = "../hyperchad/renderer",
     default-features = false,
     features = ["json", "html", "canvas"]
@@ -64,7 +64,7 @@ hyperchad_renderer = {
 ### Implementing a Renderer
 
 ```rust
-use hyperchad_renderer::{Renderer, RenderRunner, ToRenderRunner, View, Color, Handle};
+use blib_ui_renderer::{Renderer, RenderRunner, ToRenderRunner, View, Color, Handle};
 use async_trait::async_trait;
 
 struct MyRenderer {
@@ -115,11 +115,11 @@ impl Renderer for MyRenderer {
         Ok(())
     }
 
-    fn add_responsive_trigger(&mut self, name: String, trigger: hyperchad_transformer::ResponsiveTrigger) {
+    fn add_responsive_trigger(&mut self, name: String, trigger: blib_ui_transformer::ResponsiveTrigger) {
         // Add responsive breakpoint trigger
     }
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         // Drop the native chrome of the kinds marked plain, and give elements
         // the default styles they leave unset
     }
@@ -129,8 +129,8 @@ impl Renderer for MyRenderer {
 ### Content Creation
 
 ```rust
-use hyperchad_renderer::{Content, View};
-use hyperchad_transformer::Container;
+use blib_ui_renderer::{Content, View};
+use blib_ui_transformer::Container;
 
 // Create view content with primary container
 let view_content = Content::builder()
@@ -153,20 +153,20 @@ let container_content = Content::from(Container::default());
 ### HTML Tag Renderer
 
 ```rust
-use hyperchad_renderer::{HtmlTagRenderer, Color};
-use hyperchad_transformer::Container;
+use blib_ui_renderer::{HtmlTagRenderer, Color};
+use blib_ui_transformer::Container;
 use std::collections::BTreeMap;
 
 struct MyHtmlRenderer {
-    responsive_triggers: BTreeMap<String, hyperchad_transformer::ResponsiveTrigger>,
+    responsive_triggers: BTreeMap<String, blib_ui_transformer::ResponsiveTrigger>,
 }
 
 impl HtmlTagRenderer for MyHtmlRenderer {
-    fn add_responsive_trigger(&mut self, name: String, trigger: hyperchad_transformer::ResponsiveTrigger) {
+    fn add_responsive_trigger(&mut self, name: String, trigger: blib_ui_transformer::ResponsiveTrigger) {
         self.responsive_triggers.insert(name, trigger);
     }
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         // Written into the page's base styles
     }
 
@@ -239,7 +239,7 @@ impl HtmlTagRenderer for MyHtmlRenderer {
 ### Event Handling
 
 ```rust
-use hyperchad_renderer::RendererEvent;
+use blib_ui_renderer::RendererEvent;
 
 // Handle renderer events
 match event {
@@ -261,7 +261,7 @@ match event {
 
 ```rust
 #[cfg(feature = "canvas")]
-use hyperchad_renderer::canvas::CanvasUpdate;
+use blib_ui_renderer::canvas::CanvasUpdate;
 
 #[cfg(feature = "canvas")]
 #[async_trait]
@@ -277,7 +277,7 @@ impl Renderer for MyRenderer {
 
 ```rust
 #[cfg(feature = "assets")]
-use hyperchad_renderer::assets::{StaticAssetRoute, AssetPathTarget};
+use blib_ui_renderer::assets::{StaticAssetRoute, AssetPathTarget};
 
 #[cfg(feature = "assets")]
 {
@@ -299,7 +299,7 @@ use hyperchad_renderer::assets::{StaticAssetRoute, AssetPathTarget};
 ```rust
 #[cfg(feature = "viewport")]
 {
-    let (visible, distance) = hyperchad_renderer::viewport::is_visible(
+    let (visible, distance) = blib_ui_renderer::viewport::is_visible(
         0.0, 0.0, 800.0, 600.0,
         100.0, 100.0, 50.0, 50.0,
     );
@@ -367,9 +367,9 @@ HTML-specific rendering with CSS generation and document structure.
 
 Core dependencies:
 
-- **hyperchad_transformer**: UI transformation and container system (with `html` feature)
-- **hyperchad_color**: Color handling and conversion
-- **switchy_async**: Async runtime abstraction (with `rt-multi-thread` and `tokio` features)
+- **blib_ui_transformer**: UI transformation and container system (with `html` feature)
+- **blib_ui_color**: Color handling and conversion
+- **blib_async**: Async runtime abstraction (with `rt-multi-thread` and `tokio` features)
 - **async-trait**: Async trait support
 - **bytes**: Byte buffer utilities
 - **log**: Logging support

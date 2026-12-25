@@ -1,4 +1,4 @@
-//! `switchy_connect` on the injected backend: the Noise upgrade and multiplexed session over an
+//! `blib_connect` on the injected backend: the Noise upgrade and multiplexed session over an
 //! in-memory pipe, and a connector's link over in-memory pipe backends, every task and timer on
 //! the test executor, the dialer telling the acceptor its decisions over the link included.
 
@@ -15,18 +15,18 @@ use std::{
 };
 
 use async_trait::async_trait;
-use switchy_async::{
+use blib_async::{
     io::{AsyncReadExt as _, AsyncWriteExt as _},
     sync::{Mutex, mpsc},
     time::timeout,
 };
-use switchy_async_injected_tests::{TestExecutor, install, selected};
-use switchy_connect::{
+use blib_async_injected_tests::{TestExecutor, install, selected};
+use blib_connect::{
     Backend, Channel, Connector, ConnectorConfig, DecisionOutcome, DialContext, Link, LinkEvent,
     MeterSettings, PipeSecurity, RouteDecision, RoutePolicy, SwitchReason, testing::pipe_pair,
     upgrade,
 };
-use switchy_p2p::{
+use blib_p2p::{
     AddrHint, ConnectError, PeerAddr, PeerId, RouteInfo, RouteKind, SecretKey, TransportLimits,
 };
 
@@ -39,7 +39,7 @@ fn run<F: Future>(future: F) -> Option<(F::Output, &'static TestExecutor)> {
         return None;
     }
     let executor = install();
-    let runtime = switchy_async::Builder::new().build().expect("runtime");
+    let runtime = blib_async::Builder::new().build().expect("runtime");
     Some((runtime.block_on(future), executor))
 }
 
@@ -52,7 +52,7 @@ fn route(remote: &str) -> RouteInfo {
         rtt: None,
         selected: true,
         stats: None,
-        details: switchy_p2p::Details::new(),
+        details: blib_p2p::Details::new(),
     }
 }
 
@@ -75,7 +75,7 @@ fn noise_upgrade_and_mux_session_over_a_pipe() {
         let acceptor_key = SecretKey::generate();
         let (a, b) = pipe_pair();
         let protocols = vec![PROTOCOL.to_vec()];
-        let (dialer, acceptor) = switchy_async::join!(
+        let (dialer, acceptor) = blib_async::join!(
             upgrade::dial(
                 Box::new(a),
                 PipeSecurity::NONE,
@@ -100,7 +100,7 @@ fn noise_upgrade_and_mux_session_over_a_pipe() {
 
         // A large message both ways, so the mux's flow control and its tasks do real work.
         let data = pattern(512 * 1024);
-        let echo = switchy_async::task::spawn(async move {
+        let echo = blib_async::task::spawn(async move {
             let (mut send, mut recv) = acceptor.accept_bi().await.expect("accepted");
             let mut received = Vec::new();
             recv.read_to_end(&mut received).await.expect("read");
@@ -320,7 +320,7 @@ fn resumable_streams_cross_a_link_both_ways() {
     let Some((output, executor)) = run(async {
         let spawned = install().counters.spawned.load(Ordering::SeqCst);
         let net = Arc::new(Net::default());
-        let config = switchy_connect::resume::ResumeConfig::default();
+        let config = blib_connect::resume::ResumeConfig::default();
         let a = connector(&net, "a").with_resume(config.clone());
         let b = connector(&net, "b").with_resume(config);
         let link = timeout(WITHIN, a.connect(&b.addr(), PROTOCOL))
@@ -334,7 +334,7 @@ fn resumable_streams_cross_a_link_both_ways() {
         accepted.serve_resumable();
         let mut client = timeout(
             WITHIN,
-            link.open_resumable(switchy_connect::resume::DEFAULT_KIND),
+            link.open_resumable(blib_connect::resume::DEFAULT_KIND),
         )
         .await
         .expect("open in time")
@@ -343,7 +343,7 @@ fn resumable_streams_cross_a_link_both_ways() {
             .await
             .expect("accept in time")
             .expect("a stream");
-        assert_eq!(kind, switchy_connect::resume::DEFAULT_KIND);
+        assert_eq!(kind, blib_connect::resume::DEFAULT_KIND);
         let up = pattern(300 * 1024);
         client.write_all(&up).await.expect("write");
         client.shutdown().await.expect("finish");
@@ -430,7 +430,7 @@ fn the_acceptor_hears_the_dialers_decisions_with_a_tuned_meter() {
             while !decisions(&accepted, true).iter().any(is_first)
                 || accepted.report().peer_decision.is_none()
             {
-                switchy_async::time::sleep(Duration::from_millis(10)).await;
+                blib_async::time::sleep(Duration::from_millis(10)).await;
             }
         })
         .await

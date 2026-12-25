@@ -3,7 +3,7 @@
 use std::{f64::consts::TAU, num::NonZeroU32};
 
 use bytes::Bytes;
-use moosicbox_audio_pipeline_models::{
+use blib_audio_pipeline_models::{
     ByteFormat, Epoch, Format, MediaPos, NodeDescriptor, PortKind, StreamSpec, TrackTag,
 };
 

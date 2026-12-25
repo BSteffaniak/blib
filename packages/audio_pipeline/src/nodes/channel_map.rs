@@ -5,7 +5,7 @@
 //! That is more conservative than an un-normalized sum (quieter by a few dB) but never
 //! distorts.
 
-use moosicbox_audio_pipeline_models::{ChannelLayout, NodeDescriptor, PortKind, StreamSpec};
+use blib_audio_pipeline_models::{ChannelLayout, NodeDescriptor, PortKind, StreamSpec};
 
 use crate::{
     buffer::{AudioBlock, BlockPool},
@@ -152,7 +152,7 @@ impl BlockTransform for ChannelMap {
 mod tests {
     use std::num::NonZeroU32;
 
-    use moosicbox_audio_pipeline_models::{MediaPos, SampleFormat};
+    use blib_audio_pipeline_models::{MediaPos, SampleFormat};
 
     use super::*;
 

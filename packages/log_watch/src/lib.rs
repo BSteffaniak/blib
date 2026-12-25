@@ -12,8 +12,8 @@ pub use error::{Error, ErrorKind, Result};
 use error::Because;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
-use switchy_regex::{Regex, RegexBuilder};
-use switchy_time::calendar::UtcDateTime;
+use blib_regex::{Regex, RegexBuilder};
+use blib_time::calendar::UtcDateTime;
 
 /// Include/exclude mode for a log filter rule.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -248,7 +248,7 @@ pub struct ProfileDetails {
 /// ```
 /// use std::path::Path;
 ///
-/// let path = moosicbox_log_watch::active_log_file_path(Path::new("/var/log"), "app");
+/// let path = blib_log_watch::active_log_file_path(Path::new("/var/log"), "app");
 /// assert!(path.starts_with("/var/log"));
 /// ```
 #[must_use]
@@ -314,7 +314,7 @@ pub fn parse_since_cutoff(raw: &str) -> Result<UtcDateTime> {
 /// ```
 /// use std::time::Duration;
 ///
-/// let duration = moosicbox_log_watch::parse_since_duration("10m").unwrap();
+/// let duration = blib_log_watch::parse_since_duration("10m").unwrap();
 /// assert_eq!(duration, Duration::from_secs(600));
 /// ```
 pub fn parse_since_duration(raw: &str) -> Result<Duration> {
@@ -406,7 +406,7 @@ pub fn compile_filter_regex(
 /// # Examples
 ///
 /// ```
-/// use moosicbox_log_watch::{
+/// use blib_log_watch::{
 ///     line_visible_in_watch, LogFilterCaseMode, LogFilterKind, LogFilterRule,
 /// };
 ///
@@ -477,8 +477,8 @@ pub fn watch_filter_state_to_rule(state: WatchFilterState) -> LogFilterRule {
 /// # Examples
 ///
 /// ```
-/// assert_eq!(moosicbox_log_watch::normalize_profile_name(None).unwrap(), "default");
-/// assert!(moosicbox_log_watch::normalize_profile_name(Some("bad name")).is_err());
+/// assert_eq!(blib_log_watch::normalize_profile_name(None).unwrap(), "default");
+/// assert!(blib_log_watch::normalize_profile_name(Some("bad name")).is_err());
 /// ```
 pub fn normalize_profile_name(profile: Option<&str>) -> Result<String> {
     let value = profile.unwrap_or("default").trim();
@@ -730,7 +730,7 @@ mod tui {
     use std::io::{BufRead, Read, Seek, Write};
     use std::path::{Path, PathBuf};
     use std::time::Duration;
-    use switchy_time::calendar::UtcDateTime;
+    use blib_time::calendar::UtcDateTime;
 
     const WATCH_BUFFER_LIMIT: usize = 20_000;
     // Fail explicitly on oversized records; never pretend truncated output is complete.
@@ -2484,7 +2484,7 @@ pub use tui::run_watch;
 mod since_tests {
     use super::{line_matches_since, parse_since_cutoff, parse_since_duration};
     use std::time::{Duration, SystemTime};
-    use switchy_time::calendar::UtcDateTime;
+    use blib_time::calendar::UtcDateTime;
 
     fn cutoff(rfc3339: &str) -> UtcDateTime {
         UtcDateTime::parse_rfc3339(rfc3339).unwrap()

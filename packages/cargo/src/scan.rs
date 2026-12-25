@@ -72,13 +72,13 @@ pub const FORBIDDEN: &[&str] = &[
     "std::env::var_os",
     "std::env::vars",
     "std::env::vars_os",
-    // Files go through `switchy_fs` (the run's file system in simulation), and this process's
+    // Files go through `blib_fs` (the run's file system in simulation), and this process's
     // executable through the code's own platform layer.
     "std::fs",
     "tempfile",
     "std::env::current_exe",
     "/proc/self",
-    // `Path`'s own file system queries always ask the host (use `switchy_fs`).
+    // `Path`'s own file system queries always ask the host (use `blib_fs`).
     ").is_dir",
     ").is_file",
     ".exists",
@@ -94,25 +94,25 @@ pub const FORBIDDEN: &[&str] = &[
     "tokio::select",
     "tokio::test",
     // With several receivers, tokio's wakes them in an order no seed decides: use
-    // switchy_async's (tokio's natively, deterministic in simulation).
+    // blib_async's (tokio's natively, deterministic in simulation).
     "tokio::sync::watch",
     "new_v4",
     "rand",
     // Switchy's native-only entry points: operating-system entropy and the host's temporary
     // files, never the run's (a pattern naming a `switchy_*` path applies inside switchy).
-    "switchy_random::os_fill_bytes",
-    "switchy_random::rand::rng",
-    "switchy_random::rand::RNG",
-    "switchy_random::rand::RandRng",
-    "switchy_random::Xoshiro256PlusPlus::from_os_entropy",
-    "switchy_uuid::new_v4",
-    "switchy_uuid::new_v4_string",
-    "switchy_uuid::Uuid::new_v4",
-    "switchy_uuid::uuid",
-    "switchy_fs::standard::temp_dir",
-    "switchy_fs::standard::sync::tempfile",
-    "switchy_fs::standard::sync::tempfile_in",
-    "switchy_fs::standard::sync::replace_with_tempfile",
+    "blib_random::os_fill_bytes",
+    "blib_random::rand::rng",
+    "blib_random::rand::RNG",
+    "blib_random::rand::RandRng",
+    "blib_random::Xoshiro256PlusPlus::from_os_entropy",
+    "blib_uuid::new_v4",
+    "blib_uuid::new_v4_string",
+    "blib_uuid::Uuid::new_v4",
+    "blib_uuid::uuid",
+    "blib_fs::standard::temp_dir",
+    "blib_fs::standard::sync::tempfile",
+    "blib_fs::standard::sync::tempfile_in",
+    "blib_fs::standard::sync::replace_with_tempfile",
     // Iteration order differs between processes: use `BTreeMap`/`BTreeSet`, or mark a map only
     // ever looked up.
     "HashMap",
@@ -1275,12 +1275,12 @@ mod tests {
     #[test]
     fn switchy_versions_are_allowed() {
         assert_eq!(
-            check("use switchy_thread::sync::Mutex;\nfn f() { Mutex::new(0); }"),
+            check("use blib_thread::sync::Mutex;\nfn f() { Mutex::new(0); }"),
             NONE
         );
-        assert_eq!(check("fn f() { let n = switchy_time::now(); }"), NONE);
+        assert_eq!(check("fn f() { let n = blib_time::now(); }"), NONE);
         assert_eq!(
-            check("use switchy_fs as fs;\nfn f() { fs::sync::read(\"x\"); }"),
+            check("use blib_fs as fs;\nfn f() { fs::sync::read(\"x\"); }"),
             NONE
         );
     }
@@ -1288,35 +1288,35 @@ mod tests {
     #[test]
     fn native_only_switchy_entry_points_are_reported() {
         assert_eq!(
-            check("fn f() { let mut b = [0; 8]; switchy_random::os_fill_bytes(&mut b).unwrap(); }"),
-            ["src/lib.rs:1: uses switchy_random::os_fill_bytes"]
+            check("fn f() { let mut b = [0; 8]; blib_random::os_fill_bytes(&mut b).unwrap(); }"),
+            ["src/lib.rs:1: uses blib_random::os_fill_bytes"]
         );
         assert_eq!(
-            check("use switchy_uuid::Uuid;\nfn f() -> Uuid { Uuid::new_v4() }"),
-            ["src/lib.rs:2: uses switchy_uuid::Uuid::new_v4"]
+            check("use blib_uuid::Uuid;\nfn f() -> Uuid { Uuid::new_v4() }"),
+            ["src/lib.rs:2: uses blib_uuid::Uuid::new_v4"]
         );
         assert_eq!(
-            check("fn f() -> String { switchy_uuid::new_v4_string() }").len(),
+            check("fn f() -> String { blib_uuid::new_v4_string() }").len(),
             1
         );
         assert_eq!(
-            check("use switchy_fs::standard::temp_dir::TempDir;\nfn f() { TempDir::new(); }"),
-            ["src/lib.rs:1: imports switchy_fs::standard::temp_dir::TempDir"]
+            check("use blib_fs::standard::temp_dir::TempDir;\nfn f() { TempDir::new(); }"),
+            ["src/lib.rs:1: imports blib_fs::standard::temp_dir::TempDir"]
         );
         assert_eq!(
-            check("fn f() { switchy_fs::standard::temp_dir::tempdir(); }").len(),
+            check("fn f() { blib_fs::standard::temp_dir::tempdir(); }").len(),
             1
         );
         // The controlled versions stay allowed, and a deliberate use can say why.
-        assert_eq!(check("fn f() { switchy_fs::tempdir(); }"), NONE);
+        assert_eq!(check("fn f() { blib_fs::tempdir(); }"), NONE);
         assert_eq!(
-            check("fn f() { switchy_uuid::Uuid::from_random_bytes([0; 16]); }"),
+            check("fn f() { blib_uuid::Uuid::from_random_bytes([0; 16]); }"),
             NONE
         );
         assert_eq!(
             check(
                 "fn f() {\n    // simulation-safe: a secret never replayed\n    \
-                 switchy_random::os_fill_bytes(&mut [0; 4]).unwrap();\n}"
+                 blib_random::os_fill_bytes(&mut [0; 4]).unwrap();\n}"
             ),
             NONE
         );
@@ -1441,7 +1441,7 @@ mod tests {
     fn modules_a_macro_declares_are_followed() {
         let findings = scan_crate(
             &[
-                ("lib.rs", "switchy_async::inject_yields_mod! { mod a; }"),
+                ("lib.rs", "blib_async::inject_yields_mod! { mod a; }"),
                 (
                     "a.rs",
                     "use std::time::Instant as Clock;\nfn f() { Clock::now(); }",

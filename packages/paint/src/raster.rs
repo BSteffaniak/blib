@@ -1,14 +1,14 @@
-//! The pixel path: a display list drawn into a `bmux_raster` [`Pixmap`] with the shared
-//! anti-aliased path rasterizer and `bmux_fonts` glyphs, for screenshots and raster islands.
+//! The pixel path: a display list drawn into a `blib_raster` [`Pixmap`] with the shared
+//! anti-aliased path rasterizer and `blib_fonts` glyphs, for screenshots and raster islands.
 
 use std::collections::BTreeMap;
 
-use bmux_fonts::Face;
-use bmux_html_models::{IslandId, LineStyle, RasterImage, Rgba, TextStyle};
-use bmux_layout::geom::Rect;
-use bmux_layout::tree::FragmentTree;
-use bmux_raster::path::composite::{composite, fill_mask, fill_path, premultiply};
-use bmux_raster::path::{
+use blib_fonts::Face;
+use blib_html_models::{IslandId, LineStyle, RasterImage, Rgba, TextStyle};
+use blib_layout::geom::Rect;
+use blib_layout::tree::FragmentTree;
+use blib_raster::path::composite::{composite, fill_mask, fill_path, premultiply};
+use blib_raster::path::{
     BlendMode, FillRule, Mask, Paint, Path, PathSink, Pixmap, Transform, rasterize_in,
 };
 
@@ -129,7 +129,7 @@ pub fn rasterize_decorated(
         scale,
         options,
         clips: BTreeMap::new(),
-        face: Face::parse(bmux_fonts::DIAGRAM_FONT, 0).ok(),
+        face: Face::parse(blib_fonts::DIAGRAM_FONT, 0).ok(),
     };
     painter.fill_rect(
         Rect::new(area.x, area.y, area.width, area.height),
@@ -521,7 +521,7 @@ impl Painter<'_> {
     /// on the line's centre, the others are turned a quarter clockwise about it and advance
     /// by their horizontal advance. Decorations are not drawn.
     fn vertical_glyphs(&mut self, item: &TextItem, vertical: VerticalText, clip: Option<Rect>) {
-        use bmux_text::vertical::{GlyphOrientation, TextOrientation, glyph_orientation};
+        use blib_text::vertical::{GlyphOrientation, TextOrientation, glyph_orientation};
         let Some(face) = self.face.take() else {
             return;
         };
@@ -583,7 +583,7 @@ impl Painter<'_> {
                 let (x, y) = self.transform.apply(centre - (ascent - descent) / 2.0, pen);
                 let s = em / units;
                 face.glyph_path(glyph).map_or_else(Mask::default, |path| {
-                    bmux_raster::path::rasterize(
+                    blib_raster::path::rasterize(
                         &path,
                         &Transform {
                             m: [0.0, s, s, 0.0, x, y],

@@ -10,8 +10,8 @@
 //! which roughly halves the state space without losing any behaviour.
 //!
 //! ```text
-//! cargo run -p simvar_explore --example replicated_log            # correct: passes
-//! cargo run -p simvar_explore --example replicated_log -- --buggy # commits too early
+//! cargo run -p blib_sim_explore --example replicated_log            # correct: passes
+//! cargo run -p blib_sim_explore --example replicated_log -- --buggy # commits too early
 //! ```
 //!
 //! The buggy variant counts only the leader's own copy toward a majority, so breadth-first
@@ -24,7 +24,7 @@
 
 use std::borrow::Cow;
 
-use simvar_explore::{Checker, Model, Properties};
+use blib_sim_explore::{Checker, Model, Properties};
 
 /// Nodes in the cluster; node 0 is the leader.
 const NODES: usize = 3;

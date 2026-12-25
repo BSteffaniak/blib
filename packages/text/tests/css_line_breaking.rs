@@ -1,12 +1,12 @@
 //! CSS tailorings of line breaking, Unicode property lookups, itemization and bidi analysis.
 
-use bmux_text::bidi::{BidiParagraphs, Direction};
-use bmux_text::font::{FontId, FontList, FontStyle, MonospaceFont};
-use bmux_text::itemize::{StyleSpan, itemize};
-use bmux_text::linebreak::{
+use blib_text::bidi::{BidiParagraphs, Direction};
+use blib_text::font::{FontId, FontList, FontStyle, MonospaceFont};
+use blib_text::itemize::{StyleSpan, itemize};
+use blib_text::linebreak::{
     ComplexContext, Hyphens, LineBreakOptions, LineBreakStrictness, WordBreakMode, line_breaks,
 };
-use bmux_text::props::{
+use blib_text::props::{
     BidiClass, EastAsianWidth, GeneralCategory, LineBreak, Script, VerticalOrientation, WordBreak,
     bidi_class, bidi_mirror, char_flags, east_asian_width, emoji_properties, general_category,
     line_break, script, script_extensions, vertical_orientation, word_break,

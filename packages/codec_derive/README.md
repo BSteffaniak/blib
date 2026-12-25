@@ -1,4 +1,4 @@
-# bmux_codec_derive
+# blib_codec_derive
 
 Derive macros for flattening nested enums into a single serde variant space.
 
@@ -27,7 +27,7 @@ not apply to enums.
 ## Usage
 
 ```rust,ignore
-use bmux_codec_derive::{FlattenedEnum, FlattenedVariants};
+use blib_codec_derive::{FlattenedEnum, FlattenedVariants};
 
 #[derive(FlattenedVariants)]
 #[serde(rename_all = "snake_case")]
@@ -64,7 +64,7 @@ failure.
 ## Requirements and limits
 
 * Every variant of a `FlattenedEnum` must be `#[flattened]` and hold exactly one enum implementing
-  `bmux_codec::FlattenedVariants`. Mixing flattened and plain variants is rejected, because a plain
+  `blib_codec::FlattenedVariants`. Mixing flattened and plain variants is rejected, because a plain
   variant's own name would silently occupy the same flat namespace.
 * Variant names must be unique across the whole flattened space.
 * Flattening is single-level per declaration; nested domains compose by deriving at each level.
@@ -72,7 +72,7 @@ failure.
   numbers its own variants from zero, so flattened positional bytes cannot match a flat enum's. Use
   `stable` or `typed-stable` when replacing a flat enum with a flattened one.
 
-## Why the runtime half lives in `bmux_codec`
+## Why the runtime half lives in `blib_codec`
 
 Serde's `VariantAccess` is consumed by the first read of the variant payload, so
 a flattened
@@ -81,5 +81,5 @@ which domain owns a
 variant name *before* touching the payload. The `FlattenedVariants` trait
 provides that routing
 table, and since a `proc-macro` crate can only export macros, the trait and the
-`FlattenedVariantName` identifier helper live in `bmux_codec` behind its `serde`
+`FlattenedVariantName` identifier helper live in `blib_codec` behind its `serde`
 feature.

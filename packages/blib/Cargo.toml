@@ -5,7 +5,7 @@ description = "Switchy package"
 edition     = { workspace = true }
 keywords    = ["switchy"]
 license     = { workspace = true }
-name        = "switchy"
+name        = "blib"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,59 +17,59 @@ examples = true
 group = "switchy"
 
 [dependencies]
-switchy_async               = { workspace = true, optional = true }
-switchy_async_macros        = { workspace = true, optional = true }
-switchy_database            = { workspace = true, optional = true }
-switchy_database_connection = { workspace = true, optional = true }
-switchy_fs                  = { workspace = true, optional = true }
-switchy_http                = { workspace = true, optional = true }
-switchy_http_models         = { workspace = true, optional = true }
-switchy_mdns                = { workspace = true, optional = true }
-switchy_network             = { workspace = true, optional = true }
-switchy_random              = { workspace = true, optional = true }
-switchy_schema              = { workspace = true, optional = true, default-features = false }
-switchy_simulation          = { workspace = true, optional = true }
-switchy_tcp                 = { workspace = true, optional = true }
-switchy_telemetry           = { workspace = true, optional = true }
-switchy_thread              = { workspace = true, optional = true }
-switchy_time                = { workspace = true, optional = true }
-switchy_upnp                = { workspace = true, optional = true }
-switchy_uuid                = { workspace = true, optional = true }
-switchy_web_server          = { workspace = true, optional = true }
-switchy_web_server_core     = { workspace = true, optional = true }
+blib_async               = { workspace = true, optional = true }
+blib_async_macros        = { workspace = true, optional = true }
+blib_database            = { workspace = true, optional = true }
+blib_database_connection = { workspace = true, optional = true }
+blib_fs                  = { workspace = true, optional = true }
+blib_http                = { workspace = true, optional = true }
+blib_http_models         = { workspace = true, optional = true }
+blib_mdns                = { workspace = true, optional = true }
+blib_network_sim             = { workspace = true, optional = true }
+blib_random              = { workspace = true, optional = true }
+blib_schema              = { workspace = true, optional = true, default-features = false }
+blib_sim_context          = { workspace = true, optional = true }
+blib_tcp                 = { workspace = true, optional = true }
+blib_telemetry           = { workspace = true, optional = true }
+blib_thread              = { workspace = true, optional = true }
+blib_time                = { workspace = true, optional = true }
+blib_upnp                = { workspace = true, optional = true }
+blib_uuid                = { workspace = true, optional = true }
+blib_web_server          = { workspace = true, optional = true }
+blib_web_server_core     = { workspace = true, optional = true }
 
 tokio = { workspace = true, optional = true, features = ["macros"] }
 
 [dev-dependencies]
-switchy_async = { workspace = true, features = ["macros", "time", "tokio"] }
+blib_async = { workspace = true, features = ["macros", "time", "tokio"] }
 tokio         = { workspace = true, features = ["macros"] }
 
 [features]
-database-connection-raw-sql = ["switchy_database_connection?/raw-sql"]
-database-raw-sql            = ["switchy_database?/raw-sql", "switchy_schema?/raw-sql"]
+database-connection-raw-sql = ["blib_database_connection?/raw-sql"]
+database-raw-sql            = ["blib_database?/raw-sql", "blib_schema?/raw-sql"]
 default                     = ["all", "database-connection-raw-sql", "database-raw-sql"]
 
 fail-on-warnings = [
-    "switchy_async?/fail-on-warnings",
-    "switchy_async_macros?/fail-on-warnings",
-    "switchy_database?/fail-on-warnings",
-    "switchy_database_connection?/fail-on-warnings",
-    "switchy_fs?/fail-on-warnings",
-    "switchy_http?/fail-on-warnings",
-    "switchy_http_models?/fail-on-warnings",
-    "switchy_mdns?/fail-on-warnings",
-    "switchy_network?/fail-on-warnings",
-    "switchy_random?/fail-on-warnings",
-    "switchy_schema?/fail-on-warnings",
-    "switchy_simulation?/fail-on-warnings",
-    "switchy_tcp?/fail-on-warnings",
-    "switchy_telemetry?/fail-on-warnings",
-    "switchy_thread?/fail-on-warnings",
-    "switchy_time?/fail-on-warnings",
-    "switchy_upnp?/fail-on-warnings",
-    "switchy_uuid?/fail-on-warnings",
-    "switchy_web_server?/fail-on-warnings",
-    "switchy_web_server_core?/fail-on-warnings",
+    "blib_async?/fail-on-warnings",
+    "blib_async_macros?/fail-on-warnings",
+    "blib_database?/fail-on-warnings",
+    "blib_database_connection?/fail-on-warnings",
+    "blib_fs?/fail-on-warnings",
+    "blib_http?/fail-on-warnings",
+    "blib_http_models?/fail-on-warnings",
+    "blib_mdns?/fail-on-warnings",
+    "blib_network_sim?/fail-on-warnings",
+    "blib_random?/fail-on-warnings",
+    "blib_schema?/fail-on-warnings",
+    "blib_sim_context?/fail-on-warnings",
+    "blib_tcp?/fail-on-warnings",
+    "blib_telemetry?/fail-on-warnings",
+    "blib_thread?/fail-on-warnings",
+    "blib_time?/fail-on-warnings",
+    "blib_upnp?/fail-on-warnings",
+    "blib_uuid?/fail-on-warnings",
+    "blib_web_server?/fail-on-warnings",
+    "blib_web_server_core?/fail-on-warnings",
 ]
 
 all = [
@@ -95,22 +95,22 @@ all = [
 ]
 
 simulator = [
-    "switchy_async?/simulator",
-    "switchy_async_macros?/simulator",
-    "switchy_database?/simulator",
-    "switchy_database_connection?/simulator",
-    "switchy_fs?/simulator",
-    "switchy_http?/simulator",
-    "switchy_mdns?/simulator",
-    "switchy_random?/simulator",
-    "switchy_tcp?/simulator",
-    "switchy_telemetry?/simulator",
-    "switchy_thread?/simulator",
-    "switchy_time?/random",
-    "switchy_time?/simulator",
-    "switchy_upnp?/simulator",
-    "switchy_uuid?/simulator",
-    "switchy_web_server?/simulator",
+    "blib_async?/simulator",
+    "blib_async_macros?/simulator",
+    "blib_database?/simulator",
+    "blib_database_connection?/simulator",
+    "blib_fs?/simulator",
+    "blib_http?/simulator",
+    "blib_mdns?/simulator",
+    "blib_random?/simulator",
+    "blib_tcp?/simulator",
+    "blib_telemetry?/simulator",
+    "blib_thread?/simulator",
+    "blib_time?/random",
+    "blib_time?/simulator",
+    "blib_upnp?/simulator",
+    "blib_uuid?/simulator",
+    "blib_web_server?/simulator",
 ]
 
 all-async = [
@@ -126,17 +126,17 @@ all-async = [
     "async-util",
 ]
 
-async                 = ["dep:switchy_async", "switchy_async?/futures", "switchy_fs?/async"]
-async-fs              = ["async", "switchy_async?/fs", "switchy_fs?/async"]
-async-io              = ["async", "switchy_async?/io"]
-async-net             = ["async", "switchy_async?/net"]
-async-process         = ["async", "switchy_async?/process"]
-async-rt-multi-thread = ["async", "switchy_async?/rt-multi-thread"]
+async                 = ["dep:blib_async", "blib_async?/futures", "blib_fs?/async"]
+async-fs              = ["async", "blib_async?/fs", "blib_fs?/async"]
+async-io              = ["async", "blib_async?/io"]
+async-net             = ["async", "blib_async?/net"]
+async-process         = ["async", "blib_async?/process"]
+async-rt-multi-thread = ["async", "blib_async?/rt-multi-thread"]
 
-async-sync  = ["async", "switchy_async?/sync"]
-async-time  = ["async", "switchy_async?/time", "time"]
-async-tokio = ["async", "dep:tokio", "switchy_async?/tokio"]
-async-util  = ["async", "switchy_async?/util"]
+async-sync  = ["async", "blib_async?/sync"]
+async-time  = ["async", "blib_async?/time", "time"]
+async-tokio = ["async", "dep:tokio", "blib_async?/tokio"]
+async-util  = ["async", "blib_async?/util"]
 
 all-async-macros = ["async-macros"]
 
@@ -144,9 +144,9 @@ all-async-macros = ["async-macros"]
 # `select!`/`join!` for a backend that is not Tokio.
 async-macros = [
     "async",
-    "dep:switchy_async_macros",
-    "switchy_async?/macros",
-    "switchy_async_macros?/select",
+    "dep:blib_async_macros",
+    "blib_async?/macros",
+    "blib_async_macros?/select",
 ]
 
 all-database = [
@@ -167,26 +167,26 @@ all-database = [
     "database-turso",
 ]
 
-database = ["dep:switchy_database"]
-database-api = ["database", "switchy_database?/api"]
-database-mysql = ["database", "switchy_database?/mysql"]
-database-mysql-sqlx = ["database", "switchy_database?/mysql-sqlx"]
-database-postgres = ["database", "switchy_database?/postgres"]
-database-postgres-raw = ["database", "switchy_database?/postgres-raw"]
-database-postgres-sqlx = ["database", "switchy_database?/postgres-sqlx"]
-database-schema = ["database", "switchy_database?/schema"]
-database-simulator = ["database", "switchy_database?/simulator"]
-database-sqlite = ["database", "switchy_database?/sqlite"]
-database-sqlite-rusqlite = ["database", "switchy_database?/sqlite-rusqlite"]
-database-sqlite-sqlx = ["database", "switchy_database?/sqlite-sqlx"]
-database-sqlx = ["database", "switchy_database?/sqlx"]
-database-tls = ["database", "switchy_database?/tls"]
-database-turso = ["database", "switchy_database?/turso"]
+database = ["dep:blib_database"]
+database-api = ["database", "blib_database?/api"]
+database-mysql = ["database", "blib_database?/mysql"]
+database-mysql-sqlx = ["database", "blib_database?/mysql-sqlx"]
+database-postgres = ["database", "blib_database?/postgres"]
+database-postgres-raw = ["database", "blib_database?/postgres-raw"]
+database-postgres-sqlx = ["database", "blib_database?/postgres-sqlx"]
+database-schema = ["database", "blib_database?/schema"]
+database-simulator = ["database", "blib_database?/simulator"]
+database-sqlite = ["database", "blib_database?/sqlite"]
+database-sqlite-rusqlite = ["database", "blib_database?/sqlite-rusqlite"]
+database-sqlite-sqlx = ["database", "blib_database?/sqlite-sqlx"]
+database-sqlx = ["database", "blib_database?/sqlx"]
+database-tls = ["database", "blib_database?/tls"]
+database-turso = ["database", "blib_database?/turso"]
 schema = [
     "database-schema",
-    "dep:switchy_schema",
-    "switchy_database?/schema",
-    "switchy_schema?/code",
+    "dep:blib_schema",
+    "blib_database?/schema",
+    "blib_schema?/code",
 ]
 
 all-database-connection = [
@@ -208,66 +208,66 @@ all-database-connection = [
     "database-connection-turso",
 ]
 
-database-connection = ["dep:switchy_database_connection"]
+database-connection = ["dep:blib_database_connection"]
 database-connection-creds = [
     "database-connection",
-    "switchy_database_connection?/creds",
+    "blib_database_connection?/creds",
 ]
 database-connection-mysql = [
     "database-connection",
-    "switchy_database_connection?/mysql",
+    "blib_database_connection?/mysql",
 ]
 database-connection-mysql-sqlx = [
     "database-connection",
-    "switchy_database_connection?/mysql-sqlx",
+    "blib_database_connection?/mysql-sqlx",
 ]
 database-connection-postgres = [
     "database-connection",
-    "switchy_database_connection?/postgres",
+    "blib_database_connection?/postgres",
 ]
 database-connection-postgres-native-tls = [
     "database-connection",
-    "switchy_database_connection?/postgres-native-tls",
+    "blib_database_connection?/postgres-native-tls",
 ]
 database-connection-postgres-openssl = [
     "database-connection",
-    "switchy_database_connection?/postgres-openssl",
+    "blib_database_connection?/postgres-openssl",
 ]
 database-connection-postgres-raw = [
     "database-connection",
-    "switchy_database_connection?/postgres-raw",
+    "blib_database_connection?/postgres-raw",
 ]
 database-connection-postgres-sqlx = [
     "database-connection",
-    "switchy_database_connection?/postgres-sqlx",
+    "blib_database_connection?/postgres-sqlx",
 ]
 database-connection-simulator = [
     "database-connection",
-    "switchy_database_connection?/simulator",
+    "blib_database_connection?/simulator",
 ]
 database-connection-sqlite = [
     "database-connection",
-    "switchy_database_connection?/sqlite",
+    "blib_database_connection?/sqlite",
 ]
 database-connection-sqlite-rusqlite = [
     "database-connection",
-    "switchy_database_connection?/sqlite-rusqlite",
+    "blib_database_connection?/sqlite-rusqlite",
 ]
 database-connection-sqlite-sqlx = [
     "database-connection",
-    "switchy_database_connection?/sqlite-sqlx",
+    "blib_database_connection?/sqlite-sqlx",
 ]
 database-connection-sqlx = [
     "database-connection",
-    "switchy_database_connection?/sqlx",
+    "blib_database_connection?/sqlx",
 ]
 database-connection-tls = [
     "database-connection",
-    "switchy_database_connection?/tls",
+    "blib_database_connection?/tls",
 ]
 database-connection-turso = [
     "database-connection",
-    "switchy_database_connection?/database-connection-turso",
+    "blib_database_connection?/database-connection-turso",
 ]
 
 all-fs = [
@@ -280,14 +280,14 @@ all-fs = [
     "fs-tokio",
 ]
 
-fs                    = ["dep:switchy_fs", "switchy_async?/fs"]
-fs-async              = ["fs", "switchy_fs?/async"]
-fs-native-directories = ["fs", "switchy_fs?/native-directories"]
-fs-simulator          = ["fs", "switchy_fs?/simulator"]
-fs-simulator-real-fs  = ["fs", "switchy_fs?/simulator-real-fs"]
-fs-std                = ["fs", "switchy_fs?/std"]
-fs-sync               = ["fs", "switchy_fs?/sync"]
-fs-tokio              = ["fs", "switchy_fs?/tokio"]
+fs                    = ["dep:blib_fs", "blib_async?/fs"]
+fs-async              = ["fs", "blib_fs?/async"]
+fs-native-directories = ["fs", "blib_fs?/native-directories"]
+fs-simulator          = ["fs", "blib_fs?/simulator"]
+fs-simulator-real-fs  = ["fs", "blib_fs?/simulator-real-fs"]
+fs-std                = ["fs", "blib_fs?/std"]
+fs-sync               = ["fs", "blib_fs?/sync"]
+fs-tokio              = ["fs", "blib_fs?/tokio"]
 
 all-http = [
     "http",
@@ -302,16 +302,16 @@ all-http = [
     "http-zstd",
 ]
 
-http           = ["dep:switchy_http"]
-http-brotli    = ["http", "switchy_http?/brotli"]
-http-deflate   = ["http", "switchy_http?/deflate"]
-http-gzip      = ["http", "switchy_http?/gzip"]
-http-json      = ["http", "switchy_http?/json"]
-http-reqwest   = ["http", "switchy_http?/reqwest"]
-http-serde     = ["http", "switchy_http?/serde"]
-http-simulator = ["http", "switchy_http?/simulator"]
-http-stream    = ["http", "switchy_http?/stream"]
-http-zstd      = ["http", "switchy_http?/zstd"]
+http           = ["dep:blib_http"]
+http-brotli    = ["http", "blib_http?/brotli"]
+http-deflate   = ["http", "blib_http?/deflate"]
+http-gzip      = ["http", "blib_http?/gzip"]
+http-json      = ["http", "blib_http?/json"]
+http-reqwest   = ["http", "blib_http?/reqwest"]
+http-serde     = ["http", "blib_http?/serde"]
+http-simulator = ["http", "blib_http?/simulator"]
+http-stream    = ["http", "blib_http?/stream"]
+http-zstd      = ["http", "blib_http?/zstd"]
 
 all-http-models = [
     "http-models",
@@ -320,67 +320,67 @@ all-http-models = [
     "http-models-serde",
 ]
 
-http-models         = ["dep:switchy_http_models"]
-http-models-actix   = ["http-models", "switchy_http_models?/actix"]
-http-models-reqwest = ["http-models", "switchy_http_models?/reqwest"]
-http-models-serde   = ["http-models", "switchy_http_models?/serde"]
+http-models         = ["dep:blib_http_models"]
+http-models-actix   = ["http-models", "blib_http_models?/actix"]
+http-models-reqwest = ["http-models", "blib_http_models?/reqwest"]
+http-models-serde   = ["http-models", "blib_http_models?/serde"]
 
 all-mdns = ["mdns", "mdns-simulator"]
 
-mdns           = ["dep:switchy_mdns"]
-mdns-simulator = ["mdns", "switchy_mdns?/simulator"]
+mdns           = ["dep:blib_mdns"]
+mdns-simulator = ["mdns", "blib_mdns?/simulator"]
 
 all-random = ["random", "random-rand", "random-simulator"]
 
-random           = ["dep:switchy_random"]
-random-rand      = ["random", "switchy_random?/rand"]
-random-simulator = ["random", "switchy_random?/simulator"]
+random           = ["dep:blib_random"]
+random-rand      = ["random", "blib_random?/rand"]
+random-simulator = ["random", "blib_random?/simulator"]
 
 all-tcp = ["tcp", "tcp-simulator", "tcp-tokio"]
 
-tcp           = ["dep:switchy_tcp"]
-tcp-simulator = ["switchy_tcp?/simulator", "tcp"]
-tcp-tokio     = ["switchy_tcp?/tokio", "tcp"]
+tcp           = ["dep:blib_tcp"]
+tcp-simulator = ["blib_tcp?/simulator", "tcp"]
+tcp-tokio     = ["blib_tcp?/tokio", "tcp"]
 
 all-telemetry = ["telemetry", "telemetry-actix", "telemetry-simulator"]
 
-telemetry           = ["dep:switchy_telemetry"]
-telemetry-actix     = ["switchy_telemetry?/actix", "telemetry"]
-telemetry-simulator = ["switchy_telemetry?/simulator", "telemetry"]
+telemetry           = ["dep:blib_telemetry"]
+telemetry-actix     = ["blib_telemetry?/actix", "telemetry"]
+telemetry-simulator = ["blib_telemetry?/simulator", "telemetry"]
 
-network    = ["dep:switchy_network"]
-simulation = ["dep:switchy_simulation"]
+network    = ["dep:blib_network_sim"]
+simulation = ["dep:blib_sim_context"]
 
 all-thread = ["thread", "thread-simulator", "thread-std"]
 
-thread = ["dep:switchy_thread"]
+thread = ["dep:blib_thread"]
 # Simulated threads; with the async simulator, `spawn_blocking` runs on them too.
 thread-simulator = [
-    "switchy_async?/thread-simulator",
-    "switchy_thread?/simulator",
+    "blib_async?/thread-simulator",
+    "blib_thread?/simulator",
     "thread",
 ]
-thread-std = ["switchy_thread?/std", "thread"]
+thread-std = ["blib_thread?/std", "thread"]
 
 all-time = ["time", "time-simulator", "time-std"]
 
-time           = ["dep:switchy_time", "switchy_async?/time"]
-time-simulator = ["switchy_time?/random", "switchy_time?/simulator", "time"]
-time-std       = ["switchy_time?/std", "time"]
+time           = ["dep:blib_time", "blib_async?/time"]
+time-simulator = ["blib_time?/random", "blib_time?/simulator", "time"]
+time-std       = ["blib_time?/std", "time"]
 
 all-upnp = ["upnp", "upnp-api", "upnp-openapi", "upnp-simulator"]
 
-upnp           = ["dep:switchy_upnp"]
-upnp-api       = ["switchy_upnp?/api", "upnp"]
-upnp-openapi   = ["switchy_upnp?/openapi", "upnp"]
-upnp-simulator = ["switchy_upnp?/simulator", "upnp"]
+upnp           = ["dep:blib_upnp"]
+upnp-api       = ["blib_upnp?/api", "upnp"]
+upnp-openapi   = ["blib_upnp?/openapi", "upnp"]
+upnp-simulator = ["blib_upnp?/simulator", "upnp"]
 
 all-uuid = ["uuid", "uuid-serde", "uuid-simulator", "uuid-uuid"]
 
-uuid           = ["dep:switchy_uuid", "switchy_schema?/uuid"]
-uuid-serde     = ["switchy_uuid?/serde", "uuid"]
-uuid-simulator = ["switchy_uuid?/simulator", "uuid"]
-uuid-uuid      = ["switchy_uuid?/uuid", "uuid"]
+uuid           = ["dep:blib_uuid", "blib_schema?/uuid"]
+uuid-serde     = ["blib_uuid?/serde", "uuid"]
+uuid-simulator = ["blib_uuid?/simulator", "uuid"]
+uuid-uuid      = ["blib_uuid?/uuid", "uuid"]
 
 all-web-server = [
     "web-server",
@@ -401,13 +401,13 @@ all-web-server = [
     "web-server-tls",
 ]
 
-web-server = ["dep:switchy_web_server"]
-web-server-actix = ["switchy_web_server?/actix", "web-server"]
-web-server-compress = ["switchy_web_server?/compress", "web-server"]
-web-server-core = ["dep:switchy_web_server_core", "web-server"]
-web-server-cors = ["switchy_web_server?/cors", "web-server"]
-web-server-htmx = ["switchy_web_server?/htmx", "web-server"]
-web-server-openapi = ["switchy_web_server?/openapi", "web-server"]
+web-server = ["dep:blib_web_server"]
+web-server-actix = ["blib_web_server?/actix", "web-server"]
+web-server-compress = ["blib_web_server?/compress", "web-server"]
+web-server-core = ["dep:blib_web_server_core", "web-server"]
+web-server-cors = ["blib_web_server?/cors", "web-server"]
+web-server-htmx = ["blib_web_server?/htmx", "web-server"]
+web-server-openapi = ["blib_web_server?/openapi", "web-server"]
 web-server-openapi-all = [
     "web-server-openapi-rapidoc",
     "web-server-openapi-redoc",
@@ -415,16 +415,16 @@ web-server-openapi-all = [
     "web-server-openapi-swagger-ui",
 ]
 web-server-openapi-rapidoc = [
-    "switchy_web_server?/openapi-rapidoc",
+    "blib_web_server?/openapi-rapidoc",
     "web-server",
 ]
-web-server-openapi-redoc = ["switchy_web_server?/openapi-redoc", "web-server"]
-web-server-openapi-scalar = ["switchy_web_server?/openapi-scalar", "web-server"]
+web-server-openapi-redoc = ["blib_web_server?/openapi-redoc", "web-server"]
+web-server-openapi-scalar = ["blib_web_server?/openapi-scalar", "web-server"]
 web-server-openapi-swagger-ui = [
-    "switchy_web_server?/openapi-swagger-ui",
+    "blib_web_server?/openapi-swagger-ui",
     "web-server",
 ]
-web-server-serde = ["switchy_web_server?/serde", "web-server"]
-web-server-simulator = ["switchy_web_server?/simulator", "web-server"]
-web-server-static-files = ["switchy_web_server?/static-files", "web-server"]
-web-server-tls = ["switchy_web_server?/tls", "web-server"]
+web-server-serde = ["blib_web_server?/serde", "web-server"]
+web-server-simulator = ["blib_web_server?/simulator", "web-server"]
+web-server-static-files = ["blib_web_server?/static-files", "web-server"]
+web-server-tls = ["blib_web_server?/tls", "web-server"]

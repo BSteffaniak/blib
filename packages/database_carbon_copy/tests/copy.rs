@@ -1,18 +1,18 @@
 use std::sync::Arc;
 
 use pretty_assertions::assert_eq;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseError, DatabaseValue, Row,
     query::SortDirection,
     rusqlite::RusqliteDatabase,
     schema::{Column, DataType},
     sqlx::sqlite::SqliteSqlxDatabase,
 };
-use switchy_database_carbon_copy::{CopiedTable, CopyError, DatabaseCloner};
+use blib_database_carbon_copy::{CopiedTable, CopyError, DatabaseCloner};
 
 fn rusqlite() -> Box<dyn Database> {
     Box::new(RusqliteDatabase::new(vec![Arc::new(
-        switchy_async::sync::Mutex::new(rusqlite::Connection::open_in_memory().unwrap()),
+        blib_async::sync::Mutex::new(rusqlite::Connection::open_in_memory().unwrap()),
     )]))
 }
 
@@ -23,7 +23,7 @@ async fn sqlx() -> Box<dyn Database> {
         .await
         .unwrap();
     Box::new(SqliteSqlxDatabase::new(Arc::new(
-        switchy_async::sync::Mutex::new(pool),
+        blib_async::sync::Mutex::new(pool),
     )))
 }
 
@@ -167,7 +167,7 @@ async fn copies_every_table_and_row() {
             let destination_info = destination.get_table_info(table).await.unwrap().unwrap();
             // The backends report referential actions differently, so
             // compare what the keys connect.
-            let keys = |info: &switchy_database::schema::TableInfo| {
+            let keys = |info: &blib_database::schema::TableInfo| {
                 info.foreign_keys
                     .values()
                     .map(|key| {
@@ -473,7 +473,7 @@ async fn a_text_primary_key_is_not_copied_as_an_extra_unique_constraint() {
         .await
         .unwrap();
 
-    let indexes = |info: switchy_database::schema::TableInfo| {
+    let indexes = |info: blib_database::schema::TableInfo| {
         let mut indexes = info
             .indexes
             .into_values()

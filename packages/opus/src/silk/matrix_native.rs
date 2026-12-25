@@ -1,4 +1,4 @@
-use moosicbox_opus_native::{Channels, Decoder, SampleRate};
+use blib_opus::{Channels, Decoder, SampleRate};
 use std::io::{Read, Write};
 fn main() {
     let a: Vec<String> = std::env::args().collect();

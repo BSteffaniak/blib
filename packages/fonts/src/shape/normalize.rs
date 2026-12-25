@@ -380,7 +380,7 @@ pub fn normalize(
     *infos = out;
 }
 
-/// The Unicode normalization data from `switchy_unicode_normalization`.
+/// The Unicode normalization data from `blib_unicode_normalization`.
 ///
 /// Its tables follow that crate's Unicode version, which may be newer than the Unicode
 /// 17 property tables the rest of the shaper uses.
@@ -391,7 +391,7 @@ pub struct UnicodeNormalizer;
 #[cfg(feature = "normalization")]
 impl Normalizer for UnicodeNormalizer {
     fn decompose(&self, ab: u32) -> Option<(u32, u32)> {
-        use switchy_unicode_normalization::{canonical_decomposition, compose_pair};
+        use blib_unicode_normalization::{canonical_decomposition, compose_pair};
         let c = char::from_u32(ab)?;
         let full: Vec<char> = canonical_decomposition(c).collect();
         if full.len() == 1 {
@@ -423,12 +423,12 @@ impl Normalizer for UnicodeNormalizer {
 
     fn compose(&self, a: u32, b: u32) -> Option<u32> {
         let (a, b) = (char::from_u32(a)?, char::from_u32(b)?);
-        switchy_unicode_normalization::compose_pair(a, b).map(u32::from)
+        blib_unicode_normalization::compose_pair(a, b).map(u32::from)
     }
 
     fn decompose_all(&self, ab: u32) -> Vec<u32> {
         char::from_u32(ab).map_or_else(Vec::new, |c| {
-            let full: Vec<u32> = switchy_unicode_normalization::canonical_decomposition(c)
+            let full: Vec<u32> = blib_unicode_normalization::canonical_decomposition(c)
                 .map(u32::from)
                 .collect();
             if full == [ab] { Vec::new() } else { full }

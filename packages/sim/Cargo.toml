@@ -5,7 +5,7 @@ description = "Switchy package"
 edition     = { workspace = true }
 keywords    = ["simvar"]
 license     = { workspace = true }
-name        = "simvar"
+name        = "blib_sim"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,17 +17,17 @@ examples = true
 group = "simvar"
 
 [dependencies]
-simvar_explore = { workspace = true, optional = true }
-simvar_harness = { workspace = true }
-simvar_utils   = { workspace = true, optional = true }
+blib_sim_explore = { workspace = true, optional = true }
+blib_sim_harness = { workspace = true }
+blib_sim_utils   = { workspace = true, optional = true }
 
 [features]
 default = ["all"]
 
 fail-on-warnings = [
-    "simvar_explore?/fail-on-warnings",
-    "simvar_harness/fail-on-warnings",
-    "simvar_utils?/fail-on-warnings",
+    "blib_sim_explore?/fail-on-warnings",
+    "blib_sim_harness/fail-on-warnings",
+    "blib_sim_utils?/fail-on-warnings",
 ]
 
 all = [
@@ -48,22 +48,22 @@ all = [
     "web-server",
 ]
 
-async                = ["simvar_harness/async"]
-database             = ["simvar_harness/database"]
-fs                   = ["simvar_harness/fs"]
-fs-simulator-real-fs = ["simvar_harness/fs-simulator-real-fs"]
-http                 = ["simvar_harness/http"]
-mdns                 = ["simvar_harness/mdns"]
-random               = ["simvar_harness/random"]
-tcp                  = ["simvar_harness/tcp"]
-telemetry            = ["simvar_harness/telemetry"]
-thread               = ["simvar_harness/thread"]
-time                 = ["simvar_harness/time"]
-upnp                 = ["simvar_harness/upnp"]
-web-server           = ["simvar_harness/web-server"]
+async                = ["blib_sim_harness/async"]
+database             = ["blib_sim_harness/database"]
+fs                   = ["blib_sim_harness/fs"]
+fs-simulator-real-fs = ["blib_sim_harness/fs-simulator-real-fs"]
+http                 = ["blib_sim_harness/http"]
+mdns                 = ["blib_sim_harness/mdns"]
+random               = ["blib_sim_harness/random"]
+tcp                  = ["blib_sim_harness/tcp"]
+telemetry            = ["blib_sim_harness/telemetry"]
+thread               = ["blib_sim_harness/thread"]
+time                 = ["blib_sim_harness/time"]
+upnp                 = ["blib_sim_harness/upnp"]
+web-server           = ["blib_sim_harness/web-server"]
 
-explore = ["dep:simvar_explore"]
-utils   = ["dep:simvar_utils"]
+explore = ["dep:blib_sim_explore"]
+utils   = ["dep:blib_sim_utils"]
 
-pretty_env_logger = ["simvar_harness/pretty_env_logger"]
-tui               = ["simvar_harness/tui"]
+pretty_env_logger = ["blib_sim_harness/pretty_env_logger"]
+tui               = ["blib_sim_harness/tui"]

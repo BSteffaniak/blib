@@ -25,10 +25,10 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "reqwest")]
 //! # {
-//! use switchy_http::{GenericClient, GenericRequestBuilder, GenericResponse};
+//! use blib_http::{GenericClient, GenericRequestBuilder, GenericResponse};
 //!
-//! # async fn example() -> Result<(), switchy_http::Error> {
-//! let client = switchy_http::Client::new();
+//! # async fn example() -> Result<(), blib_http::Error> {
+//! let client = blib_http::Client::new();
 //! let mut response = client.get("https://api.example.com/data").send().await?;
 //! let text = response.text().await?;
 //! # Ok(())
@@ -41,7 +41,7 @@
 //! ```rust,no_run
 //! # #[cfg(all(feature = "reqwest", feature = "json"))]
 //! # {
-//! use switchy_http::{GenericClient, GenericRequestBuilder};
+//! use blib_http::{GenericClient, GenericRequestBuilder};
 //! use serde::Deserialize;
 //!
 //! #[derive(Deserialize)]
@@ -49,8 +49,8 @@
 //!     message: String,
 //! }
 //!
-//! # async fn example() -> Result<(), switchy_http::Error> {
-//! let client = switchy_http::Client::new();
+//! # async fn example() -> Result<(), blib_http::Error> {
+//! let client = blib_http::Client::new();
 //! let response = client.get("https://api.example.com/data").send().await?;
 //! let data: ApiResponse = response.json().await?;
 //! # Ok(())
@@ -66,16 +66,16 @@ use std::{collections::BTreeMap, marker::PhantomData, time::Duration};
 use async_trait::async_trait;
 use bytes::Bytes;
 use strum::{AsRefStr, EnumString};
-use switchy_http_models::{Method, StatusCode};
+use blib_http_models::{Method, StatusCode};
 use thiserror::Error;
 
-/// Re-exported HTTP models and types from `switchy_http_models`.
+/// Re-exported HTTP models and types from `blib_http_models`.
 ///
 /// This module provides common HTTP types including [`models::Method`] and
 /// [`models::StatusCode`] that work across different HTTP libraries.
 ///
-/// See the [`switchy_http_models`] crate documentation for full details.
-pub use switchy_http_models as models;
+/// See the [`blib_http_models`] crate documentation for full details.
+pub use blib_http_models as models;
 
 #[cfg(feature = "blocking")]
 pub mod blocking;

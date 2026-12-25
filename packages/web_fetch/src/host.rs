@@ -3,7 +3,7 @@
 
 use std::time::SystemTime;
 
-use switchy_url::Url;
+use blib_url::Url;
 
 use crate::csp::Violation;
 use crate::mime::MimeType;
@@ -31,7 +31,7 @@ pub struct FileData {
 /// The embedder's side of fetch. Every method has a default except the clock.
 pub trait FetchHost: Send + Sync {
     /// The current time (for cookies, the HTTP cache and the preflight cache). Return
-    /// `switchy_time::now()` to follow the simulator.
+    /// `blib_time::now()` to follow the simulator.
     fn now(&self) -> SystemTime;
 
     /// Resolve a `blob:` URL ("blob URL entry").

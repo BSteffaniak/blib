@@ -2,7 +2,7 @@
 
 #![cfg(feature = "simulator")]
 
-use switchy_thread::{
+use blib_thread::{
     simulator::{self, Config, ExploreOptions},
     sync::{
         Arc, Mutex,

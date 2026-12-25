@@ -4,7 +4,7 @@
 use std::future::Future;
 use std::time::Duration;
 
-use switchy_url::Url;
+use blib_url::Url;
 
 use crate::body::Body;
 use crate::error::NetworkError;

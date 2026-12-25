@@ -7,17 +7,17 @@
 //!
 //! ```rust,no_run
 //! use std::sync::Arc;
-//! use switchy_schema::runner::{MigrationRunner, ExecutionStrategy, RollbackStrategy};
-//! use switchy_schema::migration::{Migration, MigrationSource};
-//! use switchy_database::Database;
+//! use blib_schema::runner::{MigrationRunner, ExecutionStrategy, RollbackStrategy};
+//! use blib_schema::migration::{Migration, MigrationSource};
+//! use blib_database::Database;
 //!
-//! # async fn example(db: &dyn Database) -> switchy_schema::Result<()> {
+//! # async fn example(db: &dyn Database) -> blib_schema::Result<()> {
 //! // Create a mock migration source for demonstration
 //! struct MockSource;
 //!
 //! #[async_trait::async_trait]
 //! impl MigrationSource<'static> for MockSource {
-//!     async fn migrations(&self) -> switchy_schema::Result<Vec<Arc<dyn Migration<'static> + 'static>>> {
+//!     async fn migrations(&self) -> blib_schema::Result<Vec<Arc<dyn Migration<'static> + 'static>>> {
 //!         Ok(vec![])
 //!     }
 //! }
@@ -42,7 +42,7 @@
 //! ## Specialized Constructors
 //!
 //! ```rust,no_run
-//! use switchy_schema::runner::MigrationRunner;
+//! use blib_schema::runner::MigrationRunner;
 //!
 //! // For embedded migrations (requires actual directory)
 //! # #[cfg(feature = "embedded")]
@@ -64,7 +64,7 @@
 //! ## Custom Table Names
 //!
 //! ```rust,no_run
-//! use switchy_schema::runner::MigrationRunner;
+//! use blib_schema::runner::MigrationRunner;
 //!
 //! # #[cfg(feature = "embedded")]
 //! # {
@@ -83,7 +83,7 @@ use crate::{
     migration::{MigrationSource, MigrationStatus},
     version::VersionTracker,
 };
-use switchy_database::Database;
+use blib_database::Database;
 
 #[cfg(feature = "embedded")]
 use include_dir;
@@ -97,7 +97,7 @@ use include_dir;
 /// # Examples
 ///
 /// ```rust
-/// use switchy_schema::runner::ExecutionStrategy;
+/// use blib_schema::runner::ExecutionStrategy;
 ///
 /// // Run all pending migrations
 /// let all = ExecutionStrategy::All;
@@ -132,7 +132,7 @@ pub enum ExecutionStrategy {
 /// # Examples
 ///
 /// ```rust
-/// use switchy_schema::runner::RollbackStrategy;
+/// use blib_schema::runner::RollbackStrategy;
 ///
 /// // Roll back only the most recent migration
 /// let last = RollbackStrategy::Last;
@@ -172,7 +172,7 @@ pub enum RollbackStrategy {
 /// # Examples
 ///
 /// ```rust
-/// use switchy_schema::runner::ChecksumConfig;
+/// use blib_schema::runner::ChecksumConfig;
 ///
 /// // Enable strict checksum validation
 /// let config = ChecksumConfig {
@@ -205,7 +205,7 @@ pub struct ChecksumConfig {
 /// # Examples
 ///
 /// ```rust
-/// use switchy_schema::runner::MarkCompletedScope;
+/// use blib_schema::runner::MarkCompletedScope;
 ///
 /// // Default: Only mark pending migrations (safest)
 /// let scope = MarkCompletedScope::default();
@@ -281,10 +281,10 @@ impl MarkCompletedScope {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use switchy_schema::runner::{MigrationRunner, MarkCompletedScope};
-/// # use switchy_database::Database;
+/// use blib_schema::runner::{MigrationRunner, MarkCompletedScope};
+/// # use blib_database::Database;
 ///
-/// # async fn example(runner: &MigrationRunner<'_>, db: &dyn Database) -> switchy_schema::Result<()> {
+/// # async fn example(runner: &MigrationRunner<'_>, db: &dyn Database) -> blib_schema::Result<()> {
 /// let summary = runner.mark_all_migrations_completed(db, MarkCompletedScope::default()).await?;
 ///
 /// println!("Total: {}, Newly marked: {}, Already completed: {}",
@@ -328,7 +328,7 @@ pub struct MarkAllCompletedSummary {
 /// # Examples
 ///
 /// ```rust
-/// use switchy_schema::runner::MigrationHooks;
+/// use blib_schema::runner::MigrationHooks;
 ///
 /// let hooks = MigrationHooks {
 ///     before_migration: Some(Box::new(|id| {
@@ -376,10 +376,10 @@ pub struct MigrationHooks {
 /// ## Basic Usage
 ///
 /// ```rust,no_run
-/// use switchy_schema::runner::MigrationRunner;
-/// use switchy_database::Database;
+/// use blib_schema::runner::MigrationRunner;
+/// use blib_database::Database;
 ///
-/// # async fn example(db: &dyn Database) -> switchy_schema::Result<()> {
+/// # async fn example(db: &dyn Database) -> blib_schema::Result<()> {
 /// # #[cfg(feature = "directory")]
 /// # {
 /// let runner = MigrationRunner::new_directory("./migrations");
@@ -392,10 +392,10 @@ pub struct MigrationHooks {
 /// ## With Configuration
 ///
 /// ```rust,no_run
-/// use switchy_schema::runner::{MigrationRunner, ExecutionStrategy, ChecksumConfig};
-/// use switchy_database::Database;
+/// use blib_schema::runner::{MigrationRunner, ExecutionStrategy, ChecksumConfig};
+/// use blib_database::Database;
 ///
-/// # async fn example(db: &dyn Database) -> switchy_schema::Result<()> {
+/// # async fn example(db: &dyn Database) -> blib_schema::Result<()> {
 /// # #[cfg(feature = "directory")]
 /// # {
 /// let runner = MigrationRunner::new_directory("./migrations")
@@ -504,7 +504,7 @@ impl<'a> MigrationRunner<'a> {
     ///
     /// # Examples
     /// ```
-    /// use switchy_schema::runner::{ChecksumConfig, MigrationRunner};
+    /// use blib_schema::runner::{ChecksumConfig, MigrationRunner};
     ///
     /// let config = ChecksumConfig { require_validation: true };
     /// # #[cfg(feature = "code")]
@@ -575,7 +575,7 @@ impl<'a> MigrationRunner<'a> {
     ///
     /// # Limitations
     ///
-    /// * Transaction support is not available in `switchy_database` yet
+    /// * Transaction support is not available in `blib_database` yet
     /// * Each migration runs independently without transaction isolation
     pub async fn run(&self, db: &dyn Database) -> Result<()> {
         // Ensure the version tracking table exists
@@ -761,16 +761,16 @@ impl<'a> MigrationRunner<'a> {
     /// # Examples
     ///
     /// ```rust,no_run
-    /// # use switchy_schema::runner::{MigrationRunner, RollbackStrategy};
+    /// # use blib_schema::runner::{MigrationRunner, RollbackStrategy};
     /// # use std::sync::Arc;
-    /// # use switchy_schema::migration::{Migration, MigrationSource};
-    /// # use switchy_database::Database;
-    /// # async fn example(db: &dyn Database) -> Result<(), switchy_schema::MigrationError> {
+    /// # use blib_schema::migration::{Migration, MigrationSource};
+    /// # use blib_database::Database;
+    /// # async fn example(db: &dyn Database) -> Result<(), blib_schema::MigrationError> {
     /// # // Create a mock migration source for demonstration
     /// # struct MockSource;
     /// # #[async_trait::async_trait]
     /// # impl MigrationSource<'static> for MockSource {
-    /// #     async fn migrations(&self) -> switchy_schema::Result<Vec<Arc<dyn Migration<'static> + 'static>>> {
+    /// #     async fn migrations(&self) -> blib_schema::Result<Vec<Arc<dyn Migration<'static> + 'static>>> {
     /// #         Ok(vec![])
     /// #     }
     /// # }
@@ -887,10 +887,10 @@ impl<'a> MigrationRunner<'a> {
     /// # Example
     ///
     /// ```rust,no_run
-    /// use switchy_schema::runner::MigrationRunner;
-    /// use switchy_database::Database;
+    /// use blib_schema::runner::MigrationRunner;
+    /// use blib_database::Database;
     ///
-    /// # async fn example(runner: &MigrationRunner<'_>, db: &dyn Database) -> switchy_schema::Result<()> {
+    /// # async fn example(runner: &MigrationRunner<'_>, db: &dyn Database) -> blib_schema::Result<()> {
     /// let migration_info = runner.list_migrations(db).await?;
     ///
     /// for info in migration_info {
@@ -1144,10 +1144,10 @@ impl<'a> MigrationRunner<'a> {
     /// # Examples
     ///
     /// ```rust,no_run
-    /// use switchy_schema::runner::{MigrationRunner, MarkCompletedScope};
-    /// use switchy_database::Database;
+    /// use blib_schema::runner::{MigrationRunner, MarkCompletedScope};
+    /// use blib_database::Database;
     ///
-    /// # async fn example(runner: &MigrationRunner<'_>, db: &dyn Database) -> switchy_schema::Result<()> {
+    /// # async fn example(runner: &MigrationRunner<'_>, db: &dyn Database) -> blib_schema::Result<()> {
     /// // Default: Only mark pending (safest)
     /// let summary = runner.mark_all_migrations_completed(db, MarkCompletedScope::PendingOnly).await?;
     /// println!("Marked {} new migrations", summary.newly_marked);
@@ -1312,10 +1312,10 @@ impl<'a> MigrationRunner<'a> {
     /// # Example
     ///
     /// ```rust,no_run
-    /// use switchy_schema::runner::MigrationRunner;
-    /// use switchy_database::Database;
+    /// use blib_schema::runner::MigrationRunner;
+    /// use blib_database::Database;
     ///
-    /// # async fn example(runner: &MigrationRunner<'_>, db: &dyn Database) -> switchy_schema::Result<()> {
+    /// # async fn example(runner: &MigrationRunner<'_>, db: &dyn Database) -> blib_schema::Result<()> {
     /// let mismatches = runner.validate_checksums(db).await?;
     ///
     /// if mismatches.is_empty() {
@@ -1396,13 +1396,13 @@ impl<'a> MigrationRunner<'a> {
 #[cfg(test)]
 mod tests {
     #[cfg(feature = "code")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn typed_code_migrations_run_without_raw_sql() {
         use super::MigrationRunner;
         use crate::discovery::code::{CodeMigration, CodeMigrationSource};
-        use switchy_database::schema::{Column, DataType, create_table, drop_table};
+        use blib_database::schema::{Column, DataType, create_table, drop_table};
 
-        let db = switchy_schema_test_utils::create_empty_in_memory()
+        let db = blib_schema_test_utils::create_empty_in_memory()
             .await
             .unwrap();
         let create = create_table("typed_runner_test").column(Column {
@@ -1430,7 +1430,7 @@ mod tests {
         use super::super::*;
         use crate::discovery::code::{CodeMigration, CodeMigrationSource};
         use crate::version::DEFAULT_MIGRATIONS_TABLE;
-        use switchy_database::Executable;
+        use blib_database::Executable;
 
         #[derive(Debug, Clone, Copy)]
         enum MatrixBackend {
@@ -1457,17 +1457,17 @@ mod tests {
             ]
         }
 
-        async fn init_matrix_db(backend: MatrixBackend) -> Box<dyn switchy_database::Database> {
+        async fn init_matrix_db(backend: MatrixBackend) -> Box<dyn blib_database::Database> {
             match backend {
-                MatrixBackend::Sqlite => switchy_database_connection::init_sqlite_sqlx(None)
+                MatrixBackend::Sqlite => blib_database_connection::init_sqlite_sqlx(None)
                     .await
                     .expect("Failed to create SQLite test database"),
                 MatrixBackend::DuckDb => {
                     prepare_duckdb_test_extensions();
-                    switchy_database_connection::init_duckdb(None)
+                    blib_database_connection::init_duckdb(None)
                         .expect("Failed to create DuckDB test database")
                 }
-                MatrixBackend::Turso => switchy_database_connection::init_turso_local(None)
+                MatrixBackend::Turso => blib_database_connection::init_turso_local(None)
                     .await
                     .expect("Failed to create Turso test database"),
             }
@@ -1501,15 +1501,15 @@ mod tests {
             });
         }
 
-        fn init_duckdb_test_db() -> Box<dyn switchy_database::Database> {
+        fn init_duckdb_test_db() -> Box<dyn blib_database::Database> {
             prepare_duckdb_test_extensions();
             let conn = duckdb::Connection::open_in_memory()
                 .expect("Failed to open in-memory DuckDB connection");
-            let shared = std::sync::Arc::new(switchy_async::sync::Mutex::new(conn));
-            Box::new(switchy_database::duckdb::DuckDbDatabase::new(vec![shared]))
+            let shared = std::sync::Arc::new(blib_async::sync::Mutex::new(conn));
+            Box::new(blib_database::duckdb::DuckDbDatabase::new(vec![shared]))
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_migration_runner_creation() {
             let source = CodeMigrationSource::new();
             let runner = MigrationRunner::new(Box::new(source));
@@ -1523,7 +1523,7 @@ mod tests {
             );
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_execution_strategy_configuration() {
             let source = CodeMigrationSource::new();
             let runner = MigrationRunner::new(Box::new(source))
@@ -1534,7 +1534,7 @@ mod tests {
             assert!(runner.dry_run);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_custom_table_name() {
             let source = CodeMigrationSource::new();
             let custom_table_name = "my_custom_migrations";
@@ -1553,7 +1553,7 @@ mod tests {
             assert_eq!(runner2.version_tracker.table_name(), custom_table_name);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_apply_strategy_all() {
             let source = CodeMigrationSource::new();
             let runner = MigrationRunner::new(Box::new(source));
@@ -1581,7 +1581,7 @@ mod tests {
             assert!(result.contains_key("002_test"));
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_apply_strategy_up_to() {
             let source = CodeMigrationSource::new();
             let runner = MigrationRunner::new(Box::new(source))
@@ -1610,7 +1610,7 @@ mod tests {
             assert!(!result.contains_key("002_test"));
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_apply_strategy_steps() {
             let source = CodeMigrationSource::new();
             let runner =
@@ -1769,12 +1769,12 @@ mod tests {
             assert_eq!(steps_overflow, applied);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_custom_table_name_integration() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -1820,12 +1820,12 @@ mod tests {
             assert_eq!(test_results.len(), 0); // Empty table is fine
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_list_migrations_empty_source() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -1841,12 +1841,12 @@ mod tests {
             assert_eq!(migrations.len(), 0);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_list_migrations_with_applied_status() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -1935,12 +1935,12 @@ mod tests {
             assert!(!updated_list[2].applied, "003_third should not be applied");
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_dirty_state_check_prevents_migrations() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -1975,12 +1975,12 @@ mod tests {
             }
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_allow_dirty_bypasses_check() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2007,12 +2007,12 @@ mod tests {
             assert!(result.is_ok(), "Should pass with allow_dirty = true");
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_migration_status_tracking_success() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2042,12 +2042,12 @@ mod tests {
             assert!(status.failure_reason.is_none());
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_migration_status_tracking_failure() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2078,12 +2078,12 @@ mod tests {
             assert!(status.failure_reason.is_some());
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_list_failed_migrations() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2139,12 +2139,12 @@ mod tests {
             assert_eq!(failed_migrations[0].status, MigrationStatus::Failed);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_retry_migration_success() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2202,12 +2202,12 @@ mod tests {
             assert!(status.failure_reason.is_none());
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_retry_migration_rejects_non_failed() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2243,12 +2243,12 @@ mod tests {
             }
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_retry_migration_rejects_nonexistent() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2277,12 +2277,12 @@ mod tests {
             }
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_mark_migration_completed_new_record() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2315,12 +2315,12 @@ mod tests {
             assert_eq!(status.status, MigrationStatus::Completed);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_mark_migration_completed_existing_incomplete() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2371,12 +2371,12 @@ mod tests {
             assert_eq!(status.status, MigrationStatus::Completed);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_mark_migration_completed_already_complete() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2406,12 +2406,12 @@ mod tests {
             assert!(message.contains("already completed"));
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_validate_checksums_no_mismatches() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2438,12 +2438,12 @@ mod tests {
             assert!(mismatches.is_empty(), "Should find no checksum mismatches");
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_validate_checksums_with_mismatches() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2500,12 +2500,12 @@ mod tests {
             assert_eq!(down_mismatch.unwrap().migration_id, "001_original");
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_validate_checksums_empty_database() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2538,12 +2538,12 @@ mod tests {
             );
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_validate_checksums_partial_mismatch() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2585,11 +2585,11 @@ mod tests {
             assert_eq!(mismatch.migration_id, "001_no_down");
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_mark_all_migrations_completed_empty() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2610,11 +2610,11 @@ mod tests {
             assert_eq!(summary.in_progress_skipped, 0);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_mark_all_migrations_completed_new() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2668,11 +2668,11 @@ mod tests {
             assert_ne!(status2.down_checksum, zero_checksum);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_mark_all_migrations_completed_mixed_states() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2746,11 +2746,11 @@ mod tests {
             assert_eq!(status2.status, MigrationStatus::Failed);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_mark_all_migrations_completed_include_failed() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2840,11 +2840,11 @@ mod tests {
             assert_eq!(status3.status, MigrationStatus::InProgress);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_mark_all_migrations_completed_include_in_progress() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -2934,11 +2934,11 @@ mod tests {
             assert_eq!(status3.status, MigrationStatus::Completed);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_mark_all_migrations_completed_all_scope() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -3027,11 +3027,11 @@ mod tests {
             }
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_drop_tracking_table_and_recreate() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -3108,12 +3108,12 @@ mod tests {
             assert_ne!(status1.down_checksum, zero_checksum);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_list_applied_migrations() {
-            use switchy_database_connection;
+            use blib_database_connection;
 
             // Create in-memory database
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -3188,9 +3188,9 @@ mod tests {
             hex::decode(&second.down_checksum).expect("Should be valid hex");
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_strict_mode_prevents_run_on_up_checksum_mismatch() {
-            use switchy_database_connection::init_sqlite_sqlx;
+            use blib_database_connection::init_sqlite_sqlx;
 
             let db = init_sqlite_sqlx(None).await.unwrap();
 
@@ -3232,9 +3232,9 @@ mod tests {
             }
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_strict_mode_prevents_run_on_down_checksum_mismatch() {
-            use switchy_database_connection::init_sqlite_sqlx;
+            use blib_database_connection::init_sqlite_sqlx;
 
             let db = init_sqlite_sqlx(None).await.unwrap();
 
@@ -3276,9 +3276,9 @@ mod tests {
             }
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_strict_mode_allows_run_when_checksums_valid() {
-            use switchy_database_connection::init_sqlite_sqlx;
+            use blib_database_connection::init_sqlite_sqlx;
 
             let db = init_sqlite_sqlx(None).await.unwrap();
 
@@ -3314,9 +3314,9 @@ mod tests {
             );
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_default_config_allows_run_with_mismatches() {
-            use switchy_database_connection::init_sqlite_sqlx;
+            use blib_database_connection::init_sqlite_sqlx;
 
             let db = init_sqlite_sqlx(None).await.unwrap();
 
@@ -3350,7 +3350,7 @@ mod tests {
             );
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_with_checksum_config_builder() {
             // Test that builder method works correctly
             let config = ChecksumConfig {
@@ -3426,13 +3426,13 @@ mod tests {
             assert!(MarkCompletedScope::All.should_mark(Some(&MigrationStatus::InProgress)));
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_hooks_before_migration_called() {
             use std::sync::Arc;
             use std::sync::atomic::{AtomicUsize, Ordering};
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -3477,13 +3477,13 @@ mod tests {
             drop(ids);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_hooks_after_migration_called() {
             use std::sync::Arc;
             use std::sync::atomic::{AtomicUsize, Ordering};
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -3522,13 +3522,13 @@ mod tests {
             drop(ids);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_hooks_on_error_called() {
             use std::sync::Arc;
             use std::sync::atomic::{AtomicUsize, Ordering};
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -3568,13 +3568,13 @@ mod tests {
             drop(id);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_hooks_all_combined() {
             use std::sync::Arc;
             use std::sync::atomic::{AtomicUsize, Ordering};
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -3625,13 +3625,13 @@ mod tests {
             assert_eq!(error_count.load(Ordering::SeqCst), 1);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_hooks_on_rollback() {
             use std::sync::Arc;
             use std::sync::atomic::{AtomicUsize, Ordering};
-            use switchy_database_connection;
+            use blib_database_connection;
 
-            let db = switchy_database_connection::init_sqlite_sqlx(None)
+            let db = blib_database_connection::init_sqlite_sqlx(None)
                 .await
                 .expect("Failed to create test database");
 
@@ -3692,7 +3692,7 @@ mod tests {
             );
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_custom_table_name_integration_duckdb() {
             let db = init_duckdb_test_db();
 
@@ -3723,7 +3723,7 @@ mod tests {
             );
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_list_migrations_with_applied_status_duckdb() {
             let db = init_duckdb_test_db();
 
@@ -3784,7 +3784,7 @@ mod tests {
             assert!(!updated_list[2].applied, "003_third should not be applied");
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_dirty_state_check_prevents_migrations_duckdb() {
             let db = init_duckdb_test_db();
 
@@ -3816,7 +3816,7 @@ mod tests {
             }
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_allow_dirty_bypasses_check_duckdb() {
             let db = init_duckdb_test_db();
 
@@ -3840,7 +3840,7 @@ mod tests {
             assert!(result.is_ok(), "Should pass with allow_dirty = true");
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_backend_matrix_migration_apply_and_list() {
             for backend in matrix_backends() {
                 let db = init_matrix_db(backend).await;
@@ -3873,7 +3873,7 @@ mod tests {
             }
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_backend_matrix_rollback_steps() {
             for backend in matrix_backends() {
                 let db = init_matrix_db(backend).await;

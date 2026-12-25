@@ -6,20 +6,20 @@
 //! * The fetch algorithm ([`Fetcher`]): main fetch, scheme fetch (`http(s)`, `data:`,
 //!   `blob:`, `about:blank`, `file:` behind a policy flag, custom host schemes),
 //!   HTTP fetch, redirects with the spec's checks, the HTTP cache (RFC 9111 via
-//!   `switchy_http_cache`) with the fetch cache modes, and cookies via
-//!   `switchy_http_cookie` under the credentials modes and `SameSite`.
+//!   `blib_http_cache`) with the fetch cache modes, and cookies via
+//!   `blib_http_cookie` under the credentials modes and `SameSite`.
 //! * [`cors`]: the CORS check, preflights and the preflight cache.
 //! * [`csp`]: Content Security Policy Level 3 for fetch directives, inline scripts and
 //!   styles, `eval`, `base-uri`, `form-action` and `upgrade-insecure-requests`.
 //! * [`mixed_content`], [`referrer`], [`sri`], [`orb`].
 //! * [`mime`]: MIME type parsing and the MIME Sniffing Standard.
-//! * [`policy`]: the host's resource policy (network access from `bmux_html`'s
+//! * [`policy`]: the host's resource policy (network access from `blib_html`'s
 //!   `NetworkPolicy`, resource blocking, limits, a filter hook).
 //!
 //! I/O stays behind [`Transport`] (async) or [`BlockingTransport`]; the fetcher reads
 //! no clock of its own ([`FetchHost::now`]). [`loopback::LoopbackNetwork`] is an
 //! in-process network for tests, and `switchy_transport` (feature `switchy-http`)
-//! runs over `switchy_http`'s native client.
+//! runs over `blib_http`'s native client.
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
@@ -70,5 +70,5 @@ pub use request::{
 pub use response::{Response, ResponseType};
 pub use transport::{BlockingTransport, HttpRequest, HttpResponse, Transport};
 
-/// Re-exported so hosts can build URLs without naming `switchy_url` themselves.
-pub use switchy_url::{Origin, Url};
+/// Re-exported so hosts can build URLs without naming `blib_url` themselves.
+pub use blib_url::{Origin, Url};

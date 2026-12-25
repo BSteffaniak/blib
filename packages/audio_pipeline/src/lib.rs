@@ -12,13 +12,13 @@
 //! # Example
 //!
 //! ```rust
-//! use moosicbox_audio_pipeline::{
+//! use blib_audio_pipeline::{
 //!     Chain,
 //!     models::{ChannelLayout, PortKind, SampleFormat, StreamSpec},
 //!     nodes::{CaptureSink, Gain, Signal, ToneSource},
 //! };
 //!
-//! # fn main() -> Result<(), moosicbox_audio_pipeline::PipelineError> {
+//! # fn main() -> Result<(), blib_audio_pipeline::PipelineError> {
 //! let spec = StreamSpec::new(48_000, ChannelLayout::Stereo, SampleFormat::F32);
 //! let tone = ToneSource::new(spec, Signal::Sine { frequency: 440.0, amplitude: 0.5 }, 48_000)?;
 //!
@@ -62,7 +62,7 @@ pub mod stats;
 pub mod sync;
 pub mod tap;
 
-pub use moosicbox_audio_pipeline_models as models;
+pub use blib_audio_pipeline_models as models;
 
 pub use buffer::{AudioBlock, BlockPool, OutputSample, SharedBlock};
 pub use error::{ErrorKind, ErrorPolicy, PipelineError, Result};

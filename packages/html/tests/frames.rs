@@ -1,16 +1,16 @@
 //! `<iframe>` browsing contexts: each frame document is another realm of the page's
-//! `bmux_js` heap. `QuickJS` has one realm per runtime here, so frames are `bmux_js` only
+//! `blib_js` heap. `QuickJS` has one realm per runtime here, so frames are `blib_js` only
 //! (`contentWindow` stays `null` on the `QuickJS` engine).
 
-#![cfg(all(feature = "bmux_js", any(feature = "simulator", feature = "native")))]
+#![cfg(all(feature = "blib_js", any(feature = "simulator", feature = "native")))]
 
 use std::sync::Arc;
 use std::time::Duration;
 
-use bmux_html::fetch::headers::HeaderList;
-use bmux_html::fetch::{BlockingTransport, HttpRequest, HttpResponse, NetworkError};
-use bmux_html::models::{NetworkPolicy, PagePolicy, ScriptPolicy, Viewport};
-use bmux_html::{AssetRequest, HtmlEngine, NetworkHooks};
+use blib_html::fetch::headers::HeaderList;
+use blib_html::fetch::{BlockingTransport, HttpRequest, HttpResponse, NetworkError};
+use blib_html::models::{NetworkPolicy, PagePolicy, ScriptPolicy, Viewport};
+use blib_html::{AssetRequest, HtmlEngine, NetworkHooks};
 
 /// Serves `https://frames.test/<name>.html` documents with framing and policy headers.
 struct FrameServer;
@@ -64,12 +64,12 @@ fn assets(request: &AssetRequest) -> Option<Vec<u8>> {
     Some(body.as_bytes().to_vec())
 }
 
-fn eval(document: &bmux_html::Document, source: &str) -> String {
+fn eval(document: &blib_html::Document, source: &str) -> String {
     document.evaluate(source).expect("evaluate")
 }
 
 /// Run due timers until nothing is scheduled.
-fn settle(document: &bmux_html::Document) {
+fn settle(document: &blib_html::Document) {
     for ms in 1..200 {
         document.tick(Duration::from_millis(ms)).unwrap();
         if document.next_wake().unwrap().is_none() {
@@ -83,7 +83,7 @@ macro_rules! frames_suite {
         mod $name {
             use super::*;
 
-            fn load(source: &str) -> bmux_html::Document {
+            fn load(source: &str) -> blib_html::Document {
                 let engine: HtmlEngine = $engine;
                 let document = engine
                     .with_resolver(Arc::new(assets))
@@ -341,9 +341,9 @@ frames_suite!(native, HtmlEngine::native());
 #[cfg(feature = "native")]
 mod frame_input {
     use super::*;
-    use bmux_html::models::{CellPoint, InputEvent};
+    use blib_html::models::{CellPoint, InputEvent};
 
-    fn load(source: &str) -> bmux_html::Document {
+    fn load(source: &str) -> blib_html::Document {
         let document = HtmlEngine::native()
             .with_resolver(Arc::new(assets))
             .load(source, Some(BASE), PagePolicy::default())
@@ -353,7 +353,7 @@ mod frame_input {
     }
 
     /// The cell of the first text run reading `text` in the page's latest layout.
-    fn cell_of_text(document: &bmux_html::Document, text: &str) -> CellPoint {
+    fn cell_of_text(document: &blib_html::Document, text: &str) -> CellPoint {
         let snapshot = document.layout(Viewport::new(60, 20));
         let run = snapshot
             .runs
@@ -384,8 +384,8 @@ mod frame_input {
             .focusables
             .iter()
             .find(|f| {
-                f.node.frame() != bmux_html::models::FrameId::TOP
-                    && f.role == bmux_html::models::FocusRole::Input
+                f.node.frame() != blib_html::models::FrameId::TOP
+                    && f.role == blib_html::models::FocusRole::Input
             })
             .expect("the frame's input is a focus target");
         document
@@ -437,14 +437,14 @@ mod frame_input {
             ),
             "true,in"
         );
-        let frame_offset = |document: &bmux_html::Document| {
+        let frame_offset = |document: &blib_html::Document| {
             let snapshot = document.layout(Viewport::new(60, 20));
             snapshot
                 .scroll_containers
                 .iter()
                 .find(|c| {
                     c.extent.row > c.rect.height
-                        && c.node.frame() == bmux_html::models::FrameId::TOP
+                        && c.node.frame() == blib_html::models::FrameId::TOP
                 })
                 .map(|c| (c.rect, c.offset))
                 .expect("the iframe scrolls its frame")
@@ -455,7 +455,7 @@ mod frame_input {
                 point: CellPoint::new(rect.col + 1, rect.row + 1),
                 delta_cols: 0,
                 delta_rows: 3,
-                modifiers: bmux_html::models::Modifiers::default(),
+                modifiers: blib_html::models::Modifiers::default(),
             })
             .unwrap();
         let (_, after) = frame_offset(&document);

@@ -3,8 +3,8 @@
 
 #[test]
 fn publication_replaces_only_after_exclusive_staging() {
-    use switchy_fs::sync::{publish_file, read, write};
-    let root = switchy_fs::temp_dir::TempDir::new().unwrap();
+    use blib_fs::sync::{publish_file, read, write};
+    let root = blib_fs::temp_dir::TempDir::new().unwrap();
     let staging = root.path().join("pending");
     let state = root.path().join("state");
     write(&state, b"old").unwrap();
@@ -15,15 +15,15 @@ fn publication_replaces_only_after_exclusive_staging() {
     let available = root.path().join("available");
     publish_file(&available, &state, b"new").unwrap();
     assert_eq!(read(&state).unwrap(), b"new");
-    assert!(!switchy_fs::exists(&available));
+    assert!(!blib_fs::exists(&available));
     assert!(publish_file(&state, &state, b"invalid").is_err());
     assert_eq!(read(&state).unwrap(), b"new");
 }
 
 #[test]
 fn rename_failure_preserves_staging_and_destination() {
-    use switchy_fs::sync::{create_dir, publish_file, read, symlink_metadata};
-    let root = switchy_fs::temp_dir::TempDir::new().unwrap();
+    use blib_fs::sync::{create_dir, publish_file, read, symlink_metadata};
+    let root = blib_fs::temp_dir::TempDir::new().unwrap();
     let staging = root.path().join("pending");
     let destination = root.path().join("directory");
     create_dir(&destination).unwrap();
@@ -36,8 +36,8 @@ fn rename_failure_preserves_staging_and_destination() {
 #[test]
 fn native_staging_and_published_files_are_private() {
     use std::os::unix::fs::PermissionsExt as _;
-    use switchy_fs::sync::{create_private_file, publish_file};
-    let root = switchy_fs::temp_dir::TempDir::new().unwrap();
+    use blib_fs::sync::{create_private_file, publish_file};
+    let root = blib_fs::temp_dir::TempDir::new().unwrap();
     let path = root.path().join("private");
     let file = create_private_file(&path).unwrap();
     assert_eq!(

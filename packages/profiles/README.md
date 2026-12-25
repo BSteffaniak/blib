@@ -16,7 +16,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_profiles = "0.1.4"
+blib_profiles = "0.1.4"
 ```
 
 ### Features
@@ -30,7 +30,7 @@ moosicbox_profiles = "0.1.4"
 ### Basic Profile Management
 
 ```rust
-use moosicbox_profiles::PROFILES;
+use blib_profiles::PROFILES;
 
 fn main() {
     // Add a profile
@@ -57,7 +57,7 @@ fn main() {
 ### API Integration
 
 ```rust
-use moosicbox_profiles::api::{ProfileName, ProfileNameUnverified};
+use blib_profiles::api::{ProfileName, ProfileNameUnverified};
 use actix_web::{web, HttpResponse, Result};
 
 // Extract verified profile name from request
@@ -77,7 +77,7 @@ async fn handler_unverified(profile: ProfileNameUnverified) -> Result<HttpRespon
 ### Event Subscription (with `events` feature)
 
 ```rust
-use moosicbox_profiles::events::{on_profiles_updated_event, trigger_profiles_updated_event};
+use blib_profiles::events::{on_profiles_updated_event, trigger_profiles_updated_event};
 
 #[tokio::main]
 async fn main() {
@@ -125,4 +125,4 @@ Profile names are extracted in this order of precedence:
 All operations are thread-safe:
 
 - Profile storage uses `std::sync::RwLock` for concurrent access
-- Event listeners (with `events` feature) use `switchy_async::sync::RwLock` for async-safe access
+- Event listeners (with `events` feature) use `blib_async::sync::RwLock` for async-safe access

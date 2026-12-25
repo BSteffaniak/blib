@@ -19,7 +19,7 @@ use std::{
     sync::{Arc, Mutex as StdMutex},
 };
 
-use switchy_async::{
+use blib_async::{
     simulator::{fault_counts, runtime::Runtime, set_spurious_pending, set_yield_probability},
     sync::{Mutex, Notify, RwLock, Semaphore, broadcast, oneshot},
     task,
@@ -35,7 +35,7 @@ fn note(log: &Log, line: String) {
 /// Run `f` in a fresh simulation run seeded with `seed`, without injected yields, on a new
 /// runtime, until every task finished.
 fn in_run<R>(seed: u64, f: impl FnOnce(&Runtime) -> R) -> R {
-    switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
+    blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
         set_yield_probability(0.0);
         let runtime = Runtime::new();
         let result = f(&runtime);

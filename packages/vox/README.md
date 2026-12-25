@@ -5,10 +5,10 @@ Vox is a standalone local-first Rust dictation library and utility. It does not 
 ## Build
 
 ```sh
-cargo build -p bcode_vox --features linux-desktop
+cargo build -p blib_vox --features linux-desktop
 cargo install --path packages/vox --features linux-desktop --bin vox
 # Optional GPU build:
-cargo build -p bcode_vox --features linux-desktop,vulkan
+cargo build -p blib_vox --features linux-desktop,vulkan
 ```
 
 Default Cargo features are empty. `native-audio`, `local-inference`, `wayland`, and `x11` are independently selectable; unsupported capabilities return explicit errors. Vulkan requires its development toolchain and a real driver at runtime; CPU operation does not require Vulkan or a graphical toolkit.

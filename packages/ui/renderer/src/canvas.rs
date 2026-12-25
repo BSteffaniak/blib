@@ -11,8 +11,8 @@
 //! ```rust
 //! # #[cfg(feature = "canvas")]
 //! # {
-//! use hyperchad_renderer::canvas::{CanvasUpdate, CanvasAction, Pos};
-//! use hyperchad_renderer::Color;
+//! use blib_ui_renderer::canvas::{CanvasUpdate, CanvasAction, Pos};
+//! use blib_ui_renderer::Color;
 //!
 //! let update = CanvasUpdate {
 //!     target: "my-canvas".to_string(),
@@ -27,7 +27,7 @@
 
 #![allow(clippy::module_name_repetitions)]
 
-use hyperchad_color::Color;
+use blib_ui_color::Color;
 
 /// 2D position with x and y coordinates
 #[derive(Debug, Clone, Copy)]

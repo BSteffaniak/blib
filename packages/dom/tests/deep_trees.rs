@@ -1,7 +1,7 @@
 //! Trees far deeper than any stack: scripts can build them, so no walk of the DOM may recurse
 //! once per level. Every test runs on a thread with a small stack.
 
-use bmux_dom::{AttachShadowInit, Dom, NodeId, SerializeOptions, ShadowRootMode};
+use blib_dom::{AttachShadowInit, Dom, NodeId, SerializeOptions, ShadowRootMode};
 
 /// Levels of the trees.
 const DEPTH: usize = 100_000;

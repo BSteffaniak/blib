@@ -24,9 +24,9 @@
 //! # Example
 //!
 //! ```rust
-//! use hyperchad_transformer::{Container, Element, Number};
-//! use hyperchad_transformer::models::LayoutDirection;
-//! use hyperchad_color::Color;
+//! use blib_ui_transformer::{Container, Element, Number};
+//! use blib_ui_transformer::models::LayoutDirection;
+//! use blib_ui_color::Color;
 //!
 //! // Create a basic container with styling
 //! let container = Container {
@@ -53,8 +53,8 @@
 //!
 //! # Re-exports
 //!
-//! * [`actions`] - Action system for interactive behaviors (re-exported from `hyperchad_actions`)
-//! * [`models`] - Layout and styling model types (re-exported from `hyperchad_transformer_models`)
+//! * [`actions`] - Action system for interactive behaviors (re-exported from `blib_ui_actions`)
+//! * [`models`] - Layout and styling model types (re-exported from `blib_ui_transformer_models`)
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
@@ -75,9 +75,9 @@ use alloc::{
 };
 use core::{any::Any, fmt::Write};
 
-use hyperchad_actions::Action;
-use hyperchad_color::Color;
-use hyperchad_transformer_models::{
+use blib_ui_actions::Action;
+use blib_ui_color::Color;
+use blib_ui_transformer_models::{
     AlignItems, Cursor, FontWeight, ImageFit, ImageLoading, JustifyContent, LayoutDirection,
     LayoutOverflow, LinkTarget, OverflowWrap, Position, Route, TextAlign, TextDecorationLine,
     TextDecorationStyle, TextOverflow, UserSelect, Visibility, WhiteSpace,
@@ -86,19 +86,19 @@ use parse::parse_number;
 use serde::{Deserialize, Serialize, de::Error};
 use serde_json::Value;
 
-pub use hyperchad_actions as actions;
-pub use hyperchad_transformer_models as models;
+pub use blib_ui_actions as actions;
+pub use blib_ui_transformer_models as models;
 use strum::{EnumDiscriminants, EnumIter};
 
 /// Returns `$err` from the enclosing function when `$cond` is false.
 ///
-/// With `std` this goes through `moosicbox_assert`, which aborts instead when
+/// With `std` this goes through `blib_assert`, which aborts instead when
 /// `ENABLE_ASSERT=1`. Without `std` there is no environment to read, so it
 /// always returns the error.
 macro_rules! assert_or_err {
     ($cond:expr, $err:expr $(,)?) => {
         #[cfg(feature = "std")]
-        moosicbox_assert::assert_or_err!($cond, $err,);
+        blib_assert::assert_or_err!($cond, $err,);
         #[cfg(not(feature = "std"))]
         if !($cond) {
             return Err($err);
@@ -108,12 +108,12 @@ macro_rules! assert_or_err {
 
 /// Panics with `$message` when `$cond` is false.
 ///
-/// With `std` this goes through `moosicbox_assert`, which aborts instead when
+/// With `std` this goes through `blib_assert`, which aborts instead when
 /// `ENABLE_ASSERT=1`.
 macro_rules! assert_or_panic {
     ($cond:expr, $message:literal $(,)?) => {
         #[cfg(feature = "std")]
-        moosicbox_assert::assert_or_panic!($cond, $message);
+        blib_assert::assert_or_panic!($cond, $message);
         #[cfg(not(feature = "std"))]
         assert!($cond, $message);
     };
@@ -126,7 +126,7 @@ macro_rules! assert_or_panic {
 fn env_flag(name: &str) -> bool {
     #[cfg(feature = "std")]
     {
-        matches!(switchy_env::var(name).as_deref(), Ok("1" | "true"))
+        matches!(blib_env::var(name).as_deref(), Ok("1" | "true"))
     }
     #[cfg(not(feature = "std"))]
     {
@@ -873,7 +873,7 @@ mod test_calculation_calc {
 #[cfg(test)]
 mod test_container_methods {
     use crate::{Container, Element, Flex, Number};
-    use hyperchad_transformer_models::{AlignItems, JustifyContent, LayoutDirection, Position};
+    use blib_ui_transformer_models::{AlignItems, JustifyContent, LayoutDirection, Position};
 
     mod overrides {
         use alloc::collections::BTreeMap;
@@ -883,7 +883,7 @@ mod test_container_methods {
             ResponsiveTrigger,
         };
         #[cfg(feature = "logic")]
-        use hyperchad_actions::logic::{if_responsive_any, if_ui_state};
+        use blib_ui_actions::logic::{if_responsive_any, if_ui_state};
 
         fn state(key: &str, value: &str) -> OverrideCondition {
             OverrideCondition::UiState {
@@ -2120,11 +2120,11 @@ impl From<&str> for Number {
 }
 
 #[cfg(feature = "logic")]
-impl From<hyperchad_actions::logic::IfExpression<i32, hyperchad_actions::logic::Responsive>>
+impl From<blib_ui_actions::logic::IfExpression<i32, blib_ui_actions::logic::Responsive>>
     for Number
 {
     fn from(
-        if_expr: hyperchad_actions::logic::IfExpression<i32, hyperchad_actions::logic::Responsive>,
+        if_expr: blib_ui_actions::logic::IfExpression<i32, blib_ui_actions::logic::Responsive>,
     ) -> Self {
         if let Some(default) = if_expr.default {
             Self::Integer(i64::from(default))
@@ -2137,11 +2137,11 @@ impl From<hyperchad_actions::logic::IfExpression<i32, hyperchad_actions::logic::
 }
 
 #[cfg(feature = "logic")]
-impl From<hyperchad_actions::logic::IfExpression<Self, hyperchad_actions::logic::Responsive>>
+impl From<blib_ui_actions::logic::IfExpression<Self, blib_ui_actions::logic::Responsive>>
     for Number
 {
     fn from(
-        if_expr: hyperchad_actions::logic::IfExpression<Self, hyperchad_actions::logic::Responsive>,
+        if_expr: blib_ui_actions::logic::IfExpression<Self, blib_ui_actions::logic::Responsive>,
     ) -> Self {
         if_expr
             .default
@@ -2151,11 +2151,11 @@ impl From<hyperchad_actions::logic::IfExpression<Self, hyperchad_actions::logic:
 }
 
 #[cfg(feature = "logic")]
-impl From<hyperchad_actions::logic::IfExpression<i64, hyperchad_actions::logic::Responsive>>
+impl From<blib_ui_actions::logic::IfExpression<i64, blib_ui_actions::logic::Responsive>>
     for Number
 {
     fn from(
-        if_expr: hyperchad_actions::logic::IfExpression<i64, hyperchad_actions::logic::Responsive>,
+        if_expr: blib_ui_actions::logic::IfExpression<i64, blib_ui_actions::logic::Responsive>,
     ) -> Self {
         if let Some(default) = if_expr.default {
             Self::Integer(default)
@@ -2168,11 +2168,11 @@ impl From<hyperchad_actions::logic::IfExpression<i64, hyperchad_actions::logic::
 }
 
 #[cfg(feature = "logic")]
-impl From<hyperchad_actions::logic::IfExpression<f32, hyperchad_actions::logic::Responsive>>
+impl From<blib_ui_actions::logic::IfExpression<f32, blib_ui_actions::logic::Responsive>>
     for Number
 {
     fn from(
-        if_expr: hyperchad_actions::logic::IfExpression<f32, hyperchad_actions::logic::Responsive>,
+        if_expr: blib_ui_actions::logic::IfExpression<f32, blib_ui_actions::logic::Responsive>,
     ) -> Self {
         if let Some(default) = if_expr.default {
             Self::Real(default)
@@ -2203,11 +2203,11 @@ impl From<BoolWrapper> for bool {
 }
 
 #[cfg(feature = "logic")]
-impl From<hyperchad_actions::logic::IfExpression<bool, hyperchad_actions::logic::Responsive>>
+impl From<blib_ui_actions::logic::IfExpression<bool, blib_ui_actions::logic::Responsive>>
     for BoolWrapper
 {
     fn from(
-        if_expr: hyperchad_actions::logic::IfExpression<bool, hyperchad_actions::logic::Responsive>,
+        if_expr: blib_ui_actions::logic::IfExpression<bool, blib_ui_actions::logic::Responsive>,
     ) -> Self {
         // Without an `or_else`, the condition alone sets it
         Self(if_expr.default.unwrap_or(false))
@@ -2215,13 +2215,13 @@ impl From<hyperchad_actions::logic::IfExpression<bool, hyperchad_actions::logic:
 }
 
 #[cfg(feature = "logic")]
-impl<T> From<hyperchad_actions::logic::IfExpression<T, hyperchad_actions::logic::Responsive>>
+impl<T> From<blib_ui_actions::logic::IfExpression<T, blib_ui_actions::logic::Responsive>>
     for Flex
 where
     T: Into<Self>,
 {
     fn from(
-        if_expr: hyperchad_actions::logic::IfExpression<T, hyperchad_actions::logic::Responsive>,
+        if_expr: blib_ui_actions::logic::IfExpression<T, blib_ui_actions::logic::Responsive>,
     ) -> Self {
         // Without an `or_else`, the condition alone sets it
         if_expr.default.map_or_else(Self::default, Into::into)
@@ -2379,8 +2379,8 @@ impl OverrideCondition {
     /// This condition as the template condition it's written with.
     #[cfg(feature = "logic")]
     #[must_use]
-    pub fn to_responsive(&self) -> hyperchad_actions::logic::Responsive {
-        use hyperchad_actions::logic::Responsive;
+    pub fn to_responsive(&self) -> blib_ui_actions::logic::Responsive {
+        use blib_ui_actions::logic::Responsive;
 
         match self {
             Self::ResponsiveTarget { name } => Responsive::Target(name.clone()),
@@ -2399,8 +2399,8 @@ impl OverrideCondition {
     /// it's one condition each.
     #[cfg(feature = "logic")]
     #[must_use]
-    pub fn from_responsive(responsive: hyperchad_actions::logic::Responsive) -> Vec<Self> {
-        use hyperchad_actions::logic::Responsive;
+    pub fn from_responsive(responsive: blib_ui_actions::logic::Responsive) -> Vec<Self> {
+        use blib_ui_actions::logic::Responsive;
 
         match responsive {
             Responsive::Target(name) => vec![Self::ResponsiveTarget { name }],
@@ -2767,7 +2767,7 @@ impl OverrideItem {
     #[allow(clippy::too_many_lines)]
     fn as_json_if_expression_string(
         &self,
-        responsive: hyperchad_actions::logic::Responsive,
+        responsive: blib_ui_actions::logic::Responsive,
         default: Option<&Self>,
     ) -> Result<String, serde_json::Error> {
         match self {
@@ -3046,7 +3046,7 @@ impl OverrideItem {
 /// # Examples
 ///
 /// ```rust
-/// use hyperchad_transformer::{OverrideItem, Number, override_item};
+/// use blib_ui_transformer::{OverrideItem, Number, override_item};
 /// let item = OverrideItem::Width(Number::from(100));
 /// let result: String = override_item!(&item, val, {
 ///     // Action to perform with the value
@@ -3386,7 +3386,7 @@ pub struct Container {
     /// Calculated layout position (requires `layout` feature).
     #[cfg(feature = "layout")]
     #[cfg_attr(feature = "serde", serde(skip))]
-    pub calculated_position: Option<hyperchad_transformer_models::LayoutPosition>,
+    pub calculated_position: Option<blib_ui_transformer_models::LayoutPosition>,
     /// Calculated top border with resolved color and pixel width (requires `layout` feature).
     #[cfg(feature = "layout")]
     #[cfg_attr(feature = "serde", serde(skip))]
@@ -5360,7 +5360,7 @@ impl Container {
                 } => {
                     attrs.add("hx-get", route);
                     attrs.add_opt("hx-trigger", trigger.clone());
-                    if !matches!(target, hyperchad_transformer_models::Selector::SelfTarget) {
+                    if !matches!(target, blib_ui_transformer_models::Selector::SelfTarget) {
                         attrs.add("hx-target", target);
                     }
                     attrs.add("hx-swap", strategy);
@@ -5373,7 +5373,7 @@ impl Container {
                 } => {
                     attrs.add("hx-post", route);
                     attrs.add_opt("hx-trigger", trigger.clone());
-                    if !matches!(target, hyperchad_transformer_models::Selector::SelfTarget) {
+                    if !matches!(target, blib_ui_transformer_models::Selector::SelfTarget) {
                         attrs.add("hx-target", target);
                     }
                     attrs.add("hx-swap", strategy);
@@ -5386,7 +5386,7 @@ impl Container {
                 } => {
                     attrs.add("hx-put", route);
                     attrs.add_opt("hx-trigger", trigger.clone());
-                    if !matches!(target, hyperchad_transformer_models::Selector::SelfTarget) {
+                    if !matches!(target, blib_ui_transformer_models::Selector::SelfTarget) {
                         attrs.add("hx-target", target);
                     }
                     attrs.add("hx-swap", strategy);
@@ -5399,7 +5399,7 @@ impl Container {
                 } => {
                     attrs.add("hx-delete", route);
                     attrs.add_opt("hx-trigger", trigger.clone());
-                    if !matches!(target, hyperchad_transformer_models::Selector::SelfTarget) {
+                    if !matches!(target, blib_ui_transformer_models::Selector::SelfTarget) {
                         attrs.add("hx-target", target);
                     }
                     attrs.add("hx-swap", strategy);
@@ -5412,7 +5412,7 @@ impl Container {
                 } => {
                     attrs.add("hx-patch", route);
                     attrs.add_opt("hx-trigger", trigger.clone());
-                    if !matches!(target, hyperchad_transformer_models::Selector::SelfTarget) {
+                    if !matches!(target, blib_ui_transformer_models::Selector::SelfTarget) {
                         attrs.add("hx-target", target);
                     }
                     attrs.add("hx-swap", strategy);
@@ -5562,55 +5562,55 @@ impl Container {
 
         for action in &self.actions {
             match &action.trigger {
-                hyperchad_actions::ActionTrigger::Click => {
+                blib_ui_actions::ActionTrigger::Click => {
                     attrs.add("fx-click", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::ClickOutside => {
+                blib_ui_actions::ActionTrigger::ClickOutside => {
                     attrs.add("fx-click-outside", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::MouseDown => {
+                blib_ui_actions::ActionTrigger::MouseDown => {
                     attrs.add("fx-mouse-down", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::ContextMenu => {
+                blib_ui_actions::ActionTrigger::ContextMenu => {
                     attrs.add("fx-context-menu", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::Drop => {
+                blib_ui_actions::ActionTrigger::Drop => {
                     attrs.add("fx-drop", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::KeyDown => {
+                blib_ui_actions::ActionTrigger::KeyDown => {
                     attrs.add("fx-key-down", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::Hover => {
+                blib_ui_actions::ActionTrigger::Hover => {
                     attrs.add("fx-hover", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::Change => {
+                blib_ui_actions::ActionTrigger::Change => {
                     attrs.add("fx-change", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::Resize => {
+                blib_ui_actions::ActionTrigger::Resize => {
                     attrs.add("fx-resize", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::Immediate => {
+                blib_ui_actions::ActionTrigger::Immediate => {
                     attrs.add("fx-immediate", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::HttpBeforeRequest => {
+                blib_ui_actions::ActionTrigger::HttpBeforeRequest => {
                     attrs.add("fx-http-before-request", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::HttpAfterRequest => {
+                blib_ui_actions::ActionTrigger::HttpAfterRequest => {
                     attrs.add("fx-http-after-request", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::HttpRequestSuccess => {
+                blib_ui_actions::ActionTrigger::HttpRequestSuccess => {
                     attrs.add("fx-http-success", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::HttpRequestError => {
+                blib_ui_actions::ActionTrigger::HttpRequestError => {
                     attrs.add("fx-http-error", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::HttpRequestAbort => {
+                blib_ui_actions::ActionTrigger::HttpRequestAbort => {
                     attrs.add("fx-http-abort", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::HttpRequestTimeout => {
+                blib_ui_actions::ActionTrigger::HttpRequestTimeout => {
                     attrs.add("fx-http-timeout", action.effect.to_string());
                 }
-                hyperchad_actions::ActionTrigger::Event(..) => {
+                blib_ui_actions::ActionTrigger::Event(..) => {
                     attrs.add("fx-event", action.effect.to_string());
                 }
             }
@@ -5786,7 +5786,7 @@ impl Container {
                 skip_default,
             );
 
-            if let Some(hyperchad_transformer_models::LayoutPosition::Wrap { row, col }) =
+            if let Some(blib_ui_transformer_models::LayoutPosition::Wrap { row, col }) =
                 &self.calculated_position
             {
                 attrs.add("calc-row", *row);

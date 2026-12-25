@@ -5,7 +5,7 @@ description = "HyperChad FLTK renderer package"
 edition     = { workspace = true }
 keywords    = ["desktop", "fltk", "gui", "render", "renderer"]
 license     = { workspace = true }
-name        = "hyperchad_renderer_fltk"
+name        = "blib_ui_fltk"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,18 +17,18 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_actions = { workspace = true, features = ["logic"] }
-hyperchad_renderer = { workspace = true, features = [
+blib_ui_actions = { workspace = true, features = ["logic"] }
+blib_ui_renderer = { workspace = true, features = [
     "canvas",
     "viewport-retained",
 ] }
-hyperchad_transformer = { workspace = true, features = ["html", "layout"] }
+blib_ui_transformer = { workspace = true, features = ["html", "layout"] }
 moosicbox_app_native_image = { workspace = true }
-moosicbox_assert = { workspace = true }
+blib_assert = { workspace = true }
 
-switchy_async = { workspace = true, features = ["sync", "tokio"] }
-switchy_env   = { workspace = true, features = ["std"] }
-switchy_http  = { workspace = true, features = ["reqwest"] }
+blib_async = { workspace = true, features = ["sync", "tokio"] }
+blib_env   = { workspace = true, features = ["std"] }
+blib_http  = { workspace = true, features = ["reqwest"] }
 
 async-trait = { workspace = true }
 bytes       = { workspace = true }
@@ -45,16 +45,16 @@ test-log = { workspace = true }
 default = ["debug", "format", "unsafe"]
 
 fail-on-warnings = [
-    "hyperchad_actions/fail-on-warnings",
-    "hyperchad_renderer/fail-on-warnings",
-    "hyperchad_transformer/fail-on-warnings",
+    "blib_ui_actions/fail-on-warnings",
+    "blib_ui_renderer/fail-on-warnings",
+    "blib_ui_transformer/fail-on-warnings",
     "moosicbox_app_native_image/fail-on-warnings",
-    "moosicbox_assert/fail-on-warnings",
-    "switchy_async/fail-on-warnings",
-    "switchy_env/fail-on-warnings",
-    "switchy_http/fail-on-warnings",
+    "blib_assert/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_env/fail-on-warnings",
+    "blib_http/fail-on-warnings",
 ]
 
 debug  = []
-format = ["hyperchad_transformer/format"]
+format = ["blib_ui_transformer/format"]
 unsafe = []

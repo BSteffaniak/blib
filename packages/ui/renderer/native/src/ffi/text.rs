@@ -10,11 +10,11 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::scene::normalize_whitespace;
-use hyperchad_transformer::layout::font::{
+use blib_ui_transformer::layout::font::{
     FontMetrics, FontMetricsBounds, FontMetricsRow, TextFontFamily, TextFontWeight,
     TextMeasureError, TextMeasureRequest,
 };
-use hyperchad_transformer::models::WhiteSpace;
+use blib_ui_transformer::models::WhiteSpace;
 
 /// The weight toolkits draw when the app sets none.
 const DEFAULT_WEIGHT: u16 = 400;

@@ -8,7 +8,7 @@
 //! `tests/libraries/`.
 
 #![cfg(all(
-    any(feature = "bmux_js", feature = "quickjs"),
+    any(feature = "blib_js", feature = "quickjs"),
     any(feature = "simulator", feature = "native")
 ))]
 
@@ -16,8 +16,8 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use bmux_html::models::{CellPoint, InputEvent, LayoutSnapshot, Modifiers, PagePolicy, Viewport};
-use bmux_html::{AssetRequest, HtmlEngine};
+use blib_html::models::{CellPoint, InputEvent, LayoutSnapshot, Modifiers, PagePolicy, Viewport};
+use blib_html::{AssetRequest, HtmlEngine};
 
 pub(crate) const LIBRARIES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/libraries");
 pub(crate) const BASE: &str = "https://todo.test/app/";
@@ -35,12 +35,12 @@ pub(crate) fn libraries(request: &AssetRequest) -> Option<Vec<u8>> {
     std::fs::read(format!("{LIBRARIES}/{file}")).ok()
 }
 
-pub(crate) fn eval(document: &bmux_html::Document, source: &str) -> String {
+pub(crate) fn eval(document: &blib_html::Document, source: &str) -> String {
     document.evaluate(source).expect("evaluate")
 }
 
 /// Run due timers and frames until nothing is scheduled.
-pub(crate) fn settle(document: &bmux_html::Document, clock: &mut u64) {
+pub(crate) fn settle(document: &blib_html::Document, clock: &mut u64) {
     for _ in 0..500 {
         *clock += 1;
         document.tick(Duration::from_millis(*clock)).unwrap();
@@ -71,7 +71,7 @@ pub(crate) fn painted(snapshot: &LayoutSnapshot) -> String {
                     line.push(' ');
                     col += 1;
                 }
-                col += u32::try_from(bmux_cell_geometry::display_width(&text)).unwrap_or(1);
+                col += u32::try_from(blib_cell_geometry::display_width(&text)).unwrap_or(1);
                 line.push_str(&text);
             }
             line.trim_end().to_string()
@@ -82,7 +82,7 @@ pub(crate) fn painted(snapshot: &LayoutSnapshot) -> String {
 
 /// The first cell of the `index`th element matching `selector` in the latest
 /// layout.
-pub(crate) fn cell_of(document: &bmux_html::Document, selector: &str, index: usize) -> CellPoint {
+pub(crate) fn cell_of(document: &blib_html::Document, selector: &str, index: usize) -> CellPoint {
     let selector = selector.to_string();
     document
         .with_page(move |hosted| {
@@ -97,7 +97,7 @@ pub(crate) fn cell_of(document: &bmux_html::Document, selector: &str, index: usi
         .unwrap()
 }
 
-pub(crate) fn node_of(document: &bmux_html::Document, selector: &str) -> bmux_html::models::NodeId {
+pub(crate) fn node_of(document: &blib_html::Document, selector: &str) -> blib_html::models::NodeId {
     let selector = selector.to_string();
     document
         .with_page(move |hosted| {
@@ -111,7 +111,7 @@ pub(crate) fn node_of(document: &bmux_html::Document, selector: &str) -> bmux_ht
 }
 
 pub(crate) struct App<'a> {
-    pub(crate) document: bmux_html::Document,
+    pub(crate) document: blib_html::Document,
     pub(crate) clock: u64,
     pub(crate) name: &'a str,
 }
@@ -172,7 +172,7 @@ impl App<'_> {
             .take_console()
             .unwrap()
             .into_iter()
-            .filter(|m| m.level == bmux_html::models::ConsoleLevel::Error)
+            .filter(|m| m.level == blib_html::models::ConsoleLevel::Error)
             .map(|m| m.text)
             .collect()
     }

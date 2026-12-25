@@ -4,7 +4,7 @@
 
 use std::num::NonZeroU32;
 
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     Chain, Data, Emitter, FormatConstraint, FormatInfo, Item, Negotiated, Pull, Result, Sink,
     Source, StreamEvent,
     models::{ChannelLayout, Format, MediaPos, NodeDescriptor, PortKind, SampleFormat, StreamSpec},
@@ -13,7 +13,7 @@ use moosicbox_audio_pipeline::{
     segment::{sink_descriptor, source_descriptor},
 };
 use pretty_assertions::assert_eq;
-use switchy_thread::sync::{Arc, Mutex};
+use blib_thread::sync::{Arc, Mutex};
 
 /// (first position, position rate, frames, channels) per received block.
 type BlockLog = Arc<Mutex<Vec<(u64, u32, usize, usize)>>>;

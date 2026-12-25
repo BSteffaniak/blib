@@ -12,8 +12,8 @@
 use std::{collections::BTreeMap, sync::Arc};
 
 use bytes::Bytes;
-use switchy_http_models::Method;
-use switchy_web_server::{
+use blib_http_models::Method;
+use blib_web_server::{
     HttpResponse, Scope,
     simulator::{SimulationRequest, SimulationResponse, SimulatorWebServer},
 };
@@ -24,7 +24,7 @@ fn create_test_server() -> SimulatorWebServer {
         scopes: Vec::new(),
         routes: BTreeMap::new(),
         state: Arc::new(std::sync::RwLock::new(
-            switchy_web_server::extractors::state::StateContainer::new(),
+            blib_web_server::extractors::state::StateContainer::new(),
         )),
         static_files: None,
     }

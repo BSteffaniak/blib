@@ -43,7 +43,7 @@ impl TcpListener {
     ///
     /// ```rust,no_run
     /// # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
-    /// use switchy_tcp::tokio::TcpListener;
+    /// use blib_tcp::tokio::TcpListener;
     ///
     /// let _listener = TcpListener::bind("127.0.0.1:8080").await?;
     /// # Ok(())
@@ -74,7 +74,7 @@ impl crate::TokioTcpListener {
     ///
     /// ```rust,no_run
     /// # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
-    /// use switchy_tcp::TokioTcpListener;
+    /// use blib_tcp::TokioTcpListener;
     ///
     /// let _listener = TokioTcpListener::bind("127.0.0.1:8080").await?;
     /// # Ok(())
@@ -137,7 +137,7 @@ impl TcpStream {
     ///
     /// ```rust,no_run
     /// # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
-    /// use switchy_tcp::tokio::TcpStream;
+    /// use blib_tcp::tokio::TcpStream;
     ///
     /// let _stream = TcpStream::connect("127.0.0.1:8080").await?;
     /// # Ok(())

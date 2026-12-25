@@ -5,7 +5,7 @@ description = "Find a free unused port"
 edition     = { workspace = true }
 keywords    = ["network", "port", "tcp", "udp"]
 license     = { workspace = true }
-name        = "openport"
+name        = "blib_openport"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,13 +17,13 @@ examples = true
 independent = true
 
 [[bin]]
-name              = "openport"
+name              = "blib_openport"
 path              = "src/main.rs"
 required-features = ["cli"]
 
 [dependencies]
 clap           = { workspace = true, features = ["derive"], optional = true }
-switchy_random = { workspace = true, features = ["rand"], optional = true }
+blib_random = { workspace = true, features = ["rand"], optional = true }
 
 [dev-dependencies]
 serial_test = { workspace = true }
@@ -37,11 +37,11 @@ default = ["reservation"]
 # Enable CLI binary with argument parsing
 cli = ["dep:clap"]
 
-fail-on-warnings = ["switchy_random?/fail-on-warnings"]
+fail-on-warnings = ["blib_random?/fail-on-warnings"]
 
 # Add `pick_random_unused_port` pub fn that allows finding a random port
 # within the range 15000..25000
-rand = ["dep:switchy_random", "switchy_random?/rand"]
+rand = ["dep:blib_random", "blib_random?/rand"]
 
 # Enable port reservation functionality
 reservation = []

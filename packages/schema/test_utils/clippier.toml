@@ -1,2 +1,2 @@
 [machete]
-ignored = ["switchy_fs", "tokio"]
+ignored = ["blib_fs", "tokio"]

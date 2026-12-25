@@ -1,5 +1,5 @@
 //! How a connection reaches its peer, and how well: what route selection
-//! (in `switchy_connect`) scores, and what diagnostics show.
+//! (in `blib_connect`) scores, and what diagnostics show.
 
 use std::time::Duration;
 

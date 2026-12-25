@@ -5,7 +5,7 @@ description = "Switchy Web Server CORS package"
 edition     = { workspace = true }
 keywords    = ["async", "http", "network", "security", "web"]
 license     = { workspace = true }
-name        = "switchy_web_server_cors"
+name        = "blib_web_server_cors"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -18,7 +18,7 @@ group = "switchy"
 
 [dependencies]
 
-switchy_http_models = { workspace = true }
+blib_http_models = { workspace = true }
 
 [dev-dependencies]
 test-log = { workspace = true }
@@ -26,4 +26,4 @@ test-log = { workspace = true }
 [features]
 default = []
 
-fail-on-warnings = ["switchy_http_models/fail-on-warnings"]
+fail-on-warnings = ["blib_http_models/fail-on-warnings"]

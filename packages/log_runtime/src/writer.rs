@@ -64,7 +64,7 @@ impl tracing_subscriber::fmt::MakeWriter<'_> for NonBlocking {
 }
 
 #[cfg(feature = "switchy-log")]
-impl switchy_log::fmt::MakeWriter for NonBlocking {
+impl blib_log::fmt::MakeWriter for NonBlocking {
     fn write_record(&self, record: &[u8]) -> io::Result<()> {
         self.send(record);
         Ok(())

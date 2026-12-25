@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database,
     query::{JoinCondition, qualified_column},
     rusqlite::RusqliteDatabase,
@@ -11,7 +11,7 @@ use switchy_database::{
 #[tokio::test]
 async fn typed_join_preserves_equality_and_left_join_semantics() {
     let connection = rusqlite::Connection::open_in_memory().unwrap();
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(connection))]);
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(connection))]);
     for table in ["parents", "children"] {
         db.create_table(table)
             .column(Column {

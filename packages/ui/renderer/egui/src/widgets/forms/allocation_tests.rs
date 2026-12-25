@@ -1,7 +1,7 @@
 //! Shared allocation, not native intrinsic minima, owns form paint/hit bounds.
 use super::*;
 use crate::document::ViewOrigin;
-use hyperchad_renderer::View;
+use blib_ui_renderer::View;
 
 fn fixture(element: Element) -> (Document, FormsAdapter, ElementStamp) {
     let mut document = Document::new();

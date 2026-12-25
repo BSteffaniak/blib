@@ -2,8 +2,8 @@
 
 #![warn(clippy::all, clippy::pedantic, clippy::nursery)]
 
-use bmux_cpu_dispatch::testing::{report_header, report_throughput};
-use bmux_svg::{Options, Pixmap, Transform, Tree, render};
+use blib_cpu_dispatch::testing::{report_header, report_throughput};
+use blib_svg::{Options, Pixmap, Transform, Tree, render};
 
 const DEFS: &str = r##"<defs>
     <linearGradient id="linear" x2="0.8" y2="1"><stop stop-color="#f40"/><stop offset="1" stop-color="#04f" stop-opacity=".5"/></linearGradient>

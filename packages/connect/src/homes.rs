@@ -24,8 +24,8 @@
 //!   fails for the route ([`Homes::retry`] says where).
 //!
 //! ```rust
-//! use switchy_connect::homes::{Home, Homes};
-//! use switchy_p2p::{PeerAddr, RelayHints, SecretKey};
+//! use blib_connect::homes::{Home, Homes};
+//! use blib_p2p::{PeerAddr, RelayHints, SecretKey};
 //!
 //! let homes = Homes::new([
 //!     Home::new("lookup", Vec::<String>::new()),
@@ -43,7 +43,7 @@
 
 use std::fmt;
 
-use switchy_p2p::{AddrHint, Endpoint, PeerAddr, RelayHints, same_relay};
+use blib_p2p::{AddrHint, Endpoint, PeerAddr, RelayHints, same_relay};
 
 use crate::p2p::P2pBackend;
 use crate::policy::Criterion;
@@ -283,10 +283,10 @@ impl Homes {
     /// [`RetryError::Retried`] with both errors.
     ///
     /// ```rust
-    /// use switchy_connect::homes::{Home, Homes};
-    /// use switchy_p2p::{PeerAddr, SecretKey};
+    /// use blib_connect::homes::{Home, Homes};
+    /// use blib_p2p::{PeerAddr, SecretKey};
     ///
-    /// # switchy_p2p::simulator::simulate(1, || async {
+    /// # blib_p2p::simulator::simulate(1, || async {
     /// let homes = Homes::new([
     ///     Home::new("primary", ["https://a.example"]),
     ///     Home::new("standby", ["https://b.example"]),

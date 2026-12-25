@@ -1,4 +1,4 @@
-# Switchy Filesystem (switchy_fs)
+# Switchy Filesystem (blib_fs)
 
 Cross-platform filesystem abstraction with sync and async operations.
 
@@ -30,7 +30,7 @@ permission to discover the host user's directories.
 
 ## Overview
 
-The switchy_fs package provides:
+The blib_fs package provides:
 
 - **Sync and Async APIs**: Both synchronous and asynchronous filesystem operations
 - **Cross-platform**: Abstraction over different filesystem implementations
@@ -80,16 +80,16 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_fs = { path = "../fs" }
+blib_fs = { path = "../fs" }
 
 # With specific features
-switchy_fs = {
+blib_fs = {
     path = "../fs",
     features = ["sync", "async", "std", "tokio"]
 }
 
 # For testing
-switchy_fs = {
+blib_fs = {
     path = "../fs",
     features = ["simulator", "sync", "async"]
 }
@@ -100,7 +100,7 @@ switchy_fs = {
 ### Synchronous File Operations
 
 ```rust
-use switchy_fs::sync::{File, OpenOptions, read_to_string, create_dir_all, remove_dir_all};
+use blib_fs::sync::{File, OpenOptions, read_to_string, create_dir_all, remove_dir_all};
 use std::io::{Read, Write, Seek, SeekFrom};
 
 fn sync_file_operations() -> std::io::Result<()> {
@@ -148,8 +148,8 @@ fn sync_file_operations() -> std::io::Result<()> {
 ### Asynchronous File Operations
 
 ```rust
-use switchy_fs::unsync::{File, OpenOptions, read_to_string, create_dir_all, remove_dir_all};
-use switchy_async::io::{AsyncReadExt, AsyncWriteExt, AsyncSeekExt};
+use blib_fs::unsync::{File, OpenOptions, read_to_string, create_dir_all, remove_dir_all};
+use blib_async::io::{AsyncReadExt, AsyncWriteExt, AsyncSeekExt};
 use std::io::SeekFrom;
 
 async fn async_file_operations() -> std::io::Result<()> {
@@ -200,7 +200,7 @@ async fn async_file_operations() -> std::io::Result<()> {
 ### File Open Options
 
 ```rust
-use switchy_fs::sync::OpenOptions;
+use blib_fs::sync::OpenOptions;
 
 // Create new file, fail if exists
 let file = OpenOptions::new()
@@ -236,8 +236,8 @@ let file = OpenOptions::new()
 ### Directory Operations
 
 ```rust
-use switchy_fs::sync::{create_dir_all, remove_dir_all, read_dir_sorted, walk_dir_sorted};
-use switchy_fs::exists;
+use blib_fs::sync::{create_dir_all, remove_dir_all, read_dir_sorted, walk_dir_sorted};
+use blib_fs::exists;
 
 // Create nested directories
 create_dir_all("./deep/nested/directory/structure")?;
@@ -263,7 +263,7 @@ for entry in all_entries {
 remove_dir_all("./deep")?;
 
 // Async versions
-use switchy_fs::unsync::{create_dir_all, remove_dir_all};
+use blib_fs::unsync::{create_dir_all, remove_dir_all};
 
 create_dir_all("./async/nested/dirs").await?;
 
@@ -274,7 +274,7 @@ remove_dir_all("./async").await?;
 
 ```rust
 // Convert between sync and async options
-use switchy_fs::{sync, unsync};
+use blib_fs::{sync, unsync};
 
 let async_options = unsync::OpenOptions::new()
     .create(true)
@@ -292,7 +292,7 @@ let sync_options = async_options.into_sync();
 ```rust
 #[cfg(test)]
 mod tests {
-    use switchy_fs::sync::{File, OpenOptions, read_to_string};
+    use blib_fs::sync::{File, OpenOptions, read_to_string};
     use std::io::Write;
 
     #[test]
@@ -336,7 +336,7 @@ deterministic simulation:
   `Filesystem::set_quota` limits stored bytes. A failed file synchronization forgets the
   pending data (Linux "fsyncgate" semantics).
 - **Timestamps**: `Metadata::accessed`/`modified`/`created` come from the simulated clock
-  (`switchy_time::now`) and change as on POSIX: creation sets all three, writing or
+  (`blib_time::now`) and change as on POSIX: creation sets all three, writing or
   truncating a file updates `modified`, reading a file, listing a directory or reading a
   symbolic link updates `accessed`, and creating, removing or renaming an entry updates
   its directory's `modified`. Inspecting metadata changes nothing. Timestamps are not
@@ -355,15 +355,15 @@ deterministic simulation:
   taken. A deterministic scheduler can place a thread switch point there; operations the
   hook performs itself do not call it again.
 - **Determinism**: every random choice draws from named streams of the current
-  `switchy_simulation` run (`switchy_fs::crash`, `switchy_fs::faults`, `switchy_fs::temp`),
+  `blib_sim_context` run (`blib_fs::crash`, `blib_fs::faults`, `blib_fs::temp`),
   and each run has its own default `Filesystem`, operation hook and temporary directory
   names. Nothing is shared between runs or kept per OS thread, so simulated threads of one
   run (real OS threads taking turns) see the same state and parallel runs never interfere.
 
 ```rust
 use std::{io::Write as _, sync::Arc};
-use switchy_fs::simulator::{CrashPolicy, Filesystem, with_filesystem};
-use switchy_fs::sync::{Dir, OpenOptions, read};
+use blib_fs::simulator::{CrashPolicy, Filesystem, with_filesystem};
+use blib_fs::sync::{Dir, OpenOptions, read};
 
 let fs = Arc::new(Filesystem::new());
 with_filesystem(&fs, || {
@@ -404,7 +404,7 @@ With the `simulator-real-fs` feature, you can temporarily access the real filesy
 
 ```rust
 #[cfg(all(feature = "simulator", feature = "simulator-real-fs"))]
-use switchy_fs::{sync::read_to_string, with_real_fs};
+use blib_fs::{sync::read_to_string, with_real_fs};
 
 // In simulator mode, but need to access real filesystem temporarily
 let real_data = with_real_fs(|| {
@@ -425,7 +425,7 @@ When loading fixtures into the simulator, use the seeding APIs:
 - `is_simulator_enabled()`: Check whether the crate was compiled with simulator support
 
 ```rust
-use switchy_fs::{seed_from_real_fs, seed_relative_to};
+use blib_fs::{seed_from_real_fs, seed_relative_to};
 
 // Seed one path from real filesystem into a simulator path
 seed_from_real_fs("./tests/fixtures", "/fixtures")?;
@@ -441,12 +441,12 @@ seed_relative_to(
 
 The package provides temporary directory support that automatically cleans up when dropped.
 In the simulator, names draw random alphanumeric characters from the run's
-`switchy_fs::temp` stream (so a seed reproduces them), creation retries with a fresh name
+`blib_fs::temp` stream (so a seed reproduces them), creation retries with a fresh name
 when one exists, and a `TempDir` removes itself from the namespace it was created in,
 whichever thread drops it:
 
 ```rust
-use switchy_fs::{TempDir, tempdir, tempdir_in};
+use blib_fs::{TempDir, tempdir, tempdir_in};
 
 // Create a temporary directory
 let temp = tempdir()?;
@@ -501,7 +501,7 @@ The package automatically selects the appropriate backend based on enabled featu
 ## Error Handling
 
 ```rust
-use switchy_fs::sync::{File, OpenOptions};
+use blib_fs::sync::{File, OpenOptions};
 use std::io::ErrorKind;
 
 match OpenOptions::new().read(true).open("nonexistent.txt") {
@@ -525,8 +525,8 @@ match OpenOptions::new().read(true).open("nonexistent.txt") {
 ## Dependencies
 
 - **log**: Logging facade for diagnostic messages
-- **switchy_async**: Async I/O trait abstractions (optional)
-- **switchy_simulation**: Per-run seed, RNG streams and default namespace for the simulator (optional)
+- **blib_async**: Async I/O trait abstractions (optional)
+- **blib_sim_context**: Per-run seed, RNG streams and default namespace for the simulator (optional)
 - **rustix**: `openat`-family calls, `errno` values and effective user id on Unix (optional)
 - **scoped-tls**: Thread-local storage for simulator real-fs mode (optional)
 - **tempfile**: Temporary file management for standard library backend (optional)

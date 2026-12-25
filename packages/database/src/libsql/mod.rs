@@ -39,7 +39,7 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! use switchy_database::{Database, libsql::LibsqlDatabase};
+//! use blib_database::{Database, libsql::LibsqlDatabase};
 //!
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! let db = LibsqlDatabase::builder("libsql://shop-example.turso.io")

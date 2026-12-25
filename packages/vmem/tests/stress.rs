@@ -1,7 +1,7 @@
 //! Random commit / decommit / discard / write patterns checked against a model of committed
 //! state and contents, on every backend and policy.
 
-use bmux_vmem::{Backend, Decommit, Heap, Native, Reservation, ReservationOptions};
+use blib_vmem::{Backend, Decommit, Heap, Native, Reservation, ReservationOptions};
 
 /// A tiny deterministic generator (xorshift).
 struct Rng(u64);

@@ -98,7 +98,7 @@ impl<F, R, C> WidgetPainter<F, R, C> {
                     node.hidden = Some(true);
                 }
                 if summaries.contains_key(&key) && !suppressed.contains(&key) {
-                    use hyperchad_transformer::{Calculation, Number};
+                    use blib_ui_transformer::{Calculation, Number};
                     let existing = node.padding_left.take().unwrap_or(Number::Integer(0));
                     node.padding_left = Some(Number::Calc(Calculation::Add(
                         Box::new(Calculation::Number(Box::new(existing))),
@@ -113,7 +113,7 @@ impl<F, R, C> WidgetPainter<F, R, C> {
                 {
                     // Reserve the native fallback summary line in shared layout;
                     // never inject synthetic document identities or egui child layout.
-                    use hyperchad_transformer::{Calculation, Number};
+                    use blib_ui_transformer::{Calculation, Number};
                     let existing = node.padding_top.take().unwrap_or(Number::Integer(0));
                     node.padding_top = Some(Number::Calc(Calculation::Add(
                         Box::new(Calculation::Number(Box::new(existing))),

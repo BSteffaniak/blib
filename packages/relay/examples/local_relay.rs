@@ -1,4 +1,4 @@
-//! Two `switchy_connect` nodes linked through a relay this process hosts.
+//! Two `blib_connect` nodes linked through a relay this process hosts.
 //!
 //! A relay starts on loopback ([`Relay::local`]); Alice and Bob are iroh
 //! nodes homed on it alone (no public relays, no address lookup). Alice
@@ -8,7 +8,7 @@
 //! traffic it carried.
 //!
 //! ```sh
-//! cargo run -p switchy_relay --example local_relay
+//! cargo run -p blib_relay --example local_relay
 //! ```
 //!
 //! A deployed relay is the same [`Relay::spawn`] with a public
@@ -21,11 +21,11 @@
 
 use std::time::Duration;
 
-use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
-use switchy_connect::homes::{Home, Homes};
-use switchy_connect::node::Node;
-use switchy_p2p::{PeerAddr, SecretKey};
-use switchy_relay::Relay;
+use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+use blib_connect::homes::{Home, Homes};
+use blib_connect::node::Node;
+use blib_p2p::{PeerAddr, SecretKey};
+use blib_relay::Relay;
 
 const PROTOCOL: &[u8] = b"local-relay-example/1";
 

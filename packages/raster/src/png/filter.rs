@@ -32,14 +32,14 @@ pub(crate) fn unfilter(
     Ok(())
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Sse41 = paeth_sse41::unfilter_rgb];
     fn unfilter_paeth_rgb(row: &[u8], prev: &[u8], out: &mut [u8]) {
         unfilter_pixels::<3>(4, row, prev, out);
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Sse41 = paeth_sse41::unfilter_rgba];
     fn unfilter_paeth_rgba(row: &[u8], prev: &[u8], out: &mut [u8]) {
         unfilter_pixels::<4>(4, row, prev, out);
@@ -327,7 +327,7 @@ struct Neighbors<'a> {
     up_left: &'a [u8],
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma = avx2::filter_bytes, Sse41 = sse41::filter_bytes];
     /// Apply `filter` to `cur`, whose bytes all have their `near` neighbors, returning the
     /// [`cost`] of `out`.
@@ -523,7 +523,7 @@ mod sse41 {
 
 #[cfg(test)]
 mod tests {
-    use bmux_cpu_dispatch::testing::{assert_tiers_equal, for_each_tier};
+    use blib_cpu_dispatch::testing::{assert_tiers_equal, for_each_tier};
 
     use super::*;
 

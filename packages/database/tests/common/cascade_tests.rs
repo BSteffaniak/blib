@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database,
     schema::{Column, DataType, create_index},
 };
@@ -123,7 +123,7 @@ pub trait CascadeTestSuite {
         let plan = tx.find_cascade_targets(&users_table).await.unwrap();
 
         match plan {
-            switchy_database::schema::DropPlan::Simple(tables) => {
+            blib_database::schema::DropPlan::Simple(tables) => {
                 assert_eq!(tables.len(), 3);
                 assert!(tables.contains(&users_table));
                 assert!(tables.contains(&posts_table));
@@ -137,7 +137,7 @@ pub trait CascadeTestSuite {
                 assert!(comments_pos < posts_pos);
                 assert!(posts_pos < users_pos);
             }
-            switchy_database::schema::DropPlan::WithCycles { .. } => {
+            blib_database::schema::DropPlan::WithCycles { .. } => {
                 panic!("Expected Simple drop plan for linear dependencies");
             }
         }

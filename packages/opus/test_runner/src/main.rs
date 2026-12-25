@@ -12,8 +12,8 @@ use std::{
     process::{Command, ExitCode},
 };
 
-use moosicbox_opus_native::{Channels, Decoder, SampleRate};
-use moosicbox_opus_native_test_vectors::{
+use blib_opus::{Channels, Decoder, SampleRate};
+use blib_opus_test_vectors::{
     TestVector,
     frozen::{FROZEN_MANIFEST_SHA256, verify_frozen_corpus},
     test_vectors_dir,
@@ -62,7 +62,7 @@ fn options(mut args: impl Iterator<Item = String>) -> Result<Options> {
             }
             _ => {
                 return Err(format!(
-                    "unknown argument {arg}; usage: moosicbox_opus_native_test_runner [--case ID] [--root DIR] [--baseline JSONL] [--diagnostic]"
+                    "unknown argument {arg}; usage: blib_opus_test_runner [--case ID] [--root DIR] [--baseline JSONL] [--diagnostic]"
                 ));
             }
         }

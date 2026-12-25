@@ -11,8 +11,8 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! # use hyperchad_renderer_html_actix::{ActixApp, ActixResponseProcessor};
-//! # use hyperchad_renderer::{RendererEvent, Content};
+//! # use blib_ui_html_actix::{ActixApp, ActixResponseProcessor};
+//! # use blib_ui_renderer::{RendererEvent, Content};
 //! # use actix_web::{HttpRequest, HttpResponse};
 //! # use bytes::Bytes;
 //! # use std::sync::Arc;
@@ -32,7 +32,7 @@
 //! #     async fn to_body(&self, _content: Content, _data: ()) -> Result<(Bytes, String), actix_web::Error> {
 //! #         Ok((Bytes::new(), "text/html".to_string()))
 //! #     }
-//! #     async fn to_fragment_body(&self, _fragment: &hyperchad_renderer::ReplaceContainer, _data: ()) -> Result<(Bytes, String), actix_web::Error> {
+//! #     async fn to_fragment_body(&self, _fragment: &blib_ui_renderer::ReplaceContainer, _data: ()) -> Result<(Bytes, String), actix_web::Error> {
 //! #         Ok((Bytes::new(), "text/html".to_string()))
 //! #     }
 //! # }
@@ -67,17 +67,17 @@ use actix_web::{
 use async_trait::async_trait;
 use bytes::Bytes;
 use flume::Receiver;
-use hyperchad_renderer::{
+use blib_ui_renderer::{
     Content, Handle, RenderRunner, RendererEvent, ReplaceContainer, ToRenderRunner,
 };
-use moosicbox_env_utils::default_env_u16;
+use blib_env_utils::default_env_u16;
 
 #[cfg(all(feature = "actions", feature = "shared-state-bridge"))]
-use hyperchad_shared_state_bridge::{RouteCommandInput, SharedStateRouteResolver};
+use blib_ui_shared_state_bridge::{RouteCommandInput, SharedStateRouteResolver};
 #[cfg(all(feature = "actions", feature = "shared-state-bridge"))]
-use hyperchad_shared_state_models::CommandEnvelope;
+use blib_ui_shared_state_models::CommandEnvelope;
 #[cfg(feature = "shared-state-transport")]
-use hyperchad_shared_state_models::{TransportInbound, TransportOutbound};
+use blib_ui_shared_state_models::{TransportInbound, TransportOutbound};
 
 /// Re-export of the Actix Web framework.
 ///
@@ -98,7 +98,7 @@ mod sse;
 #[cfg(feature = "shared-state-transport")]
 mod shared_state_transport;
 #[cfg(feature = "shared-state-transport")]
-pub use hyperchad_shared_state_transport::{
+pub use blib_ui_shared_state_transport::{
     AllowAllSharedStateTransportPolicy, SharedStateTransportDispatchError,
     SharedStateTransportDispatchResult, SharedStateTransportDispatcher,
 };
@@ -112,7 +112,7 @@ pub use shared_state_transport::{
 type SharedStateCommandInputResolver = Arc<
     dyn Fn(
             &str,
-            Option<&hyperchad_renderer::transformer::actions::logic::Value>,
+            Option<&blib_ui_renderer::transformer::actions::logic::Value>,
         ) -> Option<RouteCommandInput>
         + Send
         + Sync,
@@ -248,7 +248,7 @@ pub struct ActixApp<T: Send + Sync + Clone, R: ActixResponseProcessor<T> + Send 
     pub action_tx: Option<
         flume::Sender<(
             String,
-            Option<hyperchad_renderer::transformer::actions::logic::Value>,
+            Option<blib_ui_renderer::transformer::actions::logic::Value>,
         )>,
     >,
     /// Optional shared state bridge for turning action requests into shared-state commands.
@@ -265,10 +265,10 @@ pub struct ActixApp<T: Send + Sync + Clone, R: ActixResponseProcessor<T> + Send 
     pub shared_state_csrf_token: Option<String>,
     /// Static asset routes for serving files and directories (requires `assets` feature).
     #[cfg(feature = "assets")]
-    pub static_asset_routes: Vec<hyperchad_renderer::assets::StaticAssetRoute>,
+    pub static_asset_routes: Vec<blib_ui_renderer::assets::StaticAssetRoute>,
     /// Default behavior when a requested asset file is not found (requires `assets` feature).
     #[cfg(feature = "assets")]
-    pub asset_not_found_behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+    pub asset_not_found_behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     /// Optional pre-routing request bounds and sensitive response protection.
     pub http_policy: Option<HttpPolicy>,
     _phantom: PhantomData<T>,
@@ -298,7 +298,7 @@ impl<T: Send + Sync + Clone, R: ActixResponseProcessor<T> + Send + Sync + Clone>
             #[cfg(feature = "assets")]
             static_asset_routes: vec![],
             #[cfg(feature = "assets")]
-            asset_not_found_behavior: hyperchad_renderer::assets::AssetNotFoundBehavior::NotFound,
+            asset_not_found_behavior: blib_ui_renderer::assets::AssetNotFoundBehavior::NotFound,
             http_policy: None,
             _phantom: PhantomData,
         }
@@ -382,7 +382,7 @@ impl<T: Send + Sync + Clone, R: ActixResponseProcessor<T> + Send + Sync + Clone>
         mut self,
         tx: flume::Sender<(
             String,
-            Option<hyperchad_renderer::transformer::actions::logic::Value>,
+            Option<blib_ui_renderer::transformer::actions::logic::Value>,
         )>,
     ) -> Self {
         self.action_tx = Some(tx);
@@ -395,7 +395,7 @@ impl<T: Send + Sync + Clone, R: ActixResponseProcessor<T> + Send + Sync + Clone>
         &mut self,
         tx: flume::Sender<(
             String,
-            Option<hyperchad_renderer::transformer::actions::logic::Value>,
+            Option<blib_ui_renderer::transformer::actions::logic::Value>,
         )>,
     ) {
         self.action_tx = Some(tx);
@@ -410,7 +410,7 @@ impl<T: Send + Sync + Clone, R: ActixResponseProcessor<T> + Send + Sync + Clone>
         route_resolver: Arc<dyn SharedStateRouteResolver>,
         command_input_resolver: impl Fn(
             &str,
-            Option<&hyperchad_renderer::transformer::actions::logic::Value>,
+            Option<&blib_ui_renderer::transformer::actions::logic::Value>,
         ) -> Option<RouteCommandInput>
         + Send
         + Sync
@@ -514,7 +514,7 @@ impl<T: Send + Sync + Clone, R: ActixResponseProcessor<T> + Send + Sync + Clone>
     #[must_use]
     pub const fn with_asset_not_found_behavior(
         mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) -> Self {
         self.asset_not_found_behavior = behavior;
         self
@@ -524,7 +524,7 @@ impl<T: Send + Sync + Clone, R: ActixResponseProcessor<T> + Send + Sync + Clone>
     #[cfg(feature = "assets")]
     pub const fn set_asset_not_found_behavior(
         &mut self,
-        behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) {
         self.asset_not_found_behavior = behavior;
     }
@@ -650,7 +650,7 @@ impl<T: Send + Sync + Clone + 'static, R: ActixResponseProcessor<T> + Send + Syn
                     use std::path::PathBuf;
                     use std::str::FromStr as _;
 
-                    use hyperchad_renderer::assets::{
+                    use blib_ui_renderer::assets::{
                         AssetNotFoundBehavior, AssetPathTarget, StaticAssetRoute,
                     };
 
@@ -891,17 +891,17 @@ mod tests {
     use super::directory_route_pattern;
     use super::*;
     #[cfg(all(feature = "actions", feature = "shared-state-bridge"))]
-    use hyperchad_renderer::transformer::actions::logic::Value;
+    use blib_ui_renderer::transformer::actions::logic::Value;
     #[cfg(all(feature = "actions", feature = "shared-state-bridge"))]
-    use hyperchad_router::RouteRequest;
+    use blib_ui_router::RouteRequest;
     #[cfg(all(feature = "actions", feature = "shared-state-bridge"))]
-    use hyperchad_shared_state_bridge::{BridgeError, RouteCommandInput, SharedStateRouteResolver};
+    use blib_ui_shared_state_bridge::{BridgeError, RouteCommandInput, SharedStateRouteResolver};
     #[cfg(all(feature = "actions", feature = "shared-state-bridge"))]
-    use hyperchad_shared_state_models::{
+    use blib_ui_shared_state_models::{
         ChannelId, CommandId, IdempotencyKey, ParticipantId, PayloadBlob, Revision,
     };
     #[cfg(feature = "shared-state-transport")]
-    use hyperchad_shared_state_models::{TransportInbound, TransportOutbound, TransportPing};
+    use blib_ui_shared_state_models::{TransportInbound, TransportOutbound, TransportPing};
 
     #[cfg(all(feature = "actions", feature = "shared-state-bridge"))]
     #[derive(Debug)]
@@ -948,7 +948,7 @@ mod tests {
 
         async fn to_fragment_body(
             &self,
-            _fragment: &hyperchad_renderer::ReplaceContainer,
+            _fragment: &blib_ui_renderer::ReplaceContainer,
             _data: (),
         ) -> Result<(Bytes, String), actix_web::Error> {
             Ok((Bytes::new(), "text/html".to_string()))

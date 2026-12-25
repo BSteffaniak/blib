@@ -1,4 +1,4 @@
-//! Converts the regex crate's published test suite into switchy_regex's plain-text fixture.
+//! Converts the regex crate's published test suite into blib_regex's plain-text fixture.
 //!
 //! Each test becomes a block of lines (bytes outside printable ASCII, and `\`, as `\xNN`):
 //!
@@ -21,7 +21,7 @@ pub fn run(testdata: &Path, out: &Path) {
     files.sort();
     let mut text = String::from(
         "# The regex crate's test suite (regex 1.13.2 testdata/, MIT OR Apache-2.0), converted by\n\
-         # switchy_regex's tools/regex-reference (`fixtures`). Do not edit.\n",
+         # blib_regex's tools/regex-reference (`fixtures`). Do not edit.\n",
     );
     for path in files {
         let relative = path

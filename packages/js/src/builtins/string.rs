@@ -517,7 +517,7 @@ fn normalize(rt: &mut Runtime, this: &Value, args: &[Value], _: Option<&Value>) 
     };
     let Ok(form) = form
         .to_rust_string(&rt.heap)
-        .parse::<switchy_unicode_normalization::Form>()
+        .parse::<blib_unicode_normalization::Form>()
     else {
         return rt.range_error("The normalization form should be one of NFC, NFD, NFKC, NFKD.");
     };
@@ -525,12 +525,12 @@ fn normalize(rt: &mut Runtime, this: &Value, args: &[Value], _: Option<&Value>) 
     // otherwise (Unicode's own bounds for UTF-16).
     let most = match form {
         _ if matches!(rt.heap.str_units(s), crate::heap::StrUnits::Latin1(_)) => 2,
-        switchy_unicode_normalization::Form::Nfkc | switchy_unicode_normalization::Form::Nfkd => 18,
+        blib_unicode_normalization::Form::Nfkc | blib_unicode_normalization::Form::Nfkd => 18,
         _ => 4,
     };
     rt.text_room(s, 2 + 4 * most)?;
     Ok(
-        match switchy_unicode_normalization::normalize_utf16(s.units(&rt.heap), form) {
+        match blib_unicode_normalization::normalize_utf16(s.units(&rt.heap), form) {
             std::borrow::Cow::Borrowed(_) => Value::String(s),
             std::borrow::Cow::Owned(units) => Value::String(JsStr::from_units(units, &mut rt.heap)),
         },

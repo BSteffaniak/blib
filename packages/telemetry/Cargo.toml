@@ -5,7 +5,7 @@ description = "Switchy telemetry package"
 edition     = { workspace = true }
 keywords    = ["grafana", "otel", "telemetry", "tempo"]
 license     = { workspace = true }
-name        = "switchy_telemetry"
+name        = "blib_telemetry"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,8 +17,8 @@ examples = true
 group = "switchy"
 
 [dependencies]
-moosicbox_log_runtime = { workspace = true, features = ["layer-ext"] }
-switchy_env           = { workspace = true, features = ["std"] }
+blib_log_runtime = { workspace = true, features = ["layer-ext"] }
+blib_env           = { workspace = true, features = ["std"] }
 
 actix-web               = { workspace = true, optional = true }
 actix-web-opentelemetry = { workspace = true, optional = true }
@@ -37,14 +37,14 @@ test-log = { workspace = true }
 default = ["actix", "simulator"]
 
 fail-on-warnings = [
-    "moosicbox_log_runtime/fail-on-warnings",
-    "switchy_env/fail-on-warnings",
+    "blib_log_runtime/fail-on-warnings",
+    "blib_env/fail-on-warnings",
 ]
 
 actix = ["dep:actix-web", "dep:actix-web-opentelemetry", "dep:futures-util"]
 
 simulator = [
     "dep:tracing-subscriber",
-    "moosicbox_log_runtime/simulator",
-    "switchy_env/simulator",
+    "blib_log_runtime/simulator",
+    "blib_env/simulator",
 ]

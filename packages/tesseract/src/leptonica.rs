@@ -165,7 +165,7 @@ mod linked {
 mod linked {
     use super::{Deskewed, GrayImage};
     use crate::{Error, Result};
-    use bcode_tesseract_sys as sys;
+    use blib_tesseract_sys as sys;
     use std::ffi::c_int;
     use std::ptr;
 

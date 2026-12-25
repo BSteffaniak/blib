@@ -50,7 +50,7 @@ never returns more.
 of stored, fixed or dynamic Huffman form.
 
 ```rust
-use switchy_deflate::{Format, Level, compress, decompress};
+use blib_deflate::{Format, Level, compress, decompress};
 
 let packed = compress(Format::Gzip, Level::Balanced, b"hello hello hello");
 assert_eq!(decompress(Format::Gzip, &packed, 1024).unwrap(), b"hello hello hello");
@@ -84,9 +84,9 @@ simulation's own workspace, never from a library.
 
 Everything `bmux_deflate` exports exists here with the same name, signature and
 behaviour, so switching is a rename of the crate path (`bmux_deflate::` to
-`switchy_deflate::`):
+`blib_deflate::`):
 
-| `bmux_deflate`                                          | `switchy_deflate`                                            |
+| `bmux_deflate`                                          | `blib_deflate`                                            |
 | ------------------------------------------------------- | ------------------------------------------------------------ |
 | `Format::{Raw, Zlib, Gzip}`                             | same, plus `Format::ZlibOrRaw`                               |
 | `compress(format, level, data) -> Vec<u8>`              | same                                                         |
@@ -107,16 +107,16 @@ difference is a fix: `bmux_deflate`'s inflater could index past an output slice
 shorter than 266 bytes (for example `decompress` with a limit under 265); here it
 decodes correctly.
 
-The previous `switchy_deflate::Inflater` (push-based raw DEFLATE with a limit) is
+The previous `blib_deflate::Inflater` (push-based raw DEFLATE with a limit) is
 now `StreamInflater`; `Decoder` and the whole-buffer functions are unchanged.
 
 ## Performance
 
 Measured with an out-of-tree harness (release build, best of several runs, one
-core) against `bmux_deflate` at the same revision, the previous `switchy_deflate`
+core) against `bmux_deflate` at the same revision, the previous `blib_deflate`
 and `flate2` (miniz_oxide) for reference:
 
-| Data                     | Operation                     | bmux_deflate | switchy_deflate      | flate2    |
+| Data                     | Operation                     | bmux_deflate | blib_deflate      | flate2    |
 | ------------------------ | ----------------------------- | ------------ | -------------------- | --------- |
 | Rust source (8.4 MB)     | compress `Fast`               | 351 MB/s     | 349 MB/s             |           |
 |                          | compress `Balanced` / level 6 | 39 MB/s      | 36 MB/s              | 38 MB/s   |
@@ -191,5 +191,5 @@ than `Balanced` on text at a quarter of the speed.
 
 ```toml
 [dependencies]
-switchy_deflate = "0.6.0"
+blib_deflate = "0.6.0"
 ```

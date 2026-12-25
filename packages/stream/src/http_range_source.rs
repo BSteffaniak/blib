@@ -18,7 +18,7 @@ use std::{
 
 use bytes::Bytes;
 use futures::{Stream, StreamExt as _};
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     AsyncSource, ByteChunk, Data, Emitter, ErrorKind, FormatInfo, PipelineError, Pull, Result,
     SeekTarget, SourceCaps,
     models::{ByteFormat, Epoch, Format, NodeDescriptor, PortKind},
@@ -96,7 +96,7 @@ impl HttpFetcher for HeaderHttpFetcher {
         start: u64,
         end: Option<u64>,
     ) -> std::result::Result<Body, BoxError> {
-        let mut request = switchy_http::Client::new().get(url);
+        let mut request = blib_http::Client::new().get(url);
         for (name, value) in &self.headers {
             request = request.header(name, value);
         }
@@ -106,8 +106,8 @@ impl HttpFetcher for HeaderHttpFetcher {
         }
         let mut response = request.send().await?;
         match response.status() {
-            switchy_http::models::StatusCode::PartialContent => {}
-            switchy_http::models::StatusCode::Ok if start == 0 => {}
+            blib_http::models::StatusCode::PartialContent => {}
+            blib_http::models::StatusCode::Ok if start == 0 => {}
             status => {
                 return Err(format!(
                     "{url} answered a request for bytes from {start} with {status}"
@@ -467,7 +467,7 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     use bytes::Bytes;
-    use moosicbox_audio_pipeline::{PipelineBuilder, models::PortKind, nodes::byte_stream};
+    use blib_audio_pipeline::{PipelineBuilder, models::PortKind, nodes::byte_stream};
 
     use super::*;
 
@@ -500,7 +500,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn http_range_source_reconnects_after_mid_stream_error() {
         let data = Bytes::from_static(b"0123456789abcdef");
         let starts = Arc::new(Mutex::new(Vec::new()));
@@ -529,7 +529,7 @@ mod tests {
         let _ = PortKind::Bytes;
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn http_range_source_serves_cached_seeks_without_refetching() {
         let data = Bytes::from_static(b"0123456789abcdef");
         let starts = Arc::new(Mutex::new(Vec::new()));

@@ -4,7 +4,7 @@
 
 use std::io;
 
-use switchy_async::io::AsyncReadExt as _;
+use blib_async::io::AsyncReadExt as _;
 
 use super::{CarrierRecv, KindId, StreamId};
 

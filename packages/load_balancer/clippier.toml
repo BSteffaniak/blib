@@ -8,4 +8,4 @@ os = "macos"
 os = "windows"
 
 [machete]
-ignored = ["moosicbox_env_utils"]
+ignored = ["blib_env_utils"]

@@ -1,8 +1,8 @@
 //! Content decoding (`Content-Encoding`, RFC 9110 section 8.4) for [`crate::native`]
-//! responses, with owned decoders: `switchy_deflate` for `gzip` and `deflate`,
-//! `switchy_brotli` for `br` and `switchy_zstd` for `zstd`.
+//! responses, with owned decoders: `blib_deflate` for `gzip` and `deflate`,
+//! `blib_brotli` for `br` and `blib_zstd` for `zstd`.
 
-use switchy_http_wire::Headers;
+use blib_http_wire::Headers;
 
 /// The codings this build decodes, in the order `Accept-Encoding` offers them.
 const CODINGS: [(&str, bool); 4] = [
@@ -39,13 +39,13 @@ const SLICE: usize = 4 * 1024;
 pub enum ContentDecoder {
     /// `gzip`, `x-gzip`, or `deflate` (zlib or raw).
     #[cfg(any(feature = "gzip", feature = "deflate"))]
-    Deflate(Box<switchy_deflate::Decoder>),
+    Deflate(Box<blib_deflate::Decoder>),
     /// `br`.
     #[cfg(feature = "brotli")]
-    Brotli(Box<switchy_brotli::Decoder>),
+    Brotli(Box<blib_brotli::Decoder>),
     /// `zstd`.
     #[cfg(feature = "zstd")]
-    Zstd(Box<switchy_zstd::Decoder>),
+    Zstd(Box<blib_zstd::Decoder>),
 }
 
 impl ContentDecoder {
@@ -65,20 +65,20 @@ impl ContentDecoder {
         };
         let decoder = match coding.as_str() {
             #[cfg(feature = "gzip")]
-            "gzip" | "x-gzip" => Self::Deflate(Box::new(switchy_deflate::Decoder::new(
-                switchy_deflate::Format::Gzip,
+            "gzip" | "x-gzip" => Self::Deflate(Box::new(blib_deflate::Decoder::new(
+                blib_deflate::Format::Gzip,
                 u64::MAX,
             ))),
             #[cfg(feature = "deflate")]
-            "deflate" => Self::Deflate(Box::new(switchy_deflate::Decoder::new(
-                switchy_deflate::Format::ZlibOrRaw,
+            "deflate" => Self::Deflate(Box::new(blib_deflate::Decoder::new(
+                blib_deflate::Format::ZlibOrRaw,
                 u64::MAX,
             ))),
             #[cfg(feature = "brotli")]
-            "br" => Self::Brotli(Box::new(switchy_brotli::Decoder::new(u64::MAX))),
+            "br" => Self::Brotli(Box::new(blib_brotli::Decoder::new(u64::MAX))),
             #[cfg(feature = "zstd")]
-            "zstd" => Self::Zstd(Box::new(switchy_zstd::Decoder::with_options(
-                switchy_zstd::Options {
+            "zstd" => Self::Zstd(Box::new(blib_zstd::Decoder::with_options(
+                blib_zstd::Options {
                     max_output: u64::MAX,
                     max_window: ZSTD_MAX_WINDOW,
                 },

@@ -2,7 +2,7 @@
 //! for each case `NAME.gif`, `NAME.screens` (the expected screens, RGBA with
 //! one-bit alpha, back to back) and `NAME.durations` (one per line).
 //!
-//! `cargo run -p bmux_gif --example gif_oracle -- DIR`
+//! `cargo run -p blib_gif --example gif_oracle -- DIR`
 
 #[path = "../tests/oracle/cases.rs"]
 mod cases;
@@ -39,7 +39,7 @@ fn main() {
             case.width,
             case.height,
             gif.len(),
-            switchy_digest::sha256_hex(&gif)
+            blib_digest::sha256_hex(&gif)
         );
     }
 }

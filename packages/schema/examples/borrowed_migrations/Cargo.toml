@@ -1,7 +1,7 @@
 [package]
 authors     = { workspace = true }
 categories  = ["database", "development-tools"]
-description = "Example demonstrating borrowed data migrations with switchy_schema"
+description = "Example demonstrating borrowed data migrations with blib_schema"
 edition     = { workspace = true }
 keywords    = ["database", "example", "lifetime", "migration", "schema"]
 license     = { workspace = true }
@@ -16,14 +16,14 @@ tests = false
 
 [dependencies]
 async-trait   = { workspace = true }
-switchy_async = { workspace = true, features = ["macros", "tokio"] }
+blib_async = { workspace = true, features = ["macros", "tokio"] }
 # This example deliberately demonstrates legacy SQL migrations.
-switchy_database = { workspace = true, features = ["raw-sql"] }
-switchy_schema   = { workspace = true, features = ["code", "raw-sql"] }
+blib_database = { workspace = true, features = ["raw-sql"] }
+blib_schema   = { workspace = true, features = ["code", "raw-sql"] }
 
 [features]
 fail-on-warnings = [
-    "switchy_async/fail-on-warnings",
-    "switchy_database/fail-on-warnings",
-    "switchy_schema/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_database/fail-on-warnings",
+    "blib_schema/fail-on-warnings",
 ]

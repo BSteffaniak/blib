@@ -1,7 +1,7 @@
 //! Generators for `src/shape/joining_table.rs` and `src/shape/unicode_table.rs` from the
 //! vendored Unicode data.
 //!
-//! Run with `cargo test -p bmux_fonts --test generate_tables -- --ignored` after updating
+//! Run with `cargo test -p blib_fonts --test generate_tables -- --ignored` after updating
 //! `data/<version>/` or `data/ms-use/`.
 
 use std::fmt::Write as _;
@@ -910,7 +910,7 @@ fn generate_shaping_tables() {
     .unwrap();
     writeln!(
         out,
-        "//! `Blocks.txt`, `DerivedJoiningType.txt`), `data/ms-use/` and `bmux_text`'s"
+        "//! `Blocks.txt`, `DerivedJoiningType.txt`), `data/ms-use/` and `blib_text`'s"
     )
     .unwrap();
     writeln!(

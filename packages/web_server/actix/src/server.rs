@@ -14,18 +14,18 @@ use actix_web::{
     body::MessageBody,
     dev::{AppConfig, ServerHandle},
 };
-use switchy_web_server::{HttpResponse, HttpResponseBody, Method, Scope, request::HttpRequest};
-use switchy_web_server_core::WebServer;
+use blib_web_server::{HttpResponse, HttpResponseBody, Method, Scope, request::HttpRequest};
+use blib_web_server_core::WebServer;
 
 #[cfg(feature = "cors")]
-use switchy_web_server_cors::AllOrSome;
+use blib_web_server_cors::AllOrSome;
 
 use crate::request::ActixRequest;
 
 /// Actix Web server wrapper.
 ///
 /// This struct wraps an Actix `HttpServer` and provides an implementation of
-/// the [`WebServer`] trait for integration with the `switchy_web_server` framework.
+/// the [`WebServer`] trait for integration with the `blib_web_server` framework.
 ///
 /// The server is configured through the [`WebServerBuilderActixExt`] trait methods
 /// and can be started and stopped through the [`WebServer`] trait interface.
@@ -121,11 +121,11 @@ pub trait WebServerBuilderActixExt {
     #[must_use]
     fn build_actix_with_static(
         self,
-        static_files: Vec<switchy_web_server::StaticFiles>,
+        static_files: Vec<blib_web_server::StaticFiles>,
     ) -> Box<dyn WebServer>;
 }
 
-impl WebServerBuilderActixExt for switchy_web_server::WebServerBuilder {
+impl WebServerBuilderActixExt for blib_web_server::WebServerBuilder {
     #[allow(clippy::too_many_lines)]
     fn build_actix(self) -> Box<dyn WebServer> {
         build_actix_server(&self, &[])
@@ -134,7 +134,7 @@ impl WebServerBuilderActixExt for switchy_web_server::WebServerBuilder {
     #[cfg(feature = "static-files")]
     fn build_actix_with_static(
         self,
-        static_files: Vec<switchy_web_server::StaticFiles>,
+        static_files: Vec<blib_web_server::StaticFiles>,
     ) -> Box<dyn WebServer> {
         build_actix_server(&self, &static_files)
     }
@@ -143,8 +143,8 @@ impl WebServerBuilderActixExt for switchy_web_server::WebServerBuilder {
 /// Internal function to build an Actix web server.
 #[allow(clippy::too_many_lines)]
 fn build_actix_server(
-    builder: &switchy_web_server::WebServerBuilder,
-    #[allow(unused_variables)] additional_static_files: &[switchy_web_server::StaticFiles],
+    builder: &blib_web_server::WebServerBuilder,
+    #[allow(unused_variables)] additional_static_files: &[blib_web_server::StaticFiles],
 ) -> Box<dyn WebServer> {
     let addr = builder.addr().to_string();
     let port = builder.port();
@@ -207,7 +207,7 @@ fn build_actix_server(
 
 /// Registers a scope and its routes with the Actix app.
 ///
-/// This function converts a `switchy_web_server::Scope` into an `actix_web::Scope`,
+/// This function converts a `blib_web_server::Scope` into an `actix_web::Scope`,
 /// setting up all HTTP routes and recursively registering any nested scopes.
 fn register_scope<T>(app: actix_web::App<T>, scope: &Scope) -> actix_web::App<T>
 where
@@ -336,7 +336,7 @@ fn register_nested_scope(parent_scope: actix_web::Scope, scope: &Scope) -> actix
     parent_scope.service(actix_scope)
 }
 
-/// Converts a `switchy_web_server::HttpResponse` to an `actix_web::HttpResponse`.
+/// Converts a `blib_web_server::HttpResponse` to an `actix_web::HttpResponse`.
 ///
 /// This function maps status codes, headers, and body content from the
 /// framework-agnostic response type to the Actix-specific response type.
@@ -361,11 +361,11 @@ fn convert_response(resp: HttpResponse) -> actix_web::HttpResponse {
 
 /// Builds an `actix_cors::Cors` middleware from the framework-agnostic CORS config.
 ///
-/// This function translates the `switchy_web_server_cors::Cors` configuration
+/// This function translates the `blib_web_server_cors::Cors` configuration
 /// into an Actix-compatible CORS middleware with the appropriate origins,
 /// methods, headers, and credentials settings.
 #[cfg(feature = "cors")]
-fn build_cors(config: &switchy_web_server_cors::Cors) -> actix_cors::Cors {
+fn build_cors(config: &blib_web_server_cors::Cors) -> actix_cors::Cors {
     let cors = actix_cors::Cors::default().max_age(config.max_age.map(|x| x as usize));
 
     let cors = match &config.allowed_origins {

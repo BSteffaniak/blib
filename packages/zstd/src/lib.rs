@@ -11,7 +11,7 @@
 //! // An empty frame: magic, a single-segment header with content size 0, and an empty
 //! // last raw block.
 //! let frame = [0x28, 0xb5, 0x2f, 0xfd, 0x20, 0x00, 0x01, 0x00, 0x00];
-//! assert_eq!(switchy_zstd::decompress(&frame, 1024).unwrap(), b"");
+//! assert_eq!(blib_zstd::decompress(&frame, 1024).unwrap(), b"");
 //! ```
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]

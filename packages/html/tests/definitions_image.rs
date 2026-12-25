@@ -6,12 +6,12 @@
 //!
 //! `BMUX_JS_DEFINITIONS_IMAGE=0` turns images off; the expected strings are the same then.
 
-#![cfg(all(feature = "bmux_js", feature = "native"))]
+#![cfg(all(feature = "blib_js", feature = "native"))]
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{PagePolicy, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{PagePolicy, Viewport};
 
-fn load(source: &str, base: &str) -> bmux_html::Document {
+fn load(source: &str, base: &str) -> blib_html::Document {
     let document = HtmlEngine::native()
         .load(source, Some(base), PagePolicy::default())
         .expect("load");
@@ -19,7 +19,7 @@ fn load(source: &str, base: &str) -> bmux_html::Document {
     document
 }
 
-fn eval(document: &bmux_html::Document, source: &str) -> String {
+fn eval(document: &blib_html::Document, source: &str) -> String {
     document.evaluate(source).expect("evaluate")
 }
 
@@ -88,7 +88,7 @@ fn restored_documents_behave_as_built_ones() {
             "document {i}"
         );
     }
-    let (restored, kept) = bmux_web_api::bmux_js::definitions_image_stats();
+    let (restored, kept) = blib_web_api::blib_js::definitions_image_stats();
     let on = std::env::var_os("BMUX_JS_DEFINITIONS_IMAGE").is_none_or(|v| v != "0");
     if on {
         assert!(kept, "the definitions were captured");

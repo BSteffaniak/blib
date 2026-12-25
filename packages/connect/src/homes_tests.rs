@@ -7,12 +7,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 use pretty_assertions::assert_eq;
-use switchy_async::time::timeout;
-use switchy_p2p::simulator::{
+use blib_async::time::timeout;
+use blib_p2p::simulator::{
     RelayAccess, SimConnection, SimEndpoint, SimEndpointConfig, SimRelay, relay_node, relay_url,
     simulate,
 };
-use switchy_p2p::{
+use blib_p2p::{
     AddrHint, Connection as _, Endpoint as _, EndpointConfig, Incoming as _, PeerAddr, RelayHints,
     SecretKey, TransportLimits,
 };
@@ -164,7 +164,7 @@ fn a_link_has_a_route_per_shared_relay_and_survives_one_dying() {
             SimRelay::spawn("relay-two", None).expect("spawn relay two"),
         ];
         // The peers reach each other through the relays only.
-        switchy_network::partition(["a-0", "a-1"], ["b-0", "b-1"]);
+        blib_network_sim::partition(["a-0", "a-1"], ["b-0", "b-1"]);
         let homes = two_homes();
         let (a_secret, b_secret) = (SecretKey::generate(), SecretKey::generate());
         let a_backends = homed_backends("a", &a_secret, &homes).await;
@@ -211,7 +211,7 @@ fn a_link_has_a_route_per_shared_relay_and_survives_one_dying() {
         } else {
             ("relay-two", "one")
         };
-        switchy_network::node_down(dying_relay);
+        blib_network_sim::node_down(dying_relay);
         until(
             "the link moves to the surviving relay",
             Duration::from_secs(90),
@@ -227,14 +227,14 @@ fn a_link_has_a_route_per_shared_relay_and_survives_one_dying() {
 
 /// A peer homed on two relays, `relay-one` its primary: one endpoint per
 /// home, each accepting connections until the test ends.
-async fn listening_peer(secret: &SecretKey) -> Vec<switchy_async::task::JoinHandle<()>> {
+async fn listening_peer(secret: &SecretKey) -> Vec<blib_async::task::JoinHandle<()>> {
     let mut accepting = Vec::new();
     for (index, home) in two_homes().iter().enumerate() {
         let endpoint = homed_endpoint(&format!("b-{index}"), secret, home).await;
-        accepting.push(switchy_async::task::spawn(async move {
+        accepting.push(blib_async::task::spawn(async move {
             while let Some(incoming) = endpoint.accept().await {
                 if let Ok(connection) = incoming.accept().await {
-                    switchy_async::task::spawn(async move {
+                    blib_async::task::spawn(async move {
                         connection.closed().await;
                     });
                 }
@@ -277,7 +277,7 @@ fn a_dial_retries_once_through_the_standby_relay() {
             SimRelay::spawn("relay-one", None).expect("spawn relay one"),
             SimRelay::spawn("relay-two", None).expect("spawn relay two"),
         ];
-        switchy_network::partition(["a"], ["b-0", "b-1"]);
+        blib_network_sim::partition(["a"], ["b-0", "b-1"]);
         let peer = SecretKey::generate();
         let _accepting = listening_peer(&peer).await;
         let (endpoint, addr) = dialer(&peer).await;
@@ -319,7 +319,7 @@ fn a_dial_is_retried_once_and_no_more() {
             SimRelay::spawn("relay-one", None).expect("spawn relay one"),
             SimRelay::spawn("relay-two", None).expect("spawn relay two"),
         ];
-        switchy_network::partition(["a"], ["b-0", "b-1"]);
+        blib_network_sim::partition(["a"], ["b-0", "b-1"]);
         let peer = SecretKey::generate();
         let _accepting = listening_peer(&peer).await;
         let (endpoint, addr) = dialer(&peer).await;

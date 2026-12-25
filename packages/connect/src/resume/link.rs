@@ -4,9 +4,9 @@
 use std::io;
 use std::sync::{Arc, OnceLock, Weak};
 
-use switchy_async::io::DuplexStream;
-use switchy_async::sync::{Mutex as AsyncMutex, Semaphore, mpsc, watch};
-use switchy_async::task::spawn;
+use blib_async::io::DuplexStream;
+use blib_async::sync::{Mutex as AsyncMutex, Semaphore, mpsc, watch};
+use blib_async::task::spawn;
 
 use super::{
     Acceptor, Accepts, Carrier, KindId, Ledger, MAX_PENDING_CARRIERS, OpenFuture, Opener,

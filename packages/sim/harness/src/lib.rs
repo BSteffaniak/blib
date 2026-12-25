@@ -18,9 +18,9 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! # use simvar_harness::{run_simulation, SimBootstrap, Sim, SimConfig};
-//! # use simvar_harness::host::HostResult;
-//! # use simvar_harness::client::ClientResult;
+//! # use blib_sim_harness::{run_simulation, SimBootstrap, Sim, SimConfig};
+//! # use blib_sim_harness::host::HostResult;
+//! # use blib_sim_harness::client::ClientResult;
 //! struct MyBootstrap;
 //!
 //! impl SimBootstrap for MyBootstrap {
@@ -61,7 +61,7 @@
 //! * `SIMULATOR_EPOCH_MIN` / `SIMULATOR_EPOCH_MAX` - Bounded random epoch offset (inclusive)
 //! * `SIMULATOR_EPOCH_RANGE_PROFILE` - Epoch profile (`low`, `wide`, `full`)
 //! * `SIMULATOR_VERIFY_DETERMINISM` - Replay every run and fail if it observed anything
-//!   differently (see [`switchy::simulation::digest`]: the schedule, processes and terminal
+//!   differently (see [`blib::simulation::digest`]: the schedule, processes and terminal
 //!   output, the file tree, random draws, the clock, [`record`]ed values): `1` or `true`
 //!   replays it in the same process, `process` in a fresh one started with its replay
 //!   variables and `SIMULATOR_PERTURB` (process-wide counters started elsewhere, with its own
@@ -71,7 +71,7 @@
 //! * `SIMULATOR_SHRINK` - With the `thread` feature: shrink a failing run's thread schedule
 //!   (`1`/`true` for up to 1000 replays, or a number of replays) and print how to replay it
 //! * `SIMULATOR_CLOCK_READS` - `report` or `fail`: count the real clock reads runs make, with
-//!   `switchy_clock_probe` loaded into the process (see the `clock_reads` module);
+//!   `blib_clock_probe` loaded into the process (see the `clock_reads` module);
 //!   `SIMULATOR_CLOCK_READS_ALLOW` lists call sites allowed (comma-separated patterns)
 //! * `NO_TUI` - Disable terminal UI when set (at build or run time); it is also off when stdout is not a terminal
 //!
@@ -101,12 +101,12 @@ use color_backtrace::{BacktracePrinter, termcolor::Buffer};
 use config::run_info;
 use formatting::TimeFormat as _;
 use host::{Host, HostResult};
-use simvar_observer::{ReplayControl, RunId, RunKind, SimEvent, Verification};
-use simvar_utils::{
+use blib_sim_observer::{ReplayControl, RunId, RunKind, SimEvent, Verification};
+use blib_sim_utils::{
     cancel_global_simulation, cancel_simulation, is_global_simulator_cancelled,
     is_simulator_cancelled, reset_simulator_cancellation_token, worker_thread_id,
 };
-use switchy::{
+use blib::{
     random::{rng, seq::SliceRandom as _},
     time::simulator::{current_step, next_step, reset_step},
     unsync::thread_id,
@@ -115,10 +115,10 @@ use switchy::{
 pub use config::{SimConfig, SimProperties, SimResult, SimRunProperties};
 pub use fleet::{FleetControl, FleetStatus, JobError, OnFailure, ReplayRequest, control};
 pub use logging::set_quiet;
-pub use simvar_observer as observer;
-pub use simvar_utils as utils;
+pub use blib_sim_observer as observer;
+pub use blib_sim_utils as utils;
 
-pub use switchy;
+pub use blib;
 
 /// Client actor types and utilities.
 ///
@@ -199,7 +199,7 @@ static END_SIM: LazyLock<AtomicBool> = LazyLock::new(|| AtomicBool::new(false));
 
 /// simvar's terminal display, while it is shown.
 #[cfg(feature = "tui")]
-static DISPLAY: Mutex<Option<Arc<simvar_ratatui::Display>>> = Mutex::new(None);
+static DISPLAY: Mutex<Option<Arc<blib_sim_ratatui::Display>>> = Mutex::new(None);
 
 /// Errors that can occur during simulation execution.
 #[derive(Debug, thiserror::Error)]
@@ -212,7 +212,7 @@ pub enum Error {
     Step(Box<dyn std::error::Error + Send>),
     /// Task join operation failed.
     #[error(transparent)]
-    Join(#[from] switchy::unsync::task::JoinError),
+    Join(#[from] blib::unsync::task::JoinError),
 }
 
 fn ctrl_c() {
@@ -287,7 +287,7 @@ fn try_get_backtrace() -> Option<String> {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use simvar_harness::{Sim, SimBootstrap, SimConfig, run_simulation};
+/// use blib_sim_harness::{Sim, SimBootstrap, SimConfig, run_simulation};
 ///
 /// struct Bootstrap;
 ///
@@ -324,13 +324,13 @@ pub fn run_simulation<B: SimBootstrap>(
     // Every thread reaching the simulators from here on must be one the simulation started:
     // this one and the run workers get contexts of their own, and a run's threads share its
     // run's. Any other thread (a `std::thread::spawn` in simulated code) panics at its first
-    // simulator call (see `switchy_simulation::require_contexts`).
-    if !switchy::simulation::has_current() {
-        switchy::simulation::set_current(Some(switchy::simulation::Context::new(
-            switchy::simulation::initial_seed(),
+    // simulator call (see `blib_sim_context::require_contexts`).
+    if !blib::simulation::has_current() {
+        blib::simulation::set_current(Some(blib::simulation::Context::new(
+            blib::simulation::initial_seed(),
         )));
     }
-    switchy::simulation::require_contexts();
+    blib::simulation::require_contexts();
     let clock_reads = clock_reads::ClockReads::start()?;
 
     ctrlc::set_handler(ctrl_c).expect("Error setting Ctrl-C handler");
@@ -341,7 +341,7 @@ pub fn run_simulation<B: SimBootstrap>(
     // The display is an observer like any other: it learns everything from run events.
     #[cfg(feature = "tui")]
     let display = if *USE_TUI {
-        let display = simvar_ratatui::spawn(end_sim)?;
+        let display = blib_sim_ratatui::spawn(end_sim)?;
         add_observer(display.clone());
         *DISPLAY
             .lock()
@@ -683,10 +683,10 @@ impl<B: SimBootstrap> SimOrchestrator<B> {
                 released: false,
             };
             let _ = thread_id();
-            // A harness thread: given a context, as `switchy_simulation::require_contexts`
+            // A harness thread: given a context, as `blib_sim_context::require_contexts`
             // requires (each run then replaces it with its own).
-            switchy::simulation::set_current(Some(switchy::simulation::Context::new(
-                switchy::simulation::initial_seed(),
+            blib::simulation::set_current(Some(blib::simulation::Context::new(
+                blib::simulation::initial_seed(),
             )));
             let thread_id = worker_thread_id();
             let slot = worker.slot;
@@ -787,7 +787,7 @@ enum Replay {
     Seed(u64),
     /// An earlier run's seed with this thread schedule, reporting nothing.
     #[cfg(feature = "thread")]
-    Silent(u64, switchy::thread::simulator::Schedule),
+    Silent(u64, blib::thread::simulator::Schedule),
 }
 
 /// What one run produced.
@@ -796,11 +796,11 @@ struct RunOutcome {
     /// The run's trace hash.
     trace: u64,
     /// Everything the run observed.
-    digest: switchy::simulation::Digest,
+    digest: blib::simulation::Digest,
     seed: u64,
     /// The thread schedule it followed.
     #[cfg(feature = "thread")]
-    schedule: switchy::thread::simulator::Schedule,
+    schedule: blib::thread::simulator::Schedule,
 }
 
 /// How one run is made: why, by which worker, and under which control.
@@ -865,10 +865,10 @@ struct CurrentRun(Option<Arc<RunState>>);
 fn current_run_state() -> Option<Arc<RunState>> {
     // The panic hook calls this from any thread, including ones no run knows (the harness's
     // own, after its runs ended), where reaching for a context would panic inside the hook.
-    if !switchy::simulation::context_available() {
+    if !blib::simulation::context_available() {
         return None;
     }
-    switchy::simulation::state_with(|| CurrentRun(None))
+    blib::simulation::state_with(|| CurrentRun(None))
         .0
         .clone()
 }
@@ -894,17 +894,17 @@ struct Silent(bool);
 
 /// Whether the current run reports nothing.
 fn silent() -> bool {
-    switchy::simulation::state_with(|| Silent(false)).0
+    blib::simulation::state_with(|| Silent(false)).0
 }
 
 /// How many replays `SIMULATOR_SHRINK` allows shrinking a failure: `1` or `true` for
-/// [`switchy::thread::simulator::SHRINK_ATTEMPTS`], or a number of replays.
+/// [`blib::thread::simulator::SHRINK_ATTEMPTS`], or a number of replays.
 #[cfg(feature = "thread")]
 fn shrink_attempts() -> Option<usize> {
     let value = std::env::var("SIMULATOR_SHRINK").ok()?;
     match value.as_str() {
         "" | "0" | "false" => None,
-        "1" | "true" => Some(switchy::thread::simulator::SHRINK_ATTEMPTS),
+        "1" | "true" => Some(blib::thread::simulator::SHRINK_ATTEMPTS),
         other => Some(other.parse().unwrap_or_else(|_| {
             panic!("SIMULATOR_SHRINK must be 1, true or a number of replays, got '{other}'")
         })),
@@ -1043,7 +1043,7 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
         failed.result
     }
 
-    /// The smallest failing schedule [`switchy::thread::simulator::shrink`] finds for the
+    /// The smallest failing schedule [`blib::thread::simulator::shrink`] finds for the
     /// failed run of `seed` that followed `schedule`, in at most `attempts` silent replays.
     /// `progress` hears each replay made and the smallest failing schedule's length so far.
     #[cfg(feature = "thread")]
@@ -1053,14 +1053,14 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
         run_number: u64,
         thread_id: Option<u64>,
         seed: u64,
-        schedule: &switchy::thread::simulator::Schedule,
+        schedule: &blib::thread::simulator::Schedule,
         attempts: usize,
         spec: &RunSpec,
         mut progress: impl FnMut(u64, usize),
-    ) -> switchy::thread::simulator::Schedule {
+    ) -> blib::thread::simulator::Schedule {
         let mut tried = 0;
         let mut best = schedule.choices.len();
-        switchy::thread::simulator::shrink(schedule, attempts, |candidate| {
+        blib::thread::simulator::shrink(schedule, attempts, |candidate| {
             let outcome = self.run_once(
                 run_number,
                 thread_id,
@@ -1107,7 +1107,7 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
             return;
         }
         report(0, original_len, None, false);
-        let attempts = shrink_attempts().unwrap_or(switchy::thread::simulator::SHRINK_ATTEMPTS);
+        let attempts = shrink_attempts().unwrap_or(blib::thread::simulator::SHRINK_ATTEMPTS);
         let mut tried = 0;
         let schedule = self.shrink_schedule(
             number,
@@ -1141,39 +1141,39 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
     ) -> RunOutcome {
         // Each run starts from a fresh simulation context, so nothing of an earlier run on
         // this worker thread (simulated threads, clock, generator) carries over.
-        // A fresh context, made explicitly (see `switchy_simulation::require_contexts`). The
+        // A fresh context, made explicitly (see `blib_sim_context::require_contexts`). The
         // thread keeps it after the run: the harness reads the run's state (its epoch offset,
         // trace) once `run_once` returns.
-        switchy::simulation::set_current(Some(switchy::simulation::Context::new(
-            switchy::simulation::initial_seed(),
+        blib::simulation::set_current(Some(blib::simulation::Context::new(
+            blib::simulation::initial_seed(),
         )));
         // Code that must only run inside a run (the simulators' randomness) checks this.
-        switchy::simulation::begin_run();
+        blib::simulation::begin_run();
         // A panic recorded by an earlier run on this thread is not this run's.
         PANIC.with_borrow_mut(|panic| *panic = None);
         match replay {
             Replay::No => {
                 if run_number > 1 {
-                    switchy::random::simulator::reset_seed();
+                    blib::random::simulator::reset_seed();
                 }
             }
-            Replay::Seed(seed) => switchy::simulation::set_seed(seed),
+            Replay::Seed(seed) => blib::simulation::set_seed(seed),
             #[cfg(feature = "thread")]
             Replay::Silent(seed, schedule) => {
                 // The fleet failure being shrunk cancelled every run (and so may each failing
                 // replay); this replay must still run. No new runs start either way (see
                 // `END_SIM`).
                 if spec.kind == RunKind::Fleet && stop_on_failure() {
-                    simvar_utils::reset_global_simulator_cancellation_token();
+                    blib_sim_utils::reset_global_simulator_cancellation_token();
                 }
-                switchy::simulation::set_seed(seed);
-                let _ = switchy::simulation::state_with(|| Silent(true));
-                let mut config = switchy::thread::simulator::Config::from_env(seed);
-                config.strategy = switchy::thread::simulator::Strategy::Replay(Arc::new(schedule));
-                switchy::thread::simulator::configure(config);
+                blib::simulation::set_seed(seed);
+                let _ = blib::simulation::state_with(|| Silent(true));
+                let mut config = blib::thread::simulator::Config::from_env(seed);
+                config.strategy = blib::thread::simulator::Strategy::Replay(Arc::new(schedule));
+                blib::thread::simulator::configure(config);
             }
         }
-        let seed = switchy::random::simulator::seed();
+        let seed = blib::random::simulator::seed();
         let run_id = spec.id(run_number, thread_id);
         let run_state = Arc::new(RunState {
             id: run_id,
@@ -1182,27 +1182,27 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
             panic: Mutex::new(None),
             cancelled: AtomicBool::new(false),
         });
-        let _ = switchy::simulation::state_with(|| CurrentRun(Some(Arc::clone(&run_state))));
+        let _ = blib::simulation::state_with(|| CurrentRun(Some(Arc::clone(&run_state))));
 
-        switchy::random::simulator::reset_rng();
-        switchy::tcp::simulator::reset();
-        switchy::network::reset();
-        switchy::time::simulator::reset_epoch_offset();
+        blib::random::simulator::reset_rng();
+        blib::tcp::simulator::reset();
+        blib::network::reset();
+        blib::time::simulator::reset_epoch_offset();
         // A replay pins the recorded offset after drawing one, so every later draw matches.
         if let Some(epoch_offset) = spec.epoch_offset {
-            switchy::time::simulator::set_epoch_offset(epoch_offset);
+            blib::time::simulator::set_epoch_offset(epoch_offset);
         }
-        switchy::time::simulator::reset_step_multiplier();
+        blib::time::simulator::reset_step_multiplier();
         // After the clock: the new filesystem's root is stamped with the run's time. Before
         // it, the root read a clock that had drawn an offset of its own, which a replay given
         // the recorded offset does not draw.
         #[cfg(feature = "fs")]
-        switchy::fs::simulator::reset_fs();
+        blib::fs::simulator::reset_fs();
         reset_simulator_cancellation_token();
         reset_step();
         // Only a run something compares records what it observed; others pay nothing for it.
         if records_digest() || spec.record {
-            switchy::simulation::digest::enable();
+            blib::simulation::digest::enable();
         }
 
         self.bootstrap.init();
@@ -1242,9 +1242,9 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
         ));
 
         // The run's monotonic clock: its wall clock may jump backward (a fault). A raw reading,
-        // not a `switchy::time::Instant`, whose comparisons panic once the run's clock is
+        // not a `blib::time::Instant`, whose comparisons panic once the run's clock is
         // reconfigured (a bootstrap setting the step multiplier in `on_start`, say).
-        let start = switchy::time::instant_now();
+        let start = blib::time::instant_now();
         let real_start = Instant::now();
         // Whether the simulation's end (another fleet run's failure, or a stop) cut this run
         // short: it then stops early, and is reported cancelled rather than passed.
@@ -1325,7 +1325,7 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
 
         self.bootstrap.on_end(&mut managed_sim);
 
-        let real_time_millis = switchy::time::instant_now()
+        let real_time_millis = blib::time::instant_now()
             .saturating_duration_since(start)
             .as_millis();
         let sim_time = managed_sim.elapsed();
@@ -1340,27 +1340,27 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
         let mut trace = run_trace();
         #[cfg(feature = "thread")]
         let (leaked_threads, schedule, coverage) = {
-            let report = switchy::thread::simulator::scheduler().shutdown();
+            let report = blib::thread::simulator::scheduler().shutdown();
             trace = mix(trace, report.trace_hash);
-            switchy::simulation::observe(
+            blib::simulation::observe(
                 "thread",
                 "the schedule's trace",
                 &report.trace_hash.to_le_bytes(),
             );
             (report.leaked, report.schedule, report.coverage)
         };
-        switchy::simulation::observe_debug(
+        blib::simulation::observe_debug(
             "time",
             "steps, simulated time and the wall clock",
             &(
                 steps,
                 sim_time_millis,
-                switchy::time::now()
+                blib::time::now()
                     .duration_since(std::time::UNIX_EPOCH)
                     .map_or(0, |since| since.as_millis()),
             ),
         );
-        let digest = switchy::simulation::digest::finish();
+        let digest = blib::simulation::digest::finish();
         let run = SimRunProperties {
             steps,
             real_time_millis,
@@ -1491,7 +1491,7 @@ const fn result_is_success(result: &SimResult) -> bool {
     matches!(result, SimResult::Success { .. })
 }
 
-static OBSERVERS: std::sync::RwLock<Vec<Arc<dyn simvar_observer::SimObserver>>> =
+static OBSERVERS: std::sync::RwLock<Vec<Arc<dyn blib_sim_observer::SimObserver>>> =
     std::sync::RwLock::new(Vec::new());
 
 /// Send every simulation's events to `observer` from now on.
@@ -1499,7 +1499,7 @@ static OBSERVERS: std::sync::RwLock<Vec<Arc<dyn simvar_observer::SimObserver>>> 
 /// # Panics
 ///
 /// * If the observer list's lock is poisoned
-pub fn add_observer(observer: Arc<dyn simvar_observer::SimObserver>) {
+pub fn add_observer(observer: Arc<dyn blib_sim_observer::SimObserver>) {
     OBSERVERS.write().unwrap().push(observer);
 }
 
@@ -1566,10 +1566,10 @@ fn records_digest() -> bool {
 /// What a replay of a run observed.
 struct Replayed {
     trace: u64,
-    digest: switchy::simulation::Digest,
+    digest: blib::simulation::Digest,
     /// Its thread schedule (unknown when another process did not report one).
     #[cfg(feature = "thread")]
-    schedule: Option<switchy::thread::simulator::Schedule>,
+    schedule: Option<blib::thread::simulator::Schedule>,
 }
 
 /// The successful run `first`, failed with `error`.
@@ -1708,7 +1708,7 @@ fn replay_in_fresh_process(first: &RunOutcome) -> Result<Replayed, String> {
         .ok_or_else(|| "the replay reported no trace".to_owned())?;
     Ok(Replayed {
         trace,
-        digest: switchy::simulation::Digest::from_text(&text)?,
+        digest: blib::simulation::Digest::from_text(&text)?,
         #[cfg(feature = "thread")]
         schedule: field("schedule").and_then(|s| s.parse().ok()),
     })
@@ -1739,14 +1739,14 @@ fn mix(hash: u64, value: u64) -> u64 {
 ///
 /// * If the trace's lock is poisoned
 pub fn record(value: u64) {
-    switchy::simulation::observe("record", "", &value.to_le_bytes());
-    let trace = switchy::simulation::state::<RunTrace>();
+    blib::simulation::observe("record", "", &value.to_le_bytes());
+    let trace = blib::simulation::state::<RunTrace>();
     let mut hash = trace.0.lock().unwrap();
     *hash = mix(*hash, value);
 }
 
 fn run_trace() -> u64 {
-    *switchy::simulation::state::<RunTrace>().0.lock().unwrap()
+    *blib::simulation::state::<RunTrace>().0.lock().unwrap()
 }
 
 /// Trait for bootstrapping and configuring simulations.
@@ -1820,37 +1820,37 @@ pub trait Sim {
     }
 
     /// Partition the nodes of `a` from those of `b`, in both directions (see
-    /// [`switchy::network::partition`]).
+    /// [`blib::network::partition`]).
     fn partition(&mut self, a: &[&str], b: &[&str]) {
-        switchy::network::partition(a, b);
+        blib::network::partition(a, b);
     }
 
     /// Block messages from the nodes of `from` to those of `to` only (see
-    /// [`switchy::network::partition_one_way`]).
+    /// [`blib::network::partition_one_way`]).
     fn partition_one_way(&mut self, from: &[&str], to: &[&str]) {
-        switchy::network::partition_one_way(from, to);
+        blib::network::partition_one_way(from, to);
     }
 
-    /// Cut `node` off from every other node (see [`switchy::network::isolate`]).
+    /// Cut `node` off from every other node (see [`blib::network::isolate`]).
     fn isolate(&mut self, node: &str) {
-        switchy::network::isolate(node);
+        blib::network::isolate(node);
     }
 
-    /// Heal every partition and isolation (see [`switchy::network::heal`]).
+    /// Heal every partition and isolation (see [`blib::network::heal`]).
     fn heal(&mut self) {
-        switchy::network::heal();
+        blib::network::heal();
     }
 
     /// Set the policy of the link from `from` to `to` (see
-    /// [`switchy::network::set_link_policy`]).
-    fn set_link_policy(&mut self, from: &str, to: &str, policy: switchy::network::LinkPolicy) {
-        switchy::network::set_link_policy(from, to, policy);
+    /// [`blib::network::set_link_policy`]).
+    fn set_link_policy(&mut self, from: &str, to: &str, policy: blib::network::LinkPolicy) {
+        blib::network::set_link_policy(from, to, policy);
     }
 
     /// Set the policy of links without one of their own (see
-    /// [`switchy::network::set_default_policy`]).
-    fn set_default_link_policy(&mut self, policy: switchy::network::LinkPolicy) {
-        switchy::network::set_default_policy(policy);
+    /// [`blib::network::set_default_policy`]).
+    fn set_default_link_policy(&mut self, policy: blib::network::LinkPolicy) {
+        blib::network::set_default_policy(policy);
     }
 
     /// Spawns a host actor with the given name and action.
@@ -1906,13 +1906,13 @@ impl ManagedSim {
                     if delay.is_zero() {
                         self.restart_host(&host);
                     } else {
-                        let at = switchy::time::now() + delay;
+                        let at = blib::time::now() + delay;
                         self.restarts.push((at, host));
                     }
                 }
             }
         }
-        let now = switchy::time::now();
+        let now = blib::time::now();
         let (due, later) = std::mem::take(&mut self.restarts)
             .into_iter()
             .partition::<Vec<_>, _>(|(at, _)| *at <= now);
@@ -1933,7 +1933,7 @@ impl ManagedSim {
         }
         log::debug!("crashing host={name}");
         // Its network node goes down first, so nothing it owned sends or receives again.
-        switchy::network::node_down(name);
+        blib::network::node_down(name);
         host.crash();
         fault::set_status(name, fault::HostStatus::Down);
         fault::run_crash_hooks(name);
@@ -1949,7 +1949,7 @@ impl ManagedSim {
             return;
         }
         log::debug!("restarting host={name}");
-        switchy::network::node_up(name);
+        blib::network::node_up(name);
         host.start();
         fault::set_status(name, fault::HostStatus::Running);
     }
@@ -1958,11 +1958,11 @@ impl ManagedSim {
         let Some(start) = self.start else {
             return Duration::ZERO;
         };
-        switchy::time::instant_now().saturating_duration_since(start)
+        blib::time::instant_now().saturating_duration_since(start)
     }
 
     pub fn start(&mut self) {
-        self.start = Some(switchy::time::instant_now());
+        self.start = Some(blib::time::instant_now());
 
         for host in self.hosts.iter_mut().filter(|x| x.is_down()) {
             host.start();
@@ -1996,7 +1996,7 @@ impl ManagedSim {
         // Simulated threads (`spawn_blocking` work among them) run too, until none can make
         // progress at this step's time.
         #[cfg(feature = "thread")]
-        if let Some(scheduler) = switchy::thread::simulator::try_scheduler()
+        if let Some(scheduler) = blib::thread::simulator::try_scheduler()
             && scheduler.others_alive()
         {
             scheduler.run_until_idle();

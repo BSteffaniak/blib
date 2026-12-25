@@ -5,7 +5,7 @@
 //! Raw Tesseract C API bindings used by bcode.
 //!
 //! This crate intentionally exposes only the low-level symbols required by the
-//! safe `bcode_tesseract_ocr` wrapper. Build and link behavior is controlled by
+//! safe `blib_tesseract` wrapper. Build and link behavior is controlled by
 //! `build.rs`; runtime OCR behavior belongs in the safe wrapper crate.
 
 use std::ffi::{c_char, c_int, c_void};

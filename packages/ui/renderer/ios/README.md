@@ -5,9 +5,9 @@ Runs HyperChad apps on iOS with real UIKit views.
 ## Overview
 
 The app's routes, layout and actions run in Rust on the shared native runtime
-(`hyperchad_renderer_native`, its `session` in particular). A toolkit mirrors the
+(`blib_ui_native`, its `session` in particular). A toolkit mirrors the
 laid-out document with native views, speaking the native protocol
-(`hyperchad_renderer_native_protocol`). The toolkit is chosen by the app, not by
+(`blib_ui_native_protocol`). The toolkit is chosen by the app, not by
 this crate:
 
 - **UIKit** (`toolkit/`, `HyperChadUIKit`): one `UIView` per node, native
@@ -23,7 +23,7 @@ input and effects); the example picks SwiftUI when launched with `-swiftui`.
 Flutter (`hyperchad_flutter`, in `../flutter`) loads the same C interface from
 the app's executable.
 The Swift scene model replays the native protocol's parity corpus
-(`hyperchad_renderer_native_protocol`'s `fixtures/corpus`) to the scene the Rust
+(`blib_ui_native_protocol`'s `fixtures/corpus`) to the scene the Rust
 reference reaches.
 
 ## How it fits together
@@ -68,5 +68,5 @@ An app built for testing calls `listenForAutomation(bundleIdentifier)` so
 
 ```toml
 [dependencies]
-hyperchad_renderer_ios = "0.1.0"
+blib_ui_ios = "0.1.0"
 ```

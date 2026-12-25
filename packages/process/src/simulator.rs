@@ -8,7 +8,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use switchy_pty::{
+use blib_pty::{
     ChildExit, SpawnCommand,
     simulator::host::{self, HostChild, Options, PipeRead, PipeWrite},
 };
@@ -259,7 +259,7 @@ impl Command {
     }
 
     /// Starts the child on the run's kernel: what [`Self::spawn`] and the asynchronous
-    /// `Command` of `switchy_async` are built on.
+    /// `Command` of `blib_async` are built on.
     ///
     /// # Errors
     ///
@@ -281,7 +281,7 @@ impl Command {
         let mut command = SpawnCommand::new(&self.program);
         command.args(&self.args).env_clear().exact_environment();
         if !self.env_clear {
-            for (key, value) in switchy_env::simulator::vars() {
+            for (key, value) in blib_env::simulator::vars() {
                 command.env(key, value);
             }
         }
@@ -424,7 +424,7 @@ impl Drop for Child {
     fn drop(&mut self) {
         // As with `std`, nobody waits for it any more, so on Unix it stays a zombie once it
         // exits. Windows has none.
-        if switchy_pty::simulator::personality().is_windows()
+        if blib_pty::simulator::personality().is_windows()
             && let Some(process) = self.process.take()
         {
             process.reap_later();

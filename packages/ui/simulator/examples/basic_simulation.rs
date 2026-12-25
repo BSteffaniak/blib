@@ -1,10 +1,10 @@
 #[cfg(feature = "test-utils")]
-use hyperchad_test_utils::{FormData, TestPlan};
+use blib_ui_test_utils::{FormData, TestPlan};
 
 #[cfg(feature = "test-utils")]
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    use hyperchad_simulator::{AppConfig, HyperChadSimulator, RendererType, SimulationData};
+    use blib_ui_simulator::{AppConfig, HyperChadSimulator, RendererType, SimulationData};
 
     // Initialize logging
     env_logger::init();

@@ -5,9 +5,9 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::time::Duration;
 
-use bmux_js::inspect::ObjectView;
-use bmux_js::value::{PropertyKey, Throw};
-use bmux_js::{Gc, JsResult, Runtime, Value};
+use blib_js::inspect::ObjectView;
+use blib_js::value::{PropertyKey, Throw};
+use blib_js::{Gc, JsResult, Runtime, Value};
 
 use crate::host::State;
 use crate::inspect::{InspectOptions, width};
@@ -129,7 +129,7 @@ fn to_text(rt: &mut Runtime, state: &State, value: &Value) -> JsResult<String> {
 fn has_own_text(rt: &mut Runtime, object: Gc) -> JsResult<bool> {
     let keys = [
         rt.key("toString"),
-        PropertyKey::Atom(bmux_js::atoms::symbols::TO_PRIMITIVE),
+        PropertyKey::Atom(blib_js::atoms::symbols::TO_PRIMITIVE),
     ];
     let mut at = Some(object);
     while let Some(holder) = at {
@@ -396,7 +396,7 @@ pub fn install(rt: &mut Runtime, state: &Rc<State>) {
     });
     let console = Value::Object(console);
     let name = rt.string_value("console");
-    let tag = Value::Symbol(bmux_js::atoms::symbols::TO_STRING_TAG);
+    let tag = Value::Symbol(blib_js::atoms::symbols::TO_STRING_TAG);
     let _ = rt.define_hidden(&console, &tag, name);
     rt.set_global("console", console);
 }

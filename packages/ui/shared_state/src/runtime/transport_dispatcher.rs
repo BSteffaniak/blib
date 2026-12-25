@@ -5,10 +5,10 @@ use crate::{
     traits::{CommandStore, EventDraft, EventStore, FanoutBus, SnapshotStore},
 };
 use async_trait::async_trait;
-use hyperchad_shared_state_models::{
+use blib_ui_shared_state_models::{
     ChannelId, EventEnvelope, TransportInbound, TransportOutbound,
 };
-use hyperchad_shared_state_transport::{
+use blib_ui_shared_state_transport::{
     AuthenticatedTransportContext, ChannelAccess, SharedStateTransportDispatchResult,
     SharedStateTransportDispatcher, SharedStateTransportPolicy,
 };

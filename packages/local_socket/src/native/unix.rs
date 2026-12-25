@@ -6,7 +6,7 @@ use std::{
     task::{Context, Poll},
 };
 
-use switchy_async::{
+use blib_async::{
     io::{AsyncRead, AsyncWrite, ReadBuf},
     net::{UnixListener, UnixStream},
 };

@@ -1,8 +1,8 @@
 use assert_cmd::cargo::cargo_bin_cmd;
 use predicates::prelude::*;
-use switchy_fs::{TempDir, sync::read_dir_sorted};
+use blib_fs::{TempDir, sync::read_dir_sorted};
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_cli_help_command() {
     let mut cmd = cargo_bin_cmd!("switchy-migrate");
     cmd.arg("--help");
@@ -17,7 +17,7 @@ async fn test_cli_help_command() {
         .stdout(predicate::str::contains("rollback"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_cli_version_command() {
     let mut cmd = cargo_bin_cmd!("switchy-migrate");
     cmd.arg("--version");
@@ -26,7 +26,7 @@ async fn test_cli_version_command() {
         .stdout(predicate::str::contains("switchy-migrate"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_create_command_help() {
     let mut cmd = cargo_bin_cmd!("switchy-migrate");
     cmd.args(["create", "--help"]);
@@ -36,7 +36,7 @@ async fn test_create_command_help() {
         .stdout(predicate::str::contains("--migrations-dir"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_status_command_help() {
     let mut cmd = cargo_bin_cmd!("switchy-migrate");
     cmd.args(["status", "--help"]);
@@ -48,7 +48,7 @@ async fn test_status_command_help() {
         .stdout(predicate::str::contains("--migration-table"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_migrate_command_help() {
     let mut cmd = cargo_bin_cmd!("switchy-migrate");
     cmd.args(["migrate", "--help"]);
@@ -62,7 +62,7 @@ async fn test_migrate_command_help() {
         .stdout(predicate::str::contains("--dry-run"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_rollback_command_help() {
     let mut cmd = cargo_bin_cmd!("switchy-migrate");
     cmd.args(["rollback", "--help"]);
@@ -75,7 +75,7 @@ async fn test_rollback_command_help() {
         .stdout(predicate::str::contains("--dry-run"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_create_migration_file() {
     let temp_dir = TempDir::new().unwrap();
     let migrations_dir = temp_dir.path().join("migrations");
@@ -104,7 +104,7 @@ async fn test_create_migration_file() {
     assert!(migration_dirs[0].len() > 20); // Should have timestamp prefix
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_status_command_missing_database_url() {
     let mut cmd = cargo_bin_cmd!("switchy-migrate");
     cmd.args(["status"]);
@@ -114,7 +114,7 @@ async fn test_status_command_missing_database_url() {
         .stderr(predicate::str::contains("database-url"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_migrate_command_missing_database_url() {
     let mut cmd = cargo_bin_cmd!("switchy-migrate");
     cmd.args(["migrate"]);
@@ -124,7 +124,7 @@ async fn test_migrate_command_missing_database_url() {
         .stderr(predicate::str::contains("database-url"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_rollback_command_missing_database_url() {
     let mut cmd = cargo_bin_cmd!("switchy-migrate");
     cmd.args(["rollback"]);
@@ -134,7 +134,7 @@ async fn test_rollback_command_missing_database_url() {
         .stderr(predicate::str::contains("database-url"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_create_migration_with_custom_dir() {
     let temp_dir = TempDir::new().unwrap();
     let custom_migrations_dir = temp_dir.path().join("custom_migrations");
@@ -162,7 +162,7 @@ async fn test_create_migration_with_custom_dir() {
     assert!(migration_dirs[0].contains("custom_dir_test"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_invalid_command() {
     let mut cmd = cargo_bin_cmd!("switchy-migrate");
     cmd.arg("invalid-command");
@@ -172,7 +172,7 @@ async fn test_invalid_command() {
         .stderr(predicate::str::contains("unrecognized subcommand"));
 }
 
-#[switchy_async::test(no_simulator)]
+#[blib_async::test(no_simulator)]
 async fn test_environment_variable_support() {
     let temp_dir = TempDir::new().unwrap();
     let migrations_dir = temp_dir.path().join("env_migrations");

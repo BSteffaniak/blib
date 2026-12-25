@@ -1,5 +1,5 @@
 //! Pixel parity with resvg (the renderer this crate replaces) on the SVG BMUX draws:
-//! `bmux_mermaid`'s SVG snapshots, rendered the way `bmux_html`'s resvg rasterizer does
+//! `bmux_mermaid`'s SVG snapshots, rendered the way `blib_html`'s resvg rasterizer does
 //! (every family mapped to the bundled diagram font).
 //!
 //! Both renderers draw each snapshot at its natural size (capped at 600 px wide); a pixel
@@ -10,7 +10,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
-use bmux_svg::{FontDb, Options, Pixmap, Transform, Tree, render};
+use blib_svg::{FontDb, Options, Pixmap, Transform, Tree, render};
 use resvg::usvg::{self, fontdb};
 
 const CHANNEL_TOLERANCE: u8 = 40;
@@ -21,8 +21,8 @@ fn resvg_fonts() -> Arc<fontdb::Database> {
     static FONTS: OnceLock<Arc<fontdb::Database>> = OnceLock::new();
     Arc::clone(FONTS.get_or_init(|| {
         let mut db = fontdb::Database::new();
-        db.load_font_data(bmux_fonts::DIAGRAM_FONT.to_vec());
-        let family = bmux_fonts::DIAGRAM_FONT_FAMILY;
+        db.load_font_data(blib_fonts::DIAGRAM_FONT.to_vec());
+        let family = blib_fonts::DIAGRAM_FONT_FAMILY;
         db.set_serif_family(family);
         db.set_sans_serif_family(family);
         db.set_monospace_family(family);
@@ -51,7 +51,7 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
 fn reference(svg: &str) -> Option<(usize, usize, Vec<u8>, f32)> {
     let options = usvg::Options {
         fontdb: resvg_fonts(),
-        font_family: bmux_fonts::DIAGRAM_FONT_FAMILY.to_string(),
+        font_family: blib_fonts::DIAGRAM_FONT_FAMILY.to_string(),
         ..usvg::Options::default()
     };
     let tree = usvg::Tree::from_str(svg, &options).ok()?;
@@ -111,7 +111,7 @@ fn mermaid_snapshots_match_resvg() {
     );
     let options = Options {
         fonts: Some(Arc::new(FontDb::diagram())),
-        font_family: bmux_fonts::DIAGRAM_FONT_FAMILY.to_owned(),
+        font_family: blib_fonts::DIAGRAM_FONT_FAMILY.to_owned(),
         ..Options::default()
     };
     // Debug builds sample the snapshots to keep the suite quick.
@@ -123,7 +123,7 @@ fn mermaid_snapshots_match_resvg() {
         let Some((w, h, expected, scale)) = reference(&svg) else {
             continue;
         };
-        let tree = Tree::from_str(&svg, &options).expect("bmux_svg parses what resvg parses");
+        let tree = Tree::from_str(&svg, &options).expect("blib_svg parses what resvg parses");
         let mut pixmap = Pixmap::new(w, h);
         render(&tree, Transform::scale(scale, scale), &mut pixmap);
         let d =

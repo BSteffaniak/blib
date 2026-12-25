@@ -45,7 +45,7 @@ For embedding load-balancing routing into another Rust service:
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use moosicbox_load_balancer::{PORT, Router, SSL_CRT_PATH, SSL_KEY_PATH, SSL_PORT};
+use blib_load_balancer::{PORT, Router, SSL_CRT_PATH, SSL_KEY_PATH, SSL_PORT};
 use pingora_load_balancing::{LoadBalancer, selection::RoundRobin};
 
 # fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -135,7 +135,7 @@ export SSL_KEY_PATH="./key.pem"
 Run with detailed logging:
 
 ```bash
-RUST_LOG="moosicbox_load_balancer=debug" moosicbox-lb
+RUST_LOG="blib_load_balancer=debug" moosicbox-lb
 ```
 
 ### Testing Load Balancing
@@ -215,7 +215,7 @@ spec:
 The load balancer logs to `moosicbox_lb.log` and stdout. Enable debug logging for detailed information:
 
 ```bash
-RUST_LOG="moosicbox_load_balancer=debug" moosicbox-lb
+RUST_LOG="blib_load_balancer=debug" moosicbox-lb
 ```
 
 Logs include:

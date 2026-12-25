@@ -2,7 +2,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-//! A host for running JavaScript files on `bmux_js`, without a document.
+//! A host for running JavaScript files on `blib_js`, without a document.
 //!
 //! [`Host`] gives scripts a console, timers, `queueMicrotask`, modules from files, `process`,
 //! `URL`, text encoding and `structuredClone`, runs their event loop to its end, and says how

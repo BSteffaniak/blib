@@ -4,7 +4,7 @@ use std::process::{Command, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
-use sshenv_vault_models::{RemoteFactorBackendKindV2, RemoteFactorMetadataV2};
+use blib_vault_models::{RemoteFactorBackendKindV2, RemoteFactorMetadataV2};
 use thiserror::Error;
 
 pub const REMOTE_REQUEST_ENV: &str = "SSHENV_REMOTE_REQUEST";
@@ -302,7 +302,7 @@ fn require_non_empty_metadata_param<'a>(
 mod tests {
     use std::collections::BTreeMap;
 
-    use sshenv_vault_models::{RemoteFactorBackendKindV2, RemoteFactorMetadataV2};
+    use blib_vault_models::{RemoteFactorBackendKindV2, RemoteFactorMetadataV2};
 
     use super::{
         RemoteFactorError, RemoteFactorRequest, validate_remote_factor_metadata,

@@ -1,6 +1,6 @@
 # Basic Web Server Simulation Example
 
-This example demonstrates how to use simvar with switchy_web_server to create a basic web server simulation.
+This example demonstrates how to use simvar with blib_web_server to create a basic web server simulation.
 
 ## Overview
 
@@ -11,7 +11,7 @@ The simulation creates:
 
 ## Features Demonstrated
 
-- Setting up a web server using `switchy_web_server`
+- Setting up a web server using `blib_web_server`
 - Creating simulation hosts and clients with `simvar`
 - Handling HTTP requests and responses
 - Time-based simulation with configurable duration
@@ -31,10 +31,10 @@ The web server provides these endpoints:
 
 ```bash
 # From the MoosicBox root directory
-cargo run -p simvar_basic_web_server_example
+cargo run -p blib_sim_basic_web_server_example
 
 # Or with logging
-RUST_LOG=debug cargo run -p simvar_basic_web_server_example
+RUST_LOG=debug cargo run -p blib_sim_basic_web_server_example
 ```
 
 ## Configuration

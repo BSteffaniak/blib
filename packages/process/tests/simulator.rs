@@ -5,13 +5,13 @@
 #![allow(clippy::multiple_crate_versions)]
 
 use pretty_assertions::assert_eq;
-use switchy_process::{Command, Stdio};
-use switchy_pty::simulator::{
+use blib_process::{Command, Stdio};
+use blib_pty::simulator::{
     self as kernel, Config, Faults, Personality, ProcessState, host, register_program,
 };
 
 fn run<T>(seed: u64, config: Config, scenario: impl FnOnce() -> T) -> T {
-    let outcome = switchy_thread::simulator::run(seed, || {
+    let outcome = blib_thread::simulator::run(seed, || {
         kernel::configure(config);
         kernel::install_default_programs();
         let value = scenario();
@@ -110,7 +110,7 @@ fn an_outside_kill_ends_a_wait() {
 #[test]
 fn a_child_starts_from_the_runs_environment() {
     run(5, config(Personality::Linux, quiet()), || {
-        switchy_env::simulator::isolate([("ONLY".to_owned(), "this".to_owned())]);
+        blib_env::simulator::isolate([("ONLY".to_owned(), "this".to_owned())]);
         let seen = |name: &str| Command::new("printenv").arg(name).output().unwrap().stdout;
         assert_eq!(seen("ONLY"), b"this\n");
         assert_eq!(seen("HOME"), b"\n");

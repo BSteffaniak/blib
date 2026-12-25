@@ -2,8 +2,8 @@
 
 #![warn(clippy::all, clippy::pedantic, clippy::nursery)]
 
-use bmux_cpu_dispatch::testing::for_each_tier;
-use bmux_svg::{Options, Pixmap, Transform, Tree, render};
+use blib_cpu_dispatch::testing::for_each_tier;
+use blib_svg::{Options, Pixmap, Transform, Tree, render};
 
 const PAINTS: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120">
   <defs>

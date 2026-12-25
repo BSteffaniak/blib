@@ -21,9 +21,9 @@
 //!
 //! ```rust
 //! # #[cfg(feature = "auto-reverse")]
-//! use switchy_database::schema::{create_table, Column, DataType};
+//! use blib_database::schema::{create_table, Column, DataType};
 //! # #[cfg(feature = "auto-reverse")]
-//! use switchy_database::schema::AutoReversible;
+//! use blib_database::schema::AutoReversible;
 //!
 //! # #[cfg(feature = "auto-reverse")]
 //! let create = create_table("users")

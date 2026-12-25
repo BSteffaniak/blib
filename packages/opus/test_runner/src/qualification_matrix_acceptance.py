@@ -361,7 +361,7 @@ def verify_combined_scoreboard(root):
     matches = [(i, row) for i, row in enumerate(commands)
                if len(row.get("argv", [])) == 1 and
                PureWindowsPath(row["argv"][0]).name in
-               ("moosicbox_opus_native_test_runner", "moosicbox_opus_native_test_runner.exe")]
+               ("blib_opus_test_runner", "blib_opus_test_runner.exe")]
     if len(matches) != 1:
         raise ValueError("missing unique unfiltered combined scoreboard command")
     index, command = matches[0]
@@ -396,7 +396,7 @@ def verify_combined_scoreboard(root):
         raise ValueError("missing combined scoreboard compiled-image/source receipt")
     receipt = json.loads(receipt_path.read_bytes())
     name = PureWindowsPath(command["argv"][0]).name
-    runner = "moosicbox_opus_native_test_runner"
+    runner = "blib_opus_test_runner"
     build_argv = ["cargo", "build", "--locked", "--offline", "-j", "2", "-p", runner,
                   "--bin", runner, "--message-format=json-render-diagnostics",
                   "--no-default-features", "--features", ci.FEATURES, "--release"]

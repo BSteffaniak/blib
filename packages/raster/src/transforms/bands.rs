@@ -50,9 +50,9 @@ fn run_on(
     fill: &Fill<'_>,
     check: &mut dyn FnMut() -> Result<()>,
 ) -> Result<()> {
-    use switchy_thread::sync::atomic::{AtomicBool, Ordering};
-    use switchy_thread::sync::{Mutex, PoisonError};
-    use switchy_thread::thread;
+    use blib_thread::sync::atomic::{AtomicBool, Ordering};
+    use blib_thread::sync::{Mutex, PoisonError};
+    use blib_thread::thread;
 
     let helpers = threads.min(rows.len().div_ceil(row_len * BAND_ROWS)) - 1;
     if helpers == 0 {

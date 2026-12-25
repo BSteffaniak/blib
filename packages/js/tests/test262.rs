@@ -2,14 +2,14 @@
 //! `tools/bundle_test262.rs`).
 //!
 //! ```sh
-//! cargo test -p bmux_js --test test262                       # 1-in-16 sample vs the baseline
-//! cargo test -p bmux_js --release --test test262 -- --all    # every vendored test
-//! cargo test -p bmux_js --test test262 -- --update-baseline  # record passing tests
-//! cargo test -p bmux_js --test test262 -- --filter built-ins/JSON --verbose
-//! cargo test -p bmux_js --test test262 -- --parse-only       # syntax / early errors only
-//! BMUX_JS_GC_STRESS=16384 cargo test -p bmux_js --release --test test262 -- --all
-//! BMUX_JS_TEST262_WHY=1 cargo test -p bmux_js --test test262 -- --filter built-ins/JSON  # errors
-//! BMUX_JS_REALM_IMAGE=1 cargo test -p bmux_js --release --test test262 -- --all  # copied realms
+//! cargo test -p blib_js --test test262                       # 1-in-16 sample vs the baseline
+//! cargo test -p blib_js --release --test test262 -- --all    # every vendored test
+//! cargo test -p blib_js --test test262 -- --update-baseline  # record passing tests
+//! cargo test -p blib_js --test test262 -- --filter built-ins/JSON --verbose
+//! cargo test -p blib_js --test test262 -- --parse-only       # syntax / early errors only
+//! BMUX_JS_GC_STRESS=16384 cargo test -p blib_js --release --test test262 -- --all
+//! BMUX_JS_TEST262_WHY=1 cargo test -p blib_js --test test262 -- --filter built-ins/JSON  # errors
+//! BMUX_JS_REALM_IMAGE=1 cargo test -p blib_js --release --test test262 -- --all  # copied realms
 //! ```
 //!
 //! `BMUX_JS_GC_STRESS=<bytes>` collects after every that many allocated bytes, which turns
@@ -25,8 +25,8 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use bmux_js::parser::{ParseOptions, parse};
-use bmux_js::{Runtime, RuntimeOptions};
+use blib_js::parser::{ParseOptions, parse};
+use blib_js::{Runtime, RuntimeOptions};
 
 #[derive(Debug, Default)]
 struct Meta {
@@ -127,7 +127,7 @@ fn load_bundle() -> Vec<(String, String)> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/test262.bundle.gz");
     let gz = std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let raw =
-        switchy_deflate::decompress(switchy_deflate::Format::Gzip, &gz, 1 << 30).expect("bundle");
+        blib_deflate::decompress(blib_deflate::Format::Gzip, &gz, 1 << 30).expect("bundle");
     let mut out = Vec::new();
     let mut i = 0;
     let take = |i: &mut usize| -> Vec<u8> {
@@ -230,7 +230,7 @@ fn run_parse_only(src: &str, meta: &Meta, strict: bool) -> bool {
         strict: strict && !module,
         ..ParseOptions::default()
     };
-    let arena = bmux_js::arena::Arena::new();
+    let arena = blib_js::arena::Arena::new();
     let result = parse(src, &arena, options);
     match meta.negative_phase.as_deref() {
         Some("parse") => result.is_err(),
@@ -240,8 +240,8 @@ fn run_parse_only(src: &str, meta: &Meta, strict: bool) -> bool {
 
 /// With `BMUX_JS_REALM_IMAGE`, the process's frozen atom base (so realms are copied from the
 /// realm image the first runtime on it captures).
-fn realm_image_base() -> Option<std::sync::Arc<bmux_js::atoms::AtomBase>> {
-    static BASE: std::sync::OnceLock<Option<std::sync::Arc<bmux_js::atoms::AtomBase>>> =
+fn realm_image_base() -> Option<std::sync::Arc<blib_js::atoms::AtomBase>> {
+    static BASE: std::sync::OnceLock<Option<std::sync::Arc<blib_js::atoms::AtomBase>>> =
         std::sync::OnceLock::new();
     BASE.get_or_init(|| {
         std::env::var_os("BMUX_JS_REALM_IMAGE")

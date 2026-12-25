@@ -729,7 +729,7 @@ fn engines_match_the_specification_on_generated_patterns() {
     assert!(matched * 5 > compiled * 2, "{matched} of {compiled}");
 }
 
-/// `cargo test --release -p switchy_regex -- --ignored generated`
+/// `cargo test --release -p blib_regex -- --ignored generated`
 #[test]
 #[ignore = "takes a minute in release builds"]
 fn engines_match_the_specification_on_many_generated_patterns() {

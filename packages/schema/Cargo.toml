@@ -1,11 +1,11 @@
 [package]
 authors     = { workspace = true }
 categories  = ["database", "development-tools"]
-description = "Generic schema migration system for switchy_database"
+description = "Generic schema migration system for blib_database"
 edition     = { workspace = true }
 keywords    = ["database", "migration", "schema", "switchy"]
 license     = { workspace = true }
-name        = "switchy_schema"
+name        = "blib_schema"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -21,16 +21,16 @@ async-trait          = { workspace = true }
 chrono               = { workspace = true }
 hex                  = { workspace = true }
 log                  = { workspace = true }
-moosicbox_json_utils = { workspace = true, features = ["database"] }
+blib_json = { workspace = true, features = ["database"] }
 sha2                 = { workspace = true }
-switchy_async        = { workspace = true, features = ["sync", "time"] }
-switchy_database     = { workspace = true, features = ["cascade", "schema"] }
+blib_async        = { workspace = true, features = ["sync", "time"] }
+blib_database     = { workspace = true, features = ["cascade", "schema"] }
 thiserror            = { workspace = true, features = ["std"] }
 
 # Optional dependencies for discovery features
 bytes = { workspace = true }
 include_dir = { workspace = true, optional = true }
-switchy_fs = { workspace = true, optional = true, features = [
+blib_fs = { workspace = true, optional = true, features = [
     "async",
     "tokio",
 ] }
@@ -38,14 +38,14 @@ switchy_fs = { workspace = true, optional = true, features = [
 [dev-dependencies]
 chrono = { workspace = true }
 duckdb = { workspace = true }
-switchy_async = { workspace = true, features = ["macros", "tokio"] }
-switchy_database_connection = { workspace = true, features = [
+blib_async = { workspace = true, features = ["macros", "tokio"] }
+blib_database_connection = { workspace = true, features = [
     "duckdb-bundled",
     "sqlite-sqlx",
     "turso",
 ] }
-switchy_fs = { workspace = true, features = ["simulator-real-fs", "std"] }
-switchy_schema_test_utils = { workspace = true, features = [
+blib_fs = { workspace = true, features = ["simulator-real-fs", "std"] }
+blib_schema_test_utils = { workspace = true, features = [
     "snapshots",
     "sqlite",
 ] }
@@ -56,30 +56,30 @@ test-log = { workspace = true }
 default = ["all-discovery", "auto-reverse", "decimal", "raw-sql", "uuid"]
 
 # Transitional compatibility; typed consumers explicitly disable defaults.
-raw-sql = ["switchy_database/raw-sql"]
+raw-sql = ["blib_database/raw-sql"]
 
 fail-on-warnings = [
-    "moosicbox_json_utils/fail-on-warnings",
-    "switchy_async/fail-on-warnings",
-    "switchy_database/fail-on-warnings",
-    "switchy_fs?/fail-on-warnings",
+    "blib_json/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_database/fail-on-warnings",
+    "blib_fs?/fail-on-warnings",
 ]
 
 all-discovery = ["code", "directory", "embedded"]
-auto-reverse = ["switchy_database/auto-reverse"]
+auto-reverse = ["blib_database/auto-reverse"]
 code = []
 decimal = [
-    "moosicbox_json_utils/decimal",
-    "switchy_database/decimal",
-    "switchy_schema_test_utils/decimal",
+    "blib_json/decimal",
+    "blib_database/decimal",
+    "blib_schema_test_utils/decimal",
 ]
-directory = ["dep:switchy_fs"]
+directory = ["dep:blib_fs"]
 embedded = ["dep:include_dir"]
 snapshots = []
 test-utils = []
 uuid = [
-    "moosicbox_json_utils/uuid",
-    "switchy_database/uuid",
-    "switchy_schema_test_utils/uuid",
+    "blib_json/uuid",
+    "blib_database/uuid",
+    "blib_schema_test_utils/uuid",
 ]
 validation = []

@@ -5,7 +5,7 @@ description = "MoosicBox env utilities package"
 edition     = { workspace = true }
 keywords    = ["env", "environment", "util", "utilities", "utils"]
 license     = { workspace = true }
-name        = "moosicbox_env_utils"
+name        = "blib_env_utils"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

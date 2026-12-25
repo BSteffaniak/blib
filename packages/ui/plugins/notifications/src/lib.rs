@@ -8,10 +8,10 @@
 //!
 //! Push is the server's half. [`register_push`] asks every push provider the
 //! app has for its registration: Apple's push service on iOS, built in; on
-//! Android, a provider plugin such as `hyperchad_notifications_fcm`
+//! Android, a provider plugin such as `blib_ui_notifications_fcm`
 //! (Firebase Cloud Messaging). Each answers with an [`Event::Registered`]
 //! naming the provider and an opaque token, which the app hands its server;
-//! the server sends to it with the provider's backend (`hyperchad_push`). A
+//! the server sends to it with the provider's backend (`blib_ui_push`). A
 //! pushed message whose data has a `title` shows as a notification even when
 //! the app isn't running; its `body`, `page`, `channel`, `id` and `group` say
 //! the rest (see [`Notification`]). The app gets every pushed message that
@@ -127,55 +127,55 @@ pub enum Event {
 /// Defines `channel`, or updates its name and description. Define channels
 /// before showing notifications in them.
 pub fn define_channel(channel: &Channel) {
-    hyperchad_platform::send(PLUGIN, "defineChannel", channel);
+    blib_ui_platform::send(PLUGIN, "defineChannel", channel);
 }
 
 /// Shows `notification`, replacing any with its id.
 pub fn show(notification: &Notification) {
-    hyperchad_platform::send(PLUGIN, "show", notification);
+    blib_ui_platform::send(PLUGIN, "show", notification);
 }
 
 /// Takes away the notification `id`.
 pub fn cancel(id: &str) {
-    hyperchad_platform::send(PLUGIN, "cancel", &id);
+    blib_ui_platform::send(PLUGIN, "cancel", &id);
 }
 
 /// Takes away all of the app's notifications.
 pub fn cancel_all() {
-    hyperchad_platform::send(PLUGIN, "cancelAll", &());
+    blib_ui_platform::send(PLUGIN, "cancelAll", &());
 }
 
 /// Asks the user to let the app show notifications, if it hasn't been
 /// answered; [`Event::Permission`] says how it went.
 pub fn request_permission() {
-    hyperchad_platform::send(PLUGIN, "requestPermission", &());
+    blib_ui_platform::send(PLUGIN, "requestPermission", &());
 }
 
 /// Whether a notification shows while the app is open (default: yes). An app
 /// whose pages already show what its notifications say can turn it off; its
 /// [`Event::Message`]s still arrive.
 pub fn show_while_open(show: bool) {
-    hyperchad_platform::send(PLUGIN, "showWhileOpen", &show);
+    blib_ui_platform::send(PLUGIN, "showWhileOpen", &show);
 }
 
 /// Asks every push provider to register the device: each answers with
 /// [`Event::Registered`] or [`Event::RegistrationFailed`].
 pub fn register_push() {
-    hyperchad_platform::send(PLUGIN, "registerPush", &());
+    blib_ui_platform::send(PLUGIN, "registerPush", &());
 }
 
 /// Asks every push provider to forget the device (when the user signs out,
 /// say).
 pub fn unregister_push() {
-    hyperchad_platform::send(PLUGIN, "unregisterPush", &());
+    blib_ui_platform::send(PLUGIN, "unregisterPush", &());
 }
 
 /// Hands the notifications' events to `handler`, on the platform's main
 /// thread: it should hand slow work off. Events from before the first
 /// handler (the tap that started the app) wait for it.
 pub fn on_event(handler: impl Fn(Event) + Send + Sync + 'static) {
-    hyperchad_platform::on_typed_event(PLUGIN, handler);
-    hyperchad_platform::send(PLUGIN, "listen", &());
+    blib_ui_platform::on_typed_event(PLUGIN, handler);
+    blib_ui_platform::send(PLUGIN, "listen", &());
 }
 
 #[cfg(test)]

@@ -5,7 +5,7 @@
 //! already mapped by the transformation matrix in effect when each was added (as the HTML
 //! Standard specifies); a `Path2D` stores its own coordinates and is mapped when drawn.
 
-use bmux_raster::path::{Path as RasterPath, PathCommand, Point as RasterPoint};
+use blib_raster::path::{Path as RasterPath, PathCommand, Point as RasterPoint};
 
 use crate::error::CanvasError;
 use crate::matrix::Matrix;

@@ -1,4 +1,4 @@
-# bmux_config_doc
+# blib_config_doc
 
 Types and trait for auto-generating configuration documentation.
 
@@ -6,7 +6,7 @@ Types and trait for auto-generating configuration documentation.
 
 Defines the `ConfigDocSchema` trait and `FieldDoc` metadata type that the docs
 site uses to generate the configuration reference page. Config structs
-implement this trait via the companion `bmux_config_doc_derive` proc macro,
+implement this trait via the companion `blib_config_doc_derive` proc macro,
 which extracts field names, types, doc comments, and default values at compile
 time.
 
@@ -18,7 +18,7 @@ time.
 ## Usage
 
 ```rust
-use bmux_config_doc::{ConfigDocSchema, FieldDoc};
+use blib_config_doc::{ConfigDocSchema, FieldDoc};
 
 // Typically used by the docs site to iterate config sections:
 let schema = MyConfigSection::default();

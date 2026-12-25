@@ -1,6 +1,6 @@
 //! Requests (Fetch section 2.2.5) and the environment they come from.
 
-use switchy_url::{Origin, Url};
+use blib_url::{Origin, Url};
 
 use crate::body::Body;
 use crate::csp::CspList;

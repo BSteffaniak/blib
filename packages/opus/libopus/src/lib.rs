@@ -9,7 +9,7 @@
 //! For most use cases, prefer the safe wrappers in the [`safe`] module:
 //!
 //! ```rust
-//! use moosicbox_opus_native_libopus::{OPUS_APPLICATION_AUDIO, safe::{Encoder, Decoder}};
+//! use blib_opus_libopus::{OPUS_APPLICATION_AUDIO, safe::{Encoder, Decoder}};
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! // Create encoder and decoder
@@ -226,9 +226,9 @@ pub mod safe {
         /// # Examples
         ///
         /// ```rust
-        /// use moosicbox_opus_native_libopus::{OPUS_APPLICATION_AUDIO, safe::Encoder};
+        /// use blib_opus_libopus::{OPUS_APPLICATION_AUDIO, safe::Encoder};
         ///
-        /// # fn main() -> Result<(), moosicbox_opus_native_libopus::safe::OpusError> {
+        /// # fn main() -> Result<(), blib_opus_libopus::safe::OpusError> {
         /// let _encoder = Encoder::new(48_000, 2, OPUS_APPLICATION_AUDIO)?;
         /// # Ok(())
         /// # }
@@ -331,9 +331,9 @@ pub mod safe {
         /// # Examples
         ///
         /// ```rust
-        /// use moosicbox_opus_native_libopus::{OPUS_APPLICATION_AUDIO, safe::Encoder};
+        /// use blib_opus_libopus::{OPUS_APPLICATION_AUDIO, safe::Encoder};
         ///
-        /// # fn main() -> Result<(), moosicbox_opus_native_libopus::safe::OpusError> {
+        /// # fn main() -> Result<(), blib_opus_libopus::safe::OpusError> {
         /// let mut encoder = Encoder::new(48_000, 1, OPUS_APPLICATION_AUDIO)?;
         /// let pcm = vec![0_i16; 960];
         /// let mut packet = vec![0_u8; 4000];
@@ -403,9 +403,9 @@ pub mod safe {
         /// # Examples
         ///
         /// ```rust
-        /// use moosicbox_opus_native_libopus::safe::Decoder;
+        /// use blib_opus_libopus::safe::Decoder;
         ///
-        /// # fn main() -> Result<(), moosicbox_opus_native_libopus::safe::OpusError> {
+        /// # fn main() -> Result<(), blib_opus_libopus::safe::OpusError> {
         /// let _decoder = Decoder::new(48_000, 2)?;
         /// # Ok(())
         /// # }
@@ -469,9 +469,9 @@ pub mod safe {
         /// # Examples
         ///
         /// ```rust
-        /// use moosicbox_opus_native_libopus::{OPUS_APPLICATION_AUDIO, safe::{Decoder, Encoder}};
+        /// use blib_opus_libopus::{OPUS_APPLICATION_AUDIO, safe::{Decoder, Encoder}};
         ///
-        /// # fn main() -> Result<(), moosicbox_opus_native_libopus::safe::OpusError> {
+        /// # fn main() -> Result<(), blib_opus_libopus::safe::OpusError> {
         /// let mut encoder = Encoder::new(48_000, 1, OPUS_APPLICATION_AUDIO)?;
         /// let mut decoder = Decoder::new(48_000, 1)?;
         ///

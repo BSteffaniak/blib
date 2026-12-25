@@ -5,7 +5,7 @@ description = "HyperChad shared state bridge package"
 edition     = { workspace = true }
 keywords    = ["bridge", "hyperchad", "state", "sync"]
 license     = { workspace = true }
-name        = "hyperchad_shared_state_bridge"
+name        = "blib_ui_shared_state_bridge"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,8 +17,8 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_router              = { workspace = true }
-hyperchad_shared_state_models = { workspace = true }
+blib_ui_router              = { workspace = true }
+blib_ui_shared_state_models = { workspace = true }
 
 thiserror = { workspace = true, features = ["std"] }
 
@@ -26,6 +26,6 @@ thiserror = { workspace = true, features = ["std"] }
 default = []
 
 fail-on-warnings = [
-    "hyperchad_router/fail-on-warnings",
-    "hyperchad_shared_state_models/fail-on-warnings",
+    "blib_ui_router/fail-on-warnings",
+    "blib_ui_shared_state_models/fail-on-warnings",
 ]

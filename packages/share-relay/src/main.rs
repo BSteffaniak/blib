@@ -8,7 +8,7 @@
 //!
 //! It prints its endpoint id and the address hosts dial; point `*.<domain>`
 //! (DNS) at it, and open the QUIC port (UDP) and the HTTP(S) port (TCP).
-//! Hosts publish with `switchy_connect`'s default `PublishConfig`. It logs
+//! Hosts publish with `blib_connect`'s default `PublishConfig`. It logs
 //! per `RUST_LOG` and stops on Ctrl-C.
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
@@ -21,12 +21,12 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use clap::Parser;
-use switchy_connect::publish::PublishConfig;
-use switchy_p2p::iroh::{IrohConfig, IrohEndpoint, RelayMode};
-use switchy_p2p::{Endpoint as _, EndpointConfig};
-use switchy_share_relay::front::{DefaultSite, load_tls};
-use switchy_share_relay::server::{BLOCKLIST_INTERVAL, Server};
-use switchy_share_relay::{PublicBase, ShareRelay, host_transport_limits, load_or_create_key};
+use blib_connect::publish::PublishConfig;
+use blib_p2p::iroh::{IrohConfig, IrohEndpoint, RelayMode};
+use blib_p2p::{Endpoint as _, EndpointConfig};
+use blib_share_relay::front::{DefaultSite, load_tls};
+use blib_share_relay::server::{BLOCKLIST_INTERVAL, Server};
+use blib_share_relay::{PublicBase, ShareRelay, host_transport_limits, load_or_create_key};
 use tracing_subscriber::EnvFilter;
 
 /// A public relay for links to apps on machines that dial it.
@@ -81,7 +81,7 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
         iroh = iroh.with_relay(RelayMode::Disabled);
     }
     let endpoint = IrohEndpoint::bind(&iroh).await?;
-    let listener = switchy_tcp::TcpListener::bind(cli.http.to_string()).await?;
+    let listener = blib_tcp::TcpListener::bind(cli.http.to_string()).await?;
     let mut links = PublicBase::new(cli.public_scheme, cli.domain);
     if let Some(port) = cli.public_port {
         links = links.with_port(port);

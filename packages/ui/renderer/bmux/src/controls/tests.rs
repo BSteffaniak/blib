@@ -1,7 +1,7 @@
 use super::*;
 use bmux_keyboard::KeyStroke;
 use bmux_tui::buffer::Buffer;
-use hyperchad_transformer::{Element, Input};
+use blib_ui_transformer::{Element, Input};
 
 fn node(id: &str, element: Element) -> Container {
     Container {
@@ -174,9 +174,9 @@ fn multirow_button_wraps_complete_library_action_without_native_chrome() {
             r#type: Some("button".into()),
         },
     );
-    button.direction = hyperchad_transformer::models::LayoutDirection::Row;
-    button.width = Some(hyperchad_transformer::Number::Integer(130));
-    button.height = Some(hyperchad_transformer::Number::Integer(40));
+    button.direction = blib_ui_transformer::models::LayoutDirection::Row;
+    button.width = Some(blib_ui_transformer::Number::Integer(130));
+    button.height = Some(blib_ui_transformer::Number::Integer(40));
     button.children = vec![node(
         "label",
         Element::Raw {
@@ -471,11 +471,11 @@ fn prepared_membership_survives_projection_focus_reset_and_restoration() {
             multipart: false,
         },
     );
-    root.overflow_y = hyperchad_transformer::models::LayoutOverflow::Auto;
+    root.overflow_y = blib_ui_transformer::models::LayoutOverflow::Auto;
     root.children = (0..20)
         .map(|index| {
             let mut child = input(&format!("input-{index}"), Some("value"));
-            child.height = Some(hyperchad_transformer::Number::Integer(16));
+            child.height = Some(blib_ui_transformer::Number::Integer(16));
             child
         })
         .collect();

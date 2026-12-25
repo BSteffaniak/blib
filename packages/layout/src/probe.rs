@@ -10,7 +10,7 @@ use std::sync::OnceLock;
 /// A stage of laying out and painting a document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Stage {
-    /// A whole request to a page (`bmux_html` runs each on the page's thread): what the
+    /// A whole request to a page (`blib_html` runs each on the page's thread): what the
     /// stages below it are parts of.
     Job,
     /// Laying out the box tree ([`crate::LayoutTree::layout_with_scroll`] and
@@ -18,9 +18,9 @@ pub enum Stage {
     Layout,
     /// Building or updating the fragment tree from a layout.
     FragmentTree,
-    /// Building display list items from fragments (`bmux_paint`).
+    /// Building display list items from fragments (`blib_paint`).
     Items,
-    /// Projecting display items onto cells (`bmux_paint`'s cell painter, the paint pass).
+    /// Projecting display items onto cells (`blib_paint`'s cell painter, the paint pass).
     Projection,
     /// The cell painter's metadata pass (focus targets, anchors, links).
     Metadata,

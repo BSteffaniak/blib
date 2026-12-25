@@ -5,7 +5,7 @@ description = "Switchy database package"
 edition     = { workspace = true }
 keywords    = ["database", "mysql", "postgres", "sqlite"]
 license     = { workspace = true }
-name        = "switchy_database"
+name        = "blib_database"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,14 +17,14 @@ examples = true
 group = "switchy"
 
 [dependencies]
-moosicbox_assert   = { workspace = true }
-moosicbox_profiles = { workspace = true }
+blib_assert   = { workspace = true }
+blib_profiles = { workspace = true }
 
-# The application chooses switchy_async's backend. Database drivers that run on Tokio select it
+# The application chooses blib_async's backend. Database drivers that run on Tokio select it
 # through `_tokio`; the SQLite ones (`sqlite-rusqlite`, `turso`) work on any, so an image with no
 # runtime of its own (a plugin on its host's executor) can use them.
-switchy_async = { workspace = true, features = ["sync"] }
-switchy_time  = { workspace = true, features = ["chrono", "std"] }
+blib_async = { workspace = true, features = ["sync"] }
+blib_time  = { workspace = true, features = ["chrono", "std"] }
 
 # DB Dependencies
 duckdb = { workspace = true, optional = true }
@@ -87,19 +87,19 @@ serde_json = { workspace = true, optional = true, features = ["std"] }
 
 [dev-dependencies]
 criterion = { workspace = true }
-moosicbox_json_utils = { workspace = true, features = ["database"] }
+blib_json = { workspace = true, features = ["database"] }
 native-tls = { workspace = true }
 postgres-native-tls = { workspace = true }
 pretty_assertions = { workspace = true }
 rust_decimal_macros = { workspace = true }
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "macros",
     "net",
     "sync",
     "time",
     "tokio",
 ] }
-switchy_database_connection = { workspace = true, features = [
+blib_database_connection = { workspace = true, features = [
     "mysql-sqlx",
     "postgres-native-tls",
     "postgres-raw",
@@ -150,20 +150,20 @@ raw-sql = []
 sqlite-test-fixtures = []
 
 fail-on-warnings = [
-    "moosicbox_assert/fail-on-warnings",
-    "moosicbox_profiles/fail-on-warnings",
-    "switchy_async/fail-on-warnings",
-    "switchy_time/fail-on-warnings",
+    "blib_assert/fail-on-warnings",
+    "blib_profiles/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_time/fail-on-warnings",
 ]
 
 tls = ["sqlx?/tls-rustls"]
 
-api = ["dep:actix-web", "moosicbox_profiles/api"]
+api = ["dep:actix-web", "blib_profiles/api"]
 
 _any_backend = []
 
 # Drivers that need a Tokio runtime.
-_tokio = ["switchy_async/tokio"]
+_tokio = ["blib_async/tokio"]
 
 _sqlite = []
 duckdb = [
@@ -172,7 +172,7 @@ duckdb = [
     "dep:duckdb",
     "dep:regex",
     "placeholder-question-mark",
-    "switchy_async/sync",
+    "blib_async/sync",
 ]
 duckdb-bundled = ["duckdb", "duckdb/bundled"]
 mysql = ["_any_backend", "mysql-sqlx", "sqlx"]
@@ -210,7 +210,7 @@ sqlite-rusqlite = [
     "dep:regex",
     "dep:rusqlite",
     "placeholder-question-mark",
-    "switchy_async/sync",
+    "blib_async/sync",
 ]
 sqlite-sqlx = [
     "_any_backend",
@@ -279,9 +279,9 @@ turso-mimalloc = ["turso", "turso/mimalloc"]
 
 simulator = [
     "sqlite-rusqlite",
-    "switchy_async/simulator",
-    "switchy_time/random",
-    "switchy_time/simulator",
+    "blib_async/simulator",
+    "blib_time/random",
+    "blib_time/simulator",
 ]
 
 # Placeholder handler features

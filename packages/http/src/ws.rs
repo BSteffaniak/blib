@@ -1,15 +1,15 @@
 //! WebSocket connections (RFC 6455) over any async byte stream: the client side through
 //! [`crate::native::Client::websocket`], the server side through [`crate::server`].
 //!
-//! The framing is [`switchy_http_wire::ws`]. Reading is cancel-safe: dropping a pending
+//! The framing is [`blib_http_wire::ws`]. Reading is cancel-safe: dropping a pending
 //! [`WebSocket::next`] loses nothing, so it can sit in `select!` or under a timeout.
 //! Pings are returned to the caller, which answers them (or not) itself.
 
 use std::io;
 
-use switchy_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
-pub use switchy_http_wire::ws::{CloseFrame, Message, Role, WsError};
-use switchy_http_wire::ws::{Decoder, encode};
+use blib_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
+pub use blib_http_wire::ws::{CloseFrame, Message, Role, WsError};
+use blib_http_wire::ws::{Decoder, encode};
 
 const READ_CHUNK: usize = 16 * 1024;
 
@@ -124,7 +124,7 @@ impl<S: AsyncRead + AsyncWrite + Unpin> WebSocket<S> {
             return Err(Error::Closed);
         }
         let mut frame = Vec::with_capacity(data.len() + 14);
-        switchy_http_wire::ws::encode_binary(
+        blib_http_wire::ws::encode_binary(
             data,
             (self.role == Role::Client).then(mask),
             &mut frame,

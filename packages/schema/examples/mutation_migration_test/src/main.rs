@@ -12,12 +12,12 @@
 use std::{collections::BTreeMap, sync::Arc};
 
 use async_trait::async_trait;
-use switchy_database::{
+use blib_database::{
     Database, DatabaseError, DatabaseValue, Executable,
     schema::{Column, DataType},
 };
-use switchy_schema::migration::Migration;
-use switchy_schema_test_utils::{create_empty_in_memory, verify_migrations_with_mutations};
+use blib_schema::migration::Migration;
+use blib_schema_test_utils::{create_empty_in_memory, verify_migrations_with_mutations};
 
 /// Migration that creates a users table
 ///
@@ -37,7 +37,7 @@ impl Migration<'static> for CreateUsersTable {
     ///
     /// * Database execution fails when creating the table
     /// * Index creation fails for the unique email constraint
-    async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
         // Create users table using schema query builder
         db.create_table("users")
             .column(Column {
@@ -91,7 +91,7 @@ impl Migration<'static> for CreateUsersTable {
     /// # Errors
     ///
     /// * Database execution fails when dropping the table
-    async fn down(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn down(&self, db: &dyn Database) -> blib_schema::Result<()> {
         db.exec_raw("DROP TABLE users").await?;
         Ok(())
     }
@@ -118,7 +118,7 @@ impl Migration<'static> for CreatePostsTable {
     /// # Errors
     ///
     /// * Database execution fails when creating the table
-    async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
         // Create posts table using schema query builder
         db.create_table("posts")
             .column(Column {
@@ -174,7 +174,7 @@ impl Migration<'static> for CreatePostsTable {
     /// # Errors
     ///
     /// * Database execution fails when dropping the table
-    async fn down(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn down(&self, db: &dyn Database) -> blib_schema::Result<()> {
         db.exec_raw("DROP TABLE posts").await?;
         Ok(())
     }
@@ -201,7 +201,7 @@ impl Migration<'static> for CreateAnalyticsTable {
     /// # Errors
     ///
     /// * Database execution fails when creating the table
-    async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
         // Create analytics table using schema query builder
         db.create_table("analytics")
             .column(Column {
@@ -250,7 +250,7 @@ impl Migration<'static> for CreateAnalyticsTable {
     /// # Errors
     ///
     /// * Database execution fails when dropping the table
-    async fn down(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn down(&self, db: &dyn Database) -> blib_schema::Result<()> {
         db.exec_raw("DROP TABLE analytics").await?;
         Ok(())
     }
@@ -277,7 +277,7 @@ impl Migration<'static> for AddPerformanceIndexes {
     /// # Errors
     ///
     /// * Database execution fails when creating any of the indexes
-    async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
         db.exec_raw("CREATE INDEX idx_posts_user_id ON posts(user_id)")
             .await?;
         db.exec_raw("CREATE INDEX idx_posts_published ON posts(published)")
@@ -294,7 +294,7 @@ impl Migration<'static> for AddPerformanceIndexes {
     /// # Errors
     ///
     /// * Database execution fails when dropping any of the indexes
-    async fn down(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+    async fn down(&self, db: &dyn Database) -> blib_schema::Result<()> {
         // Use IF EXISTS to avoid errors if tables are already dropped
         db.exec_raw("DROP INDEX IF EXISTS idx_posts_user_id")
             .await?;
@@ -469,7 +469,7 @@ impl Executable for InsertAnalyticsData {
 /// * Database creation fails
 /// * Any migration or mutation operation fails
 /// * Verification or rollback fails
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     println!("Mutation Migration Test Example");
     println!("===============================");
@@ -556,13 +556,13 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use switchy_schema_test_utils::TestError;
-    use switchy_schema_test_utils::mutations::MutationProvider;
+    use blib_schema_test_utils::TestError;
+    use blib_schema_test_utils::mutations::MutationProvider;
 
     /// Tests individual mutations can be applied successfully.
     ///
     /// Verifies that test users can be inserted after creating the users table.
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_individual_mutations() -> std::result::Result<(), TestError> {
         let db = create_empty_in_memory().await?;
 
@@ -575,7 +575,7 @@ mod tests {
         insert_users.execute(db.as_ref()).await?;
 
         // Verify users were inserted using query builder
-        let results = switchy_database::query::select("users")
+        let results = blib_database::query::select("users")
             .columns(&["*"])
             .execute(db.as_ref())
             .await?;
@@ -587,7 +587,7 @@ mod tests {
     /// Tests foreign key constraints work correctly.
     ///
     /// Verifies that posts can be inserted with valid `user_id` references.
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_foreign_key_constraints() -> std::result::Result<(), TestError> {
         let db = create_empty_in_memory().await?;
 
@@ -607,7 +607,7 @@ mod tests {
         insert_posts.execute(db.as_ref()).await?;
 
         // Verify posts were inserted using query builder
-        let results = switchy_database::query::select("posts")
+        let results = blib_database::query::select("posts")
             .columns(&["*"])
             .execute(db.as_ref())
             .await?;
@@ -620,7 +620,7 @@ mod tests {
     ///
     /// Verifies that all migrations can be applied and rolled back with interleaved
     /// data mutations using the `verify_migrations_with_mutations` helper.
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_mutations_with_test_utils() -> std::result::Result<(), TestError> {
         let db = create_empty_in_memory().await?;
 
@@ -648,7 +648,7 @@ mod tests {
     ///
     /// Verifies that performance indexes can be added to populated tables and
     /// successfully rolled back.
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_index_creation_on_populated_tables() -> std::result::Result<(), TestError> {
         let db = create_empty_in_memory().await.unwrap();
 
@@ -686,7 +686,7 @@ mod tests {
     ///
     /// Verifies that mutations can be retrieved from a `BTreeMap` and that
     /// nonexistent mutations return `None`.
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_btreemap_mutation_provider() {
         let mut mutations: BTreeMap<String, Arc<dyn Executable>> = BTreeMap::new();
         mutations.insert("test_migration".to_string(), Arc::new(InsertTestUsers));

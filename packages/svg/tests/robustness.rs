@@ -1,6 +1,6 @@
 //! Malformed and hostile input never panics and stays within the limits.
 
-use bmux_svg::{Error, Options, Pixmap, Transform, Tree, render};
+use blib_svg::{Error, Options, Pixmap, Transform, Tree, render};
 
 fn draw(svg: &str) -> Option<Pixmap> {
     let tree = Tree::from_str(svg, &Options::default()).ok()?;

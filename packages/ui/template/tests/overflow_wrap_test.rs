@@ -1,5 +1,5 @@
-use hyperchad_template::container;
-use hyperchad_transformer_models::OverflowWrap;
+use blib_ui_template::container;
+use blib_ui_transformer_models::OverflowWrap;
 
 #[test_log::test]
 fn test_overflow_wrap_with_quoted_string_literals() {

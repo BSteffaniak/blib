@@ -5,7 +5,7 @@ one-of   = ["net-switchy", "net-tokio"]
 reason   = "the async client and server need a socket backend"
 
 [[feature-validation.override]]
-dependencies = ["switchy_async", "switchy_tcp"]
+dependencies = ["blib_async", "blib_tcp"]
 feature      = "simulator"
-reason       = "switchy_http's simulator must not move its reqwest client off Tokio's runtime"
+reason       = "blib_http's simulator must not move its reqwest client off Tokio's runtime"
 type         = "allow-missing"

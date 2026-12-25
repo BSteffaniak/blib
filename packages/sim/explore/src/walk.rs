@@ -1,10 +1,10 @@
 //! Seeded random walks: each walk draws its choices from its own generator, seeded with a
-//! seed drawn from the run's `simvar_explore` stream (or [`Checker::seed`]), so any walk
+//! seed drawn from the run's `blib_sim_explore` stream (or [`Checker::seed`]), so any walk
 //! replays from its seed alone.
 
 use std::{collections::BTreeSet, time::Instant};
 
-use switchy_simulation::Rng;
+use blib_sim_context::Rng;
 
 use crate::{
     Checker, DEFAULT_WALK_DEPTH, Model, ModelReport, SeedSource, Stats, Strategy, Trace,
@@ -12,7 +12,7 @@ use crate::{
 };
 
 /// The run stream walk seeds are drawn from.
-pub const STREAM: &str = "simvar_explore";
+pub const STREAM: &str = "blib_sim_explore";
 
 pub fn run<M: Model>(checker: &Checker, model: &M) -> ModelReport<M> {
     let started = Instant::now();
@@ -42,7 +42,7 @@ pub fn run<M: Model>(checker: &Checker, model: &M) -> ModelReport<M> {
                 (SeedSource::Explicit(seed), Box::new(move || rng.next_u64()))
             }
             (None, None) => {
-                let context = switchy_simulation::current();
+                let context = blib_sim_context::current();
                 let stream = context.stream(STREAM);
                 (
                     SeedSource::Run {

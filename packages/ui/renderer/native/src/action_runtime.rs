@@ -1,10 +1,10 @@
-//! Persistent native action adapter. Evaluation lives in `hyperchad_actions::handler`.
+//! Persistent native action adapter. Evaluation lives in `blib_ui_actions::handler`.
 //!
 //! Document keys/stamps are opaque identities, never authored numeric IDs. The
 //! finder assigns private stable handles; numeric selectors expand `numeric_matches`.
 //! Action child-class selectors search descendants, unlike document direct-child
 //! selectors. Scalar getters take the first document-order match, mutations take all.
-//! Selector targets use the shared CSS subset of [`hyperchad_transformer::selector`]
+//! Selector targets use the shared CSS subset of [`blib_ui_transformer::selector`]
 //! (compound, descendant/child, lists, `[id]`/`[data-*]` attributes, `:scope`);
 //! anything else is an error, never an empty match.
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
@@ -13,7 +13,7 @@
 
 use std::{cell::RefCell, collections::BTreeMap};
 
-use hyperchad_actions::{
+use blib_ui_actions::{
     ActionTrigger, ElementTarget, Target,
     handler::{
         ActionContext, ActionHandler, BTreeMapStyleManager, ElementFinder, ExecutionReceipt,
@@ -21,8 +21,8 @@ use hyperchad_actions::{
     },
     logic::Value,
 };
-use hyperchad_color::Color;
-use hyperchad_transformer::{Container, models::Visibility};
+use blib_ui_color::Color;
+use blib_ui_transformer::{Container, models::Visibility};
 
 use crate::{
     document::{Document, ElementKey},
@@ -75,7 +75,7 @@ struct FinderTree<'a> {
     scope: usize,
 }
 
-impl hyperchad_transformer::selector::SelectorTree for FinderTree<'_> {
+impl blib_ui_transformer::selector::SelectorTree for FinderTree<'_> {
     type Node = usize;
     fn container(&self, node: usize) -> Option<&Container> {
         Some(&self.finder.nodes.get(&node)?.container)
@@ -91,7 +91,7 @@ impl hyperchad_transformer::selector::SelectorTree for FinderTree<'_> {
 impl Finder {
     /// Every element matching `selector`, in document order.
     fn selector(&self, selector: &str, source: usize) -> Result<Vec<usize>, String> {
-        let list = hyperchad_transformer::selector::parse(selector)
+        let list = blib_ui_transformer::selector::parse(selector)
             .map_err(|error| format!("unsupported action selector: {:?}", error.0))?;
         let tree = FinderTree {
             finder: self,
@@ -101,7 +101,7 @@ impl Finder {
             .order
             .iter()
             .copied()
-            .filter(|id| hyperchad_transformer::selector::matches(&tree, *id, &list))
+            .filter(|id| blib_ui_transformer::selector::matches(&tree, *id, &list))
             .collect())
     }
 
@@ -873,8 +873,8 @@ fn event_json(value: &EventValue, depth: usize) -> Result<String, String> {
 mod tests {
     use super::*;
     use crate::document::ViewOrigin;
-    use hyperchad_actions::{Action, ActionEffect, ActionType, StyleAction};
-    use hyperchad_renderer::View;
+    use blib_ui_actions::{Action, ActionEffect, ActionType, StyleAction};
+    use blib_ui_renderer::View;
 
     fn fixture(actions: Vec<Action>) -> Document {
         let mut document = Document::new();
@@ -969,7 +969,7 @@ mod tests {
         let toggle: ActionEffect =
             ActionType::toggle_ui_state("sidebar", "expanded", "collapsed").into();
         let hide_when_collapsed: ActionEffect = ActionType::from(
-            hyperchad_actions::logic::get_ui_state("sidebar")
+            blib_ui_actions::logic::get_ui_state("sidebar")
                 .eq(Value::String("collapsed".into()))
                 .then(ActionType::hide_by_id("a")),
         )
@@ -1241,7 +1241,7 @@ mod tests {
                 ActionType::show_by_id("a"),
                 ActionType::Log {
                     message: "selection changed".into(),
-                    level: hyperchad_actions::LogLevel::Info,
+                    level: blib_ui_actions::LogLevel::Info,
                 },
             ])
             .into(),
@@ -1268,7 +1268,7 @@ mod tests {
         let document = fixture(vec![binding(
             ActionType::Log {
                 message: "request succeeded".into(),
-                level: hyperchad_actions::LogLevel::Info,
+                level: blib_ui_actions::LogLevel::Info,
             }
             .into(),
             ActionTrigger::HttpRequestSuccess,
@@ -1303,7 +1303,7 @@ mod tests {
             action: Box::new(ActionType::Custom {
                 action: "selection".into(),
             }),
-            value: Value::Calc(hyperchad_actions::logic::CalcValue::EventValue),
+            value: Value::Calc(blib_ui_actions::logic::CalcValue::EventValue),
         }
         .into();
         let document = fixture(vec![binding(effect, ActionTrigger::Change)]);
@@ -1353,7 +1353,7 @@ mod tests {
             ActionType::Multi(vec![
                 ActionType::Let {
                     name: "payload".into(),
-                    value: hyperchad_actions::dsl::Expression::Variable("event_value".into()),
+                    value: blib_ui_actions::dsl::Expression::Variable("event_value".into()),
                 },
                 ActionType::hide_by_id(Target::Ref("payload".into())),
             ])

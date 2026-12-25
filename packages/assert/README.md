@@ -17,7 +17,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_assert = "0.1.4"
+blib_assert = "0.1.4"
 log = "0.4.29" # Required by exported macros from this crate (for example assert!/die!/assert_or_error!/die_or_error!/die_or_warn!)
 ```
 
@@ -26,7 +26,7 @@ log = "0.4.29" # Required by exported macros from this crate (for example assert
 ### Basic Assertions
 
 ```rust
-use moosicbox_assert::{assert, die};
+use blib_assert::{assert, die};
 
 fn main() {
     // Set environment variable to enable assertions
@@ -48,7 +48,7 @@ fn main() {
 ### Assert with Error Return
 
 ```rust
-use moosicbox_assert::assert_or_err;
+use blib_assert::assert_or_err;
 
 #[derive(Debug)]
 enum MyError {
@@ -77,7 +77,7 @@ fn main() {
 ### Assert with Logging
 
 ```rust
-use moosicbox_assert::assert_or_error;
+use blib_assert::assert_or_error;
 
 fn process_data(data: &[u8]) {
     // Log error instead of exiting when assertions disabled
@@ -101,7 +101,7 @@ fn main() {
 ### Assert with Panic
 
 ```rust
-use moosicbox_assert::assert_or_panic;
+use blib_assert::assert_or_panic;
 
 fn critical_operation(input: Option<i32>) {
     // Panic with colorized output on failure
@@ -122,7 +122,7 @@ fn main() {
 ### Assert with Unimplemented
 
 ```rust
-use moosicbox_assert::assert_or_unimplemented;
+use blib_assert::assert_or_unimplemented;
 
 fn experimental_feature(enabled: bool) {
     // Mark unimplemented code paths
@@ -142,7 +142,7 @@ fn main() {
 ### Environment Control
 
 ```rust
-use moosicbox_assert::assert;
+use blib_assert::assert;
 
 fn debug_mode_example() {
     let data = vec![1, 2, 3];
@@ -216,7 +216,7 @@ When assertions fail, the output includes:
 ## Dependencies
 
 - `colored`: For colorized terminal output
-- `moosicbox_env_utils`: For environment variable handling
+- `blib_env_utils`: For environment variable handling
 - Standard library backtrace support
 
 ## Use Cases

@@ -6,43 +6,43 @@
 //! compare:
 //!
 //! ```sh
-//! cargo test --release -p bmux_html --features native,quickjs --test bench_engines -- --bench
-//! cargo test --release -p bmux_html --features native,bmux_js --test bench_engines -- --bench
+//! cargo test --release -p blib_html --features native,quickjs --test bench_engines -- --bench
+//! cargo test --release -p blib_html --features native,blib_js --test bench_engines -- --bench
 //! # instructions, allocator calls, peak / private memory and collection pauses of one cold run
-//! cargo test --release -p bmux_html --features native,bmux_js --test bench_engines -- --metrics
+//! cargo test --release -p blib_html --features native,blib_js --test bench_engines -- --metrics
 //! # fail on a >3% instruction or allocation regression against tests/bench/baseline-<engine>.txt
-//! cargo test --release -p bmux_html --features native,bmux_js --test bench_engines -- --check-baseline
-//! cargo test --release -p bmux_html --features native,bmux_js --test bench_engines -- --update-baseline
+//! cargo test --release -p blib_html --features native,blib_js --test bench_engines -- --check-baseline
+//! cargo test --release -p blib_html --features native,blib_js --test bench_engines -- --update-baseline
 //! # page turns (cold, warm, third and fourth), interleaved with the QuickJS build's (`--no-run` prints its
 //! # path): medians of wall time, user cycles and instructions (see the crate README)
-//! cargo test --release -p bmux_html --features native,bmux_js --test bench_engines -- \
+//! cargo test --release -p blib_html --features native,blib_js --test bench_engines -- \
 //!     --turns --other <bench_engines built with native,quickjs> [--runs 9] [--filter react]
 //! # what one document costs in memory at the `nth` turn (not a gate): Rust heap peak over what
 //! # was live, what the process kept, code loaded or compiled, the anonymous resident set
-//! cargo test --release -p bmux_html --features native,bmux_js --test bench_engines -- \
+//! cargo test --release -p blib_html --features native,blib_js --test bench_engines -- \
 //!     --turn-memory-child react-todomvc [--nth 4]
 //! # several documents of one page open at once, each on its own thread (not a gate): wall
 //! # time, cycles and instructions to open them, the resident set with all of them open
-//! cargo test --release -p bmux_html --features native,bmux_js --test bench_engines -- \
+//! cargo test --release -p blib_html --features native,blib_js --test bench_engines -- \
 //!     --documents-child react-todomvc [--count 4]
 //! # a profile of one workload grouped by subsystem (needs perf and symbols)
-//! scripts/bench-js-engines.sh cargo test --profile profiling -p bmux_html \
-//!     --features native,bmux_js --test bench_engines -- --profile react-todomvc
+//! scripts/bench-js-engines.sh cargo test --profile profiling -p blib_html \
+//!     --features native,blib_js --test bench_engines -- --profile react-todomvc
 //! # how much of `ResourceLimits::page_memory_bytes` the pages (or HTML files named) take:
-//! cargo test --release -p bmux_html --features native,bmux_js,canvas --test bench_engines \
+//! cargo test --release -p blib_html --features native,blib_js,canvas --test bench_engines \
 //!     -- --page-memory [page.html ...]
 //! # who owns each page's peak memory: resident set by mapping, the live Rust heap at its peak
 //! # by owner (allocation call stacks; slow, not a gate, needs the `profiling` profile's symbols)
 //! # (call stacks need the `peak-sites` feature; without it, or with `--no-stacks`, the resident
 //! # set alone)
-//! cargo test --profile profiling -p bmux_html --features native,bmux_js,peak-sites \
+//! cargo test --profile profiling -p blib_html --features native,blib_js,peak-sites \
 //!     --test bench_engines -- --peak-sites [--filter react] [--no-stacks]
 //! # hot-code ordering (not a gate; needs callgrind and the `profiling` profile's symbols): run
 //! # the pages under callgrind, write the executed functions hottest first, relink this binary
 //! # with them placed together, and compare the two binaries' `exe resident` with --metrics
-//! scripts/bench-js-engines.sh cargo test --profile profiling -p bmux_html \
-//!     --features native,bmux_js --test bench_engines -- --hot-code target/hot-code.txt
-//! nix develop -c cargo rustc --profile profiling -p bmux_html --features native,bmux_js \
+//! scripts/bench-js-engines.sh cargo test --profile profiling -p blib_html \
+//!     --features native,blib_js --test bench_engines -- --hot-code target/hot-code.txt
+//! nix develop -c cargo rustc --profile profiling -p blib_html --features native,blib_js \
 //!     --test bench_engines -- -C link-arg=-Wl,--symbol-ordering-file=target/hot-code.txt \
 //!     -C link-arg=-Wl,--no-warn-symbol-ordering
 //! ```
@@ -57,11 +57,11 @@
 
 #![allow(dead_code)] // The gate modules' test-only helpers.
 
-#[cfg(all(feature = "native", any(feature = "bmux_js", feature = "quickjs")))]
+#[cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
 #[path = "../../web-api/tests/bench/metrics.rs"]
 mod metrics;
 
-#[cfg(all(feature = "native", any(feature = "bmux_js", feature = "quickjs")))]
+#[cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
 #[path = "../../web-api/tests/bench/peak_sites.rs"]
 mod peak_sites;
 
@@ -76,28 +76,28 @@ static ALLOCATOR: bmux_bench::allocations::CountingAllocator =
 static ALLOCATOR: bmux_bench::allocation_sites::SiteAllocator =
     bmux_bench::allocation_sites::SiteAllocator;
 
-#[cfg(all(feature = "native", any(feature = "bmux_js", feature = "quickjs")))]
+#[cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
 #[path = "frameworks.rs"]
 #[allow(unused_imports)]
 mod frameworks;
-#[cfg(all(feature = "native", any(feature = "bmux_js", feature = "quickjs")))]
+#[cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
 #[path = "libraries.rs"]
 #[allow(unused_imports)]
 mod libraries;
 
-#[cfg(all(feature = "native", any(feature = "bmux_js", feature = "quickjs")))]
+#[cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
 mod gates {
     use std::process::Command;
     use std::sync::Arc;
     use std::time::{Duration, Instant};
 
-    use bmux_html::HtmlEngine;
-    use bmux_html::models::{PagePolicy, Viewport};
+    use blib_html::HtmlEngine;
+    use blib_html::models::{PagePolicy, Viewport};
 
     use super::{frameworks, libraries, metrics};
 
-    pub const ENGINE: &str = if cfg!(feature = "bmux_js") {
-        "bmux_js"
+    pub const ENGINE: &str = if cfg!(feature = "blib_js") {
+        "blib_js"
     } else {
         "quickjs"
     };
@@ -127,7 +127,7 @@ mod gates {
         }
     }
 
-    fn library(source: &str) -> bmux_html::Document {
+    fn library(source: &str) -> blib_html::Document {
         HtmlEngine::native()
             .with_resolver(Arc::new(libraries::libraries))
             .load(source, Some("https://pages.local/"), PagePolicy::default())
@@ -261,7 +261,7 @@ mod gates {
 
     /// `--cache-growth`: what a long-lived process keeps when it visits `pages` distinct
     /// pages, each with its own small script (an app's inline code): the code cache's bytes
-    /// and the process's anonymous resident memory every tenth page (`bmux_js` builds).
+    /// and the process's anonymous resident memory every tenth page (`blib_js` builds).
     pub fn cache_growth(pages: usize) {
         bmux_bench::allocations::set_counting(false);
         println!("| pages | code cache KiB | RssAnon KiB | VmHWM KiB |");
@@ -279,9 +279,9 @@ mod gates {
             let _ = document.layout(Viewport::new(40, 10));
             drop(document);
             if i % 10 == 0 || i == pages {
-                #[cfg(feature = "bmux_js")]
-                let cache = bmux_web_api::bmux_js::code_cache_bytes() / 1024;
-                #[cfg(not(feature = "bmux_js"))]
+                #[cfg(feature = "blib_js")]
+                let cache = blib_web_api::blib_js::code_cache_bytes() / 1024;
+                #[cfg(not(feature = "blib_js"))]
                 let cache = 0;
                 println!(
                     "| {i} | {cache} | {} | {} |",
@@ -318,7 +318,7 @@ mod gates {
     }
 
     /// Where a workload's scripts spend their instructions (build with the `script-profile`
-    /// feature) (`bmux_js` samples one in 64
+    /// feature) (`blib_js` samples one in 64
     /// instructions by script): the web platform's own JavaScript (`bmux:` scripts, the
     /// bridge's JavaScript half) against the page's. Prints a table.
     pub fn scripts(name: &str, runs: usize) {
@@ -625,7 +625,7 @@ mod gates {
         );
         println!(
             "relink with it (same cargo arguments as this build), then run the new binary with \
-             --metrics for its resident pages:\n  cargo rustc --profile profiling -p bmux_html \
+             --metrics for its resident pages:\n  cargo rustc --profile profiling -p blib_html \
              --features <these features> --test bench_engines -- \
              -C link-arg=-Wl,--symbol-ordering-file={out} \
              -C link-arg=-Wl,--no-warn-symbol-ordering"
@@ -670,7 +670,7 @@ mod gates {
     ];
 
     /// A page's document, loaded (its scripts have not run yet).
-    fn turn_document(name: &str) -> bmux_html::Document {
+    fn turn_document(name: &str) -> blib_html::Document {
         let app = |name: &'static str, source: &str| open(name, source).document;
         match name {
             "blank" => library(
@@ -750,7 +750,7 @@ mod gates {
     pub fn page_memory(files: &[String]) {
         println!("| page ({ENGINE}) | source KiB | page memory KiB |");
         println!("| --- | ---: | ---: |");
-        let peak = |document: &bmux_html::Document| {
+        let peak = |document: &blib_html::Document| {
             let _ = document.layout(Viewport::new(80, 40));
             frameworks::settle(document, &mut 0);
             let _ = document.layout(Viewport::new(80, 40));
@@ -781,7 +781,7 @@ mod gates {
     /// document: the engine's code cache, if any, is populated), a third (what the second
     /// document offered the cache is loaded, and one-time work of the second setup, such as
     /// freezing a shared atom base, is done) and a fourth (the process's steady state: on
-    /// `bmux_js`, documents set up from the realm image of the prelude's definitions the
+    /// `blib_js`, documents set up from the realm image of the prelude's definitions the
     /// third captured).
     pub fn turn_child(name: &str) {
         bmux_bench::allocations::set_counting(false);
@@ -940,8 +940,8 @@ mod gates {
     static PHASES: std::sync::Mutex<std::collections::BTreeMap<&'static str, (u64, u64)>> =
         std::sync::Mutex::new(std::collections::BTreeMap::new());
 
-    /// The phase hook (`bmux_web_api::probe`, which passes the engine's on, and
-    /// `bmux_layout::probe`): charges what this thread did since its last boundary to the
+    /// The phase hook (`blib_web_api::probe`, which passes the engine's on, and
+    /// `blib_layout::probe`): charges what this thread did since its last boundary to the
     /// phase under way (`other` outside any).
     fn phase_boundary(name: &'static str, start: bool) {
         PHASE_THREAD.with(|t| {
@@ -989,7 +989,7 @@ mod gates {
         });
     }
 
-    fn layout_boundary(stage: bmux_layout::probe::Stage, start: bool) {
+    fn layout_boundary(stage: blib_layout::probe::Stage, start: bool) {
         phase_boundary(stage.name(), start);
     }
 
@@ -998,8 +998,8 @@ mod gates {
     /// `unattributed` is the rest of the turn's counts).
     pub fn phases_child(name: &str, nth: usize) {
         bmux_bench::allocations::set_counting(false);
-        bmux_layout::probe::install(layout_boundary);
-        bmux_web_api::probe::install(phase_boundary);
+        blib_layout::probe::install(layout_boundary);
+        blib_web_api::probe::install(phase_boundary);
         println!("ENGINE {ENGINE}");
         for _ in 1..nth.max(1) {
             let _ = turn(name);
@@ -1030,7 +1030,7 @@ mod gates {
     /// `--turn-memory-child`: turns of `name` until the `nth` (not a gate), then what that
     /// turn's document cost in memory: its Rust heap peak over what was live before it, what it
     /// left live after it closed (the process keeps it: code cache, images, shared code), the
-    /// code it loaded or compiled (`bmux_js` builds), and the process's anonymous resident set;
+    /// code it loaded or compiled (`blib_js` builds), and the process's anonymous resident set;
     /// then what the code cache counts against its bound next to the heap it frees when that
     /// becomes 0.
     pub fn turn_memory_child(name: &str, nth: usize) {
@@ -1038,8 +1038,8 @@ mod gates {
         for _ in 1..nth.max(1) {
             let _ = turn(name);
         }
-        #[cfg(feature = "bmux_js")]
-        let code = bmux_web_api::bmux_js::code_stats::read();
+        #[cfg(feature = "blib_js")]
+        let code = blib_web_api::blib_js::code_stats::read();
         let before = bmux_bench::allocations::live_bytes();
         let anon = metrics::status_kib("RssAnon");
         bmux_bench::allocations::reset_peak();
@@ -1052,9 +1052,9 @@ mod gates {
             (after.cast_signed() - before.cast_signed()) / 1024,
             metrics::status_kib("RssAnon")
         );
-        #[cfg(feature = "bmux_js")]
+        #[cfg(feature = "blib_js")]
         {
-            let now = bmux_web_api::bmux_js::code_stats::read();
+            let now = blib_web_api::blib_js::code_stats::read();
             println!(
                 "CODE functions {} meta-KiB {} code-KiB {} placeholders {} placeholder-KiB {} feedback-KiB {}",
                 now.functions - code.functions,
@@ -1064,9 +1064,9 @@ mod gates {
                 (now.placeholder_bytes - code.placeholder_bytes) / 1024,
                 (now.feedback_bytes - code.feedback_bytes) / 1024,
             );
-            let counted = bmux_web_api::bmux_js::code_cache_bytes();
+            let counted = blib_web_api::blib_js::code_cache_bytes();
             let live = bmux_bench::allocations::live_bytes();
-            bmux_web_api::bmux_js::set_code_cache_limit(0);
+            blib_web_api::blib_js::set_code_cache_limit(0);
             println!(
                 "CACHE counted-KiB {} freed-KiB {}",
                 counted / 1024,
@@ -1101,7 +1101,7 @@ mod gates {
         let (c0, i0) = read();
         let anon = metrics::status_kib("RssAnon");
         let start = Instant::now();
-        let documents: Vec<bmux_html::Document> = std::thread::scope(|scope| {
+        let documents: Vec<blib_html::Document> = std::thread::scope(|scope| {
             let opening: Vec<_> = (0..count)
                 .map(|_| {
                     scope.spawn(|| {
@@ -1219,7 +1219,7 @@ mod gates {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    #[cfg(all(feature = "native", any(feature = "bmux_js", feature = "quickjs")))]
+    #[cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
     {
         let number = |flag: &str| {
             args.iter()
@@ -1364,6 +1364,6 @@ fn main() {
     }
     println!(
         "bench_engines: pass --bench, --metrics, --check-baseline, --update-baseline or \
-         --profile <workload> (needs the native and quickjs or bmux_js features)"
+         --profile <workload> (needs the native and quickjs or blib_js features)"
     );
 }

@@ -1,10 +1,10 @@
 # Temp Dir Example
 
-Example demonstrating temporary directory functionality using `switchy_fs`.
+Example demonstrating temporary directory functionality using `blib_fs`.
 
 ## Description
 
-This example shows how to use `switchy_fs` temporary directory features including:
+This example shows how to use `blib_fs` temporary directory features including:
 
 - Creating basic temporary directories that auto-cleanup on drop
 - Using custom prefixes for temp directory names

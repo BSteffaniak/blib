@@ -16,13 +16,13 @@ This example demonstrates using multiple extractors together in a single handler
 ### With Simulator (default)
 
 ```bash
-cargo run -p switchy_web_server_example_combined_extractors_standalone
+cargo run -p blib_web_server_example_combined_extractors_standalone
 ```
 
 ### With Actix
 
 ```bash
-cargo run -p switchy_web_server_example_combined_extractors_standalone --features actix --no-default-features
+cargo run -p blib_web_server_example_combined_extractors_standalone --features actix --no-default-features
 ```
 
 ## Routes

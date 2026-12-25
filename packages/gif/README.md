@@ -1,4 +1,4 @@
-# bmux_gif
+# blib_gif
 
 A GIF codec without outside code: decoding (every frame, or the screens a
 viewer shows), and encoding from indexed frames or straight from RGBA
@@ -42,4 +42,4 @@ animations, compactly and exactly.
   bytes through `Decoder` and `Compositor`) and `gif_round_trip` (arbitrary
   animations through the encoder and back, checked exactly).
 - `examples/gif_codec_benchmark.rs` times the encoder against full-frame
-  encoding; `bmux_raster` re-exports this crate as `bmux_raster::gif`.
+  encoding; `blib_raster` re-exports this crate as `blib_raster::gif`.

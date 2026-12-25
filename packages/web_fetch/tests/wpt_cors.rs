@@ -8,8 +8,8 @@ mod common;
 
 use std::sync::Arc;
 
-use bmux_web_fetch::transport::{HttpRequest, HttpResponse};
-use bmux_web_fetch::{
+use blib_web_fetch::transport::{HttpRequest, HttpResponse};
+use blib_web_fetch::{
     CredentialsMode, FetchConfig, HeaderList, Mode, NetworkErrorKind, Request, ResponseType,
 };
 
@@ -543,7 +543,7 @@ fn cors_preflight_for_long_safelisted_values() {
 
 #[test]
 fn cors_cookies() {
-    let jar = bmux_web_fetch::cookies::shared_jar();
+    let jar = blib_web_fetch::cookies::shared_jar();
     let config = FetchConfig {
         cookies: Some(Arc::new(jar.clone())),
         ..FetchConfig::default()

@@ -22,17 +22,17 @@
 //!   pending data ("fsyncgate").
 //!
 //! * **Timestamps.** Access, modification and creation times come from the simulated clock
-//!   (`switchy_time`) and are updated as POSIX specifies.
+//!   (`blib_time`) and are updated as POSIX specifies.
 //! * **Personalities.** A [`Personality`] selects POSIX semantics (the default) or Windows
 //!   semantics: open files cannot be removed or replaced, names are case-insensitive but
 //!   case-preserving, and symbolic links cannot be created.
 //! * **Switch points.** [`set_operation_hook`] installs a per-run callback that runs at
 //!   the start of every operation, outside every filesystem lock.
 //!
-//! All randomness comes from named streams of the current [`switchy_simulation`] run, so
+//! All randomness comes from named streams of the current [`blib_sim_context`] run, so
 //! a simulation seed reproduces crash outcomes, faults and temporary names exactly.
 //!
-//! Each simulation run (each `switchy_simulation` context) has its own default
+//! Each simulation run (each `blib_sim_context` context) has its own default
 //! [`Filesystem`]; explicit namespaces are selected with [`with_filesystem`] and
 //! [`scope_filesystem`]. Relative paths resolve against the root directory.
 //!
@@ -42,8 +42,8 @@
 //! # #[cfg(feature = "sync")]
 //! # {
 //! use std::{io::Write as _, sync::Arc};
-//! use switchy_fs::simulator::{CrashPolicy, Filesystem, with_filesystem};
-//! use switchy_fs::sync::{Dir, OpenOptions, read};
+//! use blib_fs::simulator::{CrashPolicy, Filesystem, with_filesystem};
+//! use blib_fs::sync::{Dir, OpenOptions, read};
 //!
 //! let fs = Arc::new(Filesystem::new());
 //! with_filesystem(&fs, || {
@@ -145,7 +145,7 @@ mod real_fs_support {
     ) -> std::io::Result<super::unsync::File> {
         let path_buf = path.as_ref().to_path_buf();
         let content = if read {
-            switchy_async::task::spawn_blocking(move || {
+            blib_async::task::spawn_blocking(move || {
                 use std::io::Read;
                 let mut std_file = std_file;
                 let mut content = Vec::new();
@@ -284,12 +284,12 @@ impl Filesystem {
     /// Simulate a crash (power loss or process death, per `policy`).
     ///
     /// State that was not made durable is lost or partially kept as `policy` describes,
-    /// drawing every random choice from the current simulation run's `switchy_fs::crash`
+    /// drawing every random choice from the current simulation run's `blib_fs::crash`
     /// stream. Afterwards every handle opened before the crash fails with `ESTALE`, every
     /// lock is released, and inodes no longer reachable from the root are discarded. Fault
     /// plans, quotas and credentials are kept.
     pub fn crash(&self, policy: &CrashPolicy) {
-        let stream = switchy_simulation::stream("switchy_fs::crash");
+        let stream = blib_sim_context::stream("blib_fs::crash");
         let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
         self.vfs().crash(policy, &mut |bound| {
             if bound <= 1 { 0 } else { rng.below(bound) }
@@ -307,7 +307,7 @@ impl Filesystem {
     }
 
     /// Replace the namespace's fault plan. Draws come from the current simulation run's
-    /// `switchy_fs::faults` stream.
+    /// `blib_fs::faults` stream.
     pub fn set_fault_plan(&self, plan: FaultPlan) {
         self.vfs().set_fault_plan(plan);
     }
@@ -379,7 +379,7 @@ impl Filesystem {
 /// where no [`with_filesystem`]/[`scope_filesystem`] selection applies); see
 /// [`Filesystem::set_personality`].
 pub fn set_run_personality(personality: Personality) {
-    switchy_simulation::state::<RunFilesystem>()
+    blib_sim_context::state::<RunFilesystem>()
         .0
         .set_personality(personality);
 }
@@ -394,16 +394,16 @@ struct RunFilesystem(Arc<Filesystem>);
 
 impl Default for RunFilesystem {
     fn default() -> Self {
-        switchy_simulation::digest::on_run_end("switchy_fs", observe_run_end);
+        blib_sim_context::digest::on_run_end("blib_fs", observe_run_end);
         Self(Arc::new(Filesystem::new()))
     }
 }
 
-/// Observe the run's filesystem as it ended (see [`switchy_simulation::digest`]): every file's
+/// Observe the run's filesystem as it ended (see [`blib_sim_context::digest`]): every file's
 /// and directory's contents, metadata and times, what is durable, and open handles.
 fn observe_run_end() {
-    if let Some(run) = switchy_simulation::existing_state::<RunFilesystem>() {
-        switchy_simulation::observe_debug("fs", "the run's filesystem", &*run.0.vfs());
+    if let Some(run) = blib_sim_context::existing_state::<RunFilesystem>() {
+        blib_sim_context::observe_debug("fs", "the run's filesystem", &*run.0.vfs());
     }
 }
 
@@ -417,7 +417,7 @@ thread_local! {
 pub fn current_filesystem() -> Arc<Filesystem> {
     SELECTED
         .with_borrow(Clone::clone)
-        .unwrap_or_else(|| switchy_simulation::state::<RunFilesystem>().0.clone())
+        .unwrap_or_else(|| blib_sim_context::state::<RunFilesystem>().0.clone())
 }
 
 pub(crate) fn directory_locations() -> crate::directories::DirectoryLocations {
@@ -523,7 +523,7 @@ fn with_vfs<T>(
 /// Create the entry of a bound local socket at `path`: a [`FileKind::Other`](crate::FileKind::Other) entry holding
 /// `id`, which [`socket_at`] finds. It has every permission but the umask's.
 ///
-/// For the simulator of local sockets (`switchy_local_socket`), which owns what listens and
+/// For the simulator of local sockets (`blib_local_socket`), which owns what listens and
 /// what is connected; the filesystem owns only the names.
 ///
 /// # Errors
@@ -572,10 +572,10 @@ thread_local! {
 /// yield to other threads (a deterministic scheduler's switch point) and may itself
 /// perform filesystem operations; those do not call the hook again.
 ///
-/// The hook belongs to the run (the current `switchy_simulation` context), so simulated
+/// The hook belongs to the run (the current `blib_sim_context` context), so simulated
 /// threads of the run share it and parallel runs never see each other's hooks.
 pub fn set_operation_hook(hook: Option<OperationHook>) -> Option<OperationHook> {
-    let state = switchy_simulation::state::<RunOperationHook>();
+    let state = blib_sim_context::state::<RunOperationHook>();
     let mut current = state.0.lock().unwrap_or_else(PoisonError::into_inner);
     std::mem::replace(&mut *current, hook)
 }
@@ -592,7 +592,7 @@ fn before_operation(class: OpClass) {
     if IN_OPERATION_HOOK.get() {
         return;
     }
-    let hook = switchy_simulation::state::<RunOperationHook>()
+    let hook = blib_sim_context::state::<RunOperationHook>()
         .0
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
@@ -1971,7 +1971,7 @@ pub mod sync {
 
         use super::OpenOptions;
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn can_read_empty_file() {
             const FILENAME: &str = "sync::test1";
 
@@ -1987,7 +1987,7 @@ pub mod sync {
             assert_eq!(read_count, 0);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn can_read_small_bytes_file() {
             const FILENAME: &str = "sync::test2";
 
@@ -2513,7 +2513,7 @@ pub mod unsync {
             #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
             if super::real_fs_support::is_real_fs() {
                 let path = self.path.clone();
-                return switchy_async::task::spawn_blocking(move || {
+                return blib_async::task::spawn_blocking(move || {
                     Ok(std::fs::metadata(&path)?.into())
                 })
                 .await
@@ -2584,11 +2584,11 @@ pub mod unsync {
 
     impl_file_sync!(File);
 
-    impl switchy_async::io::AsyncRead for File {
+    impl blib_async::io::AsyncRead for File {
         fn poll_read(
             self: std::pin::Pin<&mut Self>,
             _cx: &mut std::task::Context<'_>,
-            buf: &mut switchy_async::io::ReadBuf<'_>,
+            buf: &mut blib_async::io::ReadBuf<'_>,
         ) -> Poll<std::io::Result<()>> {
             use std::io::Read as _;
 
@@ -2605,7 +2605,7 @@ pub mod unsync {
         }
     }
 
-    impl switchy_async::io::AsyncSeek for File {
+    impl blib_async::io::AsyncSeek for File {
         fn start_seek(
             self: std::pin::Pin<&mut Self>,
             position: std::io::SeekFrom,
@@ -2626,7 +2626,7 @@ pub mod unsync {
         }
     }
 
-    impl switchy_async::io::AsyncWrite for File {
+    impl blib_async::io::AsyncWrite for File {
         fn poll_write(
             self: std::pin::Pin<&mut Self>,
             _cx: &mut std::task::Context<'_>,
@@ -2675,7 +2675,7 @@ pub mod unsync {
             if super::real_fs_support::is_real_fs() {
                 let path_buf = path.as_ref().to_path_buf();
                 let options = self.clone();
-                let std_file = switchy_async::task::spawn_blocking(move || {
+                let std_file = blib_async::task::spawn_blocking(move || {
                     let std_options: std::fs::OpenOptions = options.into();
                     std_options.open(&path_buf)
                 })
@@ -2704,7 +2704,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            return switchy_async::task::spawn_blocking(move || std::fs::read(path))
+            return blib_async::task::spawn_blocking(move || std::fs::read(path))
                 .await
                 .unwrap();
         }
@@ -2726,7 +2726,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            return switchy_async::task::spawn_blocking(move || std::fs::read_to_string(path))
+            return blib_async::task::spawn_blocking(move || std::fs::read_to_string(path))
                 .await
                 .unwrap();
         }
@@ -2743,7 +2743,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            return switchy_async::task::spawn_blocking(move || path.exists())
+            return blib_async::task::spawn_blocking(move || path.exists())
                 .await
                 .unwrap_or(false);
         }
@@ -2760,7 +2760,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            return switchy_async::task::spawn_blocking(move || path.is_file())
+            return blib_async::task::spawn_blocking(move || path.is_file())
                 .await
                 .unwrap_or(false);
         }
@@ -2781,7 +2781,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            return switchy_async::task::spawn_blocking(move || path.is_dir())
+            return blib_async::task::spawn_blocking(move || path.is_dir())
                 .await
                 .unwrap_or(false);
         }
@@ -2803,7 +2803,7 @@ pub mod unsync {
         path: P,
         contents: C,
     ) -> std::io::Result<()> {
-        use switchy_async::io::AsyncWriteExt;
+        use blib_async::io::AsyncWriteExt;
 
         #[cfg(all(feature = "simulator-real-fs", feature = "tokio"))]
         if super::real_fs_support::is_real_fs() {
@@ -2835,7 +2835,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            return switchy_async::task::spawn_blocking(move || std::fs::create_dir(path))
+            return blib_async::task::spawn_blocking(move || std::fs::create_dir(path))
                 .await
                 .unwrap();
         }
@@ -2856,7 +2856,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            return switchy_async::task::spawn_blocking(move || std::fs::create_dir_all(path))
+            return blib_async::task::spawn_blocking(move || std::fs::create_dir_all(path))
                 .await
                 .unwrap();
         }
@@ -2877,7 +2877,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            return switchy_async::task::spawn_blocking(move || std::fs::remove_dir_all(path))
+            return blib_async::task::spawn_blocking(move || std::fs::remove_dir_all(path))
                 .await
                 .unwrap();
         }
@@ -2900,7 +2900,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            return switchy_async::task::spawn_blocking(move || std::fs::canonicalize(path))
+            return blib_async::task::spawn_blocking(move || std::fs::canonicalize(path))
                 .await
                 .unwrap();
         }
@@ -3008,7 +3008,7 @@ pub mod unsync {
             #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
             if super::real_fs_support::is_real_fs() {
                 let path = self.path.clone();
-                return switchy_async::task::spawn_blocking(move || {
+                return blib_async::task::spawn_blocking(move || {
                     Ok(std::fs::metadata(&path)?.into())
                 })
                 .await
@@ -3056,7 +3056,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            let entries = switchy_async::task::spawn_blocking(move || {
+            let entries = blib_async::task::spawn_blocking(move || {
                 let std_entries = crate::standard::sync::read_dir_sorted(path)?;
                 std_entries
                     .into_iter()
@@ -3101,7 +3101,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            return switchy_async::task::spawn_blocking(move || {
+            return blib_async::task::spawn_blocking(move || {
                 let std_entries = crate::standard::sync::read_dir_sorted(path)?;
                 std_entries
                     .into_iter()
@@ -3139,7 +3139,7 @@ pub mod unsync {
         #[cfg(all(feature = "simulator-real-fs", feature = "async"))]
         if super::real_fs_support::is_real_fs() {
             let path = path.as_ref().to_path_buf();
-            return switchy_async::task::spawn_blocking(move || {
+            return blib_async::task::spawn_blocking(move || {
                 let std_entries = crate::standard::sync::walk_dir_sorted(path)?;
                 std_entries
                     .into_iter()
@@ -3276,11 +3276,11 @@ pub mod unsync {
     #[cfg(test)]
     mod test {
         use pretty_assertions::assert_eq;
-        use switchy_async::io::AsyncReadExt as _;
+        use blib_async::io::AsyncReadExt as _;
 
         use super::OpenOptions;
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn can_read_empty_file() {
             const FILENAME: &str = "unsync::test1";
 
@@ -3296,7 +3296,7 @@ pub mod unsync {
             assert_eq!(read_count, 0);
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn can_read_small_bytes_file() {
             const FILENAME: &str = "unsync::test2";
 
@@ -3318,7 +3318,7 @@ pub mod unsync {
 mod real_fs_tests {
     use std::io::Write as _;
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_simulator_mode_no_real_fs() {
         // Verify that real_fs is NOT set in normal test
         assert!(
@@ -3539,7 +3539,7 @@ mod async_operations_tests {
     use super::{reset_fs, sync, unsync};
     use pretty_assertions::assert_eq;
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_write_and_read() {
         reset_fs();
         sync::create_dir_all("/async_test").unwrap();
@@ -3556,7 +3556,7 @@ mod async_operations_tests {
         assert_eq!(content, "async content");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_create_dir_all() {
         reset_fs();
 
@@ -3569,7 +3569,7 @@ mod async_operations_tests {
         assert!(super::exists("/async_dirs/nested/deep"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_remove_dir_all() {
         reset_fs();
         sync::create_dir_all("/to_remove/sub").unwrap();
@@ -3584,7 +3584,7 @@ mod async_operations_tests {
         assert!(!super::exists("/to_remove/file.txt"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_remove_nonexistent_dir_fails() {
         reset_fs();
 
@@ -3593,7 +3593,7 @@ mod async_operations_tests {
         assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::NotFound);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_open_options() {
         reset_fs();
         sync::create_dir_all("/async_open").unwrap();
@@ -3610,7 +3610,7 @@ mod async_operations_tests {
         assert_eq!(file.path.to_string_lossy(), "/async_open/new_file.txt");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_read_nonexistent_file() {
         reset_fs();
 
@@ -3619,7 +3619,7 @@ mod async_operations_tests {
         assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::NotFound);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_write_without_parent_fails() {
         reset_fs();
 
@@ -3634,9 +3634,9 @@ mod async_operations_tests {
 mod async_file_io_tests {
     use super::{reset_fs, sync};
     use pretty_assertions::assert_eq;
-    use switchy_async::io::{AsyncReadExt as _, AsyncSeekExt as _, AsyncWriteExt as _};
+    use blib_async::io::{AsyncReadExt as _, AsyncSeekExt as _, AsyncWriteExt as _};
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_read_trait() {
         reset_fs();
         sync::create_dir_all("/tmp").unwrap();
@@ -3653,7 +3653,7 @@ mod async_file_io_tests {
         assert_eq!(&buf, b"Hello");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_write_trait() {
         reset_fs();
         sync::create_dir_all("/tmp").unwrap();
@@ -3674,7 +3674,7 @@ mod async_file_io_tests {
         assert_eq!(content, "async write test");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_seek_trait() {
         reset_fs();
         sync::create_dir_all("/tmp").unwrap();
@@ -3699,7 +3699,7 @@ mod async_file_io_tests {
 
 /// Temporary directory functionality for the simulator
 ///
-/// Names are drawn from the current simulation run's `switchy_fs::temp` stream, so a seed
+/// Names are drawn from the current simulation run's `blib_fs::temp` stream, so a seed
 /// reproduces them, and creation retries with a fresh name when one already exists (as
 /// `tempfile` does). A [`TempDir`](temp_dir::TempDir) remembers the [`Filesystem`] it was
 /// created in and is removed from that namespace when dropped, whichever thread drops it.
@@ -4072,14 +4072,14 @@ pub mod temp_dir {
     }
 
     /// A temporary name: `prefix`, `rand_bytes` random alphanumeric characters drawn from
-    /// the current simulation run's `switchy_fs::temp` stream, then `suffix`.
+    /// the current simulation run's `blib_fs::temp` stream, then `suffix`.
     fn generate_temp_name(
         prefix: Option<&OsStr>,
         suffix: Option<&OsStr>,
         rand_bytes: usize,
     ) -> OsString {
         let random: String = {
-            let stream = switchy_simulation::stream("switchy_fs::temp");
+            let stream = blib_sim_context::stream("blib_fs::temp");
             let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
             (0..rand_bytes)
                 .map(|_| char::from(NAME_CHARS[rng.index(NAME_CHARS.len())]))
@@ -4153,7 +4153,7 @@ pub mod temp_dir {
         #[test_log::test]
         fn test_generate_temp_name_is_reproducible_per_seed() {
             let names = |seed| {
-                switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
+                blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
                     (0..4)
                         .map(|_| generate_temp_name(None, None, 8))
                         .collect::<Vec<_>>()
@@ -4185,10 +4185,10 @@ pub mod temp_dir {
             let seed = 42;
             // The first name this seed draws.
             let taken =
-                switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
+                blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
                     generate_temp_name(None, None, 6)
                 });
-            switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
+            blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
                 crate::simulator::sync::create_dir_all(Path::new("/tmp").join(&taken)).unwrap();
                 let temp = TempDir::new().unwrap();
                 assert_ne!(temp.path().file_name().unwrap(), taken.as_os_str());
@@ -4950,7 +4950,7 @@ mod async_read_dir_tests {
     use super::{reset_fs, sync, unsync};
     use pretty_assertions::assert_eq;
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_read_dir_iteration() {
         reset_fs();
         sync::create_dir_all("/async_iter").unwrap();
@@ -4968,7 +4968,7 @@ mod async_read_dir_tests {
         assert_eq!(entries.len(), 2, "should have 2 entries");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_read_dir_empty() {
         reset_fs();
         sync::create_dir_all("/async_empty").unwrap();
@@ -4980,7 +4980,7 @@ mod async_read_dir_tests {
         assert!(entry.is_none(), "empty directory should return None");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_dir_entry_file_type() {
         reset_fs();
         sync::create_dir_all("/async_type/subdir").unwrap();
@@ -5005,7 +5005,7 @@ mod async_read_dir_tests {
         assert!(!dir_type.is_file(), "subdir should not be a file");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_dir_entry_metadata() {
         reset_fs();
         sync::create_dir_all("/async_meta").unwrap();
@@ -5026,7 +5026,7 @@ mod async_read_dir_tests {
         assert!(metadata.is_file(), "should be a file");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_dir_entry_path_and_file_name() {
         reset_fs();
         sync::create_dir_all("/async_paths").unwrap();
@@ -5042,7 +5042,7 @@ mod async_read_dir_tests {
         assert_eq!(entry.file_name(), std::ffi::OsString::from("example.txt"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_walk_dir_sorted() {
         reset_fs();
         sync::create_dir_all("/async_walk/sub").unwrap();
@@ -5067,7 +5067,7 @@ mod async_read_dir_tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_dir_entry_metadata_for_directory() {
         reset_fs();
         sync::create_dir_all("/async_dir_meta/subdir").unwrap();
@@ -5364,7 +5364,7 @@ mod create_dir_tests {
 mod async_is_file_is_dir_tests {
     use super::{reset_fs, sync, unsync};
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_is_file_returns_true_for_file() {
         reset_fs();
         sync::create_dir_all("/test").unwrap();
@@ -5373,7 +5373,7 @@ mod async_is_file_is_dir_tests {
         assert!(unsync::is_file("/test/file.txt").await);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_is_file_returns_false_for_directory() {
         reset_fs();
         sync::create_dir_all("/test/subdir").unwrap();
@@ -5381,14 +5381,14 @@ mod async_is_file_is_dir_tests {
         assert!(!unsync::is_file("/test/subdir").await);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_is_file_returns_false_for_nonexistent() {
         reset_fs();
 
         assert!(!unsync::is_file("/nonexistent/file.txt").await);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_is_dir_returns_true_for_directory() {
         reset_fs();
         sync::create_dir_all("/test/subdir").unwrap();
@@ -5396,7 +5396,7 @@ mod async_is_file_is_dir_tests {
         assert!(unsync::is_dir("/test/subdir").await);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_is_dir_returns_false_for_file() {
         reset_fs();
         sync::create_dir_all("/test").unwrap();
@@ -5405,14 +5405,14 @@ mod async_is_file_is_dir_tests {
         assert!(!unsync::is_dir("/test/file.txt").await);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_is_dir_returns_false_for_nonexistent() {
         reset_fs();
 
         assert!(!unsync::is_dir("/nonexistent/dir").await);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_is_file_with_invalid_path() {
         reset_fs();
 
@@ -5422,7 +5422,7 @@ mod async_is_file_is_dir_tests {
         assert!(!unsync::is_file("").await);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_is_dir_with_root() {
         reset_fs();
         sync::create_dir_all("/").unwrap();
@@ -5437,7 +5437,7 @@ mod async_canonicalize_tests {
     use super::{reset_fs, sync, unsync};
     use pretty_assertions::assert_eq;
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_canonicalize_existing_path() {
         reset_fs();
         sync::create_dir_all("/async/path/here").unwrap();
@@ -5446,7 +5446,7 @@ mod async_canonicalize_tests {
         assert_eq!(result.to_str().unwrap(), "/async/path/here");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_canonicalize_with_dots() {
         reset_fs();
         sync::create_dir_all("/a/b").unwrap();
@@ -5455,7 +5455,7 @@ mod async_canonicalize_tests {
         assert_eq!(result.to_str().unwrap(), "/a/b");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_canonicalize_nonexistent_fails() {
         reset_fs();
 
@@ -5471,7 +5471,7 @@ mod async_create_dir_tests {
     use super::{exists, reset_fs, sync, unsync};
     use pretty_assertions::assert_eq;
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_create_dir_with_parent() {
         reset_fs();
         sync::create_dir_all("/async_parent").unwrap();
@@ -5480,7 +5480,7 @@ mod async_create_dir_tests {
         assert!(exists("/async_parent/child"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_async_create_dir_without_parent_fails() {
         reset_fs();
 

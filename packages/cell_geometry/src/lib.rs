@@ -64,7 +64,7 @@ pub fn display_width(text: &str) -> usize {
 
 /// Extended graphemes in the order in which a terminal row paints them.
 pub fn graphemes(text: &str) -> impl DoubleEndedIterator<Item = &str> + Clone {
-    bmux_unicode_segmentation::graphemes(text)
+    blib_unicode_segmentation::graphemes(text)
 }
 
 #[cfg(test)]

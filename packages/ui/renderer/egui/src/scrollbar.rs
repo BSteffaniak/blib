@@ -327,11 +327,11 @@ pub fn key_scroll<K: Copy + Ord>(
 mod tests {
     use super::*;
     use crate::geometry::GeometryViewport;
-    use hyperchad_transformer::{Container, models::LayoutOverflow};
+    use blib_ui_transformer::{Container, models::LayoutOverflow};
 
     /// Runs the shared calculator with a scrollbar gutter, without text.
     fn calculate(tree: &mut Container) {
-        use hyperchad_transformer::layout::{
+        use blib_ui_transformer::layout::{
             Calc as _,
             calc::{Calculator, CalculatorDefaults},
             font::{FontMetrics, FontMetricsBounds},
@@ -341,8 +341,8 @@ mod tests {
         impl FontMetrics for NoText {
             fn measure_text(
                 &self,
-                _: &hyperchad_transformer::layout::font::TextMeasureRequest<'_>,
-            ) -> Result<FontMetricsBounds, hyperchad_transformer::layout::font::TextMeasureError>
+                _: &blib_ui_transformer::layout::font::TextMeasureRequest<'_>,
+            ) -> Result<FontMetricsBounds, blib_ui_transformer::layout::font::TextMeasureError>
             {
                 Ok(FontMetricsBounds { rows: Vec::new() })
             }

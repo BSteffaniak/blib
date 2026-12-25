@@ -21,7 +21,7 @@
 
 use std::sync::Arc;
 
-use bmux_js::atoms::AtomBase;
+use blib_js::atoms::AtomBase;
 
 /// What a realm image captured after the prelude's definitions depends on (see the module
 /// docs). Two keys are equal when a realm made under one may serve a document of the other.
@@ -115,7 +115,7 @@ mod tests {
     }
 
     fn base() -> Arc<AtomBase> {
-        Arc::new(bmux_js::Runtime::new(bmux_js::RuntimeOptions::default()).freeze_atoms())
+        Arc::new(blib_js::Runtime::new(blib_js::RuntimeOptions::default()).freeze_atoms())
     }
 
     #[test]

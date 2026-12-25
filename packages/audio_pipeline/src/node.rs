@@ -10,7 +10,7 @@ use std::{
     time::Duration,
 };
 
-use moosicbox_audio_pipeline_models::{
+use blib_audio_pipeline_models::{
     ChannelLayout, Format, MediaPos, NodeDescriptor, StreamSpec,
 };
 
@@ -261,7 +261,7 @@ pub fn pcm_spec(input: &FormatInfo) -> Result<StreamSpec> {
 
 #[cfg(test)]
 mod tests {
-    use moosicbox_audio_pipeline_models::SampleFormat;
+    use blib_audio_pipeline_models::SampleFormat;
 
     use super::*;
 

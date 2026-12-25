@@ -19,7 +19,7 @@ use crate::util::ilog;
 /// # Examples
 ///
 /// ```rust
-/// # use moosicbox_opus_native::range::RangeDecoder;
+/// # use blib_opus::range::RangeDecoder;
 /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
 /// let packet = vec![0x80, 0x00, 0x00, 0x00];
 /// let mut decoder = RangeDecoder::new(&packet)?;
@@ -449,7 +449,7 @@ impl RangeDecoder {
     /// # Examples
     ///
     /// ```rust
-    /// # use moosicbox_opus_native::range::RangeDecoder;
+    /// # use blib_opus::range::RangeDecoder;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// let packet = vec![0x80, 0x00, 0x00, 0x00];
     /// let decoder = RangeDecoder::new(&packet)?;

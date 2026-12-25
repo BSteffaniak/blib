@@ -65,7 +65,7 @@
 //! }
 //! ```
 
-use hyperchad::{
+use blib_ui::{
     app::AppBuilder,
     renderer::View,
     router::{RouteRequest, Router},
@@ -80,16 +80,16 @@ use std::sync::LazyLock;
 ///
 /// Contains the vanilla JavaScript runtime required for `HyperChad`'s client-side interactivity.
 #[cfg(feature = "assets")]
-static ASSETS: LazyLock<Vec<hyperchad::renderer::assets::StaticAssetRoute>> = LazyLock::new(|| {
+static ASSETS: LazyLock<Vec<blib_ui::renderer::assets::StaticAssetRoute>> = LazyLock::new(|| {
     vec![
         #[cfg(feature = "vanilla-js")]
-        hyperchad::renderer::assets::StaticAssetRoute {
+        blib_ui::renderer::assets::StaticAssetRoute {
             route: format!(
                 "js/{}",
-                hyperchad::renderer_vanilla_js::SCRIPT_NAME_HASHED.as_str()
+                blib_ui::renderer_vanilla_js::SCRIPT_NAME_HASHED.as_str()
             ),
-            target: hyperchad::renderer::assets::AssetPathTarget::FileContents(
-                hyperchad::renderer_vanilla_js::SCRIPT.as_bytes().into(),
+            target: blib_ui::renderer::assets::AssetPathTarget::FileContents(
+                blib_ui::renderer_vanilla_js::SCRIPT.as_bytes().into(),
             ),
             not_found_behavior: None,
         },
@@ -680,7 +680,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     env_logger::init();
     info!("Starting HyperChad Select/Dropdown Example");
 
-    let runtime = switchy::unsync::runtime::Builder::new().build()?;
+    let runtime = blib::unsync::runtime::Builder::new().build()?;
 
     let router = create_router();
 

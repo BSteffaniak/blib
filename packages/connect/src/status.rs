@@ -11,7 +11,7 @@
 use std::fmt::{self, Write as _};
 use std::time::Duration;
 
-use switchy_p2p::RouteKind;
+use blib_p2p::RouteKind;
 
 use crate::observe::{
     BackendCounters, ConnectorReport, DecisionOutcome, RouteDecision, RouteReport, ScoredRoute,

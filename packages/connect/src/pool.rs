@@ -20,9 +20,9 @@
 //!   can choose an alternative for that key.
 //!
 //! ```no_run
-//! # async fn run(connector: switchy_connect::Connector, addr: switchy_p2p::PeerAddr) {
+//! # async fn run(connector: blib_connect::Connector, addr: blib_p2p::PeerAddr) {
 //! use std::time::Duration;
-//! use switchy_connect::pool::{Dial, LinkPool, PoolError};
+//! use blib_connect::pool::{Dial, LinkPool, PoolError};
 //!
 //! let pool = LinkPool::new(connector)
 //!     .with_unsupported_memory(Duration::from_secs(300));
@@ -41,10 +41,10 @@ use std::hash::Hash;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use switchy_async::sync::watch;
-use switchy_async::task::spawn;
-use switchy_async::time::{Instant, timeout};
-use switchy_p2p::{ConnectError, PeerAddr, TransportLimits};
+use blib_async::sync::watch;
+use blib_async::task::spawn;
+use blib_async::time::{Instant, timeout};
+use blib_p2p::{ConnectError, PeerAddr, TransportLimits};
 
 use crate::admission::Refusal;
 use crate::observe::ConnectorEvent;
@@ -568,7 +568,7 @@ async fn connect_unless_refused(
             }
         }
     };
-    switchy_async::select! {
+    blib_async::select! {
         link = connector.connect_with(addr, protocol, limits) => link.map_err(Failure::Connect),
         error = refused => Err(Failure::Connect(error)),
     }

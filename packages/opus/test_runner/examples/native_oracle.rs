@@ -2,7 +2,7 @@
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
-use moosicbox_opus_native::{Channels, Decoder, Encoder, EncoderConfig, SampleRate};
+use blib_opus::{Channels, Decoder, Encoder, EncoderConfig, SampleRate};
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Read, Write};
 type Error = Box<dyn std::error::Error>;
@@ -152,8 +152,8 @@ fn main() -> Result<(), Error> {
                 }
                 match encoder.create(number(&v, "frame_size")?) {
                     Ok(()) => json!({"constructed":true}),
-                    Err(error) => match error.downcast_ref::<moosicbox_opus_native::Error>() {
-                        Some(moosicbox_opus_native::Error::Unsupported(reason)) => {
+                    Err(error) => match error.downcast_ref::<blib_opus::Error>() {
+                        Some(blib_opus::Error::Unsupported(reason)) => {
                             json!({"constructed":false,"unsupported":reason})
                         }
                         _ => return Err(error),

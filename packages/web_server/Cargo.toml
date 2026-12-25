@@ -5,7 +5,7 @@ description = "Switchy Web Server package"
 edition     = { workspace = true }
 keywords    = ["async", "http", "network", "web"]
 license     = { workspace = true }
-name        = "switchy_web_server"
+name        = "blib_web_server"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,9 +17,9 @@ examples = true
 group = "switchy"
 
 [dependencies]
-switchy_http_models     = { workspace = true }
-switchy_web_server_core = { workspace = true }
-switchy_web_server_cors = { workspace = true, optional = true }
+blib_http_models     = { workspace = true }
+blib_web_server_core = { workspace = true }
+blib_web_server_cors = { workspace = true, optional = true }
 
 actix-cors    = { workspace = true, optional = true }
 actix-files   = { workspace = true, optional = true }
@@ -29,7 +29,7 @@ actix-service = { workspace = true, optional = true }
 actix-test    = { workspace = true, optional = true }
 actix-web     = { workspace = true, optional = true }
 
-switchy_fs = { workspace = true, optional = true }
+blib_fs = { workspace = true, optional = true }
 
 base64            = { workspace = true }
 bytes             = { workspace = true }
@@ -55,10 +55,10 @@ test-log = { workspace = true }
 default = ["actix", "compress", "cors", "htmx", "openapi-all", "serde", "tls"]
 
 fail-on-warnings = [
-    "switchy_fs?/fail-on-warnings",
-    "switchy_http_models/fail-on-warnings",
-    "switchy_web_server_core/fail-on-warnings",
-    "switchy_web_server_cors?/fail-on-warnings",
+    "blib_fs?/fail-on-warnings",
+    "blib_http_models/fail-on-warnings",
+    "blib_web_server_core/fail-on-warnings",
+    "blib_web_server_cors?/fail-on-warnings",
 ]
 
 actix = [
@@ -66,13 +66,13 @@ actix = [
     "dep:actix-service",
     "dep:actix-test",
     "dep:actix-web",
-    "switchy_http_models/actix",
+    "blib_http_models/actix",
 ]
 
-serde = ["dep:serde_json", "switchy_http_models/serde"]
+serde = ["dep:serde_json", "blib_http_models/serde"]
 
 compress     = []
-cors         = ["dep:actix-cors", "dep:switchy_web_server_cors"]
+cors         = ["dep:actix-cors", "dep:blib_web_server_cors"]
 htmx         = ["dep:actix-htmx"]
 static-files = ["dep:actix-files"]
 tls          = ["actix-web?/openssl"]
@@ -89,4 +89,4 @@ openapi-redoc = ["dep:utoipa-redoc", "openapi"]
 openapi-scalar = ["dep:utoipa-scalar", "openapi"]
 openapi-swagger-ui = ["dep:const_format", "dep:utoipa-swagger-ui", "openapi"]
 
-simulator = ["dep:switchy_fs", "switchy_fs?/simulator", "switchy_fs?/tokio"]
+simulator = ["dep:blib_fs", "blib_fs?/simulator", "blib_fs?/tokio"]

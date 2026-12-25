@@ -1,14 +1,14 @@
 //! Frame-time measurement on a large album grid through the production frame.
 //!
-//! Run with `cargo test -p hyperchad_renderer_egui --features feedback --test
+//! Run with `cargo test -p blib_ui_egui --features feedback --test
 //! feedback perf -- --ignored --nocapture`; it prints per-phase frame times.
 
 use std::time::{Duration, Instant};
 
 use eframe::egui;
-use hyperchad_actions::{ActionEffect, ActionTrigger, ActionType, ElementTarget, StyleAction};
-use hyperchad_renderer_egui::{feedback::FeedbackApp, layout::EguiCalc as _};
-use hyperchad_transformer::{Container, layout::Calc as _};
+use blib_ui_actions::{ActionEffect, ActionTrigger, ActionType, ElementTarget, StyleAction};
+use blib_ui_egui::{feedback::FeedbackApp, layout::EguiCalc as _};
+use blib_ui_transformer::{Container, layout::Calc as _};
 
 use crate::driver::FixtureCalc;
 
@@ -44,7 +44,7 @@ fn album_grid(cards: usize) -> Container {
     let mut root = crate::fixture::parse(&html);
     fn hover(node: &mut Container) {
         if node.classes.iter().any(|class| class == "album") {
-            node.actions.push(hyperchad_actions::Action {
+            node.actions.push(blib_ui_actions::Action {
                 trigger: ActionTrigger::Hover,
                 effect: ActionEffect::from(ActionType::Style {
                     target: ElementTarget::SelfTarget,

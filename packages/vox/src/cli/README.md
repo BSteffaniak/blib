@@ -1,6 +1,6 @@
 # Vox CLI handoff
 
-The executable calls `bcode_vox::cli::run() -> bcode_vox::Result<()>`.
+The executable calls `blib_vox::cli::run() -> blib_vox::Result<()>`.
 `cli::diagnostic(&Error) -> &'static str` supplies secret-safe public messages.
 The CLI uses public library APIs only and never launches another process.
 
@@ -87,7 +87,7 @@ compositor bindings. Portal global-shortcut support is **not implemented**.
 Keep root/manifest/shared-module ownership with the coordinator. The CLI's private
 `interrupt` and `tests` declarations are already in cli/mod.rs. Public lib module
 declarations required: `pub mod cli; pub mod shortcuts;`. Binary name `vox` should
-point at src/main.rs in package `bcode_vox`.
+point at src/main.rs in package `blib_vox`.
 
 Existing dependencies used: clap derive/help/usage/error-context, serde derive,
 serde_json, toml. **Add `tokio = { workspace = true, features = ["rt", "signal",

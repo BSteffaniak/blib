@@ -5,7 +5,7 @@ description = "Proc macros for generating TOML configuration documentation schem
 edition     = { workspace = true }
 keywords    = ["config", "derive", "documentation", "hyperchad"]
 license     = { workspace = true }
-name        = "hyperchad_docs_config_derive"
+name        = "blib_docs_config_derive"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

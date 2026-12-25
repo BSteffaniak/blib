@@ -28,7 +28,7 @@
 //! The spectrum of a real signal:
 //!
 //! ```rust
-//! use moosicbox_fft::{Complex, RealFft, Window, spectrum};
+//! use blib_fft::{Complex, RealFft, Window, spectrum};
 //!
 //! let rate = 48_000.0;
 //! let len = 1_000;
@@ -46,7 +46,7 @@
 //! let frequencies = spectrum::bin_frequencies(signal.len(), rate);
 //! assert!((frequencies[20] - 960.0).abs() < 1e-9);
 //! assert!((amplitudes[20] - 1.0).abs() < 1e-9);
-//! # Ok::<(), moosicbox_fft::FftError>(())
+//! # Ok::<(), blib_fft::FftError>(())
 //! ```
 
 extern crate alloc;

@@ -1,7 +1,7 @@
-//! The `switchy_p2p` conformance suite against the iroh backend, over local
+//! The `blib_p2p` conformance suite against the iroh backend, over local
 //! endpoint pairs (loopback, relays disabled).
 //!
-//! The suite spawns and times out through `switchy_async`'s selected
+//! The suite spawns and times out through `blib_async`'s selected
 //! runtime, so it runs here only when that runtime is Tokio (without the
 //! `simulator` feature); iroh runs only on Tokio.
 

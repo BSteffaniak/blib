@@ -1,7 +1,7 @@
 //! Async HTTP/1.1 and HTTP/2 client over [`crate::net`] sockets and rustls
-//! (`switchy_rustls`).
+//! (`blib_rustls`).
 //!
-//! The protocols are [`switchy_http_wire`]; this module supplies the async transport. Policy
+//! The protocols are [`blib_http_wire`]; this module supplies the async transport. Policy
 //! is explicit and the same as [`crate::blocking`]: a per-request deadline covering
 //! connect, request and the whole body; a connect timeout; a redirect limit; `https_only`;
 //! proxies from the environment; the operating system's trust store.
@@ -13,8 +13,8 @@
 //! to its origin concurrently, multiplexed on one connection.
 //!
 //! ```rust,no_run
-//! # async fn demo() -> Result<(), switchy_http::native::Error> {
-//! let client = switchy_http::native::Client::builder()
+//! # async fn demo() -> Result<(), blib_http::native::Error> {
+//! let client = blib_http::native::Client::builder()
 //!     .timeout(std::time::Duration::from_secs(3))
 //!     .redirect_limit(0)
 //!     .build()?;
@@ -41,12 +41,12 @@ use std::{
 };
 
 use crate::net::rt::time::Instant;
-use switchy_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _, ReadBuf};
-use switchy_http_wire::{
+use blib_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _, ReadBuf};
+use blib_http_wire::{
     BodyDecoder, BodyKind, Headers, Limits, Parsed, Request, Response as Head, Scheme, Url,
     redirect,
 };
-use switchy_rustls::ClientTlsStream;
+use blib_rustls::ClientTlsStream;
 
 pub use crate::common::{Error, platform_tls};
 use crate::common::{Proxies, proxy_authorization};
@@ -115,7 +115,7 @@ pub struct ClientBuilder {
     http2: Http2Options,
     decompress: bool,
     #[cfg(feature = "cookies")]
-    cookies: Option<Arc<Mutex<switchy_http_cookie::CookieJar>>>,
+    cookies: Option<Arc<Mutex<blib_http_cookie::CookieJar>>>,
     #[cfg(feature = "cache")]
     cache: Option<cache::SharedCache>,
 }
@@ -196,7 +196,7 @@ impl ClientBuilder {
     pub fn proxy(mut self, proxy: &str) -> Result<Self, Error> {
         let url = Url::parse(proxy).map_err(Error::Url)?;
         if url.scheme() != Scheme::Http {
-            return Err(Error::Url(switchy_http_wire::Error::UnsupportedScheme));
+            return Err(Error::Url(blib_http_wire::Error::UnsupportedScheme));
         }
         self.proxies = Some(Proxies {
             http: Some(url.clone()),
@@ -247,10 +247,10 @@ impl ClientBuilder {
     /// Keep cookies in `jar` (feature `cookies`): `Set-Cookie` fields of every response
     /// (redirects included) are stored, and matching cookies are sent with every request
     /// that does not set its own `Cookie`. The client has no notion of sites, so every
-    /// request counts as same-site and top-level. Times come from `switchy_time`.
+    /// request counts as same-site and top-level. Times come from `blib_time`.
     #[cfg(feature = "cookies")]
     #[must_use]
-    pub fn cookie_store(mut self, jar: Arc<Mutex<switchy_http_cookie::CookieJar>>) -> Self {
+    pub fn cookie_store(mut self, jar: Arc<Mutex<blib_http_cookie::CookieJar>>) -> Self {
         self.cookies = Some(jar);
         self
     }
@@ -267,10 +267,10 @@ impl ClientBuilder {
     /// `If-Modified-Since`, following `Cache-Control` and `Vary`.
     #[cfg(feature = "cache")]
     #[must_use]
-    pub fn cache(self, storage: impl switchy_http_cache::Storage + Send + 'static) -> Self {
-        self.cache_store(Arc::new(Mutex::new(switchy_http_cache::HttpCache::new(
+    pub fn cache(self, storage: impl blib_http_cache::Storage + Send + 'static) -> Self {
+        self.cache_store(Arc::new(Mutex::new(blib_http_cache::HttpCache::new(
             cache::BoxedStorage::new(storage),
-            switchy_http_cache::Policy::default(),
+            blib_http_cache::Policy::default(),
         ))))
     }
 
@@ -279,7 +279,7 @@ impl ClientBuilder {
     #[cfg(feature = "cache")]
     #[must_use]
     pub fn memory_cache(self, max_bytes: usize) -> Self {
-        self.cache(switchy_http_cache::MemoryStorage::new(max_bytes))
+        self.cache(blib_http_cache::MemoryStorage::new(max_bytes))
     }
 
     /// Share `cache` (which may be shared with other clients).
@@ -455,7 +455,7 @@ struct Inner {
     pool_config: PoolConfig,
     decompress: bool,
     #[cfg(feature = "cookies")]
-    cookies: Option<Arc<Mutex<switchy_http_cookie::CookieJar>>>,
+    cookies: Option<Arc<Mutex<blib_http_cookie::CookieJar>>>,
     #[cfg(feature = "cache")]
     cache: Option<cache::SharedCache>,
     pool: Mutex<Pool>,
@@ -530,7 +530,7 @@ impl Client {
     /// The cookie jar, if the client keeps cookies.
     #[cfg(feature = "cookies")]
     #[must_use]
-    pub fn cookie_jar(&self) -> Option<Arc<Mutex<switchy_http_cookie::CookieJar>>> {
+    pub fn cookie_jar(&self) -> Option<Arc<Mutex<blib_http_cookie::CookieJar>>> {
         self.inner.cookies.clone()
     }
 
@@ -548,13 +548,13 @@ impl Client {
             return Ok(());
         };
         headers.remove("cookie");
-        let Ok(url) = switchy_url::Url::parse(&url.to_string()) else {
+        let Ok(url) = blib_url::Url::parse(&url.to_string()) else {
             return Ok(());
         };
         let value = jar
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .header_now(&url, switchy_http_cookie::Context::SAME_SITE_HTTP);
+            .header_now(&url, blib_http_cookie::Context::SAME_SITE_HTTP);
         if let Some(value) = value {
             headers.append("Cookie", value).map_err(Error::Protocol)?;
         }
@@ -567,7 +567,7 @@ impl Client {
         let Some(jar) = &self.inner.cookies else {
             return;
         };
-        let Ok(url) = switchy_url::Url::parse(&url.to_string()) else {
+        let Ok(url) = blib_url::Url::parse(&url.to_string()) else {
             return;
         };
         let mut jar = jar
@@ -575,7 +575,7 @@ impl Client {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         for value in headers.get_all("set-cookie") {
             if let Ok(value) = std::str::from_utf8(value) {
-                let _ = jar.set_now(&url, value, switchy_http_cookie::Context::SAME_SITE_HTTP);
+                let _ = jar.set_now(&url, value, blib_http_cookie::Context::SAME_SITE_HTTP);
             }
         }
     }
@@ -663,8 +663,8 @@ impl RequestBuilder {
         if let Some(error) = self.error {
             return Err(error);
         }
-        if !switchy_http_wire::is_token(self.method.as_bytes()) {
-            return Err(Error::Protocol(switchy_http_wire::Error::InvalidMethod));
+        if !blib_http_wire::is_token(self.method.as_bytes()) {
+            return Err(Error::Protocol(blib_http_wire::Error::InvalidMethod));
         }
         let inner = &self.client.inner;
         let deadline = self.timeout.map(|timeout| Instant::now() + timeout);
@@ -673,7 +673,7 @@ impl RequestBuilder {
             return Err(Error::Refused("https_only"));
         }
         if !matches!(url.scheme(), Scheme::Http | Scheme::Https) {
-            return Err(Error::Url(switchy_http_wire::Error::UnsupportedScheme));
+            return Err(Error::Url(blib_http_wire::Error::UnsupportedScheme));
         }
         let mut method = self.method;
         let mut headers = self.headers;
@@ -867,7 +867,7 @@ impl Client {
                 .round_trip(transport, slot, &bytes, method, &key, deadline)
                 .await
             {
-                Err(Error::Io(_) | Error::Protocol(switchy_http_wire::Error::IncompleteBody))
+                Err(Error::Io(_) | Error::Protocol(blib_http_wire::Error::IncompleteBody))
                     if reused && idempotent(method) => {}
                 result => return result,
             }
@@ -968,7 +968,7 @@ impl Client {
                 .append("content-length", body.len().to_string())
                 .map_err(protocol)?;
         }
-        let fields = switchy_http_wire::h2::request_fields(
+        let fields = blib_http_wire::h2::request_fields(
             method,
             url.scheme().as_str(),
             &url.authority(),
@@ -1121,13 +1121,13 @@ impl Client {
                 unreachable!("TLS is only layered on a plain connection")
             };
             let name = rustls::pki_types::ServerName::try_from(url.host_str())
-                .map_err(|_| Error::Url(switchy_http_wire::Error::InvalidHost))?;
+                .map_err(|_| Error::Url(blib_http_wire::Error::InvalidHost))?;
             let config = if offer_h2 {
                 Arc::clone(&inner.tls_h2)
             } else {
                 Arc::clone(&inner.tls_h1)
             };
-            let tls = switchy_rustls::connect(config, name, tcp)
+            let tls = blib_rustls::connect(config, name, tcp)
                 .await
                 .map_err(Error::io)?;
             let h2 = tls.get_ref().1.alpn_protocol() == Some(b"h2");
@@ -1150,15 +1150,15 @@ impl Client {
         let limits = self.inner.limits;
         let mut buffer = Vec::new();
         loop {
-            match switchy_http_wire::parse_response(&buffer, &limits).map_err(Error::Protocol)? {
+            match blib_http_wire::parse_response(&buffer, &limits).map_err(Error::Protocol)? {
                 Parsed::Complete(head, used) => {
                     buffer.drain(..used);
                     if (100..200).contains(&head.status) && head.status != 101 {
                         continue;
                     }
                     let kind =
-                        switchy_http_wire::response_body(method, &head).map_err(Error::Protocol)?;
-                    let reusable = switchy_http_wire::keep_alive(head.version, &head.headers)
+                        blib_http_wire::response_body(method, &head).map_err(Error::Protocol)?;
+                    let reusable = blib_http_wire::keep_alive(head.version, &head.headers)
                         && kind != BodyKind::CloseDelimited
                         && head.status != 101;
                     let decoder = BodyDecoder::new(kind, limits, None).map_err(Error::Protocol)?;
@@ -1190,7 +1190,7 @@ impl Client {
                     let mut chunk = vec![0; READ_CHUNK];
                     let read = transport.read(&mut chunk).await.map_err(Error::io)?;
                     if read == 0 {
-                        return Err(Error::Protocol(switchy_http_wire::Error::IncompleteBody));
+                        return Err(Error::Protocol(blib_http_wire::Error::IncompleteBody));
                     }
                     buffer.extend_from_slice(&chunk[..read]);
                 }
@@ -1210,7 +1210,7 @@ pub enum WsConnectError {
     Rejected(u16),
     /// The server's 101 answer was invalid.
     #[error(transparent)]
-    Handshake(switchy_http_wire::ws::HandshakeError),
+    Handshake(blib_http_wire::ws::HandshakeError),
 }
 
 impl Client {
@@ -1232,9 +1232,9 @@ impl Client {
         max_frame: usize,
         max_message: usize,
     ) -> Result<(crate::ws::WebSocket<Transport>, Head), WsConnectError> {
-        use switchy_http_wire::ws;
+        use blib_http_wire::ws;
         if !matches!(url.scheme(), Scheme::Ws | Scheme::Wss) {
-            return Err(Error::Url(switchy_http_wire::Error::UnsupportedScheme).into());
+            return Err(Error::Url(blib_http_wire::Error::UnsupportedScheme).into());
         }
         if self.inner.https_only && url.scheme() != Scheme::Wss {
             return Err(Error::Refused("https_only").into());
@@ -1256,7 +1256,7 @@ impl Client {
         let mut buffer = Vec::new();
         let head = loop {
             if let Parsed::Complete(head, used) =
-                switchy_http_wire::parse_response(&buffer, &self.inner.limits)
+                blib_http_wire::parse_response(&buffer, &self.inner.limits)
                     .map_err(Error::Protocol)?
             {
                 buffer.drain(..used);
@@ -1265,7 +1265,7 @@ impl Client {
             let mut chunk = vec![0; READ_CHUNK];
             let read = transport.read(&mut chunk).await.map_err(Error::io)?;
             if read == 0 {
-                return Err(Error::Protocol(switchy_http_wire::Error::IncompleteBody).into());
+                return Err(Error::Protocol(blib_http_wire::Error::IncompleteBody).into());
             }
             buffer.extend_from_slice(&chunk[..read]);
         };
@@ -1316,7 +1316,7 @@ async fn tunnel(
         }
         buffer.push(byte[0]);
         if let Parsed::Complete(response, _) =
-            switchy_http_wire::parse_response(&buffer, &limits).map_err(Error::Protocol)?
+            blib_http_wire::parse_response(&buffer, &limits).map_err(Error::Protocol)?
         {
             if !(200..300).contains(&response.status) {
                 return Err(Error::Connect(io::Error::other(format!(
@@ -1506,7 +1506,7 @@ impl Response {
     #[must_use]
     pub fn content_length(&self) -> Option<u64> {
         match &self.body {
-            Body::H1 { .. } => match switchy_http_wire::response_body("GET", &self.head) {
+            Body::H1 { .. } => match blib_http_wire::response_body("GET", &self.head) {
                 Ok(BodyKind::Length(length)) => Some(length),
                 Ok(BodyKind::Empty) => Some(0),
                 _ => None,
@@ -1673,7 +1673,7 @@ impl Response {
                 }
             }
             let Some((connection, _)) = transport.as_mut() else {
-                return Err(Error::Protocol(switchy_http_wire::Error::IncompleteBody));
+                return Err(Error::Protocol(blib_http_wire::Error::IncompleteBody));
             };
             let mut chunk = vec![0; READ_CHUNK];
             let read = match connection.read(&mut chunk).await {
@@ -1701,12 +1701,12 @@ impl Response {
     /// * [`Error::Protocol`] with `BodyTooLarge` past the limit, or as [`Response::chunk`]
     pub async fn bytes_limited(mut self, limit: u64) -> Result<Vec<u8>, Error> {
         if self.content_length().is_some_and(|length| length > limit) {
-            return Err(Error::Protocol(switchy_http_wire::Error::BodyTooLarge));
+            return Err(Error::Protocol(blib_http_wire::Error::BodyTooLarge));
         }
         let mut out = Vec::new();
         while let Some(chunk) = self.chunk().await? {
             if (out.len() + chunk.len()) as u64 > limit {
-                return Err(Error::Protocol(switchy_http_wire::Error::BodyTooLarge));
+                return Err(Error::Protocol(blib_http_wire::Error::BodyTooLarge));
             }
             out.extend_from_slice(&chunk);
         }
@@ -1733,7 +1733,7 @@ impl Response {
         };
         let (transport, slot) = transport
             .take()
-            .ok_or(Error::Protocol(switchy_http_wire::Error::IncompleteBody))?;
+            .ok_or(Error::Protocol(blib_http_wire::Error::IncompleteBody))?;
         let pending = std::mem::take(pending);
         drop(slot);
         Ok((self.head, transport, pending))

@@ -49,7 +49,7 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! use switchy_database::{Database, query::FilterableQuery, clickhouse::ClickHouseDatabase};
+//! use blib_database::{Database, query::FilterableQuery, clickhouse::ClickHouseDatabase};
 //!
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! let db = ClickHouseDatabase::builder("http://127.0.0.1:8123")
@@ -409,7 +409,7 @@ impl ClickHouseDatabaseBuilder {
             )));
         }
         let mut http = reqwest::Client::builder()
-            .user_agent(concat!("switchy_database/", env!("CARGO_PKG_VERSION")));
+            .user_agent(concat!("blib_database/", env!("CARGO_PKG_VERSION")));
         if let Some(timeout) = self.connect_timeout {
             http = http.connect_timeout(timeout);
         }

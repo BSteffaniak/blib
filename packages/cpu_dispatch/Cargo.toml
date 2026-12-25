@@ -5,7 +5,7 @@ description = "Runtime selection of SIMD kernels by CPU feature, with a portable
 edition     = { workspace = true }
 keywords    = ["bmux", "cpu", "dispatch", "simd"]
 license     = { workspace = true }
-name        = "bmux_cpu_dispatch"
+name        = "blib_cpu_dispatch"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }

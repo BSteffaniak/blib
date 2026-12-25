@@ -1,7 +1,7 @@
 #[cfg(feature = "simulator")]
 mod directory_tests {
     use std::io::Write;
-    use switchy_fs::{simulator::*, sync::*};
+    use blib_fs::{simulator::*, sync::*};
 
     fn setup_test() {
         // Reset filesystem before each test

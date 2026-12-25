@@ -9,7 +9,7 @@ fn scoped_publication_is_repeatable() {
         sync::Arc,
         task::{Context, Poll, Waker},
     };
-    use switchy_fs::{
+    use blib_fs::{
         simulator::{Filesystem, scope_filesystem},
         sync::{File, OpenOptions, read, rename_file},
     };

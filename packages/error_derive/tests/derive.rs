@@ -2,7 +2,7 @@
 
 use std::error::Error as _;
 
-use switchy_error_derive::Error;
+use blib_error_derive::Error;
 
 #[derive(Debug, Error)]
 #[error("leaf failure")]

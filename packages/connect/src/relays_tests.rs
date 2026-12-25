@@ -5,9 +5,9 @@
 use std::time::Duration;
 
 use pretty_assertions::assert_eq;
-use switchy_async::time::timeout;
-use switchy_p2p::simulator::{SimRelay, relay_url, simulate};
-use switchy_p2p::{PeerAddr, RelayHints, SecretKey};
+use blib_async::time::timeout;
+use blib_p2p::simulator::{SimRelay, relay_url, simulate};
+use blib_p2p::{PeerAddr, RelayHints, SecretKey};
 
 use crate::cross_backend_tests::{PROTOCOL, current, round_trip, until};
 use crate::homes::Home;
@@ -226,7 +226,7 @@ fn policies_are_named_as_configuration_names_them() {
 #[cfg(feature = "iroh")]
 #[test]
 fn homes_become_iroh_endpoint_configurations() {
-    use switchy_p2p::iroh::RelayMode;
+    use blib_p2p::iroh::RelayMode;
 
     let single = own(RelayPolicy::Auto)
         .fallback_after(Duration::from_secs(7))
@@ -235,7 +235,7 @@ fn homes_become_iroh_endpoint_configurations() {
         single.iroh_relay_mode(),
         RelayMode::Fallback { urls: urls(&[OWN]) }
     );
-    let config = single.iroh_config(switchy_p2p::EndpointConfig::new(SecretKey::generate()));
+    let config = single.iroh_config(blib_p2p::EndpointConfig::new(SecretKey::generate()));
     assert_eq!(config.fallback_after, Duration::from_secs(7));
     assert!(config.looks_up());
     let modes: Vec<RelayMode> = own(RelayPolicy::Auto)
@@ -254,7 +254,7 @@ fn homes_become_iroh_endpoint_configurations() {
     let looking = own(RelayPolicy::Own)
         .lookup(AddressLookup::On)
         .single_home()
-        .iroh_config(switchy_p2p::EndpointConfig::new(SecretKey::generate()));
+        .iroh_config(blib_p2p::EndpointConfig::new(SecretKey::generate()));
     assert!(looking.looks_up());
 }
 
@@ -462,7 +462,7 @@ fn auto_moves_to_the_applications_relays_when_n0s_die() {
             SimRelay::spawn(N0_RELAY, None).expect("spawn n0's relay"),
             SimRelay::spawn(OWN_RELAY, None).expect("spawn the own relay"),
         ];
-        switchy_network::partition(["a-0", "a-1"], ["b-0", "b-1"]);
+        blib_network_sim::partition(["a-0", "a-1"], ["b-0", "b-1"]);
         let relays = Relays::new(RelayPolicy::Auto)
             .own([relay_url(OWN_RELAY)])
             .own_name("project");
@@ -489,7 +489,7 @@ fn auto_moves_to_the_applications_relays_when_n0s_die() {
             backends == ["n0", "project"]
         })
         .await;
-        switchy_network::node_down(N0_RELAY);
+        blib_network_sim::node_down(N0_RELAY);
         until(
             "the link moves to the application's relays",
             Duration::from_secs(90),

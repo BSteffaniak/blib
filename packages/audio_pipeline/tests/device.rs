@@ -5,7 +5,7 @@
 
 use std::time::Duration;
 
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     PipelineBuilder,
     models::{ChannelLayout, SampleFormat, StreamSpec},
     nodes::{ClockedSink, Signal, ToneSource},

@@ -1,13 +1,13 @@
-//! The thread pool parallel layout runs on ([`bmux_layout::Parallel`]).
+//! The thread pool parallel layout runs on ([`blib_layout::Parallel`]).
 //!
-//! Each layout's jobs borrow the page's box tree, so they run on `switchy_thread` scoped
-//! threads that end before the layout goes on (under `switchy_thread`'s simulator they are
+//! Each layout's jobs borrow the page's box tree, so they run on `blib_thread` scoped
+//! threads that end before the layout goes on (under `blib_thread`'s simulator they are
 //! simulated threads its scheduler runs). The in-memory `simulator` backend lays out on the
 //! calling thread instead (no pool). Layouts come out the same either way.
 
 use std::sync::Arc;
 
-use bmux_layout::{LayoutPool, Parallel};
+use blib_layout::{LayoutPool, Parallel};
 
 /// Fewest inline formatting contexts a layout breaks ahead in parallel: fewer cost less
 /// than starting the threads.
@@ -33,7 +33,7 @@ impl LayoutPool for ScopedPool {
         let Some(first) = jobs.next() else {
             return;
         };
-        switchy_thread::thread::scope(|scope| {
+        blib_thread::thread::scope(|scope| {
             for job in jobs {
                 scope.spawn(job);
             }

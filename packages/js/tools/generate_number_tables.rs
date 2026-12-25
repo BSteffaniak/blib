@@ -4,12 +4,12 @@
 //! the crate's own big integers.
 //!
 //! ```sh
-//! cargo test -p bmux_js --test generate_number_tables -- --ignored
+//! cargo test -p blib_js --test generate_number_tables -- --ignored
 //! ```
 
 use std::fmt::Write as _;
 
-use bmux_js::bigint::BigInt;
+use blib_js::bigint::BigInt;
 
 /// Ryū's table entry width in bits.
 const POW5_BITCOUNT: usize = 125;

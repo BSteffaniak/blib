@@ -1,16 +1,16 @@
-//! [`bmux_text::font::ShapingFont`] for a [`Face`]: the owned OpenType shaper behind the
+//! [`blib_text::font::ShapingFont`] for a [`Face`]: the owned OpenType shaper behind the
 //! text engine's font boundary (feature `text`).
 
-use bmux_text::bidi::Direction;
-use bmux_text::font::{FontMetrics, GlyphId, ShapingFont};
-use bmux_text::shape::{Glyph, ShapeRequest, ShapedRun};
+use blib_text::bidi::Direction;
+use blib_text::font::{FontMetrics, GlyphId, ShapingFont};
+use blib_text::shape::{Glyph, ShapeRequest, ShapedRun};
 
 use crate::face::Face;
 use crate::shape::{
     Direction as ShapeDirection, Feature, GlyphPosition, Language, Script, ShapeOptions, shape_with,
 };
 
-/// A face that `bmux_text` can shape and measure with.
+/// A face that `blib_text` can shape and measure with.
 #[derive(Debug, Clone)]
 pub struct TextFace<'a> {
     face: Face<'a>,
@@ -160,8 +160,8 @@ mod tests {
     /// (`vmtx` advances, `VORG` origins) and `vert` alternates, advancing down the line.
     #[test]
     fn shapes_upright_runs_with_vertical_metrics() {
-        use bmux_text::props::Script as TextScript;
-        use bmux_text::shape::{shape, shape_upright};
+        use blib_text::props::Script as TextScript;
+        use blib_text::shape::{shape, shape_upright};
         let font = include_bytes!("../tests/fonts/NotoSansJP-Subset.otf");
         let face = TextFace::new(Face::parse(font, 0).unwrap());
         let request = |text| ShapeRequest {

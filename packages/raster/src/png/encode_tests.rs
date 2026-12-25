@@ -403,10 +403,10 @@ fn output_is_byte_for_byte_deterministic() {
     ] {
         let first = encode(64, 48, layout, &pixels, compression).unwrap();
         assert_eq!(first, encode(64, 48, layout, &pixels, compression).unwrap());
-        digests.push(switchy_digest::sha256_hex(&first)[..16].to_owned());
+        digests.push(blib_digest::sha256_hex(&first)[..16].to_owned());
     }
     let reduced = encode_rgba8_reduced(64, 48, &pixels, Compression::Fast).unwrap();
-    digests.push(switchy_digest::sha256_hex(&reduced)[..16].to_owned());
+    digests.push(blib_digest::sha256_hex(&reduced)[..16].to_owned());
     assert_eq!(
         digests,
         [

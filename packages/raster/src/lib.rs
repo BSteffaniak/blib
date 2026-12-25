@@ -5,9 +5,9 @@
 mod bench;
 #[cfg(feature = "formats")]
 mod formats;
-/// GIF decoding, compositing and encoding: the [`bmux_gif`] crate.
+/// GIF decoding, compositing and encoding: the [`blib_gif`] crate.
 #[cfg(feature = "gif")]
-pub use bmux_gif as gif;
+pub use blib_gif as gif;
 #[cfg(feature = "jpeg")]
 pub mod jpeg;
 mod lanes;

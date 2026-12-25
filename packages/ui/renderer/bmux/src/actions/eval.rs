@@ -1,11 +1,11 @@
 //! Bounded expression evaluation. Backend-specific Rust/closures are rejected explicitly.
 use super::{ActionError, ActionLimits, Geometry, Owner, Style, Work, selectors};
-use hyperchad_actions::{
+use blib_ui_actions::{
     ActionType, ElementTarget, Target,
     dsl::{BinaryOp, Block, Expression, Literal, Pattern, Statement, UnaryOp},
     logic::{Arithmetic, CalcValue, Value},
 };
-use hyperchad_transformer_models::Visibility;
+use blib_ui_transformer_models::Visibility;
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum Datum {
@@ -793,19 +793,19 @@ impl Work<'_> {
         target_owner.source = self.source(&path)?;
         let target = ElementTarget::SelfTarget;
         let action = match (method, args.len()) {
-            ("show", 0) => hyperchad_actions::StyleAction::SetDisplay(true),
-            ("hide", 0) => hyperchad_actions::StyleAction::SetDisplay(false),
-            ("focus", 0) => hyperchad_actions::StyleAction::SetFocus(true),
-            ("blur", 0) => hyperchad_actions::StyleAction::SetFocus(false),
-            ("set_display", 1) => hyperchad_actions::StyleAction::SetDisplay(
+            ("show", 0) => blib_ui_actions::StyleAction::SetDisplay(true),
+            ("hide", 0) => blib_ui_actions::StyleAction::SetDisplay(false),
+            ("focus", 0) => blib_ui_actions::StyleAction::SetFocus(true),
+            ("blur", 0) => blib_ui_actions::StyleAction::SetFocus(false),
+            ("set_display", 1) => blib_ui_actions::StyleAction::SetDisplay(
                 self.expression(&args[0], owner, depth + 1)?.bool()?,
             ),
-            ("set_background", 1) => hyperchad_actions::StyleAction::SetBackground(Some(
+            ("set_background", 1) => blib_ui_actions::StyleAction::SetBackground(Some(
                 self.expression(&args[0], owner, depth + 1)?.string()?,
             )),
-            ("remove_background", 0) => hyperchad_actions::StyleAction::SetBackground(None),
+            ("remove_background", 0) => blib_ui_actions::StyleAction::SetBackground(None),
             ("set_visibility", 1) => match self.expression(&args[0], owner, depth + 1)?.value()? {
-                Value::Visibility(v) => hyperchad_actions::StyleAction::SetVisibility(v),
+                Value::Visibility(v) => blib_ui_actions::StyleAction::SetVisibility(v),
                 _ => return Err(ActionError::Invalid("visibility value".into())),
             },
             _ => return Err(ActionError::Unsupported(format!("element method {method}"))),

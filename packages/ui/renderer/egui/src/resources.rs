@@ -25,7 +25,7 @@ use std::{
 };
 
 use eframe::egui::{self, Color32, ColorImage, Rect, TextureHandle, Vec2};
-use hyperchad_transformer::{
+use blib_ui_transformer::{
     Container, Element,
     models::{ImageFit, ImageLoading},
 };
@@ -1217,7 +1217,7 @@ fn default_loader_options<T: Default>(
 mod tests {
     use super::*;
     use crate::document::ViewOrigin;
-    use hyperchad_renderer::View;
+    use blib_ui_renderer::View;
 
     const SVG: &[u8] = br##"<svg xmlns="http://www.w3.org/2000/svg" width="8" height="4"><rect width="8" height="4" fill="#ff0000"/></svg>"##;
 

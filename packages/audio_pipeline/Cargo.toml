@@ -5,7 +5,7 @@ description = "MoosicBox unified audio pipeline: segmented, observable, async-co
 edition     = { workspace = true }
 keywords    = ["audio", "decode", "encode", "pipeline", "stream"]
 license     = { workspace = true }
-name        = "moosicbox_audio_pipeline"
+name        = "blib_audio_pipeline"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -14,11 +14,11 @@ version     = "0.6.0"
 examples = false
 
 [dependencies]
-moosicbox_audio_pipeline_models = { workspace = true }
-moosicbox_fft                   = { workspace = true, features = ["std"] }
-switchy_async                   = { workspace = true, features = ["tokio"] }
-switchy_thread                  = { workspace = true, features = ["std"] }
-switchy_time                    = { workspace = true, features = ["std"] }
+blib_audio_pipeline_models = { workspace = true }
+blib_fft                   = { workspace = true, features = ["std"] }
+blib_async                   = { workspace = true, features = ["tokio"] }
+blib_thread                  = { workspace = true, features = ["std"] }
+blib_time                    = { workspace = true, features = ["std"] }
 
 actix-web    = { workspace = true, optional = true }
 actix-ws     = { workspace = true, optional = true }
@@ -36,17 +36,17 @@ actix-web         = { workspace = true }
 futures-util      = { workspace = true }
 pretty_assertions = { workspace = true }
 serde_json        = { workspace = true, features = ["std"] }
-switchy_async     = { workspace = true, features = ["time", "tokio"] }
+blib_async     = { workspace = true, features = ["time", "tokio"] }
 
 [features]
 default = ["resample", "serde"]
 
 fail-on-warnings = [
-    "moosicbox_audio_pipeline_models/fail-on-warnings",
-    "moosicbox_fft/fail-on-warnings",
-    "switchy_async/fail-on-warnings",
-    "switchy_thread/fail-on-warnings",
-    "switchy_time/fail-on-warnings",
+    "blib_audio_pipeline_models/fail-on-warnings",
+    "blib_fft/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_thread/fail-on-warnings",
+    "blib_time/fail-on-warnings",
 ]
 
 # HTTP and websocket endpoints for live pipelines.
@@ -57,17 +57,17 @@ api = [
     "dep:serde",
     "dep:serde_json",
     "serde",
-    "switchy_async/time",
+    "blib_async/time",
 ]
 
 # Sample-rate conversion (the Resample node and automatic rate conversion).
 resample = ["dep:rubato"]
-serde    = ["moosicbox_audio_pipeline_models/serde"]
+serde    = ["blib_audio_pipeline_models/serde"]
 
 # Run under switchy's deterministic simulator: simulated threads, executor, and clock.
 simulator = [
-    "switchy_async/simulator",
-    "switchy_async/thread-simulator",
-    "switchy_thread/simulator",
-    "switchy_time/simulator",
+    "blib_async/simulator",
+    "blib_async/thread-simulator",
+    "blib_thread/simulator",
+    "blib_time/simulator",
 ]

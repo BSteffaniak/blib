@@ -266,7 +266,7 @@ pub fn display_text<D: Dom + ?Sized>(dom: &D, node: NodeId) -> Option<(String, b
                 _ => {
                     let mut text = value(dom, node);
                     if kind == "password" {
-                        text = "•".repeat(bmux_cell_geometry::graphemes(&text).count());
+                        text = "•".repeat(blib_cell_geometry::graphemes(&text).count());
                     }
                     Some(text_or_placeholder(dom, node, &text))
                 }

@@ -2,10 +2,10 @@
 #![cfg(feature = "celt")]
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 #[cfg(feature = "hybrid")]
-use moosicbox_opus_native::encoder::{EncoderControl, EncoderMode};
-use moosicbox_opus_native::{Bandwidth, Encoder, EncoderConfig};
+use blib_opus::encoder::{EncoderControl, EncoderMode};
+use blib_opus::{Bandwidth, Encoder, EncoderConfig};
 #[cfg(feature = "hybrid")]
-use moosicbox_opus_native::{Channels, Decoder};
+use blib_opus::{Channels, Decoder};
 #[cfg(feature = "silk")]
 use std::io::Write;
 #[cfg(feature = "silk")]
@@ -95,9 +95,9 @@ fn explicit_hybrid_control_rejection_preserves_next_packet() {
 #[test]
 fn explicit_celt_control_reports_encoded_not_input_bandwidth() {
     for sample_rate in [
-        moosicbox_opus_native::SampleRate::Hz8000,
-        moosicbox_opus_native::SampleRate::Hz12000,
-        moosicbox_opus_native::SampleRate::Hz16000,
+        blib_opus::SampleRate::Hz8000,
+        blib_opus::SampleRate::Hz12000,
+        blib_opus::SampleRate::Hz16000,
     ] {
         let frame_size = sample_rate as usize / 50;
         let encoder = Encoder::new(EncoderConfig {
@@ -118,7 +118,7 @@ fn reference_hybrid_24k_input_preserves_delay_and_duration() {
         for frame_size in [240, 480] {
             let count = if channels == Channels::Mono { 1 } else { 2 };
             let mut encoder = Encoder::new_hybrid(EncoderConfig {
-                sample_rate: moosicbox_opus_native::SampleRate::Hz24000,
+                sample_rate: blib_opus::SampleRate::Hz24000,
                 channels,
                 frame_size,
                 bitrate: 192000,
@@ -167,7 +167,7 @@ fn reference_hybrid_24k_input_preserves_delay_and_duration() {
 #[ignore = "requires explicit MOOSICBOX_OPUS_REFERENCE_ORACLE; no automatic C build"]
 #[cfg(feature = "silk")]
 fn reference_silk_high_rate_input_preserves_alignment_and_tail() {
-    use moosicbox_opus_native::SampleRate;
+    use blib_opus::SampleRate;
     for sample_rate in [SampleRate::Hz24000, SampleRate::Hz48000] {
         let rate = sample_rate as usize;
         for channels in [Channels::Mono, Channels::Stereo] {

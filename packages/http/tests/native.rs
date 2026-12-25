@@ -16,8 +16,8 @@ use std::{
     time::Duration,
 };
 
-use switchy_http::native::{Client, Error};
-use switchy_http_wire::{Limits, Parsed, Request, parse_request};
+use blib_http::native::{Client, Error};
+use blib_http_wire::{Limits, Parsed, Request, parse_request};
 
 fn read_request(stream: &mut impl Read) -> Option<(Request, Vec<u8>)> {
     let mut buffer = Vec::new();
@@ -139,7 +139,7 @@ fn redirects_can_be_disabled_and_bodies_bounded() {
             .unwrap_err();
         assert!(matches!(
             error,
-            Error::Protocol(switchy_http_wire::Error::BodyTooLarge)
+            Error::Protocol(blib_http_wire::Error::BodyTooLarge)
         ));
         drop(client);
         server.join().unwrap();
@@ -193,7 +193,7 @@ fn connection_refused_is_a_connect_error() {
 #[test]
 fn upgrades_hand_over_the_connection() {
     common::block_on(async {
-        use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+        use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
         let (base, server) = serve(|_, _| {
             b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: echo\r\nConnection: Upgrade\r\n\r\nearly"
                 .to_vec()
@@ -215,7 +215,7 @@ fn upgrades_hand_over_the_connection() {
     });
 }
 
-// ---- TLS through switchy_rustls on both ends ----
+// ---- TLS through blib_rustls on both ends ----
 
 const CA: &[u8] = include_bytes!("fixtures/ca.pem");
 const CERT: &[u8] = include_bytes!("fixtures/localhost.pem");
@@ -323,7 +323,7 @@ fn async_tls_server_side() {
     common::block_on(async {
         // TLS roles do not follow TCP roles: the async end dials out and then accepts TLS, so the
         // test needs no async listener. The blocking thread is the TLS client.
-        use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+        use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap();
         let client = thread::spawn(move || {
@@ -336,10 +336,10 @@ fn async_tls_server_side() {
             tls.read_to_end(&mut reply).unwrap();
             reply
         });
-        let socket = switchy_http::net::connect("127.0.0.1", address.port())
+        let socket = blib_http::net::connect("127.0.0.1", address.port())
             .await
             .unwrap();
-        let mut tls = switchy_rustls::accept(server_config(), socket)
+        let mut tls = blib_rustls::accept(server_config(), socket)
             .await
             .unwrap();
         let mut request = [0; 4];
@@ -357,8 +357,8 @@ fn async_tls_server_side() {
 #[test]
 fn websocket_round_trip_with_subprotocol_and_close() {
     common::block_on(async {
-        use switchy_http::ws::{CloseFrame, Message};
-        use switchy_http_wire::ws::{Decoder, Role, Upgrade, encode};
+        use blib_http::ws::{CloseFrame, Message};
+        use blib_http_wire::ws::{Decoder, Role, Upgrade, encode};
 
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap();
@@ -399,9 +399,9 @@ fn websocket_round_trip_with_subprotocol_and_close() {
                 buffer.extend_from_slice(&chunk[..read]);
             }
         });
-        let mut headers = switchy_http_wire::Headers::new();
+        let mut headers = blib_http_wire::Headers::new();
         headers.append("Authorization", "Bearer k").unwrap();
-        let url = switchy_http_wire::Url::parse(&format!("ws://{address}/socket")).unwrap();
+        let url = blib_http_wire::Url::parse(&format!("ws://{address}/socket")).unwrap();
         let (mut socket, head) = client()
             .websocket(&url, &["v0", "v1"], &headers, 1024, 1024)
             .await
@@ -432,7 +432,7 @@ fn websocket_round_trip_with_subprotocol_and_close() {
             .unwrap();
         assert!(matches!(
             socket.send(Message::Text("late".into())).await,
-            Err(switchy_http::ws::Error::Closed)
+            Err(blib_http::ws::Error::Closed)
         ));
         assert_eq!(
             socket.next().await.unwrap().unwrap(),
@@ -450,14 +450,14 @@ fn websocket_rejections_report_the_status() {
         let (base, server) = serve(|_, _| {
             b"HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec()
         });
-        let url = switchy_http_wire::Url::parse(&base.replace("http://", "ws://")).unwrap();
+        let url = blib_http_wire::Url::parse(&base.replace("http://", "ws://")).unwrap();
         let error = client()
-            .websocket(&url, &[], &switchy_http_wire::Headers::new(), 1024, 1024)
+            .websocket(&url, &[], &blib_http_wire::Headers::new(), 1024, 1024)
             .await
             .unwrap_err();
         assert!(matches!(
             error,
-            switchy_http::native::WsConnectError::Rejected(401)
+            blib_http::native::WsConnectError::Rejected(401)
         ));
         server.join().unwrap();
     });

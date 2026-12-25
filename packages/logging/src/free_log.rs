@@ -8,12 +8,12 @@
 
 use free_log_client::{DynLayer, FreeLogLayer};
 use moosicbox_config::make_config_dir_path;
-use moosicbox_env_utils::default_env;
+use blib_env_utils::default_env;
 use thiserror::Error;
 
 /// Re-export of the `free_log_client` crate for convenient access to its types and traits.
 ///
-/// This allows users of `moosicbox_logging` to access `free_log_client` functionality
+/// This allows users of `blib_logging` to access `free_log_client` functionality
 /// (such as [`DynLayer`](free_log_client::DynLayer) and
 /// [`FreeLogLayer`](free_log_client::FreeLogLayer)) without adding a separate dependency.
 pub use free_log_client;
@@ -57,7 +57,7 @@ pub enum InitError {
 /// # Examples
 ///
 /// ```no_run
-/// use moosicbox_logging::{InitError, init};
+/// use blib_logging::{InitError, init};
 ///
 /// match init(Some("app.log"), None) {
 ///     Ok(layer) => drop(layer),

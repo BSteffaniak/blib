@@ -2,7 +2,7 @@
 //! right after a document's definitions stage, then copied into later documents' engines
 //! instead of installing the natives and running the definitions again.
 //!
-//! A capture holds the realm ([`bmux_js::RealmImage`]: its cells, with the prelude's code
+//! A capture holds the realm ([`blib_js::RealmImage`]: its cells, with the prelude's code
 //! named by path in its code-cache bytes) and what the native bindings recorded of the
 //! definitions ([`BindingsImage`], each kept handle as the value it roots: cell handles name
 //! the same cells in every copy). It is keyed by [`ImageKey`]: a document restores it only
@@ -19,7 +19,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use bmux_js::Value;
+use blib_js::Value;
 
 use super::ImageKey;
 use crate::bindings::BindingsImage;
@@ -29,7 +29,7 @@ pub struct Definitions {
     /// What the realm's definitions depended on.
     pub key: ImageKey,
     /// The realm after the definitions.
-    pub realm: Arc<bmux_js::RealmImage>,
+    pub realm: Arc<blib_js::RealmImage>,
     /// What the native bindings recorded of them.
     pub bindings: BindingsImage<Value>,
 }

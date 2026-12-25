@@ -188,7 +188,7 @@ mod bench {
     use std::hash::DefaultHasher;
     use std::hint::black_box;
 
-    use bmux_cpu_dispatch::testing::{report_header, report_throughput};
+    use blib_cpu_dispatch::testing::{report_header, report_throughput};
 
     use super::*;
 

@@ -3,7 +3,7 @@
 use std::cmp::Ordering;
 use std::fmt;
 
-use switchy_regex::{RegexBuilder, bytes};
+use blib_regex::{RegexBuilder, bytes};
 
 use crate::level::{LevelFilter, ParseLevelFilterError};
 use crate::metadata::Metadata;

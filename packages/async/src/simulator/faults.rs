@@ -1,7 +1,7 @@
 //! Seeded executor faults: late wakeups and spurious `Pending`.
 //!
 //! Both are off unless configured, and both are pure functions of the run's seed: every
-//! decision is drawn from the fault's own named `switchy_simulation` stream, and only while
+//! decision is drawn from the fault's own named `blib_sim_context` stream, and only while
 //! its probability is above 0, so a run with a fault off draws nothing from it and replays
 //! exactly as one without the fault.
 //!
@@ -35,14 +35,14 @@ use std::{
 /// The environment variable that sets each run's late wakeup probability.
 pub const LATE_WAKEUPS_ENV: &str = "SIMULATOR_LATE_WAKEUPS";
 
-/// The named `switchy_simulation` stream late wakeups are drawn from.
-pub const LATE_WAKEUPS_STREAM: &str = "switchy_async::late_wakeups";
+/// The named `blib_sim_context` stream late wakeups are drawn from.
+pub const LATE_WAKEUPS_STREAM: &str = "blib_async::late_wakeups";
 
 /// The environment variable that sets each run's spurious `Pending` probability.
 pub const SPURIOUS_PENDING_ENV: &str = "SIMULATOR_SPURIOUS_PENDING";
 
-/// The named `switchy_simulation` stream spurious `Pending`s are drawn from.
-pub const SPURIOUS_PENDING_STREAM: &str = "switchy_async::spurious_pending";
+/// The named `blib_sim_context` stream spurious `Pending`s are drawn from.
+pub const SPURIOUS_PENDING_STREAM: &str = "blib_async::spurious_pending";
 
 /// The most runtime steps a late wakeup waits before its task is queued.
 pub const LATE_WAKEUP_MAX_STEPS: u64 = 8;
@@ -126,14 +126,14 @@ fn configured(env: &str, stream: &str) -> f64 {
 }
 
 /// A draw from the run's `stream`.
-fn draw<T>(stream: &str, f: impl FnOnce(&mut switchy_simulation::Rng) -> T) -> T {
-    let stream = switchy_simulation::stream(stream);
+fn draw<T>(stream: &str, f: impl FnOnce(&mut blib_sim_context::Rng) -> T) -> T {
+    let stream = blib_sim_context::stream(stream);
     let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
     f(&mut rng)
 }
 
 fn late() -> Arc<LateWakeups> {
-    switchy_simulation::state_with(|| {
+    blib_sim_context::state_with(|| {
         LateWakeups(Fault::new(configured(
             LATE_WAKEUPS_ENV,
             LATE_WAKEUPS_STREAM,
@@ -142,7 +142,7 @@ fn late() -> Arc<LateWakeups> {
 }
 
 fn spurious() -> Arc<SpuriousPending> {
-    switchy_simulation::state_with(|| {
+    blib_sim_context::state_with(|| {
         SpuriousPending(Fault::new(configured(
             SPURIOUS_PENDING_ENV,
             SPURIOUS_PENDING_STREAM,
@@ -202,7 +202,7 @@ pub fn fault_counts() -> FaultCounts {
 /// the draw says it is on time.
 pub fn late_wakeup(eligible: impl FnOnce() -> bool) -> Option<u64> {
     // No run's faults apply on a thread no run knows (tasks woken as a simulation ends).
-    if !switchy_simulation::context_available() {
+    if !blib_sim_context::context_available() {
         return None;
     }
     let late = late();
@@ -247,7 +247,7 @@ pub fn with_owed<R>(owed: &AtomicBool, poll: impl FnOnce() -> R) -> R {
 /// and `ready` (called with no lock of the caller held) says the leaf would complete. If so,
 /// the waker is woken at once. Nothing is drawn while the fault is off or the leaf not ready.
 pub fn spurious_pending_now(cx: &Context<'_>, ready: impl FnOnce() -> bool) -> bool {
-    if !switchy_simulation::context_available() {
+    if !blib_sim_context::context_available() {
         return false;
     }
     let spurious = spurious();
@@ -324,7 +324,7 @@ mod tests {
 
     #[test_log::test]
     fn set_clamps_and_off_draws_nothing() {
-        switchy_simulation::with_context(switchy_simulation::Context::new(1), || {
+        blib_sim_context::with_context(blib_sim_context::Context::new(1), || {
             set_late_wakeups(2.0);
             assert!((late_wakeups() - 1.0).abs() < f64::EPSILON);
             set_late_wakeups(f64::NAN);
@@ -340,7 +340,7 @@ mod tests {
 
     #[test_log::test]
     fn a_spurious_pending_is_owed_back() {
-        switchy_simulation::with_context(switchy_simulation::Context::new(1), || {
+        blib_sim_context::with_context(blib_sim_context::Context::new(1), || {
             set_spurious_pending(1.0);
             let owed = AtomicBool::new(false);
             let waker = std::task::Waker::noop().clone();

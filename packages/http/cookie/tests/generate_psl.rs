@@ -5,7 +5,7 @@
 //!
 //! ```sh
 //! SWITCHY_PSL_FILE=/path/to/public_suffix_list.dat \
-//!     cargo test -p switchy_http_cookie --features psl --test generate_psl -- --ignored
+//!     cargo test -p blib_http_cookie --features psl --test generate_psl -- --ignored
 //! ```
 #![cfg(feature = "psl")]
 #![allow(clippy::unwrap_used)]
@@ -38,7 +38,7 @@ fn generate_psl() {
             (&mut normal, rule)
         };
         assert!(!body.contains('*'), "unsupported rule {rule}");
-        let ascii = switchy_url::domain_to_ascii(body).unwrap();
+        let ascii = blib_url::domain_to_ascii(body).unwrap();
         set.insert(ascii);
     }
 

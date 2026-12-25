@@ -8,7 +8,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "events")]
 //! # {
-//! use moosicbox_profiles::events::on_profiles_updated_event;
+//! use blib_profiles::events::on_profiles_updated_event;
 //!
 //! # async {
 //! // Register a listener for profile updates
@@ -30,7 +30,7 @@ use std::{
     sync::{Arc, LazyLock},
 };
 
-use switchy_async::sync::RwLock;
+use blib_async::sync::RwLock;
 
 /// Type alias for boxed errors that can be sent across threads.
 pub type BoxErrorSend = Box<dyn std::error::Error + Send>;
@@ -112,7 +112,7 @@ mod tests {
     use super::*;
     use serial_test::serial;
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[serial]
     async fn test_on_profiles_updated_event_registers_listener() {
         let call_count = Arc::new(RwLock::new(0u32));
@@ -138,7 +138,7 @@ mod tests {
         assert!(final_count > initial_count);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[serial]
     async fn test_trigger_profiles_updated_event_with_added_profiles() {
         let added_profiles = Arc::new(RwLock::new(Vec::new()));
@@ -163,7 +163,7 @@ mod tests {
         assert_eq!(added_profiles.read().await.clone(), test_added);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[serial]
     async fn test_trigger_profiles_updated_event_with_removed_profiles() {
         let removed_profiles = Arc::new(RwLock::new(Vec::new()));
@@ -186,7 +186,7 @@ mod tests {
         assert_eq!(removed_profiles.read().await.clone(), test_removed);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[serial]
     async fn test_trigger_profiles_updated_event_with_both_added_and_removed() {
         let added_profiles = Arc::new(RwLock::new(Vec::new()));
@@ -216,7 +216,7 @@ mod tests {
         assert_eq!(removed_profiles.read().await.clone(), test_removed);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[serial]
     async fn test_multiple_listeners_receive_events() {
         let call_count1 = Arc::new(RwLock::new(0u32));
@@ -255,7 +255,7 @@ mod tests {
         assert!(final_count2 > initial_count2);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[serial]
     async fn test_send_profiles_updated_event_is_equivalent_to_trigger() {
         let call_count = Arc::new(RwLock::new(0u32));
@@ -280,7 +280,7 @@ mod tests {
         assert!(final_count > initial_count);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[serial]
     async fn test_empty_added_and_removed_lists() {
         let call_count = Arc::new(RwLock::new(0u32));

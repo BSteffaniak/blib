@@ -11,7 +11,7 @@ mod implementation {
     use std::path::Path;
     use std::time::Instant;
 
-    use moosicbox_opus_native::{Channels, Decoder, Encoder, EncoderConfig, SampleRate, framing};
+    use blib_opus::{Channels, Decoder, Encoder, EncoderConfig, SampleRate, framing};
 
     type ProbeResult<T> = Result<T, Box<dyn Error>>;
 

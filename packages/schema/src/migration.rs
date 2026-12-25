@@ -15,8 +15,8 @@
 //! # #[cfg(feature = "raw-sql")]
 //! # {
 //! use std::sync::Arc;
-//! use switchy_schema::migration::Migration;
-//! use switchy_database::Database;
+//! use blib_schema::migration::Migration;
+//! use blib_database::Database;
 //! use async_trait::async_trait;
 //!
 //! struct MyMigration {
@@ -30,7 +30,7 @@
 //!         &self.id
 //!     }
 //!
-//!     async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+//!     async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
 //!         db.exec_raw(&self.sql).await?;
 //!         Ok(())
 //!     }
@@ -45,8 +45,8 @@
 //! - Migrations generated from borrowed schemas
 //!
 //! ```rust
-//! use switchy_schema::migration::Migration;
-//! use switchy_database::{Database, schema::CreateTableStatement};
+//! use blib_schema::migration::Migration;
+//! use blib_database::{Database, schema::CreateTableStatement};
 //! use async_trait::async_trait;
 //!
 //! struct BorrowedMigration<'a> {
@@ -60,7 +60,7 @@
 //!         &self.id
 //!     }
 //!
-//!     async fn up(&self, db: &dyn Database) -> switchy_schema::Result<()> {
+//!     async fn up(&self, db: &dyn Database) -> blib_schema::Result<()> {
 //!         db.exec_create_table(self.create_stmt).await?;
 //!         Ok(())
 //!     }
@@ -73,7 +73,7 @@
 //!
 //! ```rust
 //! use std::sync::Arc;
-//! use switchy_schema::migration::{Migration, MigrationSource};
+//! use blib_schema::migration::{Migration, MigrationSource};
 //! use async_trait::async_trait;
 //!
 //! struct MyMigrationSource {
@@ -82,7 +82,7 @@
 //!
 //! #[async_trait]
 //! impl MigrationSource<'static> for MyMigrationSource {
-//!     async fn migrations(&self) -> switchy_schema::Result<Vec<Arc<dyn Migration<'static> + 'static>>> {
+//!     async fn migrations(&self) -> blib_schema::Result<Vec<Arc<dyn Migration<'static> + 'static>>> {
 //!         // Return owned migrations
 //!         Ok(vec![])
 //!     }
@@ -101,9 +101,9 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use chrono::NaiveDateTime;
-use moosicbox_json_utils::{MissingValue, ParseError, ToValueType};
-use switchy_database::Database;
-use switchy_database::DatabaseValue;
+use blib_json::{MissingValue, ParseError, ToValueType};
+use blib_database::Database;
+use blib_database::DatabaseValue;
 
 /// Information about a migration, including its current status
 ///
@@ -125,7 +125,7 @@ use switchy_database::DatabaseValue;
 /// # Examples
 ///
 /// ```rust
-/// use switchy_schema::migration::MigrationInfo;
+/// use blib_schema::migration::MigrationInfo;
 ///
 /// let info = MigrationInfo {
 ///     id: "001_create_users".to_string(),
@@ -340,7 +340,7 @@ mod tests {
     use super::*;
     use async_trait::async_trait;
     use std::str::FromStr;
-    use switchy_database::Database;
+    use blib_database::Database;
 
     // Mock migration for testing
     struct MockMigration {
@@ -392,7 +392,7 @@ mod tests {
         assert!(!info.applied);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_default_list_implementation() {
         let migrations = vec![
             Arc::new(MockMigration {
@@ -554,7 +554,7 @@ mod tests {
         assert!(debug.contains("InProgress"));
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_migration_default_checksums() {
         let migration = MockMigration {
             id: "test".to_string(),

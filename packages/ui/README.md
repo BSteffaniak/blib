@@ -28,9 +28,9 @@ hyperchad = "0.1.0"
 ### Basic Application
 
 ```rust
-use hyperchad::app::{App, AppBuilder};
-use hyperchad::router::{Router, RoutePath, RouteRequest};
-use hyperchad::template::container;
+use blib_ui::app::{App, AppBuilder};
+use blib_ui::router::{Router, RoutePath, RouteRequest};
+use blib_ui::template::container;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -59,7 +59,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 HyperChad uses a template macro system for building UIs:
 
 ```rust
-use hyperchad::template::container;
+use blib_ui::template::container;
 
 let ui = container! {
     div id="user-card" class="card" {
@@ -75,7 +75,7 @@ let ui = container! {
 ### Routing
 
 ```rust
-use hyperchad::router::{Router, RoutePath, RouteRequest};
+use blib_ui::router::{Router, RoutePath, RouteRequest};
 
 let router = Router::new()
     .with_route("/", |_req| async move {
@@ -104,7 +104,7 @@ let router = Router::new()
 HyperChad provides a simple key-value state store:
 
 ```rust
-use hyperchad::state::{StateStore, sqlite::SqlitePersistence};
+use blib_ui::state::{StateStore, sqlite::SqlitePersistence};
 use serde_json::json;
 
 let state = StateStore::new(SqlitePersistence::new_in_memory().await?);
@@ -121,7 +121,7 @@ if let Some(user_id) = state.get::<serde_json::Value>("user_id").await? {
 // With SQLite file persistence (requires "state-sqlite" feature)
 #[cfg(feature = "state-sqlite")]
 {
-    use hyperchad::state::sqlite::SqlitePersistence;
+    use blib_ui::state::sqlite::SqlitePersistence;
     let state = StateStore::new(SqlitePersistence::new("app.db").await?);
 }
 ```
@@ -242,31 +242,31 @@ default = ["all", "std"]
 # `template`, `transformer` and `transformer-models` are `no_std` and only
 # need `alloc`, and so is this crate when only those are enabled.
 std = [
-    "hyperchad_actions?/std",
-    "hyperchad_color?/std",
-    "hyperchad_template?/std",
-    "hyperchad_transformer?/std",
-    "hyperchad_transformer_models?/std",
+    "blib_ui_actions?/std",
+    "blib_ui_color?/std",
+    "blib_ui_template?/std",
+    "blib_ui_transformer?/std",
+    "blib_ui_transformer_models?/std",
 ]
 
 # Renderer features
-renderer-egui = ["hyperchad_renderer_egui"]
-renderer-fltk = ["hyperchad_renderer_fltk"]
-renderer-html = ["hyperchad_renderer_html"]
-renderer-vanilla-js = ["hyperchad_renderer_vanilla_js"]
+renderer-egui = ["blib_ui_egui"]
+renderer-fltk = ["blib_ui_fltk"]
+renderer-html = ["blib_ui_html"]
+renderer-vanilla-js = ["blib_ui_vanilla_js"]
 
 # Platform features
-renderer-html-actix = ["hyperchad_renderer_html_actix"]
-renderer-html-lambda = ["hyperchad_renderer_html_lambda"]
-renderer-html-web-server = ["hyperchad_renderer_html_web_server"]
+renderer-html-actix = ["blib_ui_html_actix"]
+renderer-html-lambda = ["blib_ui_html_lambda"]
+renderer-html-web-server = ["blib_ui_html_web_server"]
 
 # State features
-state = ["hyperchad_state"]
-state-sqlite = ["hyperchad_state/persistence-sqlite"]
+state = ["blib_ui_state"]
+state-sqlite = ["blib_ui_state/persistence-sqlite"]
 
 # Development features
-actions-logic = ["hyperchad_actions/logic"]
-debug = ["hyperchad_app/debug", "renderer-fltk-debug"]
+actions-logic = ["blib_ui_actions/logic"]
+debug = ["blib_ui_app/debug", "renderer-fltk-debug"]
 ```
 
 ## Renderer-Specific Usage
@@ -274,7 +274,7 @@ debug = ["hyperchad_app/debug", "renderer-fltk-debug"]
 HyperChad supports multiple renderers through the `AppBuilder`. Use `build_default()` to automatically select the appropriate renderer based on enabled features, or use renderer-specific build methods:
 
 ```rust
-use hyperchad::app::AppBuilder;
+use blib_ui::app::AppBuilder;
 
 // Build with default renderer (based on features)
 let app = AppBuilder::new()
@@ -325,9 +325,9 @@ cargo test --features "all"
 Each module provides its own error types:
 
 ```rust
-use hyperchad::app::{Error as AppError, BuilderError};
-use hyperchad::state::Error as StateError;
-use hyperchad::router::ParseError;
+use blib_ui::app::{Error as AppError, BuilderError};
+use blib_ui::state::Error as StateError;
+use blib_ui::router::ParseError;
 
 // App errors
 match app.run() {
@@ -359,28 +359,28 @@ HyperChad is built on these core concepts:
 
 ## See Also
 
-- [`hyperchad_app`] - Application builder and runtime
-- [`hyperchad_renderer`] - Base renderer trait
-- [`hyperchad_renderer_egui`] - Egui desktop renderer implementation
-- [`hyperchad_renderer_fltk`] - FLTK desktop renderer implementation
-- [`hyperchad_renderer_html`] - HTML server-side renderer
-- [`hyperchad_renderer_vanilla_js`] - Client-side JavaScript renderer
-- [`hyperchad_state`] - State persistence system
-- [`hyperchad_router`] - Routing functionality
-- [`hyperchad_template`] - Template macro system
-- [`hyperchad_actions`] - Action system for events
-- [`hyperchad_color`] - Color management
-- [`hyperchad_transformer`] - Container and element types
+- [`blib_ui_app`] - Application builder and runtime
+- [`blib_ui_renderer`] - Base renderer trait
+- [`blib_ui_egui`] - Egui desktop renderer implementation
+- [`blib_ui_fltk`] - FLTK desktop renderer implementation
+- [`blib_ui_html`] - HTML server-side renderer
+- [`blib_ui_vanilla_js`] - Client-side JavaScript renderer
+- [`blib_ui_state`] - State persistence system
+- [`blib_ui_router`] - Routing functionality
+- [`blib_ui_template`] - Template macro system
+- [`blib_ui_actions`] - Action system for events
+- [`blib_ui_color`] - Color management
+- [`blib_ui_transformer`] - Container and element types
 
-[`hyperchad_app`]: app
-[`hyperchad_renderer`]: renderer
-[`hyperchad_renderer_egui`]: renderer/egui
-[`hyperchad_renderer_fltk`]: renderer/fltk
-[`hyperchad_renderer_html`]: renderer/html
-[`hyperchad_renderer_vanilla_js`]: renderer/vanilla_js
-[`hyperchad_state`]: state
-[`hyperchad_router`]: router
-[`hyperchad_template`]: template
-[`hyperchad_actions`]: actions
-[`hyperchad_color`]: color
-[`hyperchad_transformer`]: transformer
+[`blib_ui_app`]: app
+[`blib_ui_renderer`]: renderer
+[`blib_ui_egui`]: renderer/egui
+[`blib_ui_fltk`]: renderer/fltk
+[`blib_ui_html`]: renderer/html
+[`blib_ui_vanilla_js`]: renderer/vanilla_js
+[`blib_ui_state`]: state
+[`blib_ui_router`]: router
+[`blib_ui_template`]: template
+[`blib_ui_actions`]: actions
+[`blib_ui_color`]: color
+[`blib_ui_transformer`]: transformer

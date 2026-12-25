@@ -6,7 +6,7 @@
 
 use std::{sync::LazyLock, time::Duration};
 
-use switchy::random::{rng, simulator::seed};
+use blib::random::{rng, simulator::seed};
 
 use crate::{RUNS, formatting::TimeFormat as _};
 
@@ -81,7 +81,7 @@ impl SimConfig {
     /// # Examples
     ///
     /// ```rust
-    /// use simvar_harness::SimConfig;
+    /// use blib_sim_harness::SimConfig;
     ///
     /// let config = SimConfig::from_rng();
     /// assert!(config.max_message_latency >= config.min_message_latency);
@@ -122,11 +122,11 @@ impl SimConfig {
             .max_message_latency(Duration::from_millis(max_message_latency))
             .duration(*DURATION);
 
-        config.epoch_offset = switchy::time::simulator::epoch_offset();
-        config.step_multiplier = switchy::time::simulator::step_multiplier();
+        config.epoch_offset = blib::time::simulator::epoch_offset();
+        config.step_multiplier = blib::time::simulator::step_multiplier();
 
         let config = config.tick_duration(Duration::from_millis(
-            switchy::time::simulator::step_multiplier(),
+            blib::time::simulator::step_multiplier(),
         ));
 
         *config
@@ -177,11 +177,11 @@ impl SimConfig {
     /// Make this configuration's network settings the current run's defaults: the latency of
     /// the simulated network's links and the backlog of simulated TCP listeners.
     pub(crate) fn apply(&self) {
-        switchy::network::set_default_policy(
-            switchy::network::LinkPolicy::reliable()
+        blib::network::set_default_policy(
+            blib::network::LinkPolicy::reliable()
                 .with_latency(self.min_message_latency, self.max_message_latency),
         );
-        switchy::tcp::simulator::set_listener_backlog(
+        blib::tcp::simulator::set_listener_backlog(
             usize::try_from(self.tcp_capacity).unwrap_or(usize::MAX),
         );
     }
@@ -216,10 +216,10 @@ pub struct SimRunProperties {
     /// The run's interleaving coverage, when its thread scheduler recorded it
     /// (`SIMULATOR_INTERLEAVING_COVERAGE=1`, or a configuration with
     /// `interleaving_coverage` set): see
-    /// [`switchy::thread::simulator::Coverage`]. A bootstrap reads it in
+    /// [`blib::thread::simulator::Coverage`]. A bootstrap reads it in
     /// [`crate::SimBootstrap::on_result`].
     #[cfg(feature = "thread")]
-    pub coverage: Option<switchy::thread::simulator::Coverage>,
+    pub coverage: Option<blib::thread::simulator::Coverage>,
 }
 
 /// Result of a simulation run.
@@ -309,7 +309,7 @@ impl std::fmt::Display for SimResult {
         let config = &props.config;
         let run = self.run();
 
-        let run_from_seed = if *RUNS == Some(1) && switchy::random::simulator::contains_fixed_seed()
+        let run_from_seed = if *RUNS == Some(1) && blib::random::simulator::contains_fixed_seed()
         {
             String::new()
         } else {
@@ -334,12 +334,12 @@ impl std::fmt::Display for SimResult {
             );
             format!("\n\nTo run again with this seed: `{cmd}`")
         };
-        let run_from_start = if !switchy::random::simulator::contains_fixed_seed()
+        let run_from_start = if !blib::random::simulator::contains_fixed_seed()
             && RUNS.is_none_or(|runs| runs > 1)
         {
             let cmd = get_run_command(
                 &["SIMULATOR_SEED"],
-                switchy::random::simulator::initial_seed(),
+                blib::random::simulator::initial_seed(),
                 None,
             );
             format!("\nTo run entire simulation again from the first run: `{cmd}`")

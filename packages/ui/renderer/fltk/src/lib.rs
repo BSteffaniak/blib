@@ -13,7 +13,7 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! # use hyperchad_renderer_fltk::FltkRenderer;
+//! # use blib_ui_fltk::FltkRenderer;
 //! # use flume::unbounded;
 //! # fn main() {
 //! let (tx, _rx) = unbounded();
@@ -51,11 +51,11 @@ use fltk::{
     window::{DoubleWindow, Window},
 };
 use flume::{Receiver, Sender};
-use hyperchad_actions::logic::Value;
-use hyperchad_renderer::viewport::retained::{
+use blib_ui_actions::logic::Value;
+use blib_ui_renderer::viewport::retained::{
     Viewport, ViewportListener, ViewportPosition, WidgetPosition,
 };
-use hyperchad_transformer::{
+use blib_ui_transformer::{
     Container, Element, HeaderSize, ResponsiveTrigger,
     layout::{
         Calc as _,
@@ -64,19 +64,19 @@ use hyperchad_transformer::{
     models::{LayoutDirection, LayoutOverflow, LayoutPosition},
 };
 use moosicbox_app_native_image::get_asset_arc_bytes;
-use switchy_async::task::JoinHandle;
+use blib_async::task::JoinHandle;
 use thiserror::Error;
 
-pub use hyperchad_renderer::*;
+pub use blib_ui_renderer::*;
 
 mod font_metrics;
 
-static CLIENT: LazyLock<switchy_http::Client> = LazyLock::new(switchy_http::Client::new);
+static CLIENT: LazyLock<blib_http::Client> = LazyLock::new(blib_http::Client::new);
 
 #[cfg(feature = "debug")]
 static DEBUG: LazyLock<RwLock<bool>> = LazyLock::new(|| {
     RwLock::new(matches!(
-        switchy_env::var("DEBUG_RENDERER").as_deref(),
+        blib_env::var("DEBUG_RENDERER").as_deref(),
         Ok("1" | "true")
     ))
 });
@@ -113,7 +113,7 @@ const FLTK_CALCULATOR_DEFAULTS: CalculatorDefaults = CalculatorDefaults {
 pub enum LoadImageError {
     /// HTTP request error occurred while fetching the image.
     #[error(transparent)]
-    Reqwest(#[from] switchy_http::Error),
+    Reqwest(#[from] blib_http::Error),
     /// Image decoding or processing error.
     #[error(transparent)]
     Image(#[from] image::ImageError),
@@ -196,7 +196,7 @@ pub struct FltkRenderer {
     receiver: Receiver<String>,
     #[allow(unused)]
     request_action: Sender<(String, Option<Value>)>,
-    element_defaults: Arc<RwLock<hyperchad_renderer::ElementDefaults>>,
+    element_defaults: Arc<RwLock<blib_ui_renderer::ElementDefaults>>,
 }
 
 impl FltkRenderer {
@@ -225,7 +225,7 @@ impl FltkRenderer {
     ///
     /// ```rust
     /// use flume::unbounded;
-    /// use hyperchad_renderer_fltk::FltkRenderer;
+    /// use blib_ui_fltk::FltkRenderer;
     ///
     /// let (request_action, _rx) = unbounded();
     /// let renderer = FltkRenderer::new(request_action);
@@ -397,13 +397,13 @@ impl FltkRenderer {
     ) -> Result<(), LoadImageError> {
         type ImageCache = LazyLock<
             Arc<
-                switchy_async::sync::RwLock<
+                blib_async::sync::RwLock<
                     BTreeMap<String, (Arc<Bytes>, u32, u32, enums::ColorDepth)>,
                 >,
             >,
         >;
         static IMAGE_CACHE: ImageCache =
-            LazyLock::new(|| Arc::new(switchy_async::sync::RwLock::new(BTreeMap::new())));
+            LazyLock::new(|| Arc::new(blib_async::sync::RwLock::new(BTreeMap::new())));
 
         let uri = match &source {
             ImageSource::Bytes { source, .. } | ImageSource::Url(source) => source,
@@ -473,7 +473,7 @@ impl FltkRenderer {
     /// * Returns `FltkError` if FLTK rendering operations fail
     fn perform_render(&self) -> Result<(), FltkError> {
         let (Some(mut window), Some(tx)) = (self.window.clone(), self.event_sender.clone()) else {
-            moosicbox_assert::die_or_panic!(
+            blib_assert::die_or_panic!(
                 "perform_render: cannot perform_render before app is started"
             );
         };
@@ -584,12 +584,12 @@ impl FltkRenderer {
         let (Some(calculated_width), Some(calculated_height)) =
             (element.calculated_width, element.calculated_height)
         else {
-            moosicbox_assert::die_or_panic!(
+            blib_assert::die_or_panic!(
                 "draw_elements: missing calculated_width and/or calculated_height value"
             );
         };
 
-        moosicbox_assert::assert!(
+        blib_assert::assert!(
             calculated_width > 0.0 && calculated_height > 0.0
                 || calculated_width <= 0.0 && calculated_height <= 0.0,
             "Invalid calculated_width/calculated_height: calculated_width={calculated_width} calculated_height={calculated_height}"
@@ -725,7 +725,7 @@ impl FltkRenderer {
         let contained_width = element.calculated_width.unwrap();
         let contained_height = element.calculated_height.unwrap();
 
-        moosicbox_assert::assert!(
+        blib_assert::assert!(
             contained_width > 0.0 && contained_height > 0.0
                 || contained_width <= 0.0 && contained_height <= 0.0,
             "Invalid contained_width/contained_height: contained_width={contained_width} contained_height={contained_height}"
@@ -1204,7 +1204,7 @@ impl FltkRenderer {
                     .element_defaults
                     .read()
                     .unwrap()
-                    .is_plain(hyperchad_renderer::ElementKind::Heading)
+                    .is_plain(blib_ui_renderer::ElementKind::Heading)
                 {
                     context.size = match size {
                         HeaderSize::H1 => 36,
@@ -1288,7 +1288,7 @@ impl FltkRenderer {
     /// Handles navigation, resize, mouse wheel, and image loading events from the UI.
     async fn listen(&self) {
         let Some(rx) = self.event_receiver.clone() else {
-            moosicbox_assert::die_or_panic!("Cannot listen before app is started");
+            blib_assert::die_or_panic!("Cannot listen before app is started");
         };
         let renderer = self.clone();
         while let Ok(event) = rx.recv_async().await {
@@ -1321,7 +1321,7 @@ impl FltkRenderer {
                     }
 
                     let cancel = Arc::new(AtomicBool::new(false));
-                    let handle = switchy_async::runtime::Handle::current().spawn_with_name(
+                    let handle = blib_async::runtime::Handle::current().spawn_with_name(
                         "check_viewports",
                         {
                             let renderer = renderer.clone();
@@ -1353,7 +1353,7 @@ impl FltkRenderer {
                     height,
                     frame,
                 } => {
-                    switchy_async::runtime::Handle::current()
+                    blib_async::runtime::Handle::current()
                         .spawn_with_name("renderer: load_image", async move {
                             Self::load_image(source, width, height, frame).await
                         });
@@ -1374,7 +1374,7 @@ impl FltkRenderer {
     ///
     /// ```rust,no_run
     /// # use flume::unbounded;
-    /// # use hyperchad_renderer_fltk::FltkRenderer;
+    /// # use blib_ui_fltk::FltkRenderer;
     /// # async fn example() {
     /// let (request_action, _rx) = unbounded();
     /// let renderer = FltkRenderer::new(request_action);
@@ -1428,7 +1428,7 @@ impl ToRenderRunner for FltkRenderer {
         _handle: Handle,
     ) -> Result<Box<dyn RenderRunner>, Box<dyn std::error::Error + Send>> {
         let Some(app) = self.app else {
-            moosicbox_assert::die_or_panic!("Cannot listen before app is started");
+            blib_assert::die_or_panic!("Cannot listen before app is started");
         };
 
         Ok(Box::new(FltkRenderRunner { app }))
@@ -1442,7 +1442,7 @@ impl Renderer for FltkRenderer {
     /// Currently a no-op implementation for the FLTK renderer.
     fn add_responsive_trigger(&mut self, _name: String, _trigger: ResponsiveTrigger) {}
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         *self.element_defaults.write().unwrap() = defaults;
     }
 
@@ -1564,7 +1564,7 @@ impl Renderer for FltkRenderer {
         log::debug!("start: started");
 
         log::debug!("start: spawning listen thread");
-        switchy_async::runtime::Handle::current().spawn_with_name(
+        blib_async::runtime::Handle::current().spawn_with_name(
             "renderer_fltk::start: listen",
             {
                 let renderer = self.clone();
@@ -1623,7 +1623,7 @@ impl Renderer for FltkRenderer {
 
         let renderer = self.clone();
 
-        switchy_async::runtime::Handle::current()
+        blib_async::runtime::Handle::current()
             .spawn_blocking_with_name("fltk render", move || renderer.perform_render())
             .await
             .map_err(|e| Box::new(e) as Box<dyn std::error::Error + Send + 'static>)?
@@ -1931,7 +1931,7 @@ mod tests {
 
     mod context {
         use super::*;
-        use hyperchad_transformer::{Number, models::LayoutOverflow};
+        use blib_ui_transformer::{Number, models::LayoutOverflow};
 
         #[test_log::test]
         fn test_new_creates_default_context() {
@@ -2208,7 +2208,7 @@ mod tests {
 
     mod context_with_container_asymmetric {
         use super::*;
-        use hyperchad_transformer::Number;
+        use blib_ui_transformer::Number;
 
         #[test_log::test]
         fn test_only_calculated_width_set() {

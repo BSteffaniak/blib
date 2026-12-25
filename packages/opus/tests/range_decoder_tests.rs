@@ -1,4 +1,4 @@
-use moosicbox_opus_native::range::RangeDecoder;
+use blib_opus::range::RangeDecoder;
 
 #[test]
 fn test_complete_decode_sequence() {

@@ -5,7 +5,7 @@
 //! # A directory with supplemental/*.json, bcp47/*.json and main/<locale>/*.json taken from
 //! # cldr-core, cldr-bcp47, cldr-numbers-full, cldr-dates-full, cldr-units-full and
 //! # cldr-misc-full (see the crate README for the file list).
-//! BMUX_JS_CLDR_DIR=/path/to/cldr cargo test -p bmux_js --test generate_intl -- --ignored
+//! BMUX_JS_CLDR_DIR=/path/to/cldr cargo test -p blib_js --test generate_intl -- --ignored
 //! ```
 
 use std::collections::BTreeMap;

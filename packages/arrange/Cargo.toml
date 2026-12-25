@@ -5,7 +5,7 @@ description = "Layered arrangement of linked items into columns, with zones, fol
 edition     = { workspace = true }
 keywords    = ["bmux", "layout", "layered", "sugiyama"]
 license     = { workspace = true }
-name        = "bmux_arrange"
+name        = "blib_arrange"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }

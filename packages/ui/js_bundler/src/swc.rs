@@ -42,7 +42,7 @@ use swc_ecma_visit::VisitMutWith as _;
 /// # Examples
 ///
 /// ```
-/// use hyperchad_js_bundler::swc::syntax_for_extension;
+/// use blib_ui_js_bundler::swc::syntax_for_extension;
 /// use swc_ecma_parser::Syntax;
 ///
 /// assert!(matches!(syntax_for_extension(Some("ts")), Some(Syntax::Typescript(..))));

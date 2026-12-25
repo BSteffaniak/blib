@@ -5,7 +5,7 @@ description = "MoosicBox date utils package"
 edition     = { workspace = true }
 keywords    = ["date", "time"]
 license     = { workspace = true }
-name        = "moosicbox_date_utils"
+name        = "blib_date"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

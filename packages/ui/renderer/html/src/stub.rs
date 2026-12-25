@@ -4,8 +4,8 @@
 //! that perform no actual rendering. These are useful for testing, development,
 //! or scenarios where rendering is not required.
 
-use hyperchad_renderer::{Color, Handle, HtmlTagRenderer, RenderRunner, ToRenderRunner};
-use hyperchad_transformer::ResponsiveTrigger;
+use blib_ui_renderer::{Color, Handle, HtmlTagRenderer, RenderRunner, ToRenderRunner};
+use blib_ui_transformer::ResponsiveTrigger;
 
 use crate::HtmlApp;
 
@@ -19,7 +19,7 @@ pub struct StubApp<T: HtmlTagRenderer> {
     pub tag_renderer: T,
     #[cfg(feature = "assets")]
     /// Static asset routes.
-    pub static_asset_routes: Vec<hyperchad_renderer::assets::StaticAssetRoute>,
+    pub static_asset_routes: Vec<blib_ui_renderer::assets::StaticAssetRoute>,
     /// CSS URLs from CDN.
     pub css_urls: Vec<String>,
     /// CSS paths for static assets.
@@ -57,7 +57,7 @@ impl<T: HtmlTagRenderer> HtmlApp for StubApp<T> {
         self.tag_renderer.add_responsive_trigger(name, trigger);
     }
 
-    fn set_element_defaults(&mut self, defaults: hyperchad_renderer::ElementDefaults) {
+    fn set_element_defaults(&mut self, defaults: blib_ui_renderer::ElementDefaults) {
         self.tag_renderer.set_element_defaults(defaults);
     }
 
@@ -68,7 +68,7 @@ impl<T: HtmlTagRenderer> HtmlApp for StubApp<T> {
     #[cfg(feature = "assets")]
     fn with_static_asset_routes(
         mut self,
-        paths: impl Into<Vec<hyperchad_renderer::assets::StaticAssetRoute>>,
+        paths: impl Into<Vec<blib_ui_renderer::assets::StaticAssetRoute>>,
     ) -> Self {
         self.static_asset_routes = paths.into();
         self
@@ -77,14 +77,14 @@ impl<T: HtmlTagRenderer> HtmlApp for StubApp<T> {
     #[cfg(feature = "assets")]
     fn static_asset_routes(
         &self,
-    ) -> impl Iterator<Item = &hyperchad_renderer::assets::StaticAssetRoute> {
+    ) -> impl Iterator<Item = &blib_ui_renderer::assets::StaticAssetRoute> {
         self.static_asset_routes.iter()
     }
 
     #[cfg(feature = "assets")]
     fn with_asset_not_found_behavior(
         self,
-        _behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        _behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) -> Self {
         // Stub doesn't use this behavior
         self
@@ -93,7 +93,7 @@ impl<T: HtmlTagRenderer> HtmlApp for StubApp<T> {
     #[cfg(feature = "assets")]
     fn set_asset_not_found_behavior(
         &mut self,
-        _behavior: hyperchad_renderer::assets::AssetNotFoundBehavior,
+        _behavior: blib_ui_renderer::assets::AssetNotFoundBehavior,
     ) {
         // Stub doesn't use this behavior
     }
@@ -125,7 +125,7 @@ impl<T: HtmlTagRenderer> HtmlApp for StubApp<T> {
     #[cfg(feature = "extend")]
     fn with_html_renderer_event_rx(
         self,
-        _rx: flume::Receiver<hyperchad_renderer::RendererEvent>,
+        _rx: flume::Receiver<blib_ui_renderer::RendererEvent>,
     ) -> Self {
         self
     }
@@ -133,7 +133,7 @@ impl<T: HtmlTagRenderer> HtmlApp for StubApp<T> {
     #[cfg(feature = "extend")]
     fn set_html_renderer_event_rx(
         &mut self,
-        _rx: flume::Receiver<hyperchad_renderer::RendererEvent>,
+        _rx: flume::Receiver<blib_ui_renderer::RendererEvent>,
     ) {
     }
 
@@ -204,7 +204,7 @@ mod tests {
     use super::*;
     use crate::DefaultHtmlTagRenderer;
     #[cfg(feature = "assets")]
-    use hyperchad_renderer::assets::{AssetPathTarget, StaticAssetRoute};
+    use blib_ui_renderer::assets::{AssetPathTarget, StaticAssetRoute};
     #[cfg(feature = "assets")]
     use std::path::PathBuf;
 
@@ -274,7 +274,7 @@ mod tests {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let app = StubApp::new(tag_renderer).with_responsive_trigger(
             "mobile".to_string(),
-            ResponsiveTrigger::MaxWidth(hyperchad_transformer::Number::Integer(768)),
+            ResponsiveTrigger::MaxWidth(blib_ui_transformer::Number::Integer(768)),
         );
         let _renderer = app.tag_renderer();
         // Test that the responsive trigger was added (implicitly through tag_renderer)
@@ -286,7 +286,7 @@ mod tests {
         let mut app = StubApp::new(tag_renderer);
         app.add_responsive_trigger(
             "tablet".to_string(),
-            ResponsiveTrigger::MaxWidth(hyperchad_transformer::Number::Integer(1024)),
+            ResponsiveTrigger::MaxWidth(blib_ui_transformer::Number::Integer(1024)),
         );
         let _renderer = app.tag_renderer();
     }
@@ -298,7 +298,7 @@ mod tests {
         assert!(result.is_ok());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_stub_app_to_runner() {
         let tag_renderer = DefaultHtmlTagRenderer::default();
         let app = StubApp::new(tag_renderer);

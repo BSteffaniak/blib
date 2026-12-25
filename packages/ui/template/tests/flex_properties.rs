@@ -1,4 +1,4 @@
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 #[test]
 fn test_flex_with_single_value() {
@@ -100,7 +100,7 @@ fn test_multiple_flex_containers() {
 
 #[test]
 fn test_unset_individual_flex_properties_keep_their_initial_values() {
-    use hyperchad_transformer::{Flex, Number};
+    use blib_ui_transformer::{Flex, Number};
 
     // Like CSS: an item that only won't shrink doesn't start growing, and
     // its basis stays `auto` (its own size).
@@ -140,6 +140,6 @@ fn test_flex_shorthand_auto_basis_is_auto() {
     let containers = container! { div flex=1 {} };
     assert_eq!(
         containers[0].flex,
-        Some(hyperchad_transformer::Flex::default())
+        Some(blib_ui_transformer::Flex::default())
     );
 }

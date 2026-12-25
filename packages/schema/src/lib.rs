@@ -1,7 +1,7 @@
 //! # Switchy Schema - Generic Database Migration System
 //!
 //! A flexible, generic database migration system that works with any database supported by
-//! `switchy_database`. This library provides a clean API for managing database schema evolution
+//! `blib_database`. This library provides a clean API for managing database schema evolution
 //! with support for multiple migration sources, rollback functionality, and comprehensive testing utilities.
 //!
 //! ## Core Features
@@ -18,13 +18,13 @@
 //! ### Basic Usage with Embedded Migrations
 //!
 //! ```rust,ignore
-//! use switchy_schema::runner::MigrationRunner;
+//! use blib_schema::runner::MigrationRunner;
 //! use include_dir::{Dir, include_dir};
 //!
 //! // Include migrations directory at compile time
 //! static MIGRATIONS: Dir<'static> = include_dir!("migrations");
 //!
-//! # async fn example(db: &dyn switchy_database::Database) -> switchy_schema::Result<()> {
+//! # async fn example(db: &dyn blib_database::Database) -> blib_schema::Result<()> {
 //! // Create and run migrations
 //! let runner = MigrationRunner::new_embedded(&MIGRATIONS);
 //! runner.run(db).await?;
@@ -35,10 +35,10 @@
 //! ### Listing Available Migrations
 //!
 //! ```rust,ignore
-//! # use switchy_schema::runner::MigrationRunner;
+//! # use blib_schema::runner::MigrationRunner;
 //! # use include_dir::{Dir, include_dir};
 //! # static MIGRATIONS: Dir<'static> = include_dir!("migrations");
-//! # async fn example(db: &dyn switchy_database::Database) -> switchy_schema::Result<()> {
+//! # async fn example(db: &dyn blib_database::Database) -> blib_schema::Result<()> {
 //! let runner = MigrationRunner::new_embedded(&MIGRATIONS);
 //!
 //! // Get migration status
@@ -54,11 +54,11 @@
 //! ### Custom Configuration
 //!
 //! ```rust,ignore
-//! use switchy_schema::runner::{MigrationRunner, ExecutionStrategy};
+//! use blib_schema::runner::{MigrationRunner, ExecutionStrategy};
 //! # use include_dir::{Dir, include_dir};
 //! # static MIGRATIONS: Dir<'static> = include_dir!("migrations");
 //!
-//! # async fn example(db: &dyn switchy_database::Database) -> switchy_schema::Result<()> {
+//! # async fn example(db: &dyn blib_database::Database) -> blib_schema::Result<()> {
 //! let runner = MigrationRunner::new_embedded(&MIGRATIONS)
 //!     .with_strategy(ExecutionStrategy::UpTo("20240315_add_users".to_string()))
 //!     .with_table_name("my_migrations");
@@ -86,7 +86,7 @@
 //! Compile migrations into your binary for distribution:
 //!
 //! ```rust,ignore
-//! use switchy_schema::runner::MigrationRunner;
+//! use blib_schema::runner::MigrationRunner;
 //! use include_dir::{Dir, include_dir};
 //!
 //! static MIGRATIONS: Dir<'static> = include_dir!("migrations");
@@ -100,7 +100,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "directory")]
 //! # {
-//! use switchy_schema::runner::MigrationRunner;
+//! use blib_schema::runner::MigrationRunner;
 //!
 //! let runner = MigrationRunner::new_directory("./migrations");
 //! # }
@@ -115,7 +115,7 @@
 //! # {
 //! # #[cfg(feature = "code")]
 //! # {
-//! use switchy_schema::{
+//! use blib_schema::{
 //!     runner::MigrationRunner,
 //!     discovery::code::{CodeMigration, CodeMigrationSource}
 //! };
@@ -139,7 +139,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "test-utils")]
 //! # {
-//! use switchy_schema::test_utils::TestMigrationBuilder;
+//! use blib_schema::test_utils::TestMigrationBuilder;
 //!
 //! // Create a test migration builder
 //! let builder = TestMigrationBuilder::new();
@@ -163,7 +163,7 @@ pub mod validation;
 #[cfg(feature = "test-utils")]
 pub mod test_utils;
 
-use switchy_database::DatabaseError;
+use blib_database::DatabaseError;
 use thiserror::Error;
 
 pub use checksum_database::{ChecksumDatabase, calculate_hash};
@@ -326,7 +326,7 @@ pub enum MigrationError {
 
     /// Database operation failed
     ///
-    /// Wraps underlying database errors from `switchy_database`.
+    /// Wraps underlying database errors from `blib_database`.
     #[error(transparent)]
     Database(#[from] DatabaseError),
 
@@ -380,8 +380,8 @@ pub enum MigrationError {
     },
 }
 
-impl From<moosicbox_json_utils::ParseError> for MigrationError {
-    fn from(err: moosicbox_json_utils::ParseError) -> Self {
+impl From<blib_json::ParseError> for MigrationError {
+    fn from(err: blib_json::ParseError) -> Self {
         Self::Validation(format!("Parse error: {err}"))
     }
 }
@@ -550,7 +550,7 @@ mod validation_error_tests {
 #[cfg(test)]
 mod migration_error_tests {
     use super::*;
-    use switchy_database::DatabaseError;
+    use blib_database::DatabaseError;
 
     #[test_log::test]
     fn test_migration_error_discovery() {
@@ -644,7 +644,7 @@ mod migration_error_tests {
 
     #[test_log::test]
     fn test_migration_error_from_parse_error() {
-        let parse_err = moosicbox_json_utils::ParseError::ConvertType("test type".to_string());
+        let parse_err = blib_json::ParseError::ConvertType("test type".to_string());
         let migration_err: MigrationError = parse_err.into();
         let display = migration_err.to_string();
         assert!(display.contains("Parse error"));

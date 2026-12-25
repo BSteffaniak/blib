@@ -9,10 +9,10 @@
 //! Use the builder patterns to create database schema elements:
 //!
 //! ```rust,no_run
-//! use switchy_database::schema::{create_table, Column, DataType};
-//! use switchy_database::{Database, DatabaseValue};
+//! use blib_database::schema::{create_table, Column, DataType};
+//! use blib_database::{Database, DatabaseValue};
 //!
-//! # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+//! # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 //! // Create a users table
 //! create_table("users")
 //!     .column(Column {
@@ -48,9 +48,9 @@
 //! Discover existing database structure using the introspection types:
 //!
 //! ```rust,no_run
-//! use switchy_database::Database;
+//! use blib_database::Database;
 //!
-//! # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+//! # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 //! // Check if table exists before creating
 //! if !db.table_exists("users").await? {
 //!     // Create table (see creation example above)
@@ -103,10 +103,10 @@
 //! Combine introspection with schema creation for safe migrations:
 //!
 //! ```rust,no_run
-//! use switchy_database::schema::{create_table, Column, DataType};
-//! use switchy_database::{Database, DatabaseValue};
+//! use blib_database::schema::{create_table, Column, DataType};
+//! use blib_database::{Database, DatabaseValue};
 //!
-//! # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+//! # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 //! // Safe migration: add column if it doesn't exist
 //! if db.table_exists("users").await? {
 //!     if !db.column_exists("users", "last_login").await? {
@@ -152,8 +152,8 @@
 //! The [`DataType`](crate::schema::DataType) enum provides a common representation across database backends:
 //!
 //! ```rust,no_run
-//! use switchy_database::schema::{DataType, Column};
-//! use switchy_database::DatabaseValue;
+//! use blib_database::schema::{DataType, Column};
+//! use blib_database::DatabaseValue;
 //!
 //! // Text types
 //! let short_string = Column {
@@ -258,8 +258,8 @@ use crate::{Database, DatabaseError, DatabaseValue};
 /// ## Examples
 ///
 /// ```rust
-/// use switchy_database::schema::{DataType, Column};
-/// use switchy_database::DatabaseValue;
+/// use blib_database::schema::{DataType, Column};
+/// use blib_database::DatabaseValue;
 ///
 /// // Text types
 /// let short_code = Column {
@@ -402,8 +402,8 @@ pub enum DataType {
 /// ## Examples
 ///
 /// ```rust
-/// use switchy_database::schema::{Column, DataType};
-/// use switchy_database::DatabaseValue;
+/// use blib_database::schema::{Column, DataType};
+/// use blib_database::DatabaseValue;
 ///
 /// // Auto-incrementing ID column
 /// let id_column = Column {
@@ -449,10 +449,10 @@ pub struct Column {
 /// ## Examples
 ///
 /// ```rust,no_run
-/// use switchy_database::schema::{create_table, Column, DataType};
-/// use switchy_database::{Database, DatabaseValue};
+/// use blib_database::schema::{create_table, Column, DataType};
+/// use blib_database::{Database, DatabaseValue};
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// create_table("users")
 ///     .column(Column {
 ///         name: "id".to_string(),
@@ -594,10 +594,10 @@ impl TableConstraint {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use switchy_database::schema::{create_table, Column, DataType};
-/// use switchy_database::Database;
+/// use blib_database::schema::{create_table, Column, DataType};
+/// use blib_database::Database;
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// let stmt = create_table("users")
 ///     .if_not_exists(true)
 ///     .column(Column {
@@ -754,7 +754,7 @@ impl<'a> CreateTableStatement<'a> {
 /// # Examples
 ///
 /// ```rust
-/// use switchy_database::schema::{drop_table, DropBehavior};
+/// use blib_database::schema::{drop_table, DropBehavior};
 ///
 /// // Explicitly fail if dependencies exist
 /// let stmt = drop_table("users").restrict();
@@ -792,10 +792,10 @@ pub enum DropBehavior {
 /// ## Examples
 ///
 /// ```rust,no_run
-/// use switchy_database::schema::drop_table;
-/// use switchy_database::Database;
+/// use blib_database::schema::drop_table;
+/// use blib_database::Database;
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // Drop a table, failing if it doesn't exist
 /// drop_table("old_users")
 ///     .execute(db)
@@ -833,7 +833,7 @@ pub struct DropTableStatement<'a> {
 /// # Examples
 ///
 /// ```rust
-/// use switchy_database::schema::drop_table;
+/// use blib_database::schema::drop_table;
 ///
 /// let stmt = drop_table("old_table")
 ///     .if_exists(true);
@@ -890,10 +890,10 @@ impl DropTableStatement<'_> {
 /// ## Examples
 ///
 /// ```rust,no_run
-/// use switchy_database::schema::create_index;
-/// use switchy_database::Database;
+/// use blib_database::schema::create_index;
+/// use blib_database::Database;
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // Create a simple index
 /// create_index("idx_email")
 ///     .table("users")
@@ -928,7 +928,7 @@ pub struct CreateIndexStatement<'a> {
 /// # Examples
 ///
 /// ```rust
-/// use switchy_database::schema::create_index;
+/// use blib_database::schema::create_index;
 ///
 /// let stmt = create_index("idx_user_email")
 ///     .table("users")
@@ -1000,7 +1000,7 @@ impl<'a> CreateIndexStatement<'a> {
     /// # Example
     ///
     /// ```rust
-    /// # use switchy_database::schema::create_index;
+    /// # use blib_database::schema::create_index;
     /// let stmt = create_index("idx_name")
     ///     .table("users")
     ///     .column("email")
@@ -1027,10 +1027,10 @@ impl<'a> CreateIndexStatement<'a> {
 /// ## Examples
 ///
 /// ```rust,no_run
-/// use switchy_database::schema::drop_index;
-/// use switchy_database::Database;
+/// use blib_database::schema::drop_index;
+/// use blib_database::Database;
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// drop_index("idx_email", "users")
 ///     .if_exists()
 ///     .execute(db)
@@ -1054,7 +1054,7 @@ pub struct DropIndexStatement<'a> {
 /// # Examples
 ///
 /// ```rust
-/// use switchy_database::schema::drop_index;
+/// use blib_database::schema::drop_index;
 ///
 /// let stmt = drop_index("idx_user_email", "users")
 ///     .if_exists();
@@ -1101,8 +1101,8 @@ impl DropIndexStatement<'_> {
 /// ## Examples
 ///
 /// ```rust
-/// use switchy_database::schema::{AlterOperation, DataType};
-/// use switchy_database::DatabaseValue;
+/// use blib_database::schema::{AlterOperation, DataType};
+/// use blib_database::DatabaseValue;
 ///
 /// // Add a new column
 /// let add_op = AlterOperation::AddColumn {
@@ -1157,10 +1157,10 @@ pub enum AlterOperation {
 /// ## Examples
 ///
 /// ```rust,no_run
-/// use switchy_database::schema::{alter_table, DataType};
-/// use switchy_database::{Database, DatabaseValue};
+/// use blib_database::schema::{alter_table, DataType};
+/// use blib_database::{Database, DatabaseValue};
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // Add a column
 /// alter_table("users")
 ///     .add_column(
@@ -1192,7 +1192,7 @@ pub struct AlterTableStatement<'a> {
 /// # Examples
 ///
 /// ```rust
-/// use switchy_database::schema::{alter_table, DataType};
+/// use blib_database::schema::{alter_table, DataType};
 ///
 /// let stmt = alter_table("users")
 ///     .add_column("email".to_string(), DataType::VarChar(255), true, None);

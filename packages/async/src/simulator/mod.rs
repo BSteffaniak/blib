@@ -27,7 +27,7 @@ pub fn select_start(branches: usize) -> usize {
     if branches <= 1 {
         return 0;
     }
-    switchy_random::rng().gen_range(0..branches)
+    blib_random::rng().gen_range(0..branches)
 }
 
 #[cfg(feature = "io")]
@@ -63,7 +63,7 @@ mod test {
     #[cfg(feature = "time")]
     #[test_log::test]
     fn can_await_time_future() {
-        switchy_time::simulator::with_real_time(|| {
+        blib_time::simulator::with_real_time(|| {
             let runtime = build_runtime(&Builder::new()).unwrap();
 
             runtime.block_on(super::time::sleep(Duration::from_millis(10)));
@@ -75,7 +75,7 @@ mod test {
     #[cfg(feature = "time")]
     #[test_log::test]
     fn can_select_future() {
-        switchy_time::simulator::with_real_time(|| {
+        blib_time::simulator::with_real_time(|| {
             let runtime = build_runtime(&Builder::new()).unwrap();
 
             runtime.block_on(async move {
@@ -91,7 +91,7 @@ mod test {
     #[cfg(feature = "time")]
     #[test_log::test]
     fn can_select_future_with_auto_fusing() {
-        switchy_time::simulator::with_real_time(|| {
+        blib_time::simulator::with_real_time(|| {
             let runtime = build_runtime(&Builder::new()).unwrap();
 
             runtime.block_on(async move {
@@ -113,7 +113,7 @@ mod test {
         {
             use futures::{StreamExt, stream};
 
-            switchy_time::simulator::with_real_time(|| {
+            blib_time::simulator::with_real_time(|| {
                 let runtime = build_runtime(&Builder::new()).unwrap();
 
                 runtime.block_on(async move {
@@ -143,7 +143,7 @@ mod test {
         {
             use futures::{StreamExt, stream};
 
-            switchy_time::simulator::with_real_time(|| {
+            blib_time::simulator::with_real_time(|| {
                 let runtime = build_runtime(&Builder::new()).unwrap();
 
                 runtime.block_on(async move {
@@ -155,11 +155,11 @@ mod test {
                     let result = crate::select! {
                         item = stream.next() => item,
                         () = timeout1 => {
-                            switchy_log::debug!("Timeout 1");
+                            blib_log::debug!("Timeout 1");
                             None
                         }
                         () = timeout2 => {
-                            switchy_log::debug!("Timeout 2");
+                            blib_log::debug!("Timeout 2");
                             None
                         }
                     };
@@ -179,7 +179,7 @@ mod test {
         {
             use futures::{StreamExt, stream};
 
-            switchy_time::simulator::with_real_time(|| {
+            blib_time::simulator::with_real_time(|| {
                 let runtime = build_runtime(&Builder::new()).unwrap();
 
                 runtime.block_on(async move {
@@ -192,11 +192,11 @@ mod test {
                     while let Some(item) = crate::select! {
                         resp = stream.next() => resp,
                         () = timeout1 => {
-                            switchy_log::debug!("Timeout 1");
+                            blib_log::debug!("Timeout 1");
                             None
                         }
                         () = timeout2 => {
-                            switchy_log::debug!("Timeout 2");
+                            blib_log::debug!("Timeout 2");
                             None
                         }
                     } {
@@ -295,7 +295,7 @@ mod test {
     async fn test_new_macro_syntax_works() {
         {
             use std::time::Duration;
-            use switchy_time::instant_now;
+            use blib_time::instant_now;
 
             // Test that the new macro syntax works with real time
             let start = instant_now();
@@ -315,7 +315,7 @@ mod test {
             use std::time::Duration;
 
             // Test that without real_time, time doesn't advance automatically
-            let start_time = switchy_time::now();
+            let start_time = blib_time::now();
 
             // This would hang forever if we actually waited, but since we're in
             // simulated time mode, we can test the behavior differently
@@ -326,7 +326,7 @@ mod test {
             #[allow(clippy::drop_non_drop)]
             drop(timeout_future);
 
-            let end_time = switchy_time::now();
+            let end_time = blib_time::now();
             // Time should not have advanced since we're in simulation mode
             assert_eq!(start_time, end_time);
         }
@@ -335,7 +335,7 @@ mod test {
     #[cfg(feature = "time")]
     #[test_log::test]
     fn can_select_2_futures() {
-        switchy_time::simulator::with_real_time(|| {
+        blib_time::simulator::with_real_time(|| {
             let runtime = build_runtime(&Builder::new()).unwrap();
 
             runtime.block_on(async move {
@@ -354,7 +354,7 @@ mod test {
     #[cfg(feature = "time")]
     #[test_log::test]
     fn can_select_2_futures_2_block_ons() {
-        switchy_time::simulator::with_real_time(|| {
+        blib_time::simulator::with_real_time(|| {
             let runtime = build_runtime(&Builder::new()).unwrap();
 
             runtime.block_on(async move {
@@ -385,7 +385,7 @@ mod test {
         // Wall-time sleeps can all expire while a test thread is descheduled.
         // Advance only one simulated step so exactly one branch is ready,
         // independently of branch polling order or machine load.
-        let step = Duration::from_millis(switchy_time::simulator::step_multiplier());
+        let step = Duration::from_millis(blib_time::simulator::step_multiplier());
         // Polled by hand: the select must complete on the poll after the step, without the
         // yield `select!` may take once a branch completes.
         super::set_yield_probability(0.0);
@@ -402,7 +402,7 @@ mod test {
             let waker = std::task::Waker::noop().clone();
             let mut cx = Context::from_waker(&waker);
             assert!(selected.as_mut().poll(&mut cx).is_pending());
-            let _ = switchy_time::simulator::next_step();
+            let _ = blib_time::simulator::next_step();
             assert_eq!(
                 selected.as_mut().poll(&mut cx),
                 Poll::Ready(periods.iter().position(|period| *period == 1).unwrap())

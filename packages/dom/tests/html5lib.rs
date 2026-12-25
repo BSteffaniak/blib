@@ -1,8 +1,8 @@
-//! html5lib tree-construction round trips through `bmux_dom`.
+//! html5lib tree-construction round trips through `blib_dom`.
 //!
 //! The parser crate vendors the suite (`../html-parser/tests/data/html5lib-tests`, as
 //! maintained in web-platform-tests); these tests build each document with
-//! [`bmux_dom::DomSink`] instead of the parser's own arena and compare the html5lib dump, so
+//! [`blib_dom::DomSink`] instead of the parser's own arena and compare the html5lib dump, so
 //! every DOM algorithm the tree builder drives (insertion, text merging, reparenting, template
 //! contents, form association, the `selectedcontent` steps) is checked against the expected
 //! trees. Each case also checks that the native serializer agrees with the parser's serializer
@@ -11,9 +11,9 @@
 
 use std::path::PathBuf;
 
-use bmux_dom::{Dom, DomSink, NodeId, SerializeView};
-use bmux_html_parser::serialize::{SerializeOpts, serialize_children};
-use bmux_html_parser::{Namespace, ParseOpts, ParseStatus, Parser, QualName, TreeBuilderOpts};
+use blib_dom::{Dom, DomSink, NodeId, SerializeView};
+use blib_html_parser::serialize::{SerializeOpts, serialize_children};
+use blib_html_parser::{Namespace, ParseOpts, ParseStatus, Parser, QualName, TreeBuilderOpts};
 
 struct Case {
     file: String,
@@ -172,7 +172,7 @@ fn html5lib_tree_construction_through_bmux_dom() {
             }
         }
     }
-    println!("html5lib tree construction through bmux_dom: {passed} passed, {failed} failed");
+    println!("html5lib tree construction through blib_dom: {passed} passed, {failed} failed");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
@@ -185,9 +185,9 @@ fn native_serializer_matches_parser_serializer() {
         let (dom, root) = build(&case, scripting);
         let native = dom.serialize_children(
             root,
-            bmux_dom::SerializeOptions {
+            blib_dom::SerializeOptions {
                 scripting_enabled: scripting,
-                ..bmux_dom::SerializeOptions::default()
+                ..blib_dom::SerializeOptions::default()
             },
         );
         let view = SerializeView::new(&dom, root);

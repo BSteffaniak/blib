@@ -2,7 +2,7 @@
 //! declared next to each variant.
 //!
 //! ```
-//! use switchy_error_derive::Error;
+//! use blib_error_derive::Error;
 //!
 //! #[derive(Debug, Error)]
 //! pub enum LoadError {
@@ -32,10 +32,10 @@
 
 extern crate proc_macro;
 
-use switchy_macro_toolkit::item::{
+use blib_macro_toolkit::item::{
     Attribute, Data, DeriveInput, Field, Fields, Meta, impl_generics,
 };
-use switchy_macro_toolkit::{
+use blib_macro_toolkit::{
     Error, Ident, Literal, Result, Span, TokenStream, TokenTree, separated, tokens,
 };
 

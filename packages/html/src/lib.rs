@@ -1,6 +1,6 @@
 //! HTML and CSS laid out on a terminal cell grid.
 //!
-//! `bmux_html` is a facade over replaceable engine seams ([`Dom`] with
+//! `blib_html` is a facade over replaceable engine seams ([`Dom`] with
 //! [`StyleEngine`], [`LayoutEngine`], [`Rasterizer`], [`ScriptEngine`]). It
 //! exchanges only its own types and those of [`models`], so no backend type
 //! appears in any public signature and each seam can be replaced on its own.
@@ -10,34 +10,34 @@
 //! Each backend is a module behind a Cargo feature with optional dependencies:
 //!
 //! * `native` (the default: `HtmlEngine::default()` is `HtmlEngine::native()`):
-//!   the owned engine. `bmux_html_parser` into `bmux_dom`, the
-//!   `bmux_css` cascade, `bmux_text` and `bmux_layout` in CSS px snapped to
-//!   cells, painted by `bmux_paint` into the same snapshot. Scripts see
+//!   the owned engine. `blib_html_parser` into `blib_dom`, the
+//!   `blib_css` cascade, `blib_text` and `blib_layout` in CSS px snapped to
+//!   cells, painted by `blib_paint` into the same snapshot. Scripts see
 //!   unsnapped pixel geometry.
 //! * `simulator`: a deterministic in-memory backend with fixed-metric block
 //!   layout and recorded DOM operations. Consumers test against it.
 //!
 //! Optional parts, each owned as well:
 //!
-//! * `quickjs`: runs page scripts through `bmux_web_api` against the seam
+//! * `quickjs`: runs page scripts through `blib_web_api` against the seam
 //!   traits only, so the same bindings drive any backend. Scripts run when the
 //!   page policy allows them. `QuickJS` is the interim JavaScript engine.
-//! * `bmux_js`: runs page scripts on the owned `bmux_js` engine instead of
+//! * `blib_js`: runs page scripts on the owned `blib_js` engine instead of
 //!   `QuickJS` (the same web platform). Implies `quickjs`.
-//! * `svg-raster`: draws inline SVG and SVG images with `bmux_svg` for raster
+//! * `svg-raster`: draws inline SVG and SVG images with `blib_svg` for raster
 //!   islands. Implies `native`, the backend that rasterizes them.
 //! * `canvas`: draws scripted `<canvas>` elements (Canvas 2D) with
-//!   `bmux_canvas`. Implies `quickjs`.
+//!   `blib_canvas`. Implies `quickjs`.
 //!
-//! Raster images (PNG, JPEG, GIF, BMP, WebP) decode through `bmux_raster`, and
-//! every subresource and script `fetch()` goes through `bmux_web_fetch`.
+//! Raster images (PNG, JPEG, GIF, BMP, WebP) decode through `blib_raster`, and
+//! every subresource and script `fetch()` goes through `blib_web_fetch`.
 //!
 //! # Use
 //!
 //! ```
 //! # #[cfg(feature = "simulator")]
 //! # {
-//! use bmux_html::{HtmlEngine, models::{PagePolicy, Viewport}};
+//! use blib_html::{HtmlEngine, models::{PagePolicy, Viewport}};
 //!
 //! let document = HtmlEngine::simulator()
 //!     .load("<h1>Hello</h1><p>World</p>", None, PagePolicy::default())
@@ -55,7 +55,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-pub use bmux_html_models as models;
+pub use blib_html_models as models;
 
 mod assets;
 #[cfg(feature = "native")]
@@ -64,7 +64,7 @@ mod console;
 mod controls;
 mod document;
 pub mod frames;
-#[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+#[cfg(any(feature = "blib_js", feature = "quickjs"))]
 mod page_memory;
 mod raster;
 mod script;
@@ -73,24 +73,24 @@ pub mod snapshot;
 mod streaming;
 mod svg_markup;
 
-#[cfg(all(feature = "canvas", any(feature = "bmux_js", feature = "quickjs")))]
+#[cfg(all(feature = "canvas", any(feature = "blib_js", feature = "quickjs")))]
 mod canvas;
 #[cfg(any(
     feature = "native",
     feature = "svg-raster",
-    feature = "bmux_js",
+    feature = "blib_js",
     feature = "quickjs"
 ))]
 mod fonts;
 #[cfg(feature = "native")]
 mod native;
-#[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+#[cfg(any(feature = "blib_js", feature = "quickjs"))]
 mod quickjs;
 #[cfg(feature = "simulator")]
 pub mod simulator;
 #[cfg(feature = "svg-raster")]
 mod svg_raster;
-#[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+#[cfg(any(feature = "blib_js", feature = "quickjs"))]
 mod text_metrics;
 
 use std::sync::Arc;
@@ -99,9 +99,9 @@ pub use assets::{
     AssetLoader, AssetRequest, AssetResolver, DEFAULT_BASE, DocumentResponse, NetworkHooks,
     NoAssets, ScriptLocation, ScriptResponse,
 };
-/// The Fetch Standard implementation documents fetch through (`bmux_web_fetch`), for hosts
+/// The Fetch Standard implementation documents fetch through (`blib_web_fetch`), for hosts
 /// that supply a transport or fetch host ([`NetworkHooks`]).
-pub use bmux_web_fetch as fetch;
+pub use blib_web_fetch as fetch;
 pub use document::{Document, Hosted, bound_pixels};
 /// The whole-document snapshot request model (`Document::snapshot`).
 pub use models::{SnapshotOffsets, SnapshotRequest, SnapshotText};
@@ -218,15 +218,15 @@ impl HtmlEngine {
     /// Whether this build can run page scripts.
     #[must_use]
     pub const fn scripts_supported() -> bool {
-        cfg!(any(feature = "bmux_js", feature = "quickjs"))
+        cfg!(any(feature = "blib_js", feature = "quickjs"))
     }
 
-    /// The engine page scripts run on in this build: `"bmux_js"` (with the `bmux_js`
+    /// The engine page scripts run on in this build: `"blib_js"` (with the `blib_js`
     /// feature, even when `quickjs` is on too), `"quickjs"`, or `None` without scripts.
     #[must_use]
     pub const fn script_engine() -> Option<&'static str> {
-        if cfg!(feature = "bmux_js") {
-            Some("bmux_js")
+        if cfg!(feature = "blib_js") {
+            Some("blib_js")
         } else if cfg!(feature = "quickjs") {
             Some("quickjs")
         } else {
@@ -239,15 +239,15 @@ impl HtmlEngine {
     ///
     /// Every document of the process shares the cache; the least recently used entries over
     /// the bound are evicted now. The default is 192 MiB; `0` turns the cache off. Only
-    /// `bmux_js` has a settable cache: on `QuickJS`, or without scripts, this does nothing.
-    #[cfg(feature = "bmux_js")]
+    /// `blib_js` has a settable cache: on `QuickJS`, or without scripts, this does nothing.
+    #[cfg(feature = "blib_js")]
     pub fn set_script_code_cache_limit(bytes: usize) {
-        bmux_web_api::bmux_js::set_code_cache_limit(bytes);
+        blib_web_api::blib_js::set_code_cache_limit(bytes);
     }
 
-    /// Bounds the process's cache of compiled page scripts: this build has no `bmux_js`, so
-    /// it does nothing (see the `bmux_js` build's documentation).
-    #[cfg(not(feature = "bmux_js"))]
+    /// Bounds the process's cache of compiled page scripts: this build has no `blib_js`, so
+    /// it does nothing (see the `blib_js` build's documentation).
+    #[cfg(not(feature = "blib_js"))]
     pub const fn set_script_code_cache_limit(bytes: usize) {
         let _ = bytes;
     }
@@ -309,7 +309,7 @@ impl HtmlEngine {
                         Some(Box::new(simulator::SimulatorRasterizer)),
                         assets,
                     );
-                    #[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+                    #[cfg(any(feature = "blib_js", feature = "quickjs"))]
                     let frames: Option<quickjs::FramePages> = Some(std::rc::Rc::new(
                         move |source: &str, assets: AssetLoader, _memory: u64| {
                             let page =
@@ -319,7 +319,7 @@ impl HtmlEngine {
                             page
                         },
                     ));
-                    #[cfg(not(any(feature = "bmux_js", feature = "quickjs")))]
+                    #[cfg(not(any(feature = "blib_js", feature = "quickjs")))]
                     let frames = None;
                     start_scripts(&mut hosted, hooks, frames);
                     Ok(hosted)
@@ -328,12 +328,12 @@ impl HtmlEngine {
             #[cfg(feature = "native")]
             Backend::Native => Document::host("native", move || {
                 let scripting =
-                    cfg!(any(feature = "bmux_js", feature = "quickjs")) && assets.runs_scripts();
+                    cfg!(any(feature = "blib_js", feature = "quickjs")) && assets.runs_scripts();
                 let page = native::NativePage::load(&source, assets.clone(), scripting);
                 let page: SharedPage = std::rc::Rc::new(std::cell::RefCell::new(page));
                 let mut hosted =
                     document::Hosted::new(page, Some(raster::default_rasterizer()), assets);
-                #[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+                #[cfg(any(feature = "blib_js", feature = "quickjs"))]
                 let frames: Option<quickjs::FramePages> = Some(std::rc::Rc::new(
                     |source: &str, assets: AssetLoader, memory: u64| {
                         // Parsed to the end: the web platform runs the frame's scripts.
@@ -345,7 +345,7 @@ impl HtmlEngine {
                         page
                     },
                 ));
-                #[cfg(not(any(feature = "bmux_js", feature = "quickjs")))]
+                #[cfg(not(any(feature = "blib_js", feature = "quickjs")))]
                 let frames = None;
                 start_scripts(&mut hosted, hooks, frames);
                 if hosted.script.is_none() {
@@ -413,8 +413,8 @@ impl HtmlEngine {
 fn start_scripts(
     hosted: &mut document::Hosted,
     hooks: ScriptHooks,
-    #[cfg(any(feature = "bmux_js", feature = "quickjs"))] frames: Option<quickjs::FramePages>,
-    #[cfg(not(any(feature = "bmux_js", feature = "quickjs")))] _frames: Option<()>,
+    #[cfg(any(feature = "blib_js", feature = "quickjs"))] frames: Option<quickjs::FramePages>,
+    #[cfg(not(any(feature = "blib_js", feature = "quickjs")))] _frames: Option<()>,
 ) {
     apply_document_metadata(
         &*hosted.page.borrow(),
@@ -422,7 +422,7 @@ fn start_scripts(
         MetadataUntil::FirstScript,
     );
     hosted.hooks = hooks;
-    #[cfg(any(feature = "bmux_js", feature = "quickjs"))]
+    #[cfg(any(feature = "blib_js", feature = "quickjs"))]
     if hosted.assets.runs_scripts() {
         match quickjs::QuickJs::new(
             std::rc::Rc::clone(&hosted.page),
@@ -442,7 +442,7 @@ fn start_scripts(
 /// How far [`apply_document_metadata`] reads the document, in tree order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(
-    not(all(feature = "native", any(feature = "bmux_js", feature = "quickjs"))),
+    not(all(feature = "native", any(feature = "blib_js", feature = "quickjs"))),
     allow(dead_code)
 )]
 pub(crate) enum MetadataUntil {

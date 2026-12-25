@@ -36,5 +36,5 @@ against it, and runtime tests use it as a headless toolkit.
 
 ```toml
 [dependencies]
-hyperchad_renderer_native_protocol = "0.1.0"
+blib_ui_native_protocol = "0.1.0"
 ```

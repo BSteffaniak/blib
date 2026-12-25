@@ -2,8 +2,8 @@
 //! first, until the pool is dropped.
 
 use std::collections::VecDeque;
-use switchy_thread::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, mpsc};
-use switchy_thread::thread::{Builder, JoinHandle};
+use blib_thread::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, mpsc};
+use blib_thread::thread::{Builder, JoinHandle};
 
 type Job = Box<dyn FnOnce() + Send>;
 
@@ -171,7 +171,7 @@ impl Drop for WorkerPool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use switchy_thread::sync::atomic::{AtomicUsize, Ordering};
+    use blib_thread::sync::atomic::{AtomicUsize, Ordering};
 
     #[test]
     fn map_keeps_order_for_every_thread_count() {

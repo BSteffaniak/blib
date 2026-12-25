@@ -1,6 +1,6 @@
 //! Example demonstrating temporary directory functionality.
 //!
-//! This example shows how to use `switchy_fs` temporary directory features including:
+//! This example shows how to use `blib_fs` temporary directory features including:
 //! * Creating basic temporary directories that auto-cleanup on drop
 //! * Using custom prefixes for temp directory names
 //! * Keeping temp directories (preventing automatic cleanup)
@@ -10,10 +10,10 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use switchy_fs::{TempDir, tempdir};
+use blib_fs::{TempDir, tempdir};
 
 fn main() -> std::io::Result<()> {
-    println!("Demo: switchy_fs temp_dir functionality");
+    println!("Demo: blib_fs temp_dir functionality");
 
     // Example 1: Basic temp directory creation
     {
@@ -28,11 +28,11 @@ fn main() -> std::io::Result<()> {
             use std::io::Write;
 
             let file_path = path.join("example.txt");
-            let mut file = switchy_fs::sync::OpenOptions::new()
+            let mut file = blib_fs::sync::OpenOptions::new()
                 .create(true)
                 .write(true)
                 .open(&file_path)?;
-            writeln!(file, "Hello from switchy_fs temp directory!")?;
+            writeln!(file, "Hello from blib_fs temp directory!")?;
             println!("Created file: {}", file_path.display());
         }
 
@@ -75,7 +75,7 @@ fn main() -> std::io::Result<()> {
         {
             println!("Directory still exists: {}", kept_path.exists());
             // Manual cleanup since we kept it
-            switchy_fs::sync::remove_dir_all(kept_path)?;
+            blib_fs::sync::remove_dir_all(kept_path)?;
             println!("Manually cleaned up kept directory");
         }
 

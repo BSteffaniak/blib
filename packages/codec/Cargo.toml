@@ -5,7 +5,7 @@ description = "Custom binary serialization codec for bmux IPC protocol"
 edition     = { workspace = true }
 keywords    = ["bmux", "codec", "serialization", "binary"]
 license     = { workspace = true }
-name        = "bmux_codec"
+name        = "blib_codec"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -19,7 +19,7 @@ zstd     = { workspace = true, optional = true }
 proptest     = { workspace = true }
 serde        = { workspace = true, features = ["derive", "std"] }
 serde_json   = { workspace = true }
-switchy_uuid = { workspace = true, features = ["native", "serde"] }
+blib_uuid = { workspace = true, features = ["native", "serde"] }
 
 [features]
 # Default features

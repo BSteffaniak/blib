@@ -268,7 +268,7 @@ pub trait JsRuntime<'js>: Sized + 'js {
     /// * The conversion throws (a symbol, or a throwing `toString`).
     fn to_string(&self, value: &Self::Value) -> JsResult<String>;
     /// Calls `f` with `ToString(value)`, without allocating a Rust string where the engine
-    /// can lend the text (short ASCII strings on `bmux_js`).
+    /// can lend the text (short ASCII strings on `blib_js`).
     ///
     /// # Errors
     ///
@@ -794,8 +794,8 @@ pub trait JsEngine: Sized {
     /// Count instruction samples by script name (for profiles); engines that cannot ignore
     /// it.
     /// The platform finished what every document sets up (its natives and prelude): the
-    /// engine may keep what later engines of the process can start from (`bmux_js`: its atom
-    /// table, see `bmux_js::atoms::AtomBase`).
+    /// engine may keep what later engines of the process can start from (`blib_js`: its atom
+    /// table, see `blib_js::atoms::AtomBase`).
     fn setup_done(&self) {}
 
     fn set_script_profile(&self, on: bool) {

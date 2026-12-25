@@ -1,6 +1,6 @@
-use switchy_async::runtime::Handle;
+use blib_async::runtime::Handle;
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn runtime_test() {
     println!("Runtime test starting");
 

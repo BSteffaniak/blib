@@ -44,7 +44,7 @@ impl ToNested<Value> for &Value {
 /// # Examples
 ///
 /// ```
-/// use moosicbox_json_utils::serde_json::get_nested_value;
+/// use blib_json::serde_json::get_nested_value;
 ///
 /// let json = serde_json::json!({
 ///     "outer": {
@@ -414,7 +414,7 @@ impl ToNestedValue for &Value {
 /// # Examples
 ///
 /// ```
-/// use moosicbox_json_utils::serde_json::get_nested_value_type;
+/// use blib_json::serde_json::get_nested_value_type;
 ///
 /// let json = serde_json::json!({
 ///     "outer": {

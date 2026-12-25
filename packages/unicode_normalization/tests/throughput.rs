@@ -1,13 +1,13 @@
 //! Throughput report (not a test): run with
 //!
 //! ```sh
-//! cargo test --release -p switchy_unicode_normalization --test throughput -- --ignored --nocapture
+//! cargo test --release -p blib_unicode_normalization --test throughput -- --ignored --nocapture
 //! ```
 
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 
-use switchy_unicode_normalization::{
+use blib_unicode_normalization::{
     Form, NormalizeExt, case_fold, is_normalized, nfd, normalize, normalize_utf16, to_nfkc_casefold,
 };
 

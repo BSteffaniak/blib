@@ -1,6 +1,6 @@
 # Implementation References
 
-This document tracks all reference sources used during the implementation of `moosicbox_opus_native`.
+This document tracks all reference sources used during the implementation of `blib_opus`.
 
 ## Specification
 

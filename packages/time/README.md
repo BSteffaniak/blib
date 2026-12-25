@@ -9,8 +9,8 @@ A simple time abstraction library providing unified time access with support for
 - **Simulated Time**: Controllable time simulation for testing and development
 - **Step Control**: Manually advance simulated time in discrete steps
 - **Epoch Offset**: Configurable time offset for simulation scenarios
-- **Per-Run State**: The simulated clock belongs to the current `switchy_simulation` run context, shared by every simulated thread of the run
-- **No `rand` Needed**: Without the `random` feature the simulator draws its parameters from a `switchy_simulation` stream; with it (the default) they come from `switchy_random`, matching earlier releases
+- **Per-Run State**: The simulated clock belongs to the current `blib_sim_context` run context, shared by every simulated thread of the run
+- **No `rand` Needed**: Without the `random` feature the simulator draws its parameters from a `blib_sim_context` stream; with it (the default) they come from `blib_random`, matching earlier releases
 - **Chrono Integration**: Optional `chrono` support with `datetime_local_now()` and `datetime_utc_now()` functions
 - **UTC Calendar**: `calendar::Date` and `calendar::UtcDateTime` turn any `SystemTime` into UTC days and RFC 3339 timestamps, with every feature set and no dependencies
 
@@ -20,20 +20,20 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_time = "0.1.4"
+blib_time = "0.1.4"
 ```
 
 Choose your backend/features:
 
 ```toml
 # standard backend only
-switchy_time = { version = "0.1.4", default-features = false, features = ["std"] }
+blib_time = { version = "0.1.4", default-features = false, features = ["std"] }
 
 # simulator backend only
-switchy_time = { version = "0.1.4", default-features = false, features = ["simulator"] }
+blib_time = { version = "0.1.4", default-features = false, features = ["simulator"] }
 
 # simulator backend with chrono support
-switchy_time = { version = "0.1.4", default-features = false, features = ["simulator", "chrono"] }
+blib_time = { version = "0.1.4", default-features = false, features = ["simulator", "chrono"] }
 ```
 
 ## Usage
@@ -41,7 +41,7 @@ switchy_time = { version = "0.1.4", default-features = false, features = ["simul
 ### Basic Time Access
 
 ```rust
-use switchy_time::{now, instant_now};
+use blib_time::{now, instant_now};
 use std::time::{SystemTime, Instant};
 
 fn main() {
@@ -66,7 +66,7 @@ fn main() {
 
 ```rust
 #[cfg(feature = "simulator")]
-use switchy_time::simulator::{now, instant_now, reset_step, next_step, set_step, current_step};
+use blib_time::simulator::{now, instant_now, reset_step, next_step, set_step, current_step};
 
 #[cfg(feature = "simulator")]
 fn test_with_simulated_time() {
@@ -97,7 +97,7 @@ fn test_with_simulated_time() {
 
 ```rust
 #[cfg(feature = "simulator")]
-use switchy_time::simulator::{
+use blib_time::simulator::{
     reset_epoch_offset, epoch_offset,
     reset_step_multiplier, step_multiplier
 };
@@ -126,7 +126,7 @@ fn configure_simulation() {
 
 ```rust
 #[cfg(feature = "simulator")]
-use switchy_time::simulator::{with_real_time, now, instant_now};
+use blib_time::simulator::{with_real_time, now, instant_now};
 
 #[cfg(feature = "simulator")]
 fn use_real_time_temporarily() {
@@ -151,7 +151,7 @@ fn use_real_time_temporarily() {
 
 ```rust
 #[cfg(all(feature = "simulator", feature = "chrono"))]
-use switchy_time::simulator::{datetime_local_now, datetime_utc_now, reset_step, set_step};
+use blib_time::simulator::{datetime_local_now, datetime_utc_now, reset_step, set_step};
 
 #[cfg(all(feature = "simulator", feature = "chrono"))]
 fn use_chrono_datetime() {
@@ -174,8 +174,8 @@ fn use_chrono_datetime() {
 ### UTC Dates and RFC 3339
 
 ```rust
-use switchy_time::calendar::UtcDateTime;
-use switchy_time::now;
+use blib_time::calendar::UtcDateTime;
+use blib_time::now;
 
 let at = UtcDateTime::from(now());
 println!("Today (UTC): {}", at.date()); // 2026-11-30
@@ -191,7 +191,7 @@ Pure arithmetic over the proleptic Gregorian calendar: no clock reads, no time z
 
 ```rust
 #[cfg(feature = "simulator")]
-use switchy_time::{now, simulator::{reset_step, next_step, set_step}};
+use blib_time::{now, simulator::{reset_step, next_step, set_step}};
 use std::time::Duration;
 
 #[cfg(feature = "simulator")]

@@ -2,14 +2,14 @@
 //! targets and source positions, and Trusted Types, on both script engines.
 
 #![cfg(all(
-    any(feature = "bmux_js", feature = "quickjs"),
+    any(feature = "blib_js", feature = "quickjs"),
     any(feature = "simulator", feature = "native")
 ))]
 
 use std::time::Duration;
 
-use bmux_html::models::{NetworkPolicy, PagePolicy, ScriptPolicy, Viewport};
-use bmux_html::{DocumentResponse, HtmlEngine};
+use blib_html::models::{NetworkPolicy, PagePolicy, ScriptPolicy, Viewport};
+use blib_html::{DocumentResponse, HtmlEngine};
 
 fn engines() -> Vec<HtmlEngine> {
     vec![
@@ -20,7 +20,7 @@ fn engines() -> Vec<HtmlEngine> {
     ]
 }
 
-fn run(engine: &HtmlEngine, source: &str, csp: &[(&str, &str)]) -> bmux_html::Document {
+fn run(engine: &HtmlEngine, source: &str, csp: &[(&str, &str)]) -> blib_html::Document {
     let headers = csp
         .iter()
         .map(|(name, value)| ((*name).to_string(), (*value).to_string()))
@@ -56,7 +56,7 @@ document.addEventListener("securitypolicyviolation", (e) => {
 });
 </script>"#;
 
-fn evaluate(document: &bmux_html::Document, script: &str) -> String {
+fn evaluate(document: &blib_html::Document, script: &str) -> String {
     document
         .evaluate(script)
         .unwrap_or_else(|e| format!("error: {}", e.message))
@@ -106,7 +106,7 @@ fn eval_is_refused_by_an_enforced_policy_and_direct_eval_keeps_its_scope() {
 /// Report-only `'unsafe-eval'` violations are reported through the engine's compile hook,
 /// with the calling script's position (QuickJS has no hook: its eval is only guarded
 /// once a policy blocks it).
-#[cfg(feature = "bmux_js")]
+#[cfg(feature = "blib_js")]
 #[test]
 fn report_only_eval_is_reported_with_its_position() {
     for engine in engines() {
@@ -280,7 +280,7 @@ fn the_default_policy_converts_strings_and_report_only_reports() {
 
 /// `eval` of a `TrustedScript` runs its code (HostGetCodeForEval), on the engine with a
 /// compile hook.
-#[cfg(feature = "bmux_js")]
+#[cfg(feature = "blib_js")]
 #[test]
 fn eval_runs_trusted_scripts() {
     for engine in engines() {

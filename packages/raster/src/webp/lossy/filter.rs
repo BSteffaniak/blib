@@ -93,7 +93,7 @@ pub(super) fn normal(
 /// The eight pixels across an edge, `[p3, p2, p1, p0, q0, q1, q2, q3]`, at `LEN` places along it.
 type Taps<const LEN: usize> = [[i16; LEN]; 8];
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// Filter the edge between the fourth and fifth of eight rows `stride` apart.
     fn across_rows<const LEN: usize>(
@@ -117,7 +117,7 @@ bmux_cpu_dispatch::dispatch! {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// Filter the edge between the fourth and fifth of eight columns, in `LEN` rows `stride`
     /// apart.
@@ -235,7 +235,7 @@ fn clamp8(v: i16) -> i16 {
 
 #[cfg(test)]
 mod tests {
-    use bmux_cpu_dispatch::testing::for_each_tier;
+    use blib_cpu_dispatch::testing::for_each_tier;
 
     use super::*;
 

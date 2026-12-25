@@ -127,11 +127,11 @@ Submissions send the fields of enclosing parent forms, as vanilla-js does.
 ## Phase 4 — Contract and performance
 
 - [x] Responsive triggers applied before layout (shared with bmux through
-      `hyperchad_transformer`). `render_canvas`/`emit_event` wait instead of
+      `blib_ui_transformer`). `render_canvas`/`emit_event` wait instead of
       dropping when the queue is full.
 - [x] Back/forward history (mouse buttons, Alt+arrows); a newer navigation
       supersedes an older one; 30 s request timeout (`HttpRequestTimeout`); a
-      shared CSS selector subset (`hyperchad_transformer::selector`). A bare
+      shared CSS selector subset (`blib_ui_transformer::selector`). A bare
       identifier now means a tag, as in HTML and bmux.
 - [x] Page titles: `View.title` (None keeps the current one) sets the egui window
       title, the HTML `<title>` and, for swapped responses, `document.title`
@@ -179,7 +179,7 @@ Submissions send the fields of enclosing parent forms, as vanilla-js does.
       swallowing global keys.
 - [ ] winit 0.30 on X11 drops XIM preedit updates after a mid-composition commit
       until the next preedit start (commits still arrive).
-- [x] `switchy_fs` builds warning-free on Windows.
+- [x] `blib_fs` builds warning-free on Windows.
 - [ ] `.#hyperchad-web`'s Playwright headless shell (1228) doesn't match the
       lockfile's (1194), and the shell's `LD_LIBRARY_PATH` crashes Chrome, so
       local browser tests need a wrapper. CI uses the runner's Chrome.
@@ -219,8 +219,8 @@ Work runs in parallel lanes, each in its own worktree, integrated by rebasing on
 ## Validation commands
 
 ```sh
-nix develop .#egui-visual-test --command cargo test -p hyperchad_renderer_egui --features feedback
-cargo clippy -p hyperchad_renderer_egui --all-targets --features feedback -- -D warnings
+nix develop .#egui-visual-test --command cargo test -p blib_ui_egui --features feedback
+cargo clippy -p blib_ui_egui --all-targets --features feedback -- -D warnings
 cargo check -p moosicbox_app_native --no-default-features --features dev,egui-wgpu
 ```
 

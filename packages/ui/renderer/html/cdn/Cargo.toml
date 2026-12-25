@@ -5,7 +5,7 @@ description = "HyperChad HTML CDN optimization utilities"
 edition     = { workspace = true }
 keywords    = ["cdn", "gui", "html", "optimization", "web"]
 license     = { workspace = true }
-name        = "hyperchad_renderer_html_cdn"
+name        = "blib_ui_html_cdn"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,14 +17,14 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_renderer = { workspace = true }
-hyperchad_router   = { workspace = true, features = ["static-routes"] }
+blib_ui_renderer = { workspace = true }
+blib_ui_router   = { workspace = true, features = ["static-routes"] }
 
 log = { workspace = true }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }
-switchy_async     = { workspace = true, features = ["macros", "tokio"] }
+blib_async     = { workspace = true, features = ["macros", "tokio"] }
 test-log          = { workspace = true }
 tokio             = { workspace = true }
 
@@ -32,6 +32,6 @@ tokio             = { workspace = true }
 default = []
 
 fail-on-warnings = [
-    "hyperchad_renderer/fail-on-warnings",
-    "hyperchad_router/fail-on-warnings",
+    "blib_ui_renderer/fail-on-warnings",
+    "blib_ui_router/fail-on-warnings",
 ]

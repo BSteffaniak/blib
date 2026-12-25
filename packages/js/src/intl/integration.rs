@@ -249,7 +249,7 @@ fn case_language(rt: &mut Runtime, locales: &Value) -> JsResult<String> {
 }
 
 fn ccc(c: u32) -> u8 {
-    char::from_u32(c).map_or(0, switchy_unicode_normalization::canonical_combining_class)
+    char::from_u32(c).map_or(0, blib_unicode_normalization::canonical_combining_class)
 }
 
 /// `Soft_Dotted` letters (the common ones).

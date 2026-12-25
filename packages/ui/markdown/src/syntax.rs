@@ -5,8 +5,8 @@
 
 use std::{collections::BTreeMap, sync::LazyLock};
 
-use hyperchad_color::Color;
-use hyperchad_transformer::{Container, Element};
+use blib_ui_color::Color;
+use blib_ui_transformer::{Container, Element};
 use syntect::easy::HighlightLines;
 use syntect::highlighting::ThemeSet;
 use syntect::parsing::{SyntaxDefinition, SyntaxReference, SyntaxSet, SyntaxSetBuilder};
@@ -172,8 +172,8 @@ pub fn highlight_code_to_containers(code: &str, language: Option<&str>) -> Vec<C
 
 #[cfg(test)]
 mod tests {
-    use hyperchad_color::Color;
-    use hyperchad_transformer::Element;
+    use blib_ui_color::Color;
+    use blib_ui_transformer::Element;
     use syntect::parsing::SyntaxDefinition;
 
     use super::{

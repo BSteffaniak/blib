@@ -40,8 +40,8 @@
 //! ## Basic Usage
 //!
 //! ```ignore
-//! use switchy_database::{Database, DatabaseValue};
-//! use switchy_database::turso::TursoDatabase;
+//! use blib_database::{Database, DatabaseValue};
+//! use blib_database::turso::TursoDatabase;
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -69,8 +69,8 @@
 //! ## Transactions
 //!
 //! ```ignore
-//! use switchy_database::{Database, DatabaseValue};
-//! use switchy_database::turso::TursoDatabase;
+//! use blib_database::{Database, DatabaseValue};
+//! use blib_database::turso::TursoDatabase;
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -97,7 +97,7 @@
 //!
 //! ```ignore
 //! use std::num::NonZeroUsize;
-//! use switchy_database::turso::TursoDatabase;
+//! use blib_database::turso::TursoDatabase;
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -114,8 +114,8 @@
 //! ## In-Memory Database
 //!
 //! ```ignore
-//! use switchy_database::Database;
-//! use switchy_database::turso::TursoDatabase;
+//! use blib_database::Database;
+//! use blib_database::turso::TursoDatabase;
 //!
 //! #[tokio::main]
 //! async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -2190,7 +2190,7 @@ async fn exec_create_table(
         }
     }
 
-    moosicbox_assert::assert!(!first);
+    blib_assert::assert!(!first);
 
     let pk_in_column = statement.primary_key.is_some_and(|pk| {
         statement
@@ -3732,7 +3732,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn sorting_by_the_primary_key_does_not_sort_the_table() {
         let db = create_test_db().await;
         db.exec_raw("CREATE TABLE sorted (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
@@ -3763,7 +3763,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn close_is_idempotent_and_rejects_later_operations() {
         let db_path = unique_test_database_path("close");
         let db: Box<dyn Database> = Box::new(
@@ -3802,11 +3802,11 @@ mod tests {
     #[cfg(feature = "raw-sql")]
     async fn spawn_close_waiter(
         db: std::sync::Arc<TursoDatabase>,
-    ) -> switchy_async::task::JoinHandle<Result<(), crate::DatabaseError>> {
+    ) -> blib_async::task::JoinHandle<Result<(), crate::DatabaseError>> {
         use std::future::Future as _;
 
-        let (waiting, started) = switchy_async::sync::oneshot::channel();
-        let close_task = switchy_async::task::spawn(async move {
+        let (waiting, started) = blib_async::sync::oneshot::channel();
+        let close_task = blib_async::task::spawn(async move {
             let mut close = std::pin::pin!(db.close());
             std::future::poll_fn(|cx| {
                 assert!(close.as_mut().poll(cx).is_pending());
@@ -3817,7 +3817,7 @@ mod tests {
             close.await
         });
         // Callers use real_time so this bound works with the simulator too.
-        switchy_async::time::timeout(std::time::Duration::from_secs(1), started)
+        blib_async::time::timeout(std::time::Duration::from_secs(1), started)
             .await
             .expect("close waiter did not start")
             .expect("close waiter sender exists");
@@ -3826,7 +3826,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[allow(clippy::significant_drop_tightening)]
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn dropped_transaction_releases_close_waiter() {
         let db_path = unique_test_database_path("dropped-transaction-close");
         let db = std::sync::Arc::new(
@@ -3840,7 +3840,7 @@ mod tests {
         let transaction = db.begin_transaction().await.expect("transaction begins");
         let close_task = spawn_close_waiter(db.clone()).await;
         drop(transaction);
-        switchy_async::time::timeout(std::time::Duration::from_secs(1), close_task)
+        blib_async::time::timeout(std::time::Duration::from_secs(1), close_task)
             .await
             .expect("close timed out after transaction drop")
             .expect("close task joins")
@@ -3850,7 +3850,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[allow(clippy::significant_drop_tightening)]
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn close_waits_for_transaction_completion() {
         let db_path = unique_test_database_path("transaction-close");
         let db = std::sync::Arc::new(
@@ -3869,7 +3869,7 @@ mod tests {
 
         let close_task = spawn_close_waiter(db.clone()).await;
         transaction.commit().await.expect("transaction commits");
-        switchy_async::time::timeout(std::time::Duration::from_secs(1), close_task)
+        blib_async::time::timeout(std::time::Duration::from_secs(1), close_task)
             .await
             .expect("close timed out after transaction commit")
             .expect("close task joins")
@@ -3902,7 +3902,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn abstract_catalog_workload_records_bounded_lifecycle_sizes() {
         const OPERATIONS: u32 = 128;
         let db_path = unique_test_database_path("lifecycle-observation");
@@ -3934,7 +3934,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn repeated_abstract_open_write_close_cycles_keep_wal_bounded() {
         let db_path = unique_test_database_path("bounded-wal");
         for iteration in 0..256 {
@@ -3966,7 +3966,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[allow(clippy::significant_drop_tightening)]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn concurrent_regular_queries_are_serialized() {
         let db = std::sync::Arc::new(create_test_db().await);
         db.exec_raw("CREATE TABLE values_table (value INTEGER NOT NULL)")
@@ -3985,7 +3985,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[allow(clippy::significant_drop_tightening)]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn transaction_blocks_regular_query_until_commit() {
         let db = std::sync::Arc::new(create_test_db().await);
         db.exec_raw("CREATE TABLE values_table (value INTEGER NOT NULL)")
@@ -4015,7 +4015,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn pool_defaults_to_one_connection() {
         let db = create_test_db().await;
         assert_eq!(db.max_connections().get(), 1);
@@ -4024,7 +4024,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[allow(clippy::significant_drop_tightening)]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn pool_opens_connections_lazily_and_reuses_them() {
         let db = create_pooled_test_db(3).await;
         assert_eq!(db.max_connections().get(), 3);
@@ -4050,7 +4050,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[allow(clippy::significant_drop_tightening)]
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn pool_waits_for_a_free_connection_when_exhausted() {
         use std::future::Future as _;
 
@@ -4078,7 +4078,7 @@ mod tests {
             .rollback()
             .await
             .expect("first transaction rolls back");
-        let third = switchy_async::time::timeout(std::time::Duration::from_secs(1), third)
+        let third = blib_async::time::timeout(std::time::Duration::from_secs(1), third)
             .await
             .expect("third transaction got the released connection")
             .expect("third transaction begins");
@@ -4088,7 +4088,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[allow(clippy::significant_drop_tightening)]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn pooled_transaction_is_isolated_until_commit() {
         let db = create_pooled_test_db(2).await;
         db.exec_raw("CREATE TABLE values_table (value INTEGER NOT NULL)")
@@ -4128,7 +4128,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[allow(clippy::significant_drop_tightening)]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn dropped_pooled_transaction_is_rolled_back_and_not_reused() {
         let db = create_pooled_test_db(2).await;
         db.exec_raw("CREATE TABLE values_table (value INTEGER NOT NULL)")
@@ -4170,7 +4170,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[allow(clippy::significant_drop_tightening)]
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn pooled_write_waits_for_open_write_transaction() {
         let db_path = unique_test_database_path("pooled-busy");
         let db = TursoDatabase::builder()
@@ -4190,7 +4190,7 @@ mod tests {
             .expect("transaction inserts");
         let writer = db.exec_raw("INSERT INTO values_table (value) VALUES (2)");
         let commit = async {
-            switchy_async::time::sleep(std::time::Duration::from_millis(50)).await;
+            blib_async::time::sleep(std::time::Duration::from_millis(50)).await;
             transaction.commit().await
         };
         let (writer, commit) = futures::join!(writer, commit);
@@ -4210,7 +4210,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[allow(clippy::significant_drop_tightening)]
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn statement_keeps_its_connection_until_it_finishes() {
         use std::future::Future as _;
 
@@ -4261,7 +4261,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[allow(clippy::significant_drop_tightening)]
-    #[switchy_async::test(real_time)]
+    #[blib_async::test(real_time)]
     async fn pooled_close_waits_for_leases_and_truncates_wal() {
         let db_path = unique_test_database_path("pooled-close");
         let db = std::sync::Arc::new(
@@ -4289,7 +4289,7 @@ mod tests {
             .expect("transaction inserts");
         let close_task = spawn_close_waiter(db.clone()).await;
         transaction.commit().await.expect("transaction commits");
-        switchy_async::time::timeout(std::time::Duration::from_secs(1), close_task)
+        blib_async::time::timeout(std::time::Duration::from_secs(1), close_task)
             .await
             .expect("close timed out after transaction commit")
             .expect("close task joins")
@@ -4325,14 +4325,14 @@ mod tests {
         let _ = std::fs::remove_file(db_path);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_database_creation_memory() {
         let db = TursoDatabase::new(":memory:").await;
         assert!(db.is_ok(), "Should create in-memory database");
         drop(db);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_database_creation_file() {
         let temp_dir = std::env::temp_dir();
         let db_path = temp_dir.join("test_turso.db");
@@ -4346,7 +4346,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_upsert_multi_uses_one_conflict_aware_statement() {
         let db = create_test_db().await;
         db.exec_raw("CREATE TABLE test_multi (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
@@ -4400,7 +4400,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_exec_raw_create_table() {
         let db = create_test_db().await;
         let result = db
@@ -4411,7 +4411,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_exec_raw_params_insert() {
         let db = create_test_db().await;
 
@@ -4434,7 +4434,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_query_raw_basic() {
         let db = create_test_db().await;
 
@@ -4465,7 +4465,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_query_raw_params() {
         let db = create_test_db().await;
 
@@ -4505,7 +4505,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_parameter_binding_all_types() {
         let db = create_test_db().await;
 
@@ -4591,7 +4591,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_parameter_binding_optional_types() {
         let db = create_test_db().await;
 
@@ -4624,7 +4624,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "decimal")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_decimal_storage_and_retrieval() {
         use rust_decimal::Decimal;
         use std::str::FromStr;
@@ -4658,7 +4658,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "uuid")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_uuid_storage_and_retrieval() {
         use uuid::Uuid;
 
@@ -4690,7 +4690,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_datetime_storage_and_retrieval() {
         use chrono::NaiveDateTime;
 
@@ -4725,7 +4725,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_now_transformation() {
         let db = create_test_db().await;
 
@@ -4759,7 +4759,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_now_plus_transformation() {
         use crate::sql_interval::SqlInterval;
 
@@ -4805,7 +4805,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_error_handling_invalid_query() {
         let db = create_test_db().await;
 
@@ -4815,7 +4815,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_error_handling_type_mismatch() {
         let db = create_test_db().await;
 
@@ -4837,7 +4837,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_multiple_rows() {
         let db = create_test_db().await;
 
@@ -4874,7 +4874,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_empty_result_set() {
         let db = create_test_db().await;
 
@@ -4892,7 +4892,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_column_name_preservation() {
         let db = create_test_db().await;
 
@@ -4924,7 +4924,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_null_handling() {
         let db = create_test_db().await;
 
@@ -4950,7 +4950,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_uint64_overflow_error() {
         let db = create_test_db().await;
 
@@ -4972,7 +4972,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_uint64_valid_range() {
         let db = create_test_db().await;
 
@@ -4994,7 +4994,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_transaction_commit() {
         use crate::Database;
 
@@ -5030,7 +5030,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_transaction_rollback() {
         use crate::Database;
 
@@ -5061,7 +5061,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_transaction_query() {
         use crate::Database;
 
@@ -5103,7 +5103,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_transaction_params() {
         use crate::Database;
 
@@ -5147,7 +5147,7 @@ mod tests {
         drop(db);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_transaction_nested_error() {
         use crate::Database;
 
@@ -5177,7 +5177,7 @@ mod tests {
     }
 
     #[cfg(feature = "raw-sql")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_transaction_state_guards() {
         use crate::Database;
 
@@ -5209,7 +5209,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_table_exists() {
         let db = create_test_db().await;
 
@@ -5235,7 +5235,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_list_tables() {
         let db = create_test_db().await;
 
@@ -5257,7 +5257,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_get_table_columns() {
         let db = create_test_db().await;
 
@@ -5307,7 +5307,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_column_exists() {
         let db = create_test_db().await;
 
@@ -5340,7 +5340,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_get_table_info() {
         let db = create_test_db().await;
 
@@ -5373,7 +5373,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_autoincrement_detection() {
         let db = create_test_db().await;
 
@@ -5408,7 +5408,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_primary_key_without_autoincrement() {
         let db = create_test_db().await;
 
@@ -5433,7 +5433,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_table_info_with_indexes() {
         let db = create_test_db().await;
 
@@ -5466,7 +5466,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_table_info_with_foreign_keys() {
         let db = create_test_db().await;
 
@@ -5511,7 +5511,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_table_info_complete() {
         let db = create_test_db().await;
 
@@ -5566,7 +5566,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_action_set_default() {
         let db = create_test_db().await;
 
@@ -5598,7 +5598,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_action_no_action_explicit() {
         let db = create_test_db().await;
 
@@ -5630,7 +5630,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_action_default_when_omitted() {
         let db = create_test_db().await;
 
@@ -5669,7 +5669,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_all_five_actions() {
         let db = create_test_db().await;
 
@@ -5715,7 +5715,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_lowercase_syntax() {
         let db = create_test_db().await;
 
@@ -5758,7 +5758,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_mixed_case_actions() {
         let db = create_test_db().await;
 
@@ -5799,7 +5799,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_lowercase_references() {
         let db = create_test_db().await;
 
@@ -5836,7 +5836,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_unicode_table_names() {
         let db = create_test_db().await;
 
@@ -5875,7 +5875,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_cyrillic_identifiers() {
         let db = create_test_db().await;
 
@@ -5914,7 +5914,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_emoji_and_mixed_scripts() {
         let db = create_test_db().await;
 
@@ -5954,7 +5954,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_multiple_different_actions() {
         let db = create_test_db().await;
 
@@ -6016,7 +6016,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_quoted_table_name_with_spaces() {
         let db = create_test_db().await;
 
@@ -6056,7 +6056,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_escaped_double_quotes_in_table_name() {
         let db = create_test_db().await;
 
@@ -6092,7 +6092,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_escaped_backticks_in_table_name() {
         let db = create_test_db().await;
 
@@ -6128,7 +6128,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_square_bracket_quoted_table_name() {
         let db = create_test_db().await;
 
@@ -6164,7 +6164,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "schema")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_fk_single_quoted_table_name() {
         let db = create_test_db().await;
 
@@ -6200,7 +6200,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(all(feature = "schema", feature = "cascade"))]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_cascade_find_dependents_simple() {
         use crate::Database;
 
@@ -6229,7 +6229,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(all(feature = "schema", feature = "cascade"))]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_cascade_has_dependents_true() {
         use crate::Database;
 
@@ -6255,7 +6255,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(all(feature = "schema", feature = "cascade"))]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_cascade_has_dependents_false() {
         use crate::Database;
 
@@ -6278,7 +6278,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(all(feature = "schema", feature = "cascade"))]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_cascade_nested_dependencies() {
         use crate::Database;
 
@@ -6324,7 +6324,7 @@ mod tests {
         drop(db);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     #[should_panic = "Turso v0.2.2 does not support SAVEPOINT syntax yet. This feature will be available in future Turso versions. Consider using multiple transactions or upgrade to a newer Turso version when available."]
     async fn test_savepoint_not_supported() {
         use crate::Database;
@@ -6357,7 +6357,7 @@ mod tests {
         drop(db);
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_savepoint_invalid_name() {
         use crate::Database;
 

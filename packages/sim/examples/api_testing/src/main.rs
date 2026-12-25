@@ -1,9 +1,9 @@
-//! API endpoint testing simulation using `simvar` and `switchy_web_server`.
+//! API endpoint testing simulation using `simvar` and `blib_web_server`.
 //!
 //! This example demonstrates how to use the `simvar` simulation framework to test
 //! REST API endpoints in a controlled, deterministic environment. It showcases:
 //!
-//! * Creating a REST API server with CRUD operations using `switchy_web_server`
+//! * Creating a REST API server with CRUD operations using `blib_web_server`
 //! * Running multiple test scenarios (happy path, error handling, edge cases, concurrency)
 //! * Tracking and reporting test results with detailed metrics
 //! * Using simulation time for reproducible tests
@@ -13,7 +13,7 @@
 //! Run this example with:
 //!
 //! ```bash
-//! cargo run --package simvar_api_testing_example
+//! cargo run --package blib_sim_api_testing_example
 //! ```
 //!
 //! The simulation will run for 20 seconds of simulated time, executing various
@@ -30,15 +30,15 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-use simvar::{Sim, SimBootstrap, SimConfig, run_simulation};
-use switchy_web_server::{HttpResponse, Scope, WebServerBuilder};
+use blib_sim::{Sim, SimBootstrap, SimConfig, run_simulation};
+use blib_web_server::{HttpResponse, Scope, WebServerBuilder};
 
 // Import result types from harness modules
 type HostResult = Result<(), Box<dyn std::error::Error + Send + 'static>>;
 type ClientResult = Result<(), Box<dyn std::error::Error + Send>>;
-use switchy_http::Client as HttpClient;
-use switchy_http_models::{Method, StatusCode};
-use switchy_uuid::new_v4_string;
+use blib_http::Client as HttpClient;
+use blib_http_models::{Method, StatusCode};
+use blib_uuid::new_v4_string;
 
 /// Comprehensive API testing simulation that validates REST endpoint behavior.
 ///
@@ -149,7 +149,7 @@ impl SimBootstrap for ApiTestingBootstrap {
 
             sim.client(format!("test-{scenario:?}-{i}"), async move {
                 // Small delay to ensure server is ready
-                switchy_async::time::sleep(Duration::from_millis(500)).await;
+                blib_async::time::sleep(Duration::from_millis(500)).await;
                 run_api_test_scenario(scenario, server_port, test_results).await
             });
         }
@@ -157,7 +157,7 @@ impl SimBootstrap for ApiTestingBootstrap {
 
     fn on_step(&self, _sim: &mut impl Sim) {
         // Log test progress periodically
-        if simvar::switchy::time::simulator::current_step().is_multiple_of(2000) {
+        if blib_sim::blib::time::simulator::current_step().is_multiple_of(2000) {
             let results = self.test_results.lock().unwrap();
             log::info!("Test progress: {}", results.summary());
             drop(results);
@@ -311,7 +311,7 @@ struct CreateUserRequest {
 async fn start_api_server(port: u16) -> HostResult {
     log::info!("Starting API server on port {port}");
 
-    let cors = switchy_web_server::cors::Cors::default()
+    let cors = blib_web_server::cors::Cors::default()
         .allow_any_origin()
         .allow_any_method()
         .allow_any_header()
@@ -329,7 +329,7 @@ async fn start_api_server(port: u16) -> HostResult {
                             id: new_v4_string(),
                             name: "Test User".to_string(),
                             email: "test@example.com".to_string(),
-                            created_at: switchy_time::now()
+                            created_at: blib_time::now()
                                 .duration_since(std::time::UNIX_EPOCH)
                                 .unwrap()
                                 .as_secs(),
@@ -445,7 +445,7 @@ async fn run_happy_path_tests(
         email: "john@example.com".to_string(),
     };
 
-    let start_time = simvar::switchy::time::now();
+    let start_time = blib_sim::blib::time::now();
     let result = client
         .request(Method::Post, &format!("{base_url}/users"))
         .header("Content-Type", "application/json")
@@ -454,7 +454,7 @@ async fn run_happy_path_tests(
         .await;
 
     let response_time = u64::try_from(
-        simvar::switchy::time::now()
+        blib_sim::blib::time::now()
             .duration_since(start_time)
             .unwrap()
             .as_millis(),
@@ -485,14 +485,14 @@ async fn run_happy_path_tests(
 
     // Test 2: Get user by ID (if creation succeeded)
     if let Some(user_id) = user_id {
-        let start_time = simvar::switchy::time::now();
+        let start_time = blib_sim::blib::time::now();
         let result = client
             .request(Method::Get, &format!("{base_url}/users/{user_id}"))
             .send()
             .await;
 
         let response_time = u64::try_from(
-            simvar::switchy::time::now()
+            blib_sim::blib::time::now()
                 .duration_since(start_time)
                 .unwrap()
                 .as_millis(),
@@ -518,14 +518,14 @@ async fn run_happy_path_tests(
     }
 
     // Test 3: List users
-    let start_time = simvar::switchy::time::now();
+    let start_time = blib_sim::blib::time::now();
     let result = client
         .request(Method::Get, &format!("{base_url}/users"))
         .send()
         .await;
 
     let response_time = u64::try_from(
-        simvar::switchy::time::now()
+        blib_sim::blib::time::now()
             .duration_since(start_time)
             .unwrap()
             .as_millis(),
@@ -561,14 +561,14 @@ async fn run_error_handling_tests(
     test_results: &Arc<Mutex<TestResults>>,
 ) {
     // Test 1: Get non-existent user
-    let start_time = simvar::switchy::time::now();
+    let start_time = blib_sim::blib::time::now();
     let result = client
         .request(Method::Get, &format!("{base_url}/users/non-existent-id"))
         .send()
         .await;
 
     let response_time = u64::try_from(
-        simvar::switchy::time::now()
+        blib_sim::blib::time::now()
             .duration_since(start_time)
             .unwrap()
             .as_millis(),
@@ -593,7 +593,7 @@ async fn run_error_handling_tests(
     });
 
     // Test 2: Create user with invalid data
-    let start_time = simvar::switchy::time::now();
+    let start_time = blib_sim::blib::time::now();
     let result = client
         .request(Method::Post, &format!("{base_url}/users"))
         .header("Content-Type", "application/json")
@@ -602,7 +602,7 @@ async fn run_error_handling_tests(
         .await;
 
     let response_time = u64::try_from(
-        simvar::switchy::time::now()
+        blib_sim::blib::time::now()
             .duration_since(start_time)
             .unwrap()
             .as_millis(),
@@ -643,7 +643,7 @@ async fn run_edge_case_tests(
         email: "test@example.com".to_string(),
     };
 
-    let start_time = simvar::switchy::time::now();
+    let start_time = blib_sim::blib::time::now();
     let result = client
         .request(Method::Post, &format!("{base_url}/users"))
         .header("Content-Type", "application/json")
@@ -652,7 +652,7 @@ async fn run_edge_case_tests(
         .await;
 
     let response_time = u64::try_from(
-        simvar::switchy::time::now()
+        blib_sim::blib::time::now()
             .duration_since(start_time)
             .unwrap()
             .as_millis(),

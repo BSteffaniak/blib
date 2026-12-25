@@ -27,7 +27,7 @@ window size. No dependencies.
 
 ```rust
 let frame = [0x28, 0xb5, 0x2f, 0xfd, 0x20, 0x00, 0x01, 0x00, 0x00];
-assert_eq!(switchy_zstd::decompress(&frame, 1024).unwrap(), b"");
+assert_eq!(blib_zstd::decompress(&frame, 1024).unwrap(), b"");
 ```
 
 ## Conformance
@@ -75,5 +75,5 @@ per-sequence refill and wider literal copies are the next steps.
 
 ```toml
 [dependencies]
-switchy_zstd = "0.6.0"
+blib_zstd = "0.6.0"
 ```

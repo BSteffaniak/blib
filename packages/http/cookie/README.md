@@ -20,7 +20,7 @@ An RFC 6265bis (draft 20) cookie jar, sans-IO and deterministic.
   recommended order (longer paths first, then earlier creation), last-access
   updates, and the `Cookie` header string.
 - **Clock**: every operation takes the current `SystemTime`; the `time` feature
-  adds `set_now` / `header_now` reading `switchy_time::now()`, which follows the
+  adds `set_now` / `header_now` reading `blib_time::now()`, which follows the
   switchy simulator.
 - **Persistence**: `CookieJar::persistent` / `CookieJar::load`, and serde
   derives on `Cookie` with the `serde` feature.
@@ -44,7 +44,7 @@ Download <https://publicsuffix.org/list/public_suffix_list.dat> and run
 
 ```sh
 SWITCHY_PSL_FILE=/path/to/public_suffix_list.dat \
-    cargo test -p switchy_http_cookie --features psl --test generate_psl -- --ignored
+    cargo test -p blib_http_cookie --features psl --test generate_psl -- --ignored
 ```
 
 The list is licensed under the MPL 2.0; the test vectors are public domain.
@@ -53,5 +53,5 @@ The list is licensed under the MPL 2.0; the test vectors are public domain.
 
 ```toml
 [dependencies]
-switchy_http_cookie = "0.6.0"
+blib_http_cookie = "0.6.0"
 ```

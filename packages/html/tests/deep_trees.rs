@@ -4,12 +4,12 @@
 //!
 //! Each page runs in its own child process. `BMUX_DEEP_ONLY` runs one page by name.
 
-#![cfg(all(any(feature = "bmux_js", feature = "quickjs"), feature = "native"))]
+#![cfg(all(any(feature = "blib_js", feature = "quickjs"), feature = "native"))]
 
 use std::time::{Duration, Instant};
 
-use bmux_html::models::{CellPixels, CellPoint, LayoutSnapshot, PagePolicy, PixelSize, Viewport};
-use bmux_html::{HtmlEngine, PrintSetup};
+use blib_html::models::{CellPixels, CellPoint, LayoutSnapshot, PagePolicy, PixelSize, Viewport};
+use blib_html::{HtmlEngine, PrintSetup};
 
 /// Levels of most trees.
 const DEPTH: usize = 20_000;

@@ -9,7 +9,7 @@ mod common;
 use std::sync::Arc;
 
 use common::{TracedBank, finished_runs, set_env};
-use simvar::observer::{SimEvent, SimObserver};
+use blib_sim::observer::{SimEvent, SimObserver};
 
 /// Stops the simulation at its third failure.
 struct StopAtThirdFailure(std::sync::atomic::AtomicU64);
@@ -23,7 +23,7 @@ impl SimObserver for StopAtThirdFailure {
         } = event
             && self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1 == 3
         {
-            simvar::control().stop();
+            blib_sim::control().stop();
         }
     }
 }
@@ -37,9 +37,9 @@ fn a_continuing_fleet_keeps_running_past_failures() {
         ("SIMULATOR_SCHEDULE_STRATEGY", "random"),
     ]);
     let recorder = common::Recorder::install();
-    simvar::add_observer(Arc::new(StopAtThirdFailure(0.into())));
+    blib_sim::add_observer(Arc::new(StopAtThirdFailure(0.into())));
 
-    let results = simvar::run_simulation(TracedBank { racy: true }).unwrap();
+    let results = blib_sim::run_simulation(TracedBank { racy: true }).unwrap();
 
     let runs = finished_runs(&recorder.events());
     // The stop cuts the runs in progress short: they are cancelled, not failed.
@@ -56,8 +56,8 @@ fn a_continuing_fleet_keeps_running_past_failures() {
     assert!(runs.len() > first_failure + 1, "{runs:?}");
     // Every failure is reported, and only failures (the fleet is unbounded).
     assert_eq!(results.len(), failures);
-    assert!(results.iter().all(simvar::SimResult::is_failure));
-    let status = simvar::control().status();
+    assert!(results.iter().all(blib_sim::SimResult::is_failure));
+    let status = blib_sim::control().status();
     assert_eq!(status.failed, failures as u64);
     assert_eq!(status.completed + status.cancelled, runs.len() as u64);
     assert_eq!(

@@ -1,7 +1,7 @@
-# bmux_paint
+# blib_paint
 
 Painting for BMUX's owned web engine (`docs/engine-plan.md` in trowser): a backend-neutral
-display list built from a `bmux_layout` fragment tree, with two outputs. No third-party
+display list built from a `blib_layout` fragment tree, with two outputs. No third-party
 dependencies.
 
 ## Display list
@@ -24,15 +24,15 @@ clip and group opacity:
 Items sit in the coordinates of their fragment tree layer (the document, a scroll
 container's content, a fixed or sticky box), with their clip as a node of the tree's clip
 chains, so one list stays valid at every scroll offset: scrolling moves layers, it does not
-rebuild the list. Each layer keeps a `RowIndex` (`bmux_layout::index`, re-exported) of its items by the rows of layer px they
+rebuild the list. Each layer keeps a `RowIndex` (`blib_layout::index`, re-exported) of its items by the rows of layer px they
 span (fixed 256 px bands, with page-tall items kept aside), so painting a scrolled layer
 reads only what its clip may show. The list also records the items that add snapshot
 metadata wherever they are (focus targets, anchors, links) and the table cells that draw
 grid lines.
 
 Everything document-specific (styles of elements and pseudo-elements, semantics, replaced
-content) comes from the `PaintSource` trait; `bmux_html`'s native backend implements it over
-`bmux_dom` and its prepared `bmux_css` styles (`packages/html/src/native/paint.rs`).
+content) comes from the `PaintSource` trait; `blib_html`'s native backend implements it over
+`blib_dom` and its prepared `blib_css` styles (`packages/html/src/native/paint.rs`).
 
 Builds keep what they derive from the document per element (semantics, the converted
 style, the table role) and per text run (style, background, link, anchors) while
@@ -46,13 +46,13 @@ replaced ranges make up half of it, so building items allocates nothing per frag
 ## Outputs
 
 * **Cell projection** (`cells::project`): snaps the list to the terminal grid as a
-  `bmux_html_models::LayoutSnapshot`: borders take one cell and join, thin filled boxes become
+  `blib_html_models::LayoutSnapshot`: borders take one cell and join, thin filled boxes become
   lines, table cell borders become rules on one grid with the table frame, text splits into
   grapheme clusters with cell widths (tabs, soft hyphens, hanging spaces), controls and
   islands land in their content boxes, overflowing clipped lines end in an ellipsis, and link
   regions, focus targets and anchors take the painted cells. Cells cannot turn glyphs: a
   vertical line's text stacks upright, one grapheme per row down the fragment and centred
-  across it (wide graphemes two columns), right-to-left runs bottom up; `bmux_html`'s cell
+  across it (wide graphemes two columns), right-to-left runs bottom up; `blib_html`'s cell
   measurers lay vertical text out the same way (`TextEngineMeasurer::all_upright`), so
   every grapheme has its row. Layers are placed where the
   tree's scroll offsets put them: a layer moved by whole cells (scroll container offsets are
@@ -76,19 +76,19 @@ replaced ranges make up half of it, so building items allocates nothing per frag
   builds only the stale fragments whose items may add metadata (it remembers, per
   key, which do).
 * **Pixel raster** (`raster::rasterize`, feature `raster`): draws the list into a
-  `bmux_raster` `Pixmap` with the shared anti-aliased path rasterizer: backgrounds (rounded
-  corners), solid / double / dashed / dotted borders, `bmux_fonts` glyphs of the bundled
+  `blib_raster` `Pixmap` with the shared anti-aliased path rasterizer: backgrounds (rounded
+  corners), solid / double / dashed / dotted borders, `blib_fonts` glyphs of the bundled
   diagram face with decorations, sliders, island pixels (`IslandPixels`, nearest-neighbour
   scaled) or a placeholder frame, outlines and focus rings, each with its clip and opacity.
-  Vertical text runs down its fragment: glyphs set upright (`bmux_text::vertical`) stack
+  Vertical text runs down its fragment: glyphs set upright (`blib_text::vertical`) stack
   by their vertical advance with the em box centred on the line, the others are turned a
   quarter clockwise about it.
-  `bmux_html`'s `Document::screenshot` uses it, with the layers at their scroll offsets.
+  `blib_html`'s `Document::screenshot` uses it, with the layers at their scroll offsets.
 
 ## Known gaps
 
 * Group opacity multiplies into each item's alpha instead of compositing a layer per stacking
-  context (`bmux_layout` does not expose its stacking context tree yet).
+  context (`blib_layout` does not expose its stacking context tree yet).
 * Text in the raster path uses one face with no shaping or font matching; glyphs are squeezed
   to the fragment's laid-out width.
 * Vertical text draws no decorations in the raster path, and `text-combine-upright` is not

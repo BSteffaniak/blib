@@ -80,7 +80,7 @@ impl fmt::Debug for SpanData {
     }
 }
 
-/// Creates a span from `switchy_log`'s macros, or a disabled one when nobody wants it.
+/// Creates a span from `blib_log`'s macros, or a disabled one when nobody wants it.
 #[must_use]
 pub fn new_span(callsite: &'static Callsite, values: &[&dyn Value]) -> Span {
     let metadata = callsite.metadata();

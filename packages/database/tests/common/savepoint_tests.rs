@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
-use switchy_async::sync::{Barrier, mpsc};
-use switchy_database::{
+use blib_async::sync::{Barrier, mpsc};
+use blib_database::{
     Database, DatabaseValue,
     query::FilterableQuery as _,
     schema::{Column, DataType, create_table, drop_table},
@@ -173,7 +173,7 @@ pub trait SavepointTestSuite {
 
         let rows = tx
             .select(table_name)
-            .sort("name", switchy_database::query::SortDirection::Asc)
+            .sort("name", blib_database::query::SortDirection::Asc)
             .execute(&*tx)
             .await
             .unwrap();
@@ -268,7 +268,7 @@ pub trait SavepointTestSuite {
 
         let rows = tx
             .select(table_name)
-            .sort("name", switchy_database::query::SortDirection::Asc)
+            .sort("name", blib_database::query::SortDirection::Asc)
             .execute(&*tx)
             .await
             .unwrap();
@@ -302,7 +302,7 @@ pub trait SavepointTestSuite {
 
         let rows = final_check
             .select(table_name)
-            .sort("name", switchy_database::query::SortDirection::Asc)
+            .sort("name", blib_database::query::SortDirection::Asc)
             .execute(&*final_check)
             .await
             .unwrap();
@@ -561,7 +561,7 @@ pub trait SavepointTestSuite {
 
         let rows = final_check
             .select(table_name)
-            .sort("name", switchy_database::query::SortDirection::Asc)
+            .sort("name", blib_database::query::SortDirection::Asc)
             .execute(&*final_check)
             .await
             .unwrap();
@@ -745,7 +745,7 @@ pub trait SavepointTestSuite {
 
         let rows = final_check
             .select(table_name)
-            .sort("name", switchy_database::query::SortDirection::Asc)
+            .sort("name", blib_database::query::SortDirection::Asc)
             .execute(&*final_check)
             .await
             .unwrap();
@@ -884,7 +884,7 @@ pub trait SavepointTestSuite {
 
         let rows = tx
             .select(table_name)
-            .sort("name", switchy_database::query::SortDirection::Asc)
+            .sort("name", blib_database::query::SortDirection::Asc)
             .execute(&*tx)
             .await
             .unwrap();
@@ -1016,7 +1016,7 @@ pub trait SavepointTestSuite {
             start_barrier.wait().await;
 
             // Small delay to ensure TX2 starts after TX1
-            switchy_async::time::sleep(std::time::Duration::from_millis(100)).await;
+            blib_async::time::sleep(std::time::Duration::from_millis(100)).await;
 
             let tx = db
                 .begin_transaction()
@@ -1269,7 +1269,7 @@ pub trait SavepointTestSuite {
                         }
 
                         // Wait before retrying
-                        switchy_async::time::sleep(std::time::Duration::from_millis(
+                        blib_async::time::sleep(std::time::Duration::from_millis(
                             100 * retry_count as u64,
                         ))
                         .await;
@@ -1307,7 +1307,7 @@ pub trait SavepointTestSuite {
         let db1 = Arc::clone(&db_original);
         let start_barrier1 = start_barrier.clone();
         let complete_barrier1 = complete_barrier.clone();
-        let task1 = switchy_async::task::spawn(async move {
+        let task1 = blib_async::task::spawn(async move {
             simplified_transaction_1_logic::<Self::DatabaseType>(
                 db1,
                 start_barrier1,
@@ -1322,9 +1322,9 @@ pub trait SavepointTestSuite {
         let db2 = Arc::clone(&db_original);
         let start_barrier2 = start_barrier.clone();
         let complete_barrier2 = complete_barrier.clone();
-        let task2 = switchy_async::task::spawn(async move {
+        let task2 = blib_async::task::spawn(async move {
             // Small delay to stagger transaction starts
-            switchy_async::time::sleep(std::time::Duration::from_millis(50)).await;
+            blib_async::time::sleep(std::time::Duration::from_millis(50)).await;
 
             simplified_transaction_2_logic::<Self::DatabaseType>(
                 db2,
@@ -1338,8 +1338,8 @@ pub trait SavepointTestSuite {
 
         // Step 6: Wait for completion with timeout
         let timeout_duration = std::time::Duration::from_secs(15);
-        let join_future = async { switchy_async::join!(task1, task2) };
-        let (r1, r2) = switchy_async::time::timeout(timeout_duration, join_future)
+        let join_future = async { blib_async::join!(task1, task2) };
+        let (r1, r2) = blib_async::time::timeout(timeout_duration, join_future)
             .await
             .expect("Test timed out - possible deadlock or SQLite busy");
 

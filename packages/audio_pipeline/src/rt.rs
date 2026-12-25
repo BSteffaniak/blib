@@ -31,7 +31,7 @@ use std::{
     },
 };
 
-use moosicbox_audio_pipeline_models::{Epoch, MediaPos, SinkClockStats, TrackTag};
+use blib_audio_pipeline_models::{Epoch, MediaPos, SinkClockStats, TrackTag};
 
 /// The pipeline's view of a device: controls it sets, and what the device reports back.
 #[derive(Debug, Clone)]

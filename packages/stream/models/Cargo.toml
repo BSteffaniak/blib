@@ -5,7 +5,7 @@ description = "MoosicBox stream utils models package"
 edition     = { workspace = true }
 keywords    = ["audio", "dash", "hls", "models", "stream"]
 license     = { workspace = true }
-name        = "moosicbox_stream_utils_models"
+name        = "blib_stream_models"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

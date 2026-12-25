@@ -37,9 +37,9 @@ pub struct Project {
     pub config: AppConfig,
     /// In dependency order, the app's own (if it has one) last.
     pub plugins: Vec<Plugin>,
-    /// `hyperchad_renderer_android`'s toolkit: the Gradle modules.
+    /// `blib_ui_android`'s toolkit: the Gradle modules.
     pub android_toolkit: Option<PathBuf>,
-    /// `hyperchad_renderer_ios`'s toolkit: the Swift sources and `build-app.sh`.
+    /// `blib_ui_ios`'s toolkit: the Swift sources and `build-app.sh`.
     pub ios_toolkit: Option<PathBuf>,
     /// The Flutter toolkit (`hyperchad_flutter`) and its example, whose iOS
     /// project the Flutter apps start from.
@@ -112,9 +112,9 @@ impl Project {
             library,
             config,
             plugins,
-            android_toolkit: toolkit("hyperchad_renderer_android", "toolkit"),
-            ios_toolkit: toolkit("hyperchad_renderer_ios", "toolkit"),
-            flutter_toolkit: toolkit("hyperchad_renderer_native", "../flutter"),
+            android_toolkit: toolkit("blib_ui_android", "toolkit"),
+            ios_toolkit: toolkit("blib_ui_ios", "toolkit"),
+            flutter_toolkit: toolkit("blib_ui_native", "../flutter"),
             rustls_verifier: metadata
                 .packages
                 .iter()

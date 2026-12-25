@@ -1,8 +1,8 @@
 //! MoosicBox interaction flows driven through the production frame and router.
 
 use eframe::egui;
-use hyperchad_actions::{Action, ActionTrigger, ActionType, logic::Value};
-use hyperchad_transformer::Container;
+use blib_ui_actions::{Action, ActionTrigger, ActionType, logic::Value};
+use blib_ui_transformer::Container;
 
 use crate::{driver::Driver, fixture};
 
@@ -17,7 +17,7 @@ fn report(root: &mut Container, id: &str, trigger: ActionTrigger, name: &str) {
                 action: Box::new(ActionType::Custom {
                     action: name.to_owned(),
                 }),
-                value: hyperchad_actions::logic::CalcValue::EventValue.into(),
+                value: blib_ui_actions::logic::CalcValue::EventValue.into(),
             }
             .into(),
         });
@@ -35,12 +35,12 @@ struct Received {
 type Log = std::sync::Arc<std::sync::Mutex<Vec<Received>>>;
 
 /// A router answering every `paths` request with `html`, recording each request.
-fn recording_router(paths: &[&str], html: &'static str) -> (hyperchad_router::Router, Log) {
+fn recording_router(paths: &[&str], html: &'static str) -> (blib_ui_router::Router, Log) {
     let log = Log::default();
-    let mut router = hyperchad_router::Router::new();
+    let mut router = blib_ui_router::Router::new();
     for path in paths {
         let log = log.clone();
-        router = router.with_route(*path, move |request: hyperchad_router::RouteRequest| {
+        router = router.with_route(*path, move |request: blib_ui_router::RouteRequest| {
             log.lock().unwrap().push(Received {
                 method: request.method.to_string(),
                 path: request.path.clone(),
@@ -52,7 +52,7 @@ fn recording_router(paths: &[&str], html: &'static str) -> (hyperchad_router::Ro
                     .unwrap_or_default(),
             });
             async move {
-                hyperchad_renderer::View {
+                blib_ui_renderer::View {
                     primary: Some(fixture::parse(html)),
                     ..Default::default()
                 }
@@ -228,12 +228,12 @@ fn releasing_a_control_a_response_replaced_mid_click_is_not_a_failure() {
     // A response re-renders the page while the button is held.
     driver
         .app
-        .submit(hyperchad_renderer_egui::runtime::DocumentCommand::Apply {
-            view: hyperchad_renderer::View {
+        .submit(blib_ui_egui::runtime::DocumentCommand::Apply {
+            view: blib_ui_renderer::View {
                 primary: Some(fixture::parse(html)),
                 ..Default::default()
             },
-            origin: hyperchad_renderer_egui::document::ViewOrigin::Navigation,
+            origin: blib_ui_egui::document::ViewOrigin::Navigation,
         })
         .unwrap();
     driver.step(vec![]);
@@ -287,7 +287,7 @@ fn held_mouse_down_follows_the_pointer_until_release() {
                 action: Box::new(ActionType::Custom {
                     action: "seek".to_owned(),
                 }),
-                value: hyperchad_actions::logic::CalcValue::MouseX { target: None }.into(),
+                value: blib_ui_actions::logic::CalcValue::MouseX { target: None }.into(),
             }
             .into(),
         });
@@ -355,7 +355,7 @@ fn scroll_into_view_scrolls_the_container_to_the_element() {
         .actions
         .push(Action {
             trigger: ActionTrigger::Click,
-            effect: ActionType::scroll_into_view_by_id(hyperchad_actions::Target::literal(
+            effect: ActionType::scroll_into_view_by_id(blib_ui_actions::Target::literal(
                 "item-8",
             ))
             .into(),
@@ -476,7 +476,7 @@ fn web_links_and_navigate_are_handed_to_the_host_browser() {
             }
             .into(),
         });
-    let mut driver = Driver::with_router(root, hyperchad_router::Router::new());
+    let mut driver = Driver::with_router(root, blib_ui_router::Router::new());
     driver.settle_on(&["sign-in", "docs", "mail", "new-tab"]);
 
     driver.click("sign-in");

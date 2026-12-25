@@ -1,9 +1,9 @@
-//! A small executor for testing `switchy_async`'s injected backend, with no runtime of any
+//! A small executor for testing `blib_async`'s injected backend, with no runtime of any
 //! backend behind it: a few worker threads polling a shared run queue, a thread per blocking job,
 //! and a timer thread over the system clock.
 //!
-//! [`install`] installs one for the test process ([`switchy_async::injected::install`]); every
-//! test calls it first. [`selected`] tells whether the build runs `switchy_async` on the injected
+//! [`install`] installs one for the test process ([`blib_async::injected::install`]); every
+//! test calls it first. [`selected`] tells whether the build runs `blib_async` on the injected
 //! backend at all (a whole-workspace build selects the simulator instead), so tests can skip.
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
@@ -21,7 +21,7 @@ use std::{
     time::Instant,
 };
 
-use switchy_async::injected::{BlockingJob, Executor, Task, Timer};
+use blib_async::injected::{BlockingJob, Executor, Task, Timer};
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
@@ -305,7 +305,7 @@ pub fn executor() -> &'static TestExecutor {
     })
 }
 
-/// Installs the process's test executor into `switchy_async` (once; later calls do nothing).
+/// Installs the process's test executor into `blib_async` (once; later calls do nothing).
 ///
 /// # Panics
 ///
@@ -315,7 +315,7 @@ pub fn install() -> &'static TestExecutor {
     static INSTALLED: OnceLock<()> = OnceLock::new();
     let executor = executor();
     INSTALLED.get_or_init(|| {
-        switchy_async::injected::install(executor).expect("nothing else installs an executor");
+        blib_async::injected::install(executor).expect("nothing else installs an executor");
     });
     executor
 }
@@ -324,7 +324,7 @@ pub fn install() -> &'static TestExecutor {
 /// injected backend is not selected.
 pub const ALLOW_SKIP: &str = "SWITCHY_INJECTED_TESTS_ALLOW_SKIP";
 
-/// Whether `switchy_async` runs on the injected backend in this build.
+/// Whether `blib_async` runs on the injected backend in this build.
 ///
 /// When not (this package was built together with one enabling `simulator` or `tokio`, which take precedence), the test
 /// fails, so a build that cannot run these tests never reports them passed; with [`ALLOW_SKIP`]
@@ -335,11 +335,11 @@ pub const ALLOW_SKIP: &str = "SWITCHY_INJECTED_TESTS_ALLOW_SKIP";
 /// * If the backend is not selected and [`ALLOW_SKIP`] is not set
 #[must_use]
 pub fn selected() -> bool {
-    let selected = switchy_async::injected::is_selected();
+    let selected = blib_async::injected::is_selected();
     if !selected {
-        let message = "switchy_async's injected backend is not selected in this build \
+        let message = "blib_async's injected backend is not selected in this build \
                        (`simulator` or `tokio` is enabled too, by a package built with this \
-                       one); run `cargo test -p switchy_async_injected_tests` alone";
+                       one); run `cargo test -p blib_async_injected_tests` alone";
         assert!(
             std::env::var_os(ALLOW_SKIP).is_some(),
             "{message} (or set {ALLOW_SKIP} to skip)"

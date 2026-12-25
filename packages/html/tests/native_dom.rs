@@ -1,9 +1,9 @@
-//! The `Dom` seam of the native backend (`bmux_dom` behind `bmux_html`).
+//! The `Dom` seam of the native backend (`blib_dom` behind `blib_html`).
 
 #![cfg(feature = "native")]
 
-use bmux_html::models::{NodeId, PagePolicy};
-use bmux_html::{HtmlEngine, NodeKind, Page, SVG_NAMESPACE};
+use blib_html::models::{NodeId, PagePolicy};
+use blib_html::{HtmlEngine, NodeKind, Page, SVG_NAMESPACE};
 
 fn with_page<R: Send + 'static>(
     source: &str,

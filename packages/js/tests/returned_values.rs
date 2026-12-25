@@ -2,7 +2,7 @@
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 
-use bmux_js::{Runtime, RuntimeOptions, Value};
+use blib_js::{Runtime, RuntimeOptions, Value};
 
 /// `text(tag)` returns a string that only the returning function's register holds, after
 /// collections; `T` is what it returns for tag `t`. Each script gives a string to compare.

@@ -7,10 +7,10 @@ use std::io::Write;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    match bcode_vox::cli::run() {
+    match blib_vox::cli::run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            let message = bcode_vox::cli::diagnostic(&error);
+            let message = blib_vox::cli::diagnostic(&error);
             let mut stderr = std::io::stderr().lock();
             // Never render backend errors, paths or user-supplied argument text.
             // Errors belong to stderr, leaving transcript stdout unpolluted.
@@ -21,8 +21,8 @@ fn main() -> ExitCode {
                 let _ = writeln!(stderr, "vox: {message}");
             }
             match error {
-                bcode_vox::Error::Cancelled => ExitCode::from(130),
-                bcode_vox::Error::Invalid(_) => ExitCode::from(2),
+                blib_vox::Error::Cancelled => ExitCode::from(130),
+                blib_vox::Error::Invalid(_) => ExitCode::from(2),
                 _ => ExitCode::FAILURE,
             }
         }

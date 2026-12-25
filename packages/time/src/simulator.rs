@@ -35,7 +35,7 @@ thread_local! {
     static REAL_TIME_DEPTH: Cell<usize> = const { Cell::new(0) };
 }
 
-/// The simulated clock of one simulation run, kept in its [`switchy_simulation::Context`] so
+/// The simulated clock of one simulation run, kept in its [`blib_sim_context::Context`] so
 /// every simulated thread of the run reads the same time.
 #[derive(Default)]
 struct Clock(Mutex<ClockState>);
@@ -62,7 +62,7 @@ pub const WALL_CLOCK_JUMP_BACKWARD: Duration = Duration::from_mins(1);
 ///
 /// A jump moves [`now`] (not [`instant_now`] or [`crate::Instant`], which stay monotonic)
 /// forward by up to [`WALL_CLOCK_JUMP_FORWARD`] or, as often, backward by up to
-/// [`WALL_CLOCK_JUMP_BACKWARD`]. Its draws come from the run's `switchy_time::wall_clock`
+/// [`WALL_CLOCK_JUMP_BACKWARD`]. Its draws come from the run's `blib_time::wall_clock`
 /// stream, and only while the probability is above 0, so other draw sequences are the same
 /// either way.
 pub fn set_wall_clock_jumps(probability: f64) {
@@ -107,7 +107,7 @@ fn maybe_jump_wall_clock(clock: &mut ClockState) {
         return;
     }
     let jump = {
-        let stream = switchy_simulation::stream("switchy_time::wall_clock");
+        let stream = blib_sim_context::stream("blib_time::wall_clock");
         let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
         if !rng.chance(probability) {
             return;
@@ -127,7 +127,7 @@ fn maybe_jump_wall_clock(clock: &mut ClockState) {
 }
 
 fn clock() -> Arc<Clock> {
-    switchy_simulation::state::<Clock>()
+    blib_sim_context::state::<Clock>()
 }
 
 fn clock_state(clock: &Clock) -> MutexGuard<'_, ClockState> {
@@ -142,17 +142,17 @@ fn with_clock<R>(f: impl FnOnce(&mut ClockState) -> R) -> R {
 
 /// A uniform draw in `min..=max` for the clock's random parameters.
 ///
-/// With the `random` feature the run's `switchy_random` generator is used, which keeps the
-/// sequences of earlier releases; without it a dedicated `switchy_simulation` stream is used,
+/// With the `random` feature the run's `blib_random` generator is used, which keeps the
+/// sequences of earlier releases; without it a dedicated `blib_sim_context` stream is used,
 /// so the simulator needs no `rand`.
 fn draw_inclusive(min: u64, max: u64) -> u64 {
     #[cfg(feature = "random")]
     {
-        switchy_random::rng().gen_range(min..=max)
+        blib_random::rng().gen_range(min..=max)
     }
     #[cfg(not(feature = "random"))]
     {
-        switchy_simulation::stream("switchy_time")
+        blib_sim_context::stream("blib_time")
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .range_inclusive(min..=max)
@@ -163,7 +163,7 @@ fn draw_inclusive(min: u64, max: u64) -> u64 {
 fn draw_step_multiplier() -> u64 {
     #[cfg(feature = "random")]
     {
-        switchy_random::rng().gen_range_disti(1..1_000_000_000, 20)
+        blib_random::rng().gen_range_disti(1..1_000_000_000, 20)
     }
     #[cfg(not(feature = "random"))]
     {
@@ -174,7 +174,7 @@ fn draw_step_multiplier() -> u64 {
         )]
         {
             let (value, unit) = {
-                let stream = switchy_simulation::stream("switchy_time");
+                let stream = blib_sim_context::stream("blib_time");
                 let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
                 (rng.range(1..1_000_000_000) as f64, rng.unit_f64())
             };
@@ -192,7 +192,7 @@ fn draw_step_multiplier() -> u64 {
 /// # Examples
 ///
 /// ```rust
-/// use switchy_time::simulator::{with_real_time, now};
+/// use blib_time::simulator::{with_real_time, now};
 ///
 /// // Inside this closure, now() returns actual system time
 /// let real_time = with_real_time(|| {
@@ -497,7 +497,7 @@ pub fn current_step() -> u64 {
 ///
 /// ```rust
 /// use std::time::UNIX_EPOCH;
-/// use switchy_time::simulator::{now, reset_step, set_step};
+/// use blib_time::simulator::{now, reset_step, set_step};
 ///
 /// reset_step();
 /// let _ = set_step(0);
@@ -543,7 +543,7 @@ static BASE_INSTANT: LazyLock<Instant> = LazyLock::new(Instant::now);
 /// # Examples
 ///
 /// ```rust
-/// use switchy_time::simulator::{instant_now, reset_step, set_step};
+/// use blib_time::simulator::{instant_now, reset_step, set_step};
 ///
 /// reset_step();
 /// let _ = set_step(0);
@@ -691,7 +691,7 @@ mod tests {
     /// Wall clock (milliseconds since the epoch) and monotonic readings over 300 advances of
     /// a second each, with jumps at `probability`.
     fn wall_clock_readings(seed: u64, probability: Option<f64>) -> Vec<(u64, Instant)> {
-        switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
+        blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
             super::set_step_multiplier(1000);
             super::set_epoch_offset(1_700_000_000_000);
             if let Some(probability) = probability {
@@ -753,12 +753,12 @@ mod tests {
         }
         // The jump stream is untouched: its first draw is a fresh run's first draw.
         let first_draw = |advance: bool| {
-            switchy_simulation::with_context(switchy_simulation::Context::new(5), || {
+            blib_sim_context::with_context(blib_sim_context::Context::new(5), || {
                 if advance {
                     super::set_wall_clock_jumps(0.0);
                     let _ = super::next_step();
                 }
-                switchy_simulation::stream("switchy_time::wall_clock")
+                blib_sim_context::stream("blib_time::wall_clock")
                     .lock()
                     .unwrap()
                     .next_u64()
@@ -811,7 +811,7 @@ mod tests {
     use serial_test::serial;
     use std::{collections::BTreeMap, time::Duration};
     #[cfg(feature = "random")]
-    use switchy_random::RngExt as _;
+    use blib_random::RngExt as _;
 
     // Note: All tests in this module use #[serial] because they interact with:
     // 1. Thread-local state (EPOCH_OFFSET, STEP_MULTIPLIER, STEP) that can be reused
@@ -1025,10 +1025,10 @@ mod tests {
         EnvGuard::remove("SIMULATOR_EPOCH_MAX");
         EnvGuard::set("SIMULATOR_EPOCH_RANGE_PROFILE", "wide");
 
-        switchy_random::simulator::reset_rng();
+        blib_random::simulator::reset_rng();
 
         let mut expected_rng =
-            switchy_random::simulator::SimulatorRng::new(switchy_random::simulator::seed());
+            blib_random::simulator::SimulatorRng::new(blib_random::simulator::seed());
         let expected_a = expected_rng.gen_range(EPOCH_PROFILE_WIDE_MIN..=EPOCH_PROFILE_WIDE_MAX);
         let expected_b = expected_rng.gen_range(EPOCH_PROFILE_WIDE_MIN..=EPOCH_PROFILE_WIDE_MAX);
 

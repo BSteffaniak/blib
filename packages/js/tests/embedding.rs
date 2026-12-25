@@ -3,10 +3,10 @@
 
 use std::rc::Rc;
 
-use bmux_js::host::SettledState;
-use bmux_js::inspect::ObjectView;
-use bmux_js::value::{Termination, Throw};
-use bmux_js::{JsError, Runtime, RuntimeOptions, Value};
+use blib_js::host::SettledState;
+use blib_js::inspect::ObjectView;
+use blib_js::value::{Termination, Throw};
+use blib_js::{JsError, Runtime, RuntimeOptions, Value};
 
 fn runtime() -> Runtime {
     Runtime::new(RuntimeOptions::default())

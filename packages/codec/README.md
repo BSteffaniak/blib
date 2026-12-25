@@ -1,4 +1,4 @@
-# bmux_codec
+# blib_codec
 
 Custom binary serialization codec for the bmux IPC wire protocol.
 
@@ -33,7 +33,7 @@ written -- struct fields are serialized in declaration order.
 ## Usage
 
 ```rust
-use bmux_codec::{to_vec, from_bytes};
+use blib_codec::{to_vec, from_bytes};
 use serde::{Serialize, Deserialize};
 
 #[derive(Serialize, Deserialize)]

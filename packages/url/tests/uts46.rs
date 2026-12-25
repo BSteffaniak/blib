@@ -1,8 +1,8 @@
-//! UTS #46 conformance: Unicode's `IdnaTestV2.txt` against [`switchy_url::idna`] with
+//! UTS #46 conformance: Unicode's `IdnaTestV2.txt` against [`blib_url::idna`] with
 //! the URL Standard's flags (`CheckHyphens`, `VerifyDnsLength` and `UseSTD3ASCIIRules`
 //! off, so their status codes `V2`, `V3`, `A4_1`, `A4_2` and `U1` are ignored).
 
-use switchy_url::idna;
+use blib_url::idna;
 
 const IGNORED: &[&str] = &["V2", "V3", "A4_1", "A4_2", "U1", "X4_2"];
 

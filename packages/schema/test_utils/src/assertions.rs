@@ -6,11 +6,11 @@
 
 use std::collections::BTreeMap;
 
-use switchy_database::{
+use blib_database::{
     Database, DatabaseError,
     query::{self, FilterableQuery},
 };
-use switchy_schema::version::DEFAULT_MIGRATIONS_TABLE;
+use blib_schema::version::DEFAULT_MIGRATIONS_TABLE;
 
 /// Verifies that a table exists in the database
 ///
@@ -27,10 +27,10 @@ use switchy_schema::version::DEFAULT_MIGRATIONS_TABLE;
 /// # Example
 ///
 /// ```rust,no_run
-/// use switchy_schema_test_utils::assertions::assert_table_exists;
-/// use switchy_database::Database;
+/// use blib_schema_test_utils::assertions::assert_table_exists;
+/// use blib_database::Database;
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // This would fail since table doesn't exist yet
 /// // assert_table_exists(db, "users").await?;
 /// # Ok(())
@@ -64,10 +64,10 @@ pub async fn assert_table_exists(db: &dyn Database, table_name: &str) -> Result<
 /// # Example
 ///
 /// ```rust,no_run
-/// use switchy_schema_test_utils::assertions::assert_table_not_exists;
-/// use switchy_database::Database;
+/// use blib_schema_test_utils::assertions::assert_table_not_exists;
+/// use blib_database::Database;
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // This should pass since table doesn't exist
 /// assert_table_not_exists(db, "nonexistent_table").await?;
 /// # Ok(())
@@ -108,10 +108,10 @@ pub async fn assert_table_not_exists(
 /// # Example
 ///
 /// ```rust,no_run
-/// use switchy_schema_test_utils::assertions::assert_column_exists;
-/// use switchy_database::{Database, schema::{Column, DataType}};
+/// use blib_schema_test_utils::assertions::assert_column_exists;
+/// use blib_database::{Database, schema::{Column, DataType}};
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // Create a test table first using schema query builder
 /// db.create_table("users")
 ///     .column(Column {
@@ -168,10 +168,10 @@ pub async fn assert_column_exists(
 /// # Example
 ///
 /// ```rust,no_run
-/// use switchy_schema_test_utils::assertions::assert_column_not_exists;
-/// use switchy_database::{Database, schema::{Column, DataType}};
+/// use blib_schema_test_utils::assertions::assert_column_not_exists;
+/// use blib_database::{Database, schema::{Column, DataType}};
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // Create a test table first using schema query builder
 /// db.create_table("users")
 ///     .column(Column {
@@ -223,10 +223,10 @@ pub async fn assert_column_not_exists(
 /// # Example
 ///
 /// ```rust,no_run
-/// use switchy_schema_test_utils::assertions::assert_row_count;
-/// use switchy_database::{Database, schema::{Column, DataType}};
+/// use blib_schema_test_utils::assertions::assert_row_count;
+/// use blib_database::{Database, schema::{Column, DataType}};
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // Create and populate a test table using schema query builder
 /// db.create_table("users")
 ///     .column(Column {
@@ -301,10 +301,10 @@ pub async fn assert_row_count(
 /// # Example
 ///
 /// ```rust,no_run
-/// use switchy_schema_test_utils::assertions::assert_row_count_min;
-/// use switchy_database::{Database, schema::{Column, DataType}};
+/// use blib_schema_test_utils::assertions::assert_row_count_min;
+/// use blib_database::{Database, schema::{Column, DataType}};
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // Create and populate a test table using schema query builder
 /// db.create_table("users")
 ///     .column(Column {
@@ -378,10 +378,10 @@ pub async fn assert_row_count_min(
 /// ```rust,no_run
 /// # #[cfg(feature = "raw-sql")]
 /// # {
-/// use switchy_schema_test_utils::assertions::assert_foreign_key_integrity;
-/// use switchy_database::{Database, schema::{Column, DataType}};
+/// use blib_schema_test_utils::assertions::assert_foreign_key_integrity;
+/// use blib_database::{Database, schema::{Column, DataType}};
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // Create tables with foreign key relationship using schema query builder
 /// db.exec_raw("PRAGMA foreign_keys = ON").await?;
 ///
@@ -457,10 +457,10 @@ pub async fn assert_foreign_key_integrity(db: &dyn Database) -> Result<(), Datab
 /// # Example
 ///
 /// ```rust,no_run
-/// use switchy_schema_test_utils::assertions::assert_migrations_applied;
-/// use switchy_database::{Database, schema::{Column, DataType}};
+/// use blib_schema_test_utils::assertions::assert_migrations_applied;
+/// use blib_database::{Database, schema::{Column, DataType}};
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // Create migration table using schema query builder
 /// db.create_table("__switchy_migrations")
 ///     .column(Column {
@@ -532,10 +532,10 @@ pub async fn assert_migrations_applied(
 /// # Example
 ///
 /// ```rust,no_run
-/// use switchy_schema_test_utils::assertions::assert_migrations_not_applied;
-/// use switchy_database::{Database, schema::{Column, DataType}};
+/// use blib_schema_test_utils::assertions::assert_migrations_not_applied;
+/// use blib_database::{Database, schema::{Column, DataType}};
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // Create migration table with some applied migrations using schema query builder
 /// db.create_table("__switchy_migrations")
 ///     .column(Column {
@@ -614,10 +614,10 @@ pub async fn assert_migrations_not_applied(
 ///
 /// ```rust,no_run
 /// use std::collections::BTreeMap;
-/// use switchy_schema_test_utils::assertions::assert_schema_matches;
-/// use switchy_database::{Database, schema::{Column, DataType}};
+/// use blib_schema_test_utils::assertions::assert_schema_matches;
+/// use blib_database::{Database, schema::{Column, DataType}};
 ///
-/// # async fn example(db: &dyn Database) -> Result<(), switchy_database::DatabaseError> {
+/// # async fn example(db: &dyn Database) -> Result<(), blib_database::DatabaseError> {
 /// // Create test schema using schema query builder
 /// db.create_table("users")
 ///     .column(Column {
@@ -712,11 +712,11 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::*;
-    use switchy_database::schema::{Column, DataType};
+    use blib_database::schema::{Column, DataType};
 
     #[cfg(feature = "sqlite")]
     use crate::create_empty_in_memory;
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[cfg(feature = "sqlite")]
     async fn test_table_existence_assertions() {
         let db = create_empty_in_memory().await.unwrap();
@@ -744,7 +744,7 @@ mod tests {
         assert!(assert_table_not_exists(&*db, "test_table").await.is_err());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[cfg(feature = "sqlite")]
     async fn test_column_existence_assertions() {
         let db = create_empty_in_memory().await.unwrap();
@@ -822,7 +822,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[cfg(feature = "sqlite")]
     async fn test_row_count_assertions() {
         let db = create_empty_in_memory().await.unwrap();
@@ -879,7 +879,7 @@ mod tests {
         assert!(assert_row_count_min(&*db, "items", 4).await.is_err());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[cfg(feature = "sqlite")]
     async fn test_foreign_key_integrity() {
         let db = create_empty_in_memory().await.unwrap();
@@ -945,7 +945,7 @@ mod tests {
         assert!(assert_foreign_key_integrity(&*db).await.is_ok());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[cfg(feature = "sqlite")]
     async fn test_migration_state_assertions() {
         let db = create_empty_in_memory().await.unwrap();
@@ -1025,7 +1025,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[cfg(feature = "sqlite")]
     async fn test_schema_comparison() {
         let db = create_empty_in_memory().await.unwrap();
@@ -1103,7 +1103,7 @@ mod tests {
         assert!(assert_schema_matches(&*db, &expected).await.is_err());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     #[cfg(feature = "sqlite")]
     async fn test_migration_table_missing() {
         let db = create_empty_in_memory().await.unwrap();

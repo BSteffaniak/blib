@@ -25,7 +25,7 @@ use std::{
     time::Duration,
 };
 
-use switchy_async::{
+use blib_async::{
     Builder, RuntimeFlavor,
     io::{AsyncBufReadExt as _, AsyncReadExt as _, AsyncWriteExt as _, BufReader},
     sync::{Notify, mpsc, oneshot},
@@ -33,11 +33,11 @@ use switchy_async::{
     time::{self, Instant},
 };
 
-fn current_thread() -> switchy_async::runtime::Runtime {
+fn current_thread() -> blib_async::runtime::Runtime {
     Builder::new().build().unwrap()
 }
 
-fn multi_thread(workers: usize) -> switchy_async::runtime::Runtime {
+fn multi_thread(workers: usize) -> blib_async::runtime::Runtime {
     let mut builder = Builder::new();
     builder.flavor(RuntimeFlavor::MultiThread);
     builder.worker_threads(workers);
@@ -73,7 +73,7 @@ fn a_root_that_keeps_waking_itself_still_sees_its_io() {
     let (done, finished) = std::sync::mpsc::channel();
     let probe = std::thread::spawn(move || {
         let read = runtime.block_on(async move {
-            let mut stream = switchy_async::net::TcpStream::connect(addr).await.unwrap();
+            let mut stream = blib_async::net::TcpStream::connect(addr).await.unwrap();
             let mut buffer = [0; 5];
             let mut read = std::pin::pin!(stream.read_exact(&mut buffer));
             std::future::poll_fn(|cx| {
@@ -205,7 +205,7 @@ fn shutdown_drops_tasks_waiting_on_io_and_timers() {
             time::sleep(Duration::from_secs(3600)).await;
         });
         let report = Report(dropped_tx.clone(), "socket");
-        let (a, _b) = switchy_async::net::UnixStream::pair().unwrap();
+        let (a, _b) = blib_async::net::UnixStream::pair().unwrap();
         task::spawn(async move {
             let _report = report;
             let mut a = a;
@@ -264,7 +264,7 @@ fn unix_streams_carry_bytes_and_report_the_peer() {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("sock");
-        let listener = switchy_async::net::UnixListener::bind(&path).unwrap();
+        let listener = blib_async::net::UnixListener::bind(&path).unwrap();
         let server = task::spawn(async move {
             let (stream, _addr) = listener.accept().await.unwrap();
             let cred = stream.peer_cred().unwrap();
@@ -279,7 +279,7 @@ fn unix_streams_carry_bytes_and_report_the_peer() {
                     .unwrap();
             }
         });
-        let mut client = switchy_async::net::UnixStream::connect(&path)
+        let mut client = blib_async::net::UnixStream::connect(&path)
             .await
             .unwrap();
         client.write_all(b"hello\nworld\n").await.unwrap();
@@ -296,7 +296,7 @@ fn unix_streams_carry_bytes_and_report_the_peer() {
 fn tcp_streams_connect_and_echo() {
     let runtime = multi_thread(2);
     runtime.block_on(async {
-        let listener = switchy_async::net::TcpListener::bind("127.0.0.1:0")
+        let listener = blib_async::net::TcpListener::bind("127.0.0.1:0")
             .await
             .unwrap();
         let addr = listener.local_addr().unwrap();
@@ -307,7 +307,7 @@ fn tcp_streams_connect_and_echo() {
             stream.read_exact(&mut buf).await.unwrap();
             stream.write_all(&buf).await.unwrap();
         });
-        let mut client = switchy_async::net::TcpStream::connect(addr).await.unwrap();
+        let mut client = blib_async::net::TcpStream::connect(addr).await.unwrap();
         let data: Vec<u8> = (0..1 << 20).map(|i| (i % 251) as u8).collect();
         let (mut read, mut write) = client.split();
         let writer = async {
@@ -318,7 +318,7 @@ fn tcp_streams_connect_and_echo() {
             read.read_exact(&mut echoed).await.unwrap();
             echoed
         };
-        let ((), echoed) = switchy_async::join!(writer, reader);
+        let ((), echoed) = blib_async::join!(writer, reader);
         assert_eq!(echoed, data);
         server.await.unwrap();
     });
@@ -330,13 +330,13 @@ fn connecting_to_a_closed_port_fails() {
     runtime.block_on(async {
         // Port 0 never accepts (a freed ephemeral port could be taken by a concurrent test).
         let addr = std::net::SocketAddr::from(([127, 0, 0, 1], 0));
-        assert!(switchy_async::net::TcpStream::connect(addr).await.is_err());
+        assert!(blib_async::net::TcpStream::connect(addr).await.is_err());
     });
 }
 
 #[test]
 fn child_output_status_and_kill() {
-    use switchy_async::process::{Command, Stdio};
+    use blib_async::process::{Command, Stdio};
 
     let runtime = current_thread();
     runtime.block_on(async {
@@ -376,7 +376,7 @@ fn child_output_status_and_kill() {
 
 #[test]
 fn many_children_exit_concurrently() {
-    use switchy_async::process::Command;
+    use blib_async::process::Command;
 
     let runtime = multi_thread(2);
     runtime.block_on(async {
@@ -399,7 +399,7 @@ fn many_children_exit_concurrently() {
 
 #[test]
 fn unix_signals_reach_their_listeners() {
-    use switchy_async::signal::unix::{SignalKind, signal};
+    use blib_async::signal::unix::{SignalKind, signal};
 
     let runtime = current_thread();
     runtime.block_on(async {
@@ -435,7 +435,7 @@ fn spawn_blocking_from_many_tasks_finishes() {
 fn handle_block_on_from_a_blocking_thread() {
     let runtime = multi_thread(2);
     runtime.block_on(async {
-        let handle = switchy_async::runtime::Handle::current();
+        let handle = blib_async::runtime::Handle::current();
         let value = task::spawn_blocking(move || {
             handle.block_on(async { task::spawn(async { 21 * 2 }).await.unwrap() })
         })
@@ -457,7 +457,7 @@ fn current_thread_handle_block_on_from_another_thread_runs_tasks() {
     assert_eq!(value, 7);
 }
 
-switchy_async::task_local! {
+blib_async::task_local! {
     static REQUEST: u32;
 }
 
@@ -483,7 +483,7 @@ fn spawn_blocking_runs_with_its_runtime_current() {
     let runtime = multi_thread(2);
     let id = runtime.handle().id();
     let seen = runtime.block_on(async {
-        task::spawn_blocking(|| switchy_async::runtime::Handle::current().id())
+        task::spawn_blocking(|| blib_async::runtime::Handle::current().id())
             .await
             .unwrap()
     });

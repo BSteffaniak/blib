@@ -28,10 +28,10 @@ use crate::{
     Method, PathParams,
     request::{ErasedState, HttpRequestTrait},
 };
-use switchy_http_models::{StatusCode, TryFromU16StatusCodeError};
-use switchy_web_server_core::WebServer;
+use blib_http_models::{StatusCode, TryFromU16StatusCodeError};
+use blib_web_server_core::WebServer;
 #[cfg(feature = "cors")]
-use switchy_web_server_cors::AllOrSome;
+use blib_web_server_cors::AllOrSome;
 
 /// Actix-specific HTTP request wrapper that implements `HttpRequestTrait`.
 ///
@@ -124,7 +124,7 @@ impl HttpRequestTrait for ActixRequest {
         &self.query_string
     }
 
-    fn method(&self) -> switchy_http_models::Method {
+    fn method(&self) -> blib_http_models::Method {
         self.method
     }
 

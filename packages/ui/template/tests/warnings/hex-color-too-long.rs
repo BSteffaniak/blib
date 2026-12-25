@@ -7,7 +7,7 @@
 //! Tokenizes as: # + LitFloat(1e2, suffix="abcdef")
 //! Total length: "1e2" (3) + "abcdef" (6) = 9 characters (invalid)
 
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 fn main() {
     // This should fail with: "Invalid hex color '#1e2abcdef'.

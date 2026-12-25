@@ -1,6 +1,6 @@
-//! [`JsEngine`] and [`JsRuntime`] on `bmux_js`, the owned ECMAScript engine.
+//! [`JsEngine`] and [`JsRuntime`] on `blib_js`, the owned ECMAScript engine.
 //!
-//! Each engine is one `bmux_js::Runtime` (one heap, realm and job queue) with a heap limit
+//! Each engine is one `blib_js::Runtime` (one heap, realm and job queue) with a heap limit
 //! and a turn deadline. Value handles that hold heap cells are locals: slots on the root
 //! table's handle scope stack (no allocation per handle). A scope opens for each
 //! [`JsEngine::enter`] and for each native callback invocation and ends with it; a
@@ -14,18 +14,18 @@ use std::marker::PhantomData;
 use std::rc::Rc;
 use std::time::Instant;
 
-use bmux_js::host::{HostProperty, LocalSlot, RootTable, Rooted, SettledState};
-use bmux_js::value::{PropertyKey, Termination};
-use bmux_js::{Runtime, RuntimeOptions, Throw, Value};
+use blib_js::host::{HostProperty, LocalSlot, RootTable, Rooted, SettledState};
+use blib_js::value::{PropertyKey, Termination};
+use blib_js::{Runtime, RuntimeOptions, Throw, Value};
 
-pub use bmux_js::bytecode::stats as code_stats;
+pub use blib_js::bytecode::stats as code_stats;
 
 mod definitions;
 mod image_key;
-/// Collection timing for benchmarks: a process-wide observer of every `bmux_js` collection.
-pub use bmux_js::heap::{CollectionEvent, set_collection_observer};
-pub use bmux_js::heap::{limit_free_memory, release_free_memory, release_thread_memory};
-pub use bmux_js::stack::set_thread_stack;
+/// Collection timing for benchmarks: a process-wide observer of every `blib_js` collection.
+pub use blib_js::heap::{CollectionEvent, set_collection_observer};
+pub use blib_js::heap::{limit_free_memory, release_free_memory, release_thread_memory};
+pub use blib_js::stack::set_thread_stack;
 /// Documents set up from the process's realm image of the prelude's definitions, and whether
 /// it has one (diagnostics).
 pub use definitions::stats as definitions_image_stats;
@@ -93,11 +93,11 @@ struct Shared {
     roots: Rc<RootTable>,
     pending: RefCell<Option<Pending>>,
     /// The compile hook, installed in every realm (see `JsEngine::hook_compile_strings`).
-    compile_hook: RefCell<Option<bmux_js::CompileHook>>,
+    compile_hook: RefCell<Option<blib_js::CompileHook>>,
     /// Emptied argument vectors of bound calls, for the next calls (see `bound_call`).
     arg_lists: RefCell<Vec<Vec<BmuxJsValue>>>,
     /// The atom base the runtime started on (part of a definitions image's key).
-    start_base: Option<std::sync::Arc<bmux_js::atoms::AtomBase>>,
+    start_base: Option<std::sync::Arc<blib_js::atoms::AtomBase>>,
     /// Whether scripts are profiled (part of the key).
     script_profile: bool,
     /// The prelude's definitions the realm was copied from ([`JsEngine::new_document`]).
@@ -121,7 +121,7 @@ impl Shared {
     }
 }
 
-/// A `bmux_js` heap.
+/// A `blib_js` heap.
 pub struct BmuxJsEngine {
     runtime: RefCell<Box<Runtime>>,
     shared: Rc<Shared>,
@@ -132,7 +132,7 @@ pub struct BmuxJsEngine {
     profile_out: Option<std::path::PathBuf>,
     /// The frozen atom base the runtime's atom ids agree with: the one it started from, or
     /// the one it froze (see [`BmuxJsEngine::image_key`]).
-    atom_base: RefCell<Option<std::sync::Arc<bmux_js::atoms::AtomBase>>>,
+    atom_base: RefCell<Option<std::sync::Arc<blib_js::atoms::AtomBase>>>,
 }
 
 /// The local time zone of every engine (UTC; the realm image key holds it).
@@ -193,7 +193,7 @@ impl BmuxJsEngine {
         runtime.set_rejection_tracking(true);
         // Each document has its own `Math.random()` sequence (the run's in a simulation).
         let mut seed = [0; 8];
-        if switchy_random::secure_fill_bytes(&mut seed).is_ok() {
+        if blib_random::secure_fill_bytes(&mut seed).is_ok() {
             runtime.set_random_seed(u64::from_ne_bytes(seed));
         }
         if let Some(bytes) = gc_stress() {
@@ -229,7 +229,7 @@ impl BmuxJsEngine {
 
 /// The key of a definitions image of a realm started on `atom_base` (see [`ImageKey`]).
 fn image_key(
-    atom_base: Option<std::sync::Arc<bmux_js::atoms::AtomBase>>,
+    atom_base: Option<std::sync::Arc<blib_js::atoms::AtomBase>>,
     hosts_events: bool,
     script_profile: bool,
 ) -> ImageKey {
@@ -378,7 +378,7 @@ impl JsEngine for BmuxJsEngine {
 
     fn hook_compile_strings(&self, active: Rc<Cell<bool>>) -> bool {
         // The hook asks the current realm's page, so every realm (frame) gets the same one.
-        let hook: bmux_js::CompileHook = Rc::new(move |rt, request| {
+        let hook: blib_js::CompileHook = Rc::new(move |rt, request| {
             if active.get() {
                 compile_strings(rt, request)
             } else {
@@ -399,8 +399,8 @@ impl JsEngine for BmuxJsEngine {
 /// the page installs it, strings compile as the language has them.
 fn compile_strings(
     rt: &mut Runtime,
-    request: &bmux_js::CompileRequest<'_>,
-) -> bmux_js::JsResult<Option<bmux_js::JsStr>> {
+    request: &blib_js::CompileRequest<'_>,
+) -> blib_js::JsResult<Option<blib_js::JsStr>> {
     let global = Value::Object(rt.global_object());
     let key = rt.key("__bmux");
     let engine = rt.get_v(&global, key)?;
@@ -417,13 +417,13 @@ fn compile_strings(
         });
     }
     let kind = match request.kind {
-        bmux_js::CompileKind::DirectEval => "direct",
-        bmux_js::CompileKind::IndirectEval => "indirect",
-        bmux_js::CompileKind::Function(_) => "function",
+        blib_js::CompileKind::DirectEval => "direct",
+        blib_js::CompileKind::IndirectEval => "indirect",
+        blib_js::CompileKind::Function(_) => "function",
     };
     let args = Value::Object(rt.new_array(request.args.to_vec()));
     let code = match request.kind {
-        bmux_js::CompileKind::Function(_) => rt.string_value(request.source),
+        blib_js::CompileKind::Function(_) => rt.string_value(request.source),
         _ => request.code.clone(),
     };
     let kind = rt.string_value(kind);
@@ -545,9 +545,9 @@ impl<'js> BmuxJsRuntime<'js> {
         JsError::Exception
     }
 
-    fn fail_host(&self, error: bmux_js::JsError) -> JsError {
+    fn fail_host(&self, error: blib_js::JsError) -> JsError {
         match error {
-            bmux_js::JsError::Syntax(e) => {
+            blib_js::JsError::Syntax(e) => {
                 let name = if e.too_deep {
                     "RangeError"
                 } else {
@@ -556,8 +556,8 @@ impl<'js> BmuxJsRuntime<'js> {
                 let v = self.with(|rt| rt.new_error(name, &e.message));
                 self.fail(Throw::Value(v))
             }
-            bmux_js::JsError::Thrown { value, .. } => self.fail(Throw::Value(value)),
-            bmux_js::JsError::Terminated(t) => self.fail(Throw::Terminate(t)),
+            blib_js::JsError::Thrown { value, .. } => self.fail(Throw::Value(value)),
+            blib_js::JsError::Terminated(t) => self.fail(Throw::Terminate(t)),
         }
     }
 
@@ -628,7 +628,7 @@ impl<'js> BmuxJsRuntime<'js> {
         f: BoundFn<'js, Self>,
         state: &BoundState,
         datum: u32,
-    ) -> bmux_js::object::HostId {
+    ) -> blib_js::object::HostId {
         let shared = Rc::clone(&self.shared);
         self.with(|rt| {
             let current = rt
@@ -642,7 +642,7 @@ impl<'js> BmuxJsRuntime<'js> {
                 }));
             }
         });
-        bmux_js::object::HostId {
+        blib_js::object::HostId {
             call: bound_call,
             key: f as usize,
             datum,
@@ -1177,7 +1177,7 @@ impl<'js> JsRuntime<'js> for BmuxJsRuntime<'js> {
     }
 
     fn enter_realm(&self, realm: RealmId) -> RealmId {
-        let previous = self.with(|rt| rt.enter_realm(bmux_js::Realm::from_index(realm.0)));
+        let previous = self.with(|rt| rt.enter_realm(blib_js::Realm::from_index(realm.0)));
         RealmId(previous.index())
     }
 
@@ -1229,7 +1229,7 @@ impl<'js> JsRuntime<'js> for BmuxJsRuntime<'js> {
         static REPORT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         if *REPORT.get_or_init(|| std::env::var_os("BMUX_JS_IMAGE_DECLINES").is_some()) {
             let declines = self.with(Runtime::realm_image_declines);
-            eprintln!("bmux_js image declines: {declines:?}");
+            eprintln!("blib_js image declines: {declines:?}");
         }
         let key = self.shared.key(hosts_events);
         if self.shared.defined.is_some() || !definitions::wanted(&key) {
@@ -1310,16 +1310,16 @@ impl<'js> JsRuntime<'js> for BmuxJsRuntime<'js> {
 const HOST_NODE: u32 = 1;
 
 /// The atom table of a platform setup (the process's second), which later engines start from.
-static ATOM_BASE: std::sync::OnceLock<std::sync::Arc<bmux_js::atoms::AtomBase>> =
+static ATOM_BASE: std::sync::OnceLock<std::sync::Arc<blib_js::atoms::AtomBase>> =
     std::sync::OnceLock::new();
 
-/// The process-wide cache of compiled `bmux_js` scripts.
+/// The process-wide cache of compiled `blib_js` scripts.
 fn code_cache() -> &'static crate::code_cache::CodeCache {
     static CACHE: std::sync::OnceLock<crate::code_cache::CodeCache> = std::sync::OnceLock::new();
     CACHE.get_or_init(crate::code_cache::CodeCache::default)
 }
 
-/// The bytes the process's `bmux_js` code cache holds, as its bound ([`code_cache_limit`])
+/// The bytes the process's `blib_js` code cache holds, as its bound ([`code_cache_limit`])
 /// counts them (diagnostics and benchmarks).
 ///
 /// That is code, the decoded code kept with it, sources and bookkeeping; the least recently
@@ -1329,14 +1329,14 @@ pub fn code_cache_bytes() -> usize {
     code_cache().bytes()
 }
 
-/// The most bytes the process's `bmux_js` code cache keeps
+/// The most bytes the process's `blib_js` code cache keeps
 /// (192 MiB unless a host set another with [`set_code_cache_limit`]).
 #[must_use]
 pub fn code_cache_limit() -> usize {
     code_cache().limit()
 }
 
-/// Bounds the process's `bmux_js` code cache to `bytes` (code, the decoded code kept with it,
+/// Bounds the process's `blib_js` code cache to `bytes` (code, the decoded code kept with it,
 /// sources and bookkeeping).
 ///
 /// The least recently used entries over it are evicted now. A long-lived host with many
@@ -1362,14 +1362,14 @@ fn gc_stress() -> Option<usize> {
 
 /// Evaluates a classic script. The runtime reuses (or fills) the code cache for large sources
 /// so a page that loads the same bundle again skips parsing and compiling it.
-fn eval_cached(rt: &mut Runtime, source: &str, name: &str) -> Result<Value, bmux_js::JsError> {
+fn eval_cached(rt: &mut Runtime, source: &str, name: &str) -> Result<Value, blib_js::JsError> {
     rt.eval_script(source, name)
 }
 
-/// The code cache as `bmux_js`'s module and script code cache.
+/// The code cache as `blib_js`'s module and script code cache.
 struct ModuleCache;
 
-impl bmux_js::ModuleCodeCache for ModuleCache {
+impl blib_js::ModuleCodeCache for ModuleCache {
     fn accepts(&self, source: &str) -> bool {
         source.len() >= crate::code_cache::MIN_CACHED_BMUX_JS_SOURCE
     }
@@ -1391,7 +1391,7 @@ impl bmux_js::ModuleCodeCache for ModuleCache {
     }
 
     fn store_blob(&self, source: &std::sync::Arc<str>, bytes: std::sync::Arc<[u8]>) {
-        let kept = bmux_js::code_cache::KeptCode::of_bytes(&bytes);
+        let kept = blib_js::code_cache::KeptCode::of_bytes(&bytes);
         code_cache().store_keeping(source, bytes, Some(Box::new(kept)));
     }
 
@@ -1403,7 +1403,7 @@ impl bmux_js::ModuleCodeCache for ModuleCache {
         &self,
         source: &std::sync::Arc<str>,
         bytes: &std::sync::Arc<[u8]>,
-        code: bmux_js::code_cache::KeptCode,
+        code: blib_js::code_cache::KeptCode,
     ) {
         code_cache().keep(source, bytes, Box::new(code));
     }
@@ -1413,7 +1413,7 @@ impl bmux_js::ModuleCodeCache for ModuleCache {
     }
 }
 
-impl crate::code_cache::Kept for bmux_js::code_cache::KeptCode {
+impl crate::code_cache::Kept for blib_js::code_cache::KeptCode {
     fn bytes(&self) -> usize {
         Self::bytes(self)
     }

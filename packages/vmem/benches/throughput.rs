@@ -1,6 +1,6 @@
 //! Reserve, commit, decommit and touch throughput, against `std::alloc` aligned allocation.
 //!
-//! `cargo bench -p bmux_vmem --bench throughput`
+//! `cargo bench -p blib_vmem --bench throughput`
 //!
 //! "touch" writes one byte per page, so every page is faulted in: the cost a heap pays the
 //! first time it uses a region.
@@ -9,7 +9,7 @@ use std::alloc::{Layout, alloc_zeroed, dealloc};
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 
-use bmux_vmem::{Backend, Decommit, Heap, Native, Reservation, ReservationOptions};
+use blib_vmem::{Backend, Decommit, Heap, Native, Reservation, ReservationOptions};
 
 const KIB: usize = 1024;
 const MIB: usize = 1024 * KIB;
@@ -42,7 +42,7 @@ fn report(name: &str, per_op: Duration, bytes: usize) {
 
 /// Write one byte per page of `[ptr, ptr + len)`.
 fn touch(ptr: *mut u8, len: usize) {
-    let page = bmux_vmem::page_size();
+    let page = blib_vmem::page_size();
     let mut offset = 0;
     while offset < len {
         // SAFETY: callers pass committed, writable ranges.
@@ -314,8 +314,8 @@ fn linux_strategies() {
 fn main() {
     println!(
         "page size {} KiB, allocation granularity {} KiB, native backend {}",
-        bmux_vmem::page_size() / KIB,
-        bmux_vmem::allocation_granularity() / KIB,
+        blib_vmem::page_size() / KIB,
+        blib_vmem::allocation_granularity() / KIB,
         <Native as Backend>::NAME
     );
     println!("\n-- one 256 KiB region: commit + touch + decommit --");

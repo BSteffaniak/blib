@@ -1,26 +1,26 @@
 [package]
 authors     = { workspace = true }
 categories  = ["development-tools"]
-description = "Deterministic multithreaded simulation example using simvar and switchy_thread"
+description = "Deterministic multithreaded simulation example using simvar and blib_thread"
 edition     = { workspace = true }
 keywords    = ["deterministic", "simulation", "simvar", "threads"]
 license     = { workspace = true }
-name        = "simvar_threads_example"
+name        = "blib_sim_threads_example"
 publish     = false
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-simvar         = { workspace = true, features = ["random", "thread", "time"] }
-switchy_thread = { workspace = true, features = ["simulator"] }
+blib_sim         = { workspace = true, features = ["random", "thread", "time"] }
+blib_thread = { workspace = true, features = ["simulator"] }
 
 [features]
 default = []
 
 fail-on-warnings = [
-    "simvar/fail-on-warnings",
-    "switchy_thread/fail-on-warnings",
+    "blib_sim/fail-on-warnings",
+    "blib_thread/fail-on-warnings",
 ]
 
 # Its own `main`: a verify job replays a run by running this program again, which then runs

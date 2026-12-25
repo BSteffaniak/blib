@@ -44,7 +44,7 @@ struct ClipboardCommand {
     args: &'static [&'static str],
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, switchy_error_derive::Error)]
+#[derive(Debug, Clone, PartialEq, Eq, blib_error_derive::Error)]
 pub enum ClipboardError {
     #[error("clipboard backend not available on {os}")]
     BackendUnavailable { os: String },
@@ -534,7 +534,7 @@ pub fn read_payload_detailed(prefer_image: bool) -> Result<ClipboardReadResult, 
         prefer_image,
         attempts: Vec::new(),
     };
-    switchy_log::debug!(
+    blib_log::debug!(
         bmux.component = "clipboard.remote_sync",
         prefer_image,
         "clipboard payload read started"
@@ -561,7 +561,7 @@ pub fn read_payload_detailed(prefer_image: bool) -> Result<ClipboardReadResult, 
                     outcome: ClipboardReadAttemptOutcome::Unavailable,
                     error: None,
                 });
-                switchy_log::debug!(
+                blib_log::debug!(
                     bmux.component = "clipboard.remote_sync",
                     backend = "native",
                     operation = "get_image",
@@ -576,7 +576,7 @@ pub fn read_payload_detailed(prefer_image: bool) -> Result<ClipboardReadResult, 
                     outcome: ClipboardReadAttemptOutcome::Failed,
                     error: Some(error.to_string()),
                 });
-                switchy_log::debug!(
+                blib_log::debug!(
                     bmux.component = "clipboard.remote_sync",
                     backend = "native",
                     operation = "get_image",
@@ -607,7 +607,7 @@ pub fn read_payload_detailed(prefer_image: bool) -> Result<ClipboardReadResult, 
                     outcome: ClipboardReadAttemptOutcome::Unavailable,
                     error: None,
                 });
-                switchy_log::debug!(
+                blib_log::debug!(
                     bmux.component = "clipboard.remote_sync",
                     backend = "native",
                     operation = "get_text_file_reference",
@@ -622,7 +622,7 @@ pub fn read_payload_detailed(prefer_image: bool) -> Result<ClipboardReadResult, 
                     outcome: ClipboardReadAttemptOutcome::Failed,
                     error: Some(error.to_string()),
                 });
-                switchy_log::debug!(
+                blib_log::debug!(
                     bmux.component = "clipboard.remote_sync",
                     backend = "native",
                     operation = "get_text_file_reference",
@@ -655,7 +655,7 @@ pub fn read_payload_detailed(prefer_image: bool) -> Result<ClipboardReadResult, 
                 outcome: ClipboardReadAttemptOutcome::Failed,
                 error: Some(error.to_string()),
             });
-            switchy_log::debug!(
+            blib_log::debug!(
                 bmux.component = "clipboard.remote_sync",
                 backend = "native_or_command",
                 operation = "get_text",
@@ -674,7 +674,7 @@ fn clipboard_read_result(
     source: ClipboardPayloadSource,
     report: ClipboardReadReport,
 ) -> ClipboardReadResult {
-    switchy_log::debug!(
+    blib_log::debug!(
         bmux.component = "clipboard.remote_sync",
         selected_source = source.as_str(),
         selected_mime = payload.mime(),
@@ -704,7 +704,7 @@ pub fn read_text() -> Result<String, ClipboardError> {
             message: "clipboard has no text format".to_string(),
         }),
         Err(error) => {
-            switchy_log::debug!(error = %error, "native text read failed; trying command backend");
+            blib_log::debug!(error = %error, "native text read failed; trying command backend");
             read_text_fallback(error)
         }
     }
@@ -780,7 +780,7 @@ fn run_read_command(
     displays: &ClipboardDisplays,
 ) -> Result<String, ClipboardError> {
     let ClipboardCommand { program, args } = command;
-    switchy_log::debug!(
+    blib_log::debug!(
         bmux.component = "clipboard.remote_sync",
         stage = "command_text",
         program,
@@ -825,7 +825,7 @@ const CLIPBOARD_DECODE_LIMIT: u64 = 512 * 1024 * 1024;
 ///
 /// Returns [`ClipboardError`] if image clipboard writes are unsupported or fail.
 pub fn copy_png_image(bytes: &[u8]) -> Result<(), ClipboardError> {
-    let image = bmux_raster::decode(bytes, u32::MAX, u32::MAX, CLIPBOARD_DECODE_LIMIT).map_err(
+    let image = blib_raster::decode(bytes, u32::MAX, u32::MAX, CLIPBOARD_DECODE_LIMIT).map_err(
         |message| ClipboardError::BackendFailed {
             backend: "image".to_string(),
             message,
@@ -865,7 +865,7 @@ fn encode_native_image_png(image: &native::NativeImage) -> Result<Vec<u8>, Clipb
             message: "invalid RGBA clipboard image buffer".into(),
         });
     }
-    bmux_raster::encode_png(width, height, 4, &image.bytes).map_err(|message| {
+    blib_raster::encode_png(width, height, 4, &image.bytes).map_err(|message| {
         ClipboardError::BackendFailed {
             backend: "image".into(),
             message,
@@ -874,13 +874,13 @@ fn encode_native_image_png(image: &native::NativeImage) -> Result<Vec<u8>, Clipb
 }
 
 fn read_image_file_reference_payload() -> Result<Option<ClipboardPayload>, ClipboardError> {
-    switchy_log::debug!(
+    blib_log::debug!(
         bmux.component = "clipboard.remote_sync",
         stage = "file_reference",
         "clipboard image file-reference fallback attempted"
     );
     if let Some(path) = read_native_image_path_text()? {
-        switchy_log::debug!(
+        blib_log::debug!(
             bmux.component = "clipboard.remote_sync",
             stage = "file_reference",
             path = %path.display(),
@@ -902,7 +902,7 @@ fn image_path_from_text(text: &str) -> Option<PathBuf> {
     let trimmed = text.trim();
     if let Some(path) = trimmed.strip_prefix("file://") {
         let path = PathBuf::from(percent_decode_file_url_path(path));
-        switchy_log::debug!(
+        blib_log::debug!(
             bmux.component = "clipboard.remote_sync",
             stage = "file_reference_text",
             path = %path.display(),
@@ -912,7 +912,7 @@ fn image_path_from_text(text: &str) -> Option<PathBuf> {
     }
     let path = PathBuf::from(trimmed);
     if path.is_absolute() && path.is_file() {
-        switchy_log::debug!(
+        blib_log::debug!(
             bmux.component = "clipboard.remote_sync",
             stage = "file_reference_text",
             path = %path.display(),
@@ -924,7 +924,7 @@ fn image_path_from_text(text: &str) -> Option<PathBuf> {
 }
 
 fn read_image_file_payload(path: &Path) -> Result<Option<ClipboardPayload>, ClipboardError> {
-    switchy_log::debug!(
+    blib_log::debug!(
         bmux.component = "clipboard.remote_sync",
         stage = "file_reference_read",
         path = %path.display(),
@@ -935,7 +935,7 @@ fn read_image_file_payload(path: &Path) -> Result<Option<ClipboardPayload>, Clip
         message: error.to_string(),
     })?;
     if is_png(&bytes) {
-        switchy_log::debug!(
+        blib_log::debug!(
             bmux.component = "clipboard.remote_sync",
             stage = "file_reference_read",
             path = %path.display(),
@@ -944,10 +944,10 @@ fn read_image_file_payload(path: &Path) -> Result<Option<ClipboardPayload>, Clip
         );
         return Ok(Some(ClipboardPayload::ImagePng(bytes)));
     }
-    match bmux_raster::transcode_png_staged(&bytes, u32::MAX, u32::MAX, CLIPBOARD_DECODE_LIMIT) {
+    match blib_raster::transcode_png_staged(&bytes, u32::MAX, u32::MAX, CLIPBOARD_DECODE_LIMIT) {
         Ok(output) => Ok(Some(ClipboardPayload::ImagePng(output))),
-        Err(bmux_raster::TranscodeError::Decode(_)) => {
-            switchy_log::debug!(
+        Err(blib_raster::TranscodeError::Decode(_)) => {
+            blib_log::debug!(
                 bmux.component = "clipboard.remote_sync",
                 stage = "file_reference_read",
                 path = %path.display(),
@@ -956,7 +956,7 @@ fn read_image_file_payload(path: &Path) -> Result<Option<ClipboardPayload>, Clip
             );
             Ok(None)
         }
-        Err(bmux_raster::TranscodeError::Encode(message)) => Err(ClipboardError::BackendFailed {
+        Err(blib_raster::TranscodeError::Encode(message)) => Err(ClipboardError::BackendFailed {
             backend: "image".into(),
             message,
         }),
@@ -1042,24 +1042,24 @@ mod tests {
         use std::os::unix::net::UnixListener;
 
         let directory =
-            switchy_fs::standard::temp_dir::tempdir().expect("temporary runtime directory");
+            blib_fs::standard::temp_dir::tempdir().expect("temporary runtime directory");
         let path = directory.path();
         assert_eq!(super::unique_wayland_display(path), None);
         std::fs::write(path.join("wayland-0"), "not a socket").unwrap();
         let _unrelated = UnixListener::bind(
-            bmux_socket_path::address(&path.join("wayland-1-swww-daemon.sock")).unwrap(),
+            blib_socket_path::address(&path.join("wayland-1-swww-daemon.sock")).unwrap(),
         )
         .unwrap();
         assert_eq!(super::unique_wayland_display(path), None);
         let _display =
-            UnixListener::bind(bmux_socket_path::address(&path.join("wayland-1")).unwrap())
+            UnixListener::bind(blib_socket_path::address(&path.join("wayland-1")).unwrap())
                 .unwrap();
         assert_eq!(
             super::unique_wayland_display(path),
             Some("wayland-1".into())
         );
         let _other_display =
-            UnixListener::bind(bmux_socket_path::address(&path.join("wayland-2")).unwrap())
+            UnixListener::bind(blib_socket_path::address(&path.join("wayland-2")).unwrap())
                 .unwrap();
         assert_eq!(super::unique_wayland_display(path), None);
     }
@@ -1069,9 +1069,9 @@ mod tests {
     fn wayland_discovery_does_not_follow_symlinks() {
         use std::os::unix::{fs::symlink, net::UnixListener};
 
-        let directory = switchy_fs::standard::temp_dir::tempdir().unwrap();
+        let directory = blib_fs::standard::temp_dir::tempdir().unwrap();
         let _socket = UnixListener::bind(
-            bmux_socket_path::address(&directory.path().join("other-socket")).unwrap(),
+            blib_socket_path::address(&directory.path().join("other-socket")).unwrap(),
         )
         .unwrap();
         symlink("other-socket", directory.path().join("wayland-1")).unwrap();
@@ -1102,9 +1102,9 @@ mod tests {
             }
             return;
         }
-        let directory = switchy_fs::standard::temp_dir::tempdir().unwrap();
+        let directory = blib_fs::standard::temp_dir::tempdir().unwrap();
         let _socket = UnixListener::bind(
-            bmux_socket_path::address(&directory.path().join("wayland-1")).unwrap(),
+            blib_socket_path::address(&directory.path().join("wayland-1")).unwrap(),
         )
         .unwrap();
         let command = directory.path().join("wl-copy");
@@ -1243,9 +1243,9 @@ mod tests {
     }
 
     #[cfg(target_os = "linux")]
-    fn read_command_fixture() -> switchy_fs::standard::temp_dir::TempDir {
+    fn read_command_fixture() -> blib_fs::standard::temp_dir::TempDir {
         use std::os::unix::fs::PermissionsExt;
-        let directory = switchy_fs::standard::temp_dir::tempdir().unwrap();
+        let directory = blib_fs::standard::temp_dir::tempdir().unwrap();
         for program in ["wl-paste", "xclip", "xsel"] {
             let script = if program == "wl-paste" {
                 "#!/bin/sh\n[ -z \"$BMUX_CLIPBOARD_READ_TEST_FAIL\" ] || exit 1\n[ -z \"$BMUX_CLIPBOARD_READ_TEST_EMPTY\" ] || exit 0\nprintf '%s' \"$WAYLAND_DISPLAY\"\n"
@@ -1306,7 +1306,7 @@ mod tests {
         };
         assert!(child_passes(&[(EXPECTED, "unavailable")]));
         let _socket = UnixListener::bind(
-            bmux_socket_path::address(&directory.path().join("wayland-1")).unwrap(),
+            blib_socket_path::address(&directory.path().join("wayland-1")).unwrap(),
         )
         .unwrap();
         assert!(child_passes(&[(EXPECTED, "wayland-1")]));
@@ -1347,7 +1347,7 @@ mod tests {
             (EXPECTED, "failed"),
         ]));
         let _other_socket = UnixListener::bind(
-            bmux_socket_path::address(&directory.path().join("wayland-2")).unwrap(),
+            blib_socket_path::address(&directory.path().join("wayland-2")).unwrap(),
         )
         .unwrap();
         assert!(child_passes(&[(EXPECTED, "unavailable")]));
@@ -1406,7 +1406,7 @@ mod tests {
         );
         assert_eq!(image_path_from_text("relative.png"), None);
         assert_eq!(image_path_from_text(""), None);
-        let directory = switchy_fs::standard::temp_dir::tempdir().unwrap();
+        let directory = blib_fs::standard::temp_dir::tempdir().unwrap();
         let file = directory.path().join("image.png");
         std::fs::write(&file, b"fixture").unwrap();
         assert_eq!(image_path_from_text(file.to_str().unwrap()), Some(file));
@@ -1425,7 +1425,7 @@ mod tests {
             bytes: pixels.clone(),
         })
         .unwrap();
-        let decoded = bmux_raster::decode(&png, 2, 2, CLIPBOARD_DECODE_LIMIT).unwrap();
+        let decoded = blib_raster::decode(&png, 2, 2, CLIPBOARD_DECODE_LIMIT).unwrap();
         assert_eq!((decoded.width, decoded.height), (2, 2));
         assert_eq!(decoded.rgba, pixels);
         assert!(
@@ -1440,7 +1440,7 @@ mod tests {
 
     #[test]
     fn file_reference_preserves_png_and_normalizes_rgb_without_alpha() {
-        let dir = switchy_fs::standard::temp_dir::tempdir().unwrap();
+        let dir = blib_fs::standard::temp_dir::tempdir().unwrap();
         let path = dir.path().join("clipboard.data");
         assert!(
             matches!(super::read_image_file_payload(&path), Err(ClipboardError::BackendFailed { backend, .. }) if backend == "file")
@@ -1472,7 +1472,7 @@ mod tests {
         };
         assert_eq!(&bytes[24..26], &[8, 2], "expected RGB8 PNG");
         assert_eq!(
-            bmux_raster::decode(&bytes, 1, 1, 1 << 20).unwrap().rgba,
+            blib_raster::decode(&bytes, 1, 1, 1 << 20).unwrap().rgba,
             [1, 2, 3, 255]
         );
 

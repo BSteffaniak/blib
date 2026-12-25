@@ -15,7 +15,7 @@
 //! ## Example
 //!
 //! ```rust
-//! use switchy_database::sql_interval::SqlInterval;
+//! use blib_database::sql_interval::SqlInterval;
 //! use std::time::Duration;
 //!
 //! // Builder pattern

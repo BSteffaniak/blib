@@ -1,11 +1,11 @@
 use std::sync::Arc;
-use switchy_database::schema::{Column, DataType, create_table};
-use switchy_database::{Database, DatabaseValue};
+use blib_database::schema::{Column, DataType, create_table};
+use blib_database::{Database, DatabaseValue};
 
 /// Create standard test schema using schema builder API for backend compatibility
 pub async fn create_standard_test_schema(
     db: &dyn Database,
-) -> Result<(), switchy_database::DatabaseError> {
+) -> Result<(), blib_database::DatabaseError> {
     // Users table with proper auto-increment and types
     create_table("users")
         .if_not_exists(true)
@@ -185,7 +185,7 @@ pub trait IntrospectionTestSuite {
 
     /// Test getting table columns with metadata
     async fn test_get_table_columns(&self) {
-        use switchy_database::schema::DataType;
+        use blib_database::schema::DataType;
 
         let Some(db) = self.get_database().await else {
             return;

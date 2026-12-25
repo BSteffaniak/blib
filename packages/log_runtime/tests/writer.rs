@@ -1,6 +1,6 @@
 #![cfg(feature = "writer")]
 
-use moosicbox_log_runtime::writer::non_blocking;
+use blib_log_runtime::writer::non_blocking;
 use std::io::{self, Write};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};

@@ -1,15 +1,15 @@
 //! Long-lived documents offer the code they compiled while they live, and documents already
-//! open pick it up instead of compiling it (bmux_js): a document that ran a while
-//! (`bmux_web_api::platform::OFFER_AFTER` of its own time) offers once it compiled enough
+//! open pick it up instead of compiling it (blib_js): a document that ran a while
+//! (`blib_web_api::platform::OFFER_AFTER` of its own time) offers once it compiled enough
 //! (`OFFER_MIN_BYTES`), and a host can ask any time (`Document::offer_code`).
 
-#![cfg(all(feature = "bmux_js", feature = "native"))]
+#![cfg(all(feature = "blib_js", feature = "native"))]
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{PagePolicy, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{PagePolicy, Viewport};
 
 /// Functions compiled from source, on any thread.
 static COMPILES: AtomicUsize = AtomicUsize::new(0);
@@ -35,7 +35,7 @@ window.ready = true;
     )
 }
 
-fn load(source: &str) -> bmux_html::Document {
+fn load(source: &str) -> blib_html::Document {
     let document = HtmlEngine::native()
         .load(source, Some("https://app.test/"), PagePolicy::default())
         .expect("load");
@@ -43,7 +43,7 @@ fn load(source: &str) -> bmux_html::Document {
     document
 }
 
-fn eval(document: &bmux_html::Document, source: &str) -> String {
+fn eval(document: &blib_html::Document, source: &str) -> String {
     document.evaluate(source).expect("evaluate")
 }
 
@@ -55,7 +55,7 @@ fn compiles_in(work: impl FnOnce()) -> usize {
 
 #[test]
 fn long_lived_documents_offer_and_open_ones_pick_it_up() {
-    bmux_web_api::probe::install(count);
+    blib_web_api::probe::install(count);
     let page = page();
     // A first document of the process compiles the page's script and offers it (its top
     // level); two more open beside it and load those bytes.

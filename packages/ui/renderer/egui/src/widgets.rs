@@ -10,7 +10,7 @@
 //! Adapters own editing/resource state; buttons and links never paint descendant text.
 
 use eframe::egui;
-use hyperchad_transformer::{Container, Element};
+use blib_ui_transformer::{Container, Element};
 
 mod disclosure;
 mod dispatch;
@@ -227,7 +227,7 @@ pub struct WidgetPainter<F, R, C> {
     /// Rounded overflow clips that apply to each node's descendants.
     rounded_clips: std::collections::BTreeMap<ElementKey, Vec<paint::RoundedClip>>,
     /// Computed (inherited) `cursor` of each node that has one.
-    cursors: std::collections::BTreeMap<ElementKey, hyperchad_transformer::models::Cursor>,
+    cursors: std::collections::BTreeMap<ElementKey, blib_ui_transformer::models::Cursor>,
     /// Generation of each `debug` element already logged.
     debug_logged: std::collections::BTreeMap<ElementKey, u64>,
     /// Document revision the tree-derived state above was reconciled with.

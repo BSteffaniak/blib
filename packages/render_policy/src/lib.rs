@@ -2,7 +2,7 @@
 //!
 //! Pure data and pure functions. Nothing here links a GPU API, reads a file or starts
 //! anything, so configuration, the CLI and tests use it on machines without a GPU. The
-//! `bmux_gpu` crate enumerates real adapters and picks one through [`choose`], the same
+//! `blib_gpu` crate enumerates real adapters and picks one through [`choose`], the same
 //! function [`resolve`] explains choices with.
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]

@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{CellPoint, LayoutSnapshot, PagePolicy, ScriptPolicy, Viewport};
+use blib_html::HtmlEngine;
+use blib_html::models::{CellPoint, LayoutSnapshot, PagePolicy, ScriptPolicy, Viewport};
 
 const CORPUS: [(&str, &str); 4] = [
     ("guide", include_str!("fixtures/streaming/guide.html")),
@@ -132,7 +132,7 @@ fn going_back_to_a_shorter_source_converges_too() {
 }
 
 /// The node id of the first box whose text run contains `text`.
-fn node_of(snapshot: &LayoutSnapshot, text: &str) -> bmux_html::models::NodeId {
+fn node_of(snapshot: &LayoutSnapshot, text: &str) -> blib_html::models::NodeId {
     snapshot
         .runs
         .iter()
@@ -239,7 +239,7 @@ fn an_empty_streaming_document_lays_out_empty() {
 
 /// Per-update cost of a 100 KB page written in 200-byte steps: tail appends through the
 /// streaming document against a full reload per step. Run with
-/// `cargo test --release -p bmux_html --features native --test streaming -- --ignored --nocapture`.
+/// `cargo test --release -p blib_html --features native --test streaming -- --ignored --nocapture`.
 #[test]
 #[ignore = "benchmark"]
 fn bench_tail_appends_against_full_reloads() {

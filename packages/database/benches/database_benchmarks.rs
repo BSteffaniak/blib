@@ -1,4 +1,4 @@
-//! Comprehensive benchmarks for `switchy_database` backends
+//! Comprehensive benchmarks for `blib_database` backends
 //!
 //! This benchmark suite compares all database backends across:
 //! - CRUD operations (insert, select, update, delete, upsert)
@@ -10,18 +10,18 @@
 //!
 //! ```bash
 //! # Run all benchmarks
-//! cargo bench -p switchy_database
+//! cargo bench -p blib_database
 //!
 //! # Run specific benchmark group
-//! cargo bench -p switchy_database -- crud/
-//! cargo bench -p switchy_database -- transactions/
-//! cargo bench -p switchy_database -- schema/
-//! cargo bench -p switchy_database -- scale/
+//! cargo bench -p blib_database -- crud/
+//! cargo bench -p blib_database -- transactions/
+//! cargo bench -p blib_database -- schema/
+//! cargo bench -p blib_database -- scale/
 //!
 //! # Compare specific backends
-//! cargo bench -p switchy_database -- sqlite
-//! cargo bench -p switchy_database -- postgres
-//! cargo bench -p switchy_database -- mysql
+//! cargo bench -p blib_database -- sqlite
+//! cargo bench -p blib_database -- postgres
+//! cargo bench -p blib_database -- mysql
 //! ```
 //!
 //! ## Environment Variables
@@ -44,7 +44,7 @@
 use std::sync::{Arc, OnceLock};
 
 use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
-use switchy_database::query::FilterableQuery as _;
+use blib_database::query::FilterableQuery as _;
 use tokio::runtime::Runtime;
 
 mod setup;

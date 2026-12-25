@@ -33,15 +33,15 @@ pub use forms::{
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use hyperchad_actions::{
+use blib_ui_actions::{
     ActionEffect, ActionTrigger, ActionType, HttpEventContext, InputActionType, Key, LogLevel,
     StyleAction,
     handler::should_trigger_action,
     logic::{Condition, Value},
 };
-use hyperchad_color::Color;
-use hyperchad_transformer::{Container, Element};
-use hyperchad_transformer_models::{
+use blib_ui_color::Color;
+use blib_ui_transformer::{Container, Element};
+use blib_ui_transformer_models::{
     ElementTarget, LinkTarget, Route, Selector, SwapStrategy, Visibility,
 };
 
@@ -1142,8 +1142,8 @@ impl<'a> Work<'a> {
                     if !matches!(
                         node.element,
                         Element::Input {
-                            input: hyperchad_transformer::Input::Text { .. }
-                                | hyperchad_transformer::Input::Password { .. },
+                            input: blib_ui_transformer::Input::Text { .. }
+                                | blib_ui_transformer::Input::Password { .. },
                             ..
                         } | Element::Textarea { .. }
                     ) {
@@ -1318,7 +1318,7 @@ impl<'a> Work<'a> {
 #[cfg(test)]
 mod named_admission_tests {
     use super::*;
-    use hyperchad_actions::Action;
+    use blib_ui_actions::Action;
 
     fn action(trigger: ActionTrigger, action: ActionType) -> Action {
         Action {
@@ -1361,7 +1361,7 @@ mod named_admission_tests {
 
     #[test]
     fn named_admission_dynamic_rebinding_order_defaults_and_namespace_parity() {
-        use hyperchad_transformer_models::Route;
+        use blib_ui_transformer_models::Route;
         let mut root = Container {
             str_id: Some("root".into()),
             children: vec![
@@ -1392,8 +1392,8 @@ mod named_admission_tests {
                     route: Some(Route::Get {
                         route: "/named".into(),
                         trigger: Some("load".into()),
-                        target: hyperchad_transformer_models::Selector::default(),
-                        strategy: hyperchad_transformer_models::SwapStrategy::default(),
+                        target: blib_ui_transformer_models::Selector::default(),
+                        strategy: blib_ui_transformer_models::SwapStrategy::default(),
                     }),
                     ..Default::default()
                 },
@@ -1460,14 +1460,14 @@ mod named_admission_tests {
             Route::Get {
                 route: "/named".into(),
                 trigger: Some("load".into()),
-                target: hyperchad_transformer_models::Selector::default(),
-                strategy: hyperchad_transformer_models::SwapStrategy::default(),
+                target: blib_ui_transformer_models::Selector::default(),
+                strategy: blib_ui_transformer_models::SwapStrategy::default(),
             },
             Route::Post {
                 route: "/named".into(),
                 trigger: Some("load".into()),
-                target: hyperchad_transformer_models::Selector::default(),
-                strategy: hyperchad_transformer_models::SwapStrategy::default(),
+                target: blib_ui_transformer_models::Selector::default(),
+                strategy: blib_ui_transformer_models::SwapStrategy::default(),
             },
         ] {
             let mut root = Container {
@@ -1526,14 +1526,14 @@ mod named_admission_tests {
 
     #[test]
     fn readonly_request_preserves_source_and_errors_are_atomic() {
-        use hyperchad_transformer_models::Route;
+        use blib_ui_transformer_models::Route;
         let mut state = crate::state::ViewState::from_root(Container {
             str_id: Some("root".into()),
             route: Some(Route::Get {
                 route: "/page".into(),
                 trigger: Some("load".into()),
-                target: hyperchad_transformer_models::Selector::default(),
-                strategy: hyperchad_transformer_models::SwapStrategy::default(),
+                target: blib_ui_transformer_models::Selector::default(),
+                strategy: blib_ui_transformer_models::SwapStrategy::default(),
             }),
             ..Default::default()
         })
@@ -1563,7 +1563,7 @@ mod named_admission_tests {
 
     #[test]
     fn readonly_style_publication_release_and_expiry_match_public_wrappers() {
-        use hyperchad_transformer_models::ElementTarget;
+        use blib_ui_transformer_models::ElementTarget;
         let mut hover = action(
             ActionTrigger::Hover,
             ActionType::Style {
@@ -1623,7 +1623,7 @@ mod named_admission_tests {
 
     #[test]
     fn readonly_evaluation_failure_does_not_commit_partial_styles_or_engine() {
-        use hyperchad_transformer_models::ElementTarget;
+        use blib_ui_transformer_models::ElementTarget;
         let root = Container {
             str_id: Some("root".into()),
             actions: vec![
@@ -1653,7 +1653,7 @@ mod named_admission_tests {
 
     #[test]
     fn named_admission_retained_style_expiry_and_timer_parity() {
-        use hyperchad_transformer_models::ElementTarget;
+        use blib_ui_transformer_models::ElementTarget;
         let mut hover = action(
             ActionTrigger::Hover,
             ActionType::Style {

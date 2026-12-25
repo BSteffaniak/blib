@@ -32,7 +32,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_web_server_core = { path = "../web_server/core" }
+blib_web_server_core = { path = "../web_server/core" }
 ```
 
 ## Usage
@@ -40,7 +40,7 @@ switchy_web_server_core = { path = "../web_server/core" }
 ### Implementing WebServer
 
 ```rust
-use switchy_web_server_core::WebServer;
+use blib_web_server_core::WebServer;
 use std::pin::Pin;
 use std::future::Future;
 

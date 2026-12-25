@@ -3,10 +3,10 @@
 
 #![cfg(feature = "native")]
 
-use bmux_html::models::{CellPixels, PagePolicy, TextRunKind, Viewport};
-use bmux_html::{HtmlEngine, PrintSetup};
+use blib_html::models::{CellPixels, PagePolicy, TextRunKind, Viewport};
+use blib_html::{HtmlEngine, PrintSetup};
 
-fn text(snapshot: &bmux_html::models::LayoutSnapshot) -> String {
+fn text(snapshot: &blib_html::models::LayoutSnapshot) -> String {
     snapshot
         .runs
         .iter()
@@ -127,7 +127,7 @@ fn page_margin_boxes_print_their_content_with_page_counters() {
     let cell = CellPixels::DEFAULT;
     let pages = document.paginate(PrintSetup::a4(cell)).unwrap().unwrap();
     assert_eq!(pages.len(), 2);
-    let run = |page: &bmux_html::PrintedPage, text: &str| {
+    let run = |page: &blib_html::PrintedPage, text: &str| {
         page.snapshot
             .runs
             .iter()
@@ -175,10 +175,10 @@ fn print_can_draw_each_page_in_pixels() {
 
 #[test]
 fn printed_pixels_draw_images_and_page_margin_boxes() {
-    let red = bmux_raster::encode_png(32, 16, 4, &[255, 0, 0, 255].repeat(32 * 16)).unwrap();
+    let red = blib_raster::encode_png(32, 16, 4, &[255, 0, 0, 255].repeat(32 * 16)).unwrap();
     let document = HtmlEngine::native()
         .with_resolver(std::sync::Arc::new(
-            move |request: &bmux_html::AssetRequest| match request.relative_path.as_deref()? {
+            move |request: &blib_html::AssetRequest| match request.relative_path.as_deref()? {
                 "red.png" => Some(red.clone()),
                 _ => None,
             },
@@ -258,7 +258,7 @@ fn page_margin_boxes_take_their_styles_and_share_a_side_by_content() {
     let first = run("A long running");
     assert_eq!(
         first.style.color,
-        Some(bmux_html::models::Rgba::new(200, 0, 0, 255))
+        Some(blib_html::models::Rgba::new(200, 0, 0, 255))
     );
     assert!(first.style.bold);
     assert_eq!((first.origin.col, first.origin.row), (4, 0));
@@ -273,7 +273,7 @@ fn page_margin_boxes_take_their_styles_and_share_a_side_by_content() {
     assert_eq!((right.origin.col, right.origin.row), (23, 0));
 }
 
-fn text_of(page: &bmux_html::PrintedPage) -> Vec<String> {
+fn text_of(page: &blib_html::PrintedPage) -> Vec<String> {
     page.snapshot
         .runs
         .iter()

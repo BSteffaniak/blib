@@ -2,8 +2,8 @@
 
 use std::collections::BTreeMap;
 
-use hyperchad::template::Container;
-use hyperchad::transformer::Element;
+use blib_ui::template::Container;
+use blib_ui::transformer::Element;
 
 use crate::registry::DocPage;
 

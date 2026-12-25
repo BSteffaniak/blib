@@ -1,13 +1,13 @@
-//! The Unicode data `switchy_regex`'s ECMAScript front end asks for, from [`crate::unicode`].
+//! The Unicode data `blib_regex`'s ECMAScript front end asks for, from [`crate::unicode`].
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use switchy_regex::ecma::{StringProperty, UnicodeData};
+use blib_regex::ecma::{StringProperty, UnicodeData};
 
 use crate::unicode;
 
-/// This crate's Unicode tables, as `switchy_regex` sees them.
+/// This crate's Unicode tables, as `blib_regex` sees them.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct JsUnicode;
 
@@ -248,7 +248,7 @@ fn changes_when_nfkc_casefolded() -> &'static [(u32, u32)] {
     RANGES.get_or_init(|| {
         let mut out: Vec<(u32, u32)> = Vec::new();
         for c in (0..=0x10_FFFF).filter_map(char::from_u32) {
-            if switchy_unicode_normalization::changes_when_nfkc_casefolded(c) {
+            if blib_unicode_normalization::changes_when_nfkc_casefolded(c) {
                 let cp = c as u32;
                 match out.last_mut() {
                     Some(last) if last.1 + 1 == cp => last.1 = cp,

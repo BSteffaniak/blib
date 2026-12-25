@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::task::{Context, Poll};
 
-use switchy_async::io::{AsyncRead, AsyncWrite, ReadBuf};
+use blib_async::io::{AsyncRead, AsyncWrite, ReadBuf};
 
 use super::ByteStream;
 

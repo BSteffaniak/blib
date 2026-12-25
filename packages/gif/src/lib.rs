@@ -18,7 +18,7 @@
 //!   with their own or a global palette.
 //!
 //! ```
-//! use bmux_gif::{AnimationEncoder, AnimationOptions, Compositor, DEFAULT_MEMORY_LIMIT};
+//! use blib_gif::{AnimationEncoder, AnimationOptions, Compositor, DEFAULT_MEMORY_LIMIT};
 //!
 //! let (width, height) = (4, 2);
 //! let red = [255, 0, 0, 255].repeat(8);

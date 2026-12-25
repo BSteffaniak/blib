@@ -2,7 +2,7 @@
 //! the simulator executor: the hand-off pattern of the audio pipeline's segment queues
 //! (spec/audio-pipeline, Phase 0.4 Spike A).
 //!
-//! The blocking side uses `switchy_thread::sync::{Mutex, Condvar}`; the async side parks
+//! The blocking side uses `blib_thread::sync::{Mutex, Condvar}`; the async side parks
 //! with a stored `Waker` that the blocking side wakes. Both directions are exercised with a
 //! small capacity (so both sides block on backpressure), clock sleeps, and close. Every seed
 //! must complete with all items in order, and replay to the same trace.
@@ -15,8 +15,8 @@ use std::{
     time::Duration,
 };
 
-use switchy_async::simulator::runtime::Runtime;
-use switchy_thread::{
+use blib_async::simulator::runtime::Runtime;
+use blib_thread::{
     simulator,
     sync::{Arc, Condvar, Mutex},
     thread,

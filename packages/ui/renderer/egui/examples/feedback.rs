@@ -9,7 +9,7 @@ mod fixture;
 #[path = "../tests/feedback/screenshot.rs"]
 mod screenshot;
 
-use hyperchad_renderer_egui::{
+use blib_ui_egui::{
     eframe,
     feedback::{CaptureOptions, FeedbackApp},
 };
@@ -57,7 +57,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if variant != "alternate" {
             return Err(std::io::Error::other("unknown fixture variant").into());
         }
-        fixture::set_background(&mut view, hyperchad_color::Color::from_hex("#702020"));
+        fixture::set_background(&mut view, blib_ui_color::Color::from_hex("#702020"));
     }
     let outcome: Outcome = Arc::default();
     let result = outcome.clone();
@@ -70,7 +70,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ..Default::default()
         },
         Box::new(move |cc| {
-            hyperchad_renderer_egui::backend::configure_exact_hit_testing(&cc.egui_ctx);
+            blib_ui_egui::backend::configure_exact_hit_testing(&cc.egui_ctx);
             let mut app = FeedbackApp::new(view, driver::FixtureCalc::default());
             if let Some(capture) = capture {
                 app = app.with_capture(capture);

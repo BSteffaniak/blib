@@ -13,10 +13,10 @@ builder:
 
 ```rust,ignore
 use std::time::Duration;
-use switchy_connect::homes::{Home, Homes};
-use switchy_connect::node::Node;
-use switchy_connect::resume::{DEFAULT_KIND, ResumeConfig};
-use switchy_p2p::{PeerAddr, SecretKey};
+use blib_connect::homes::{Home, Homes};
+use blib_connect::node::Node;
+use blib_connect::resume::{DEFAULT_KIND, ResumeConfig};
+use blib_p2p::{PeerAddr, SecretKey};
 
 // Homed on two relays: a route through each, so losing one loses nothing.
 let homes = Homes::new([
@@ -47,7 +47,7 @@ homed on two relays link up, open a resumable stream, lose the relay under
 it, and carry on.
 
 ```sh
-cargo run -p switchy_connect --example two_nodes --features resume
+cargo run -p blib_connect --example two_nodes --features resume
 ```
 
 `examples/forward.rs` forwards a byte stream and datagrams between two
@@ -55,7 +55,7 @@ such nodes, is refused a target, and keeps its forward through a relay
 dying:
 
 ```sh
-cargo run -p switchy_connect --example forward --features forward
+cargo run -p blib_connect --example forward --features forward
 ```
 
 ## The pieces
@@ -65,7 +65,7 @@ Every piece the builder wires stays reachable (`Node::connector`,
 
 ### Links and routes
 
-- **Identity.** A host is its public key (`switchy_p2p::PeerId`); addresses
+- **Identity.** A host is its public key (`blib_p2p::PeerId`); addresses
   (`PeerAddr`) are only hints for finding it.
 - **`Connector`**: this host's identity over its backends. `connect` returns
   a `Link` to a peer; `accept` the links peers open.
@@ -91,7 +91,7 @@ signatures over an encrypted pipe's channel binding), agrees on a protocol,
 and multiplexes flow-controlled streams over it (`upgrade`). Backends with
 their own sessions (QUIC) pass them through.
 
-- `P2pBackend`: any `switchy_p2p` endpoint (iroh, or the simulated one).
+- `P2pBackend`: any `blib_p2p` endpoint (iroh, or the simulated one).
 - `TcpBackend` (the `tcp` feature): plain TCP pipes.
 - `FedBackend`: never dials; another component that owns an endpoint (a
   listener with its own protocols and checks) hands it the connections
@@ -131,7 +131,7 @@ The application names its own relays (the crate has none built in), and
 may name their home, which names their routes in link reports:
 
 ```rust,ignore
-use switchy_connect::relays::{AddressLookup, RelayConfig, RelayPolicy, Relays};
+use blib_connect::relays::{AddressLookup, RelayConfig, RelayPolicy, Relays};
 
 let relays = Relays::new(config.relay) // a RelayPolicy or RelayConfig
     .own(["https://relay.example.com"])
@@ -191,7 +191,7 @@ resumable stream kind, its version) are a `forward::ForwardConfig`, so an
 application that already speaks this wire keeps its own.
 
 ```rust,ignore
-use switchy_connect::forward::{ForwardConfig, ForwardLimits};
+use blib_connect::forward::{ForwardConfig, ForwardLimits};
 
 // Accepting: serve forwards on links, up to 8 per link, 256 at once.
 let host = Node::builder(secret)
@@ -245,10 +245,10 @@ it dials, and visitors reach them by link: the relay answers each publish
 with `https://<slug>.<domain>/` and, for each visitor, opens a stream on
 the host's connection that is a forward request for the slug, answered by
 the host's `forward::Resolver` like any other forward. The relay's side is
-the `switchy_share_relay` crate.
+the `blib_share_relay` crate.
 
 ```rust,ignore
-use switchy_connect::publish::{PublishConfig, Publisher, generate_secret};
+use blib_connect::publish::{PublishConfig, Publisher, generate_secret};
 
 let publisher = Publisher::connect(&endpoint, &relay_addr, PublishConfig::new(), timeout).await?;
 let secret = generate_secret()?; // keep it: the same name and secret keep the same link
@@ -319,37 +319,37 @@ code. With the `serde` feature they read from any format serde reads
 - **Text.** Routes, decisions, events, throttle evidence, connector reports
   and resumable stream reports have `Display` forms for logs and status
   pages; text a peer chose has its control characters escaped or replaced.
-- **Logs** (the `switchy_log` feature). `logging::LinkLog` logs a link's
+- **Logs** (the `blib_log` feature). `logging::LinkLog` logs a link's
   events as structured records under the application's target and message
   prefix; `NodeBuilder::link_log` follows every link with one, on tasks the
   application's own spawner runs (`NodeBuilder::spawner`).
 
 ## Runtimes
 
-Tasks and timers go through `switchy_async`, on the runtime the build
+Tasks and timers go through `blib_async`, on the runtime the build
 selects there (the simulator over Tokio over the native runtime). With no
-feature selecting one, connectors run on `switchy_async`'s native runtime
+feature selecting one, connectors run on `blib_async`'s native runtime
 and must be driven from it: enable `tokio` to drive them from a Tokio
 runtime (`tcp` and `iroh` bring in Tokio too). A plugin loaded as a dynamic
-library can run them on its host's executor (`switchy_async/injected`).
+library can run them on its host's executor (`blib_async/injected`).
 
 ## Features
 
 - `forward`: forwarding to named targets over links or a plain fallback,
-  and loopback tunnels (`switchy_connect::forward`; needs `resume`).
+  and loopback tunnels (`blib_connect::forward`; needs `resume`).
 - `publish`: publishing named targets on a public relay
-  (`switchy_connect::publish`; needs `forward`).
+  (`blib_connect::publish`; needs `forward`).
 - `iroh`: `NodeBuilder::bind_iroh_homes` and `NodeBuilder::relays`, an
   iroh endpoint per home, and `RelayHome::iroh_config`.
-- `resume`: resumable streams over links (`switchy_connect::resume`).
+- `resume`: resumable streams over links (`blib_connect::resume`).
 - `serde`: `Serialize`/`Deserialize` for reports, events and counters, and
   for the overrides and relay policies.
-- `switchy_log`: `logging::LinkLog` and `NodeBuilder::link_log`.
+- `blib_log`: `logging::LinkLog` and `NodeBuilder::link_log`.
 - `tcp`: `TcpBackend`, a pipe backend over TCP.
 - `simulator`: deterministic tasks, timers, randomness and sockets for the
   switchy simulator.
 - `test-utils`: `testing::pipe_pair`, in-memory pipes for tests.
-- `tokio`: run on Tokio (through `switchy_async`).
+- `tokio`: run on Tokio (through `blib_async`).
 
 ## Tests
 
@@ -357,7 +357,7 @@ The tests run on the switchy simulator: links over an in-memory backend
 (route switching, draining, failover, redial, throttling, and resumable
 streams across failing and throttled routes), the pipe upgrade and
 multiplexer, links across real backends in one simulation (the
-`switchy_p2p` simulator endpoint, TCP pipes, and both at once, with routes
+`blib_p2p` simulator endpoint, TCP pipes, and both at once, with routes
 healed, slowed and partitioned), homes on simulated relays, relay
 policies (each mode's homes, their configuration forms, and a link moving
 from n0's relays to the application's when n0's die), the pool,

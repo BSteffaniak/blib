@@ -1,6 +1,6 @@
 //! Admission checks before retaining/cloning recursive action data.
 use super::{ActionError, ActionLimits};
-use hyperchad_actions::{
+use blib_ui_actions::{
     ActionType, ElementTarget, Target,
     dsl::{Block, Expression, Literal, Pattern, Statement},
     logic::{Arithmetic, CalcValue, Condition, Value},
@@ -58,23 +58,23 @@ impl Check<'_> {
             }
             ActionType::Style { target, action } => {
                 self.target(target)?;
-                if let hyperchad_actions::StyleAction::SetBackground(Some(v)) = action {
+                if let blib_ui_actions::StyleAction::SetBackground(Some(v)) = action {
                     self.text(v)?;
                 }
             }
             ActionType::UiState { key, action } => {
                 self.text(key)?;
                 match action {
-                    hyperchad_actions::UiStateAction::Set(value) => self.text(value)?,
-                    hyperchad_actions::UiStateAction::Toggle(first, second) => {
+                    blib_ui_actions::UiStateAction::Set(value) => self.text(value)?,
+                    blib_ui_actions::UiStateAction::Toggle(first, second) => {
                         self.text(first)?;
                         self.text(second)?;
                     }
                 }
             }
             ActionType::Input(
-                hyperchad_actions::InputActionType::Select { target }
-                | hyperchad_actions::InputActionType::ScrollIntoView { target },
+                blib_ui_actions::InputActionType::Select { target }
+                | blib_ui_actions::InputActionType::ScrollIntoView { target },
             ) => {
                 self.target(target)?;
             }

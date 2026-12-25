@@ -2,7 +2,7 @@
 
 //! Theme values used by the default docs layout.
 
-use hyperchad::color::Color;
+use blib_ui::color::Color;
 
 /// Visual theme for a docs site.
 #[derive(Clone)]

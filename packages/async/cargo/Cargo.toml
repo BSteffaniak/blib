@@ -5,7 +5,7 @@ description = "Cargo async linter package"
 edition     = { workspace = true }
 keywords    = ["async"]
 license     = { workspace = true }
-name        = "switchy_async_cargo"
+name        = "blib_async_cargo"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

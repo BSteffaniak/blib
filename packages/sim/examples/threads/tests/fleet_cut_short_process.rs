@@ -14,7 +14,7 @@ use common::{CutShort, Recorder, assert_cut_short, set_env};
 
 fn main() {
     if std::env::var_os("SIMULATOR_DIGEST_OUT").is_some() {
-        simvar::run_simulation(CutShort::new(4)).unwrap();
+        blib_sim::run_simulation(CutShort::new(4)).unwrap();
         return;
     }
     set_env(&[
@@ -23,7 +23,7 @@ fn main() {
         ("SIMULATOR_VERIFY_DETERMINISM", "process"),
     ]);
     let recorder = Recorder::install();
-    let results = simvar::run_simulation(CutShort::new(4)).unwrap();
+    let results = blib_sim::run_simulation(CutShort::new(4)).unwrap();
     assert_cut_short(&results, &recorder.events(), 4);
     println!("fleet_cut_short_process: runs cut short were cancelled, not replayed");
 }

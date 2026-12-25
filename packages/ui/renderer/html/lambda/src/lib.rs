@@ -14,8 +14,8 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! use hyperchad_renderer_html_lambda::{LambdaApp, LambdaResponseProcessor, Content, PreparedResponse};
-//! use hyperchad_renderer::ToRenderRunner;
+//! use blib_ui_html_lambda::{LambdaApp, LambdaResponseProcessor, Content, PreparedResponse};
+//! use blib_ui_renderer::ToRenderRunner;
 //! use async_trait::async_trait;
 //! use std::sync::Arc;
 //! use bytes::Bytes;
@@ -34,7 +34,7 @@
 //!         Ok(req.uri().path().to_string())
 //!     }
 //!
-//!     fn headers(&self, _content: &hyperchad_renderer::Content) -> Option<Vec<(String, String)>> {
+//!     fn headers(&self, _content: &blib_ui_renderer::Content) -> Option<Vec<(String, String)>> {
 //!         None
 //!     }
 //!
@@ -51,7 +51,7 @@
 //!
 //!     async fn to_body(
 //!         &self,
-//!         _content: hyperchad_renderer::Content,
+//!         _content: blib_ui_renderer::Content,
 //!         _data: String,
 //!     ) -> Result<Content, lambda_runtime::Error> {
 //!         Ok(Content::Html("<h1>Hello</h1>".to_string()))
@@ -68,7 +68,7 @@ use std::{io::Write, marker::PhantomData, sync::Arc};
 use async_trait::async_trait;
 use bytes::Bytes;
 use flate2::{Compression, write::GzEncoder};
-use hyperchad_renderer::{Handle, RenderRunner, ToRenderRunner};
+use blib_ui_renderer::{Handle, RenderRunner, ToRenderRunner};
 use lambda_http::{
     Request, Response,
     http::header::{CONTENT_ENCODING, CONTENT_TYPE},
@@ -158,7 +158,7 @@ pub trait LambdaResponseProcessor<T: Send + Sync + Clone> {
     ///
     /// Allows adding custom headers like `Cache-Control`, `ETag`, or
     /// `Content-Security-Policy` based on the rendered content.
-    fn headers(&self, content: &hyperchad_renderer::Content) -> Option<Vec<(String, String)>>;
+    fn headers(&self, content: &blib_ui_renderer::Content) -> Option<Vec<(String, String)>>;
 
     /// Generates the response content and headers from processed data.
     ///
@@ -177,7 +177,7 @@ pub trait LambdaResponseProcessor<T: Send + Sync + Clone> {
 
     /// Converts rendered content to the appropriate response body type.
     ///
-    /// Transforms `hyperchad_renderer::Content` into the Lambda response
+    /// Transforms `blib_ui_renderer::Content` into the Lambda response
     /// `Content` format, allowing customization of how rendered content
     /// is serialized for HTTP responses.
     ///
@@ -188,7 +188,7 @@ pub trait LambdaResponseProcessor<T: Send + Sync + Clone> {
     /// * Resource loading failures when building the response
     async fn to_body(
         &self,
-        content: hyperchad_renderer::Content,
+        content: blib_ui_renderer::Content,
         data: T,
     ) -> Result<Content, lambda_runtime::Error>;
 }
@@ -207,7 +207,7 @@ pub struct LambdaApp<T: Send + Sync + Clone, R: LambdaResponseProcessor<T> + Sen
     /// Defines routes that serve embedded static files like CSS, JavaScript,
     /// or images. Only available when the `assets` feature is enabled.
     #[cfg(feature = "assets")]
-    pub static_asset_routes: Vec<hyperchad_renderer::assets::StaticAssetRoute>,
+    pub static_asset_routes: Vec<blib_ui_renderer::assets::StaticAssetRoute>,
     _phantom: PhantomData<T>,
 }
 
@@ -217,16 +217,16 @@ impl<T: Send + Sync + Clone, R: LambdaResponseProcessor<T> + Send + Sync + Clone
     /// # Examples
     ///
     /// ```rust
-    /// # use hyperchad_renderer_html_lambda::{LambdaApp, LambdaResponseProcessor};
+    /// # use blib_ui_html_lambda::{LambdaApp, LambdaResponseProcessor};
     /// # use async_trait::async_trait;
     /// # #[derive(Clone)]
     /// # struct MyProcessor;
     /// # #[async_trait]
     /// # impl LambdaResponseProcessor<String> for MyProcessor {
     /// #     fn prepare_request(&self, req: lambda_http::Request, body: Option<std::sync::Arc<bytes::Bytes>>) -> Result<String, lambda_runtime::Error> { Ok(String::new()) }
-    /// #     fn headers(&self, content: &hyperchad_renderer::Content) -> Option<Vec<(String, String)>> { None }
-    /// #     async fn to_response(&self, data: String) -> Result<Option<hyperchad_renderer_html_lambda::PreparedResponse>, lambda_runtime::Error> { Ok(None) }
-    /// #     async fn to_body(&self, content: hyperchad_renderer::Content, data: String) -> Result<hyperchad_renderer_html_lambda::Content, lambda_runtime::Error> { Ok(hyperchad_renderer_html_lambda::Content::Html(String::new())) }
+    /// #     fn headers(&self, content: &blib_ui_renderer::Content) -> Option<Vec<(String, String)>> { None }
+    /// #     async fn to_response(&self, data: String) -> Result<Option<blib_ui_html_lambda::PreparedResponse>, lambda_runtime::Error> { Ok(None) }
+    /// #     async fn to_body(&self, content: blib_ui_renderer::Content, data: String) -> Result<blib_ui_html_lambda::Content, lambda_runtime::Error> { Ok(blib_ui_html_lambda::Content::Html(String::new())) }
     /// # }
     /// let processor = MyProcessor;
     /// let app = LambdaApp::new(processor);
@@ -387,7 +387,7 @@ mod tests {
             Ok(String::new())
         }
 
-        fn headers(&self, _content: &hyperchad_renderer::Content) -> Option<Vec<(String, String)>> {
+        fn headers(&self, _content: &blib_ui_renderer::Content) -> Option<Vec<(String, String)>> {
             None
         }
 
@@ -400,7 +400,7 @@ mod tests {
 
         async fn to_body(
             &self,
-            _content: hyperchad_renderer::Content,
+            _content: blib_ui_renderer::Content,
             _data: String,
         ) -> Result<Content, lambda_runtime::Error> {
             Ok(Content::Html(String::new()))
@@ -534,9 +534,9 @@ mod tests {
 
         // Add a static route with in-memory content
         app.static_asset_routes
-            .push(hyperchad_renderer::assets::StaticAssetRoute {
+            .push(blib_ui_renderer::assets::StaticAssetRoute {
                 route: "/static/style.css".to_string(),
-                target: hyperchad_renderer::assets::AssetPathTarget::FileContents(
+                target: blib_ui_renderer::assets::AssetPathTarget::FileContents(
                     Bytes::from_static(b"body { margin: 0; }"),
                 ),
                 not_found_behavior: None,
@@ -547,7 +547,7 @@ mod tests {
 
         // Verify the target is FileContents
         match &app.static_asset_routes[0].target {
-            hyperchad_renderer::assets::AssetPathTarget::FileContents(bytes) => {
+            blib_ui_renderer::assets::AssetPathTarget::FileContents(bytes) => {
                 assert_eq!(bytes, &Bytes::from_static(b"body { margin: 0; }"));
             }
             _ => panic!("Expected FileContents target"),

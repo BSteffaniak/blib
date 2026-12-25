@@ -4,8 +4,8 @@
 
 use std::time::{Duration, SystemTime};
 
-use switchy_http_cookie::{Api, Context, CookieJar, JarConfig, Rejection, SameSite};
-use switchy_url::Url;
+use blib_http_cookie::{Api, Context, CookieJar, JarConfig, Rejection, SameSite};
+use blib_url::Url;
 
 fn url(text: &str) -> Url {
     Url::parse(text).unwrap()
@@ -436,6 +436,6 @@ fn serde_round_trip() {
         .unwrap();
     let json = serde_json::to_string(&jar.persistent(t0())).unwrap();
     assert!(json.contains("\"STRICT\""));
-    let cookies: Vec<switchy_http_cookie::Cookie> = serde_json::from_str(&json).unwrap();
+    let cookies: Vec<blib_http_cookie::Cookie> = serde_json::from_str(&json).unwrap();
     assert_eq!(cookies, jar.persistent(t0()));
 }

@@ -14,8 +14,8 @@
 //! # Examples
 //!
 //! ```rust,no_run
-//! # use moosicbox_image::Encoding;
-//! use moosicbox_image::image::try_resize_local_file;
+//! # use blib_image::Encoding;
+//! use blib_image::image::try_resize_local_file;
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! // Resize an image to 800x600 JPEG with quality 85
 //! let resized = try_resize_local_file(
@@ -45,7 +45,7 @@ use crate::Encoding;
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_image::{Encoding, image::try_resize_local_file};
+/// use blib_image::{Encoding, image::try_resize_local_file};
 ///
 /// # fn main() -> Result<(), image::error::ImageError> {
 /// let bytes = try_resize_local_file(800, 600, "./cover.jpg", Encoding::Jpeg, 85)?;
@@ -96,7 +96,7 @@ pub fn try_resize_local_file(
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_image::{Encoding, image::try_resize_bytes_covering};
+/// use blib_image::{Encoding, image::try_resize_bytes_covering};
 ///
 /// # fn main() -> Result<(), image::error::ImageError> {
 /// let thumbnail = std::fs::read("./thumbnail.jpg").expect("the thumbnail should exist");
@@ -149,7 +149,7 @@ pub async fn try_resize_bytes_covering_async(
     encoding: Encoding,
     quality: u8,
 ) -> Result<Option<Bytes>, ResizeImageError> {
-    Ok(switchy_async::runtime::Handle::current()
+    Ok(blib_async::runtime::Handle::current()
         .spawn_blocking_with_name("image: Resize bytes", move || {
             try_resize_bytes_covering(width, height, &bytes, encoding, quality)
         })
@@ -168,7 +168,7 @@ pub enum ResizeImageError {
     ///
     /// This error occurs when the blocking task fails to complete successfully.
     #[error(transparent)]
-    Join(#[from] switchy_async::task::JoinError),
+    Join(#[from] blib_async::task::JoinError),
 }
 
 /// Asynchronously resizes an image file and encodes it in the specified format.
@@ -184,9 +184,9 @@ pub enum ResizeImageError {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use moosicbox_image::{Encoding, image::try_resize_local_file_async};
+/// use blib_image::{Encoding, image::try_resize_local_file_async};
 ///
-/// # async fn run() -> Result<(), moosicbox_image::image::ResizeImageError> {
+/// # async fn run() -> Result<(), blib_image::image::ResizeImageError> {
 /// let bytes = try_resize_local_file_async(800, 600, "./cover.jpg", Encoding::Webp, 80).await?;
 /// assert!(bytes.is_some());
 /// # Ok(())
@@ -200,7 +200,7 @@ pub async fn try_resize_local_file_async(
     quality: u8,
 ) -> Result<Option<Bytes>, ResizeImageError> {
     let path = path.to_owned();
-    Ok(switchy_async::runtime::Handle::current()
+    Ok(blib_async::runtime::Handle::current()
         .spawn_blocking_with_name("image: Resize local file", move || {
             try_resize_local_file(width, height, &path, encoding, quality)
         })
@@ -266,7 +266,7 @@ mod tests {
         assert!(try_resize_bytes_covering(10, 10, &[], Encoding::Jpeg, 80).is_err());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn resizing_bytes_runs_off_the_async_runtime() {
         let resized =
             try_resize_bytes_covering_async(50, 50, png(200, 100).into(), Encoding::Webp, 80)

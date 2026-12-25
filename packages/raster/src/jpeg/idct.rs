@@ -121,7 +121,7 @@ pub(super) fn dc_only(block: &[i32; 64], out: &mut [i16], stride: usize) -> Opti
     Some(())
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// The full 8x8 transform (falls back to the DC shortcut when it applies).
     pub(super) fn full(block: &[i32; 64], out: &mut [i16], stride: usize) {
@@ -149,7 +149,7 @@ bmux_cpu_dispatch::dispatch! {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// The transform when only the top-left 4x4 coefficients can be non-zero.
     pub(super) fn four_by_four(block: &[i32; 64], out: &mut [i16], stride: usize) {

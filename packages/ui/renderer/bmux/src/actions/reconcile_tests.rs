@@ -1,5 +1,5 @@
 use super::*;
-use hyperchad_actions::{Action, Target};
+use blib_ui_actions::{Action, Target};
 
 fn immediate(name: &str) -> Action {
     Action {

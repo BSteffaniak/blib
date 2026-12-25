@@ -22,8 +22,8 @@
 //! This limitation exists because Rust's lexer processes tokens before our macro sees them,
 //! and `12e` is interpreted as incomplete scientific notation.
 
-use hyperchad_color::Color;
-use hyperchad_template::container;
+use blib_ui_color::Color;
+use blib_ui_template::container;
 
 #[test]
 fn scientific_notation_3_digit() {

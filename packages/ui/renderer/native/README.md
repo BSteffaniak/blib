@@ -10,7 +10,7 @@ and completes route and form requests. None of that depends on how pixels are
 drawn, so it lives here. Each UI toolkit supplies only painting, platform input,
 and text measurement:
 
-- **egui** (`hyperchad_renderer_egui`) for desktop
+- **egui** (`blib_ui_egui`) for desktop
 - Android and iOS hosts, with their native toolkits, build on the same runtime
 
 ## Modules
@@ -36,5 +36,5 @@ egui's modifiers and pointer buttons) into the runtime's `Modifiers` and
 
 ```toml
 [dependencies]
-hyperchad_renderer_native = "0.1.0"
+blib_ui_native = "0.1.0"
 ```

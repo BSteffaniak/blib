@@ -1,13 +1,13 @@
-//! Type conversion utilities for `switchy_database` values.
+//! Type conversion utilities for `blib_database` values.
 //!
 //! This module provides implementations of the [`ToValueType`] trait for converting
-//! database values from the `switchy_database` crate into Rust types.
+//! database values from the `blib_database` crate into Rust types.
 
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use chrono::NaiveDateTime;
-use switchy_database::{Database, DatabaseValue, Row};
+use blib_database::{Database, DatabaseValue, Row};
 use thiserror::Error;
 
 use crate::{MissingValue, ParseError, ToValueType};
@@ -20,7 +20,7 @@ pub enum DatabaseFetchError {
     InvalidRequest,
     /// A database error occurred.
     #[error(transparent)]
-    Database(#[from] switchy_database::DatabaseError),
+    Database(#[from] blib_database::DatabaseError),
     /// Failed to parse or convert a database value.
     #[error(transparent)]
     Parse(#[from] ParseError),
@@ -489,7 +489,7 @@ trait Get {
 
 impl Get for &Row {
     fn get(&self, index: &str) -> Option<DatabaseValue> {
-        switchy_database::Row::get(self, index)
+        blib_database::Row::get(self, index)
     }
 }
 
@@ -894,7 +894,7 @@ pub trait AsModelResultMappedMut<T, E> {
 }
 
 // Array columns: a native array on `PostgreSQL`, JSON text elsewhere. Both
-// forms are read through `switchy_database`'s `TryFrom<DatabaseValue>` for
+// forms are read through `blib_database`'s `TryFrom<DatabaseValue>` for
 // `Vec<T>`.
 macro_rules! array_value_types {
     ($($element:ty),* $(,)?) => {
@@ -952,16 +952,16 @@ pub trait AsModelResultMut<T, E> {
     /// * If the model fails to be created
     fn as_model_mut<'a>(&'a mut self) -> Result<Vec<T>, E>
     where
-        for<'b> &'b switchy_database::Row: ToValueType<T>;
+        for<'b> &'b blib_database::Row: ToValueType<T>;
 }
 
-impl<T, E> AsModelResultMut<T, E> for Vec<switchy_database::Row>
+impl<T, E> AsModelResultMut<T, E> for Vec<blib_database::Row>
 where
     E: From<DatabaseFetchError>,
 {
     fn as_model_mut<'a>(&'a mut self) -> Result<Vec<T>, E>
     where
-        for<'b> &'b switchy_database::Row: ToValueType<T>,
+        for<'b> &'b blib_database::Row: ToValueType<T>,
     {
         let mut values = vec![];
 

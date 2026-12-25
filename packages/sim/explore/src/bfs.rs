@@ -294,7 +294,7 @@ impl<M: Model> Search<'_, '_, M> {
 
 fn not_deterministic() -> ! {
     panic!(
-        "simvar_explore: could not rebuild a path the search found; the model's \
+        "blib_sim_explore: could not rebuild a path the search found; the model's \
          init_states/actions/next_state are not deterministic, or canonicalize is not a \
          symmetry of the model"
     )

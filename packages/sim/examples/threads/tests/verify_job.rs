@@ -1,4 +1,4 @@
-//! Checking a failed run in-process with `simvar::control().verify`: a run that fails again
+//! Checking a failed run in-process with `blib_sim::control().verify`: a run that fails again
 //! is reported as reproduced, with its failure.
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
@@ -7,7 +7,7 @@
 mod common;
 
 use common::{Recorder, TracedBank, finished_runs, set_env};
-use simvar::observer::{RunKind, SimEvent, Verification};
+use blib_sim::observer::{RunKind, SimEvent, Verification};
 
 #[test]
 fn a_verify_job_reports_a_run_that_fails_again_as_reproduced() {
@@ -19,14 +19,14 @@ fn a_verify_job_reports_a_run_that_fails_again_as_reproduced() {
     ]);
     let recorder = Recorder::install();
 
-    let results = simvar::run_simulation(TracedBank { racy: true }).unwrap();
-    assert!(results.iter().any(simvar::SimResult::is_failure));
+    let results = blib_sim::run_simulation(TracedBank { racy: true }).unwrap();
+    assert!(results.iter().any(blib_sim::SimResult::is_failure));
     let failed = *finished_runs(&recorder.events())
         .iter()
         .find(|run| !run.success)
         .unwrap();
 
-    let id = simvar::control()
+    let id = blib_sim::control()
         .verify(failed.seed, failed.epoch_offset)
         .unwrap();
     recorder.wait_until("the verification", |events| {

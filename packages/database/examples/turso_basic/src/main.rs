@@ -5,7 +5,7 @@
 //! Basic usage example for Turso Database backend.
 //!
 //! This example demonstrates the fundamental operations available with the Turso database
-//! backend through the `switchy_database` interface:
+//! backend through the `blib_database` interface:
 //!
 //! * Creating an in-memory database instance
 //! * Creating tables with raw SQL
@@ -19,9 +19,9 @@
 //! cargo run --bin turso_basic
 //! ```
 
-use switchy_database::{Database, turso::TursoDatabase};
+use blib_database::{Database, turso::TursoDatabase};
 
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Turso Database - Basic Usage Example");
     println!("=====================================\n");

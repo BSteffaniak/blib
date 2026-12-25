@@ -5,7 +5,7 @@ description = "HyperChad HTML HTTP renderer package"
 edition     = { workspace = true }
 keywords    = ["gui", "html", "render", "renderer", "web"]
 license     = { workspace = true }
-name        = "hyperchad_renderer_html_http"
+name        = "blib_ui_html_http"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,12 +17,12 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_color         = { workspace = true }
-hyperchad_renderer      = { workspace = true, features = ["canvas"] }
-hyperchad_renderer_html = { workspace = true }
-hyperchad_router        = { workspace = true }
-switchy_async           = { workspace = true, optional = true, features = ["tokio"] }
-switchy_fs              = { workspace = true, optional = true, features = ["tokio"] }
+blib_ui_color         = { workspace = true }
+blib_ui_renderer      = { workspace = true, features = ["canvas"] }
+blib_ui_html = { workspace = true }
+blib_ui_router        = { workspace = true }
+blib_async           = { workspace = true, optional = true, features = ["tokio"] }
+blib_fs              = { workspace = true, optional = true, features = ["tokio"] }
 
 flume      = { workspace = true }
 http       = { workspace = true }
@@ -34,38 +34,38 @@ thiserror  = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
 bytes         = { workspace = true }
-switchy       = { workspace = true, features = ["http"] }
-switchy_async = { workspace = true, features = ["macros", "tokio"] }
-switchy_fs    = { workspace = true, features = ["std"] }
+blib       = { workspace = true, features = ["http"] }
+blib_async = { workspace = true, features = ["macros", "tokio"] }
+blib_fs    = { workspace = true, features = ["std"] }
 test-log      = { workspace = true }
 
 [features]
 default = ["actions", "assets", "debug", "json"]
 
 fail-on-warnings = [
-    "hyperchad_color/fail-on-warnings",
-    "hyperchad_renderer/fail-on-warnings",
-    "hyperchad_renderer_html/fail-on-warnings",
-    "hyperchad_router/fail-on-warnings",
-    "switchy_async?/fail-on-warnings",
-    "switchy_fs?/fail-on-warnings",
+    "blib_ui_color/fail-on-warnings",
+    "blib_ui_renderer/fail-on-warnings",
+    "blib_ui_html/fail-on-warnings",
+    "blib_ui_router/fail-on-warnings",
+    "blib_async?/fail-on-warnings",
+    "blib_fs?/fail-on-warnings",
 ]
 
-debug = ["hyperchad_renderer_html/debug"]
+debug = ["blib_ui_html/debug"]
 
 # Answers `Accept: application/vnd.hyperchad.view+json` with the serialized view.
 native-views = [
     "_json",
-    "hyperchad_renderer/serde",
-    "hyperchad_renderer_html/native-views",
+    "blib_ui_renderer/serde",
+    "blib_ui_html/native-views",
 ]
 
 assets = [
     "dep:mime_guess",
-    "dep:switchy_async",
-    "dep:switchy_fs",
-    "hyperchad_renderer/assets",
-    "hyperchad_renderer_html/assets",
+    "dep:blib_async",
+    "dep:blib_fs",
+    "blib_ui_renderer/assets",
+    "blib_ui_html/assets",
 ]
 
 _json = []
@@ -73,13 +73,13 @@ _json = []
 actions = [
     "_json",
     "dep:serde",
-    "hyperchad_renderer/logic",
-    "hyperchad_renderer_html/actions",
-    "hyperchad_router/serde",
+    "blib_ui_renderer/logic",
+    "blib_ui_html/actions",
+    "blib_ui_router/serde",
 ]
 json = [
     "_json",
-    "hyperchad_renderer/json",
-    "hyperchad_renderer_html/json",
-    "hyperchad_router/json",
+    "blib_ui_renderer/json",
+    "blib_ui_html/json",
+    "blib_ui_router/json",
 ]

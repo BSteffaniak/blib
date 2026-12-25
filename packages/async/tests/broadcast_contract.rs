@@ -1,6 +1,6 @@
 //! Broadcast delivery and cancellation contracts for each selected executor.
 // Tests on a runtime of the backend's own: the injected backend has none (its tests are in
-// `switchy_async_injected_tests`).
+// `blib_async_injected_tests`).
 #![cfg(not(switchy_injected))]
 #![cfg(all(feature = "sync", feature = "macros", feature = "time"))]
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
@@ -8,9 +8,9 @@
 #![allow(clippy::multiple_crate_versions)]
 
 use std::{future::Future, task::Context};
-use switchy_async::sync::broadcast::{self, error::RecvError};
+use blib_async::sync::broadcast::{self, error::RecvError};
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn lag_is_reported_then_retained_messages_drain_before_close() {
     let (sender, mut receiver) = broadcast::channel(2);
     sender.send(1).unwrap();
@@ -23,7 +23,7 @@ async fn lag_is_reported_then_retained_messages_drain_before_close() {
     assert_eq!(receiver.recv().await, Err(RecvError::Closed));
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn late_subscription_does_not_replay_previous_messages() {
     let (sender, mut first) = broadcast::channel(2);
     sender.send(1).unwrap();
@@ -35,7 +35,7 @@ async fn late_subscription_does_not_replay_previous_messages() {
     assert_eq!(late.recv().await, Err(RecvError::Closed));
 }
 
-#[switchy_async::test(real_time)]
+#[blib_async::test(real_time)]
 async fn cancelled_receive_does_not_consume_next_message() {
     let (sender, mut receiver) = broadcast::channel(2);
     {

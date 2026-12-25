@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database,
     rusqlite::RusqliteDatabase,
     schema::{Column, DataType, drop_table},
@@ -9,7 +9,7 @@ use switchy_database::{
 
 #[tokio::test]
 async fn drop_table_names_are_exact_without_raw() {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     let mut names = vec!["ordinary_table"];

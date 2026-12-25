@@ -3,8 +3,8 @@
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use bmux_js::host::SettledState;
-use bmux_js::{InputValue, JsError, Runtime, RuntimeOptions, Value};
+use blib_js::host::SettledState;
+use blib_js::{InputValue, JsError, Runtime, RuntimeOptions, Value};
 
 fn runtime() -> Runtime {
     Runtime::new(RuntimeOptions::default())

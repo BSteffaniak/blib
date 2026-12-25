@@ -10,7 +10,7 @@
 //! Waiters for [`Sender::closed`] are kept the same way.
 //!
 //! With `thread-simulator`, a simulated thread that finds the value locked (another thread holds
-//! a [`Ref`] or is sending) waits on `switchy_thread`'s scheduler instead of blocking its OS
+//! a [`Ref`] or is sending) waits on `blib_thread`'s scheduler instead of blocking its OS
 //! thread, so the other simulated threads keep running and a deadlock is reported.
 
 use std::{
@@ -76,7 +76,7 @@ struct State {
 struct Shared<T> {
     value: RwLock<T>,
     state: Mutex<State>,
-    /// The `switchy_thread` wait key of the value's lock.
+    /// The `blib_thread` wait key of the value's lock.
     #[cfg(feature = "thread-simulator")]
     lock_key: u64,
 }
@@ -154,7 +154,7 @@ impl<T> Shared<T> {
                 closed_waiters: Waiters::default(),
             }),
             #[cfg(feature = "thread-simulator")]
-            lock_key: switchy_thread::simulator::new_key(),
+            lock_key: blib_thread::simulator::new_key(),
         }
     }
 
@@ -172,7 +172,7 @@ impl<T> Shared<T> {
         lock: impl FnOnce() -> std::sync::LockResult<G>,
     ) -> G {
         #[cfg(feature = "thread-simulator")]
-        if let Some(scheduler) = switchy_thread::simulator::try_scheduler() {
+        if let Some(scheduler) = blib_thread::simulator::try_scheduler() {
             loop {
                 match try_lock() {
                     Ok(guard) => return guard,
@@ -181,8 +181,8 @@ impl<T> Shared<T> {
                     }
                     Err(std::sync::TryLockError::WouldBlock) => {
                         scheduler.block(
-                            switchy_thread::simulator::Op::Lock,
-                            switchy_thread::simulator::WaitKey::Lock(self.lock_key),
+                            blib_thread::simulator::Op::Lock,
+                            blib_thread::simulator::WaitKey::Lock(self.lock_key),
                             None,
                         );
                     }
@@ -217,8 +217,8 @@ impl<T> Shared<T> {
     )]
     fn unlocked(&self) {
         #[cfg(feature = "thread-simulator")]
-        if let Some(scheduler) = switchy_thread::simulator::try_scheduler() {
-            scheduler.wake_all(switchy_thread::simulator::WaitKey::Lock(self.lock_key));
+        if let Some(scheduler) = blib_thread::simulator::try_scheduler() {
+            scheduler.wake_all(blib_thread::simulator::WaitKey::Lock(self.lock_key));
         }
     }
 }

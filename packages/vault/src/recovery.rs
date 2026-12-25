@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use serde::Serialize;
-use sshenv_vault_models::RecoveryShareSetMetadataV2;
+use blib_vault_models::RecoveryShareSetMetadataV2;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct RecoveryUnlockPlan {
@@ -500,7 +500,7 @@ pub fn plan_break_glass_recovery(
 
 #[cfg(test)]
 mod tests {
-    use sshenv_vault_models::{
+    use blib_vault_models::{
         RecoveryShareMetadataV2, RecoveryShareSetMetadataV2, ShamirSplitMetadataV2,
     };
 

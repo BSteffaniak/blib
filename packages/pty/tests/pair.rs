@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use switchy_pty::{PtyChild, PtyInput, PtyMaster, PtyPair, PtySize, SpawnCommand};
+use blib_pty::{PtyChild, PtyInput, PtyMaster, PtyPair, PtySize, SpawnCommand};
 
 const TIMEOUT: Duration = Duration::from_secs(30);
 const CURSOR_QUERY: &[u8] = b"\x1b[6n";
@@ -23,7 +23,7 @@ struct Terminal {
 }
 
 impl Terminal {
-    fn open(size: PtySize) -> (Self, switchy_pty::PtySlave) {
+    fn open(size: PtySize) -> (Self, blib_pty::PtySlave) {
         let PtyPair { slave, master } = PtyPair::open(size).unwrap();
         let input = Arc::new(Mutex::new(Some(master.take_writer().unwrap())));
         let output = Arc::new(Mutex::new(Vec::new()));
@@ -106,7 +106,7 @@ impl Terminal {
 }
 
 /// Wait for `child` to exit, at most [`TIMEOUT`].
-fn wait(child: &mut PtyChild) -> switchy_pty::ChildExit {
+fn wait(child: &mut PtyChild) -> blib_pty::ChildExit {
     let deadline = Instant::now() + TIMEOUT;
     loop {
         if let Some(exit) = child.try_wait().unwrap() {
@@ -457,7 +457,7 @@ fn terminals_open_concurrently() {
 #[test]
 fn behavior_is_the_operating_systems() {
     assert_eq!(
-        switchy_pty::behavior(),
-        switchy_pty::Behavior::of(cfg!(windows))
+        blib_pty::behavior(),
+        blib_pty::Behavior::of(cfg!(windows))
     );
 }

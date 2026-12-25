@@ -5,7 +5,7 @@ description = "Switchy Web Server FromRequest trait test examples"
 edition     = { workspace = true }
 keywords    = ["extraction", "request", "server", "test", "web"]
 license     = { workspace = true }
-name        = "switchy_web_server_example_from_request_test"
+name        = "blib_web_server_example_from_request_test"
 publish     = false
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -17,8 +17,8 @@ tests = false
 group = "switchy"
 
 [dependencies]
-switchy_async      = { workspace = true, features = ["macros", "tokio"] }
-switchy_web_server = { workspace = true, features = ["simulator"] }
+blib_async      = { workspace = true, features = ["macros", "tokio"] }
+blib_web_server = { workspace = true, features = ["simulator"] }
 
 [[bin]]
 name = "test_sync_extraction"
@@ -30,6 +30,6 @@ path = "src/test_async_extraction.rs"
 
 [features]
 fail-on-warnings = [
-    "switchy_async/fail-on-warnings",
-    "switchy_web_server/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_web_server/fail-on-warnings",
 ]

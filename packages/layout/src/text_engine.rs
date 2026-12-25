@@ -1,8 +1,8 @@
-//! A [`TextMeasurer`] backed by `bmux_text`.
+//! A [`TextMeasurer`] backed by `blib_text`.
 //!
 //! It provides UAX #14 line breaking with the CSS `line-break` / `word-break` / `hyphens`
 //! tailorings, UAX #9 bidi levels (used to reorder line content visually), and advances from
-//! a `bmux_text` [`ShapingFont`] through its shaper.
+//! a `blib_text` [`ShapingFont`] through its shaper.
 //!
 //! Shaping is the expensive part of measuring text with a real font, and pages repeat the
 //! same words over and over (and lay them out again on every change), so a [`ShapeCache`]
@@ -13,16 +13,16 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::keywords::{Hyphens as CssHyphens, LineBreak as CssLineBreak, WordBreak};
-use bmux_text::bidi::{BidiParagraphs, Direction};
-use bmux_text::font::ShapingFont;
-use bmux_text::linebreak::{
+use blib_css::properties::ComputedValues;
+use blib_css::properties::keywords::{Hyphens as CssHyphens, LineBreak as CssLineBreak, WordBreak};
+use blib_text::bidi::{BidiParagraphs, Direction};
+use blib_text::font::ShapingFont;
+use blib_text::linebreak::{
     Hyphens, LineBreakOptions, LineBreakStrictness, WordBreakMode, line_breaks,
 };
-use bmux_text::props::Script;
-use bmux_text::shape::{ShapeRequest, shape, shape_upright};
-use bmux_text::vertical::{GlyphOrientation, TextOrientation, orientation_runs};
+use blib_text::props::Script;
+use blib_text::shape::{ShapeRequest, shape, shape_upright};
+use blib_text::vertical::{GlyphOrientation, TextOrientation, orientation_runs};
 
 use crate::text::{BreakAfter, FontMetrics, TextMeasurer, TextSegment, upright_orientation};
 
@@ -133,7 +133,7 @@ impl ShapeCache {
 /// Words a forked measurer shaped that its origin's cache lacked ([`TextMeasurer::learned`]).
 struct Learned(Words);
 
-/// Measures text with `bmux_text` and one font face.
+/// Measures text with `blib_text` and one font face.
 pub struct TextEngineMeasurer<'f> {
     font: &'f dyn ShapingFont,
     cache: Option<&'f ShapeCache>,
@@ -202,7 +202,7 @@ impl<'f> TextEngineMeasurer<'f> {
     /// How text of `style` is set in its lines: `None` when every glyph is laid out as
     /// horizontal text (horizontal and sideways lines).
     fn orientation(&self, style: &ComputedValues) -> Option<TextOrientation> {
-        use bmux_css::properties::keywords::TextOrientation as Css;
+        use blib_css::properties::keywords::TextOrientation as Css;
         if self.all_upright && style.inherited.writing_mode.is_vertical() {
             return Some(TextOrientation::Upright);
         }

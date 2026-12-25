@@ -251,7 +251,7 @@ div fx-click=fx {
 The Actions DSL is typically used within HyperChad templates using the `fx { ... }` syntax:
 
 ```rust
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 // Use in template event handlers
 let my_template = container! {
@@ -273,7 +273,7 @@ let my_template = container! {
 While the `fx { ... }` syntax is more readable and recommended for templates, you can also use the `actions_dsl!` macro directly:
 
 ```rust
-use hyperchad_template_actions_dsl::actions_dsl;
+use blib_ui_template_actions_dsl::actions_dsl;
 
 let my_actions = actions_dsl! {
     show("panel");

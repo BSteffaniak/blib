@@ -3,7 +3,7 @@
 use crate::GpuContext;
 use std::io;
 use std::path::{Path, PathBuf};
-use switchy_digest::sha256;
+use blib_digest::sha256;
 
 /// The file starts with this, then the SHA-256 of the driver's data, then the data. The
 /// number changes with the layout.

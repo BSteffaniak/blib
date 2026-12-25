@@ -7,8 +7,8 @@
 //! # Per-Run State
 //!
 //! The seed and generator belong to the current simulation run's
-//! [`switchy_simulation::Context`]. Threads that were never given a context each get their
-//! own, so they stay independent; simulated threads spawned by `switchy_thread` share their
+//! [`blib_sim_context::Context`]. Threads that were never given a context each get their
+//! own, so they stay independent; simulated threads spawned by `blib_thread` share their
 //! run's context, and so its seed and generator.
 //!
 //! # Examples
@@ -16,7 +16,7 @@
 //! ```rust
 //! # #[cfg(feature = "simulator")]
 //! # {
-//! use switchy_random::simulator::rng;
+//! use blib_random::simulator::rng;
 //!
 //! let random_gen = rng();
 //! let value = random_gen.next_u32();
@@ -43,15 +43,15 @@ pub struct SimulatorRng(Locked);
 /// * If `SIMULATOR_SEED` is set but cannot be parsed as `u64`
 #[must_use]
 pub fn initial_seed() -> u64 {
-    switchy_simulation::initial_seed()
+    blib_sim_context::initial_seed()
 }
 
-/// The simulation run's shared generator, kept in its [`switchy_simulation::Context`] so
+/// The simulation run's shared generator, kept in its [`blib_sim_context::Context`] so
 /// every simulated thread of the run draws from the same sequence.
 struct RunRng(crate::Rng);
 
 fn run_rng() -> Arc<RunRng> {
-    switchy_simulation::state_with(|| RunRng(crate::Rng::from_seed(switchy_simulation::seed())))
+    blib_sim_context::state_with(|| RunRng(crate::Rng::from_seed(blib_sim_context::seed())))
 }
 
 fn reseed(seed: u64) {
@@ -88,7 +88,7 @@ pub fn gen_seed() -> u64 {
 /// Returns whether a fixed seed was provided via the `SIMULATOR_SEED` environment variable.
 #[must_use]
 pub fn contains_fixed_seed() -> bool {
-    switchy_simulation::contains_fixed_seed()
+    blib_sim_context::contains_fixed_seed()
 }
 
 /// Gives the simulation run a new generated seed and restarts its generator from it.
@@ -99,8 +99,8 @@ pub fn contains_fixed_seed() -> bool {
 /// * If the `RNG` `Mutex` fails to lock
 pub fn reset_seed() {
     let seed = gen_seed();
-    switchy_log::debug!("reset_seed to seed={seed}");
-    switchy_simulation::set_seed(seed);
+    blib_log::debug!("reset_seed to seed={seed}");
+    blib_sim_context::set_seed(seed);
     reseed(seed);
 }
 
@@ -111,7 +111,7 @@ pub fn reset_seed() {
 /// * If `SIMULATOR_SEED` is set but cannot be parsed as `u64`
 #[must_use]
 pub fn seed() -> u64 {
-    switchy_simulation::seed()
+    blib_sim_context::seed()
 }
 
 /// Restarts the simulation run's generator from its current seed.
@@ -122,7 +122,7 @@ pub fn seed() -> u64 {
 /// * If the `RNG` `Mutex` fails to lock
 pub fn reset_rng() {
     let seed = seed();
-    switchy_log::debug!("reset_rng to seed={seed}");
+    blib_log::debug!("reset_rng to seed={seed}");
     reseed(seed);
 }
 

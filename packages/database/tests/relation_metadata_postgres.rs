@@ -7,7 +7,7 @@
 #![cfg(all(feature = "schema", feature = "raw-sql"))]
 #![cfg(any(feature = "postgres-raw", feature = "postgres-sqlx"))]
 
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     schema::{DataType, GeneratedKind, RelationKind, RelationRef},
 };
@@ -462,7 +462,7 @@ async fn check_builder_nulls(db: &dyn Database, table: &str) {
 }
 
 async fn check_routines(db: &dyn Database, s: &str) {
-    use switchy_database::schema::RoutineKind;
+    use blib_database::schema::RoutineKind;
     exec_all(
         db,
         &[
@@ -495,7 +495,7 @@ async fn check_routines(db: &dyn Database, s: &str) {
 }
 
 async fn check_objects(db: &dyn Database, s: &str) {
-    use switchy_database::schema::UserTypeKind;
+    use blib_database::schema::UserTypeKind;
     exec_all(
         db,
         &[
@@ -574,7 +574,7 @@ async fn check_objects(db: &dyn Database, s: &str) {
 /// referenced schema, defaults keep their SQL text, and keys are listed in
 /// both directions.
 async fn check_foreign_keys(db: &dyn Database, s: &str) {
-    use switchy_database::schema::ForeignKeyScope;
+    use blib_database::schema::ForeignKeyScope;
     let other = format!("{s}_fk_other");
     exec_all(
         db,
@@ -640,8 +640,8 @@ async fn check_foreign_keys(db: &dyn Database, s: &str) {
 async fn statistics_when(
     db: &dyn Database,
     s: &str,
-    ready: impl Fn(&[switchy_database::schema::RelationStatistics]) -> bool,
-) -> Vec<switchy_database::schema::RelationStatistics> {
+    ready: impl Fn(&[blib_database::schema::RelationStatistics]) -> bool,
+) -> Vec<blib_database::schema::RelationStatistics> {
     for _ in 0..100 {
         let statistics = db.list_relation_statistics(Some(s)).await.unwrap();
         if ready(&statistics) {
@@ -668,7 +668,7 @@ async fn check_statistics(db: &dyn Database, s: &str) {
         ],
     )
     .await;
-    let find = |statistics: &[switchy_database::schema::RelationStatistics], name: &str| {
+    let find = |statistics: &[blib_database::schema::RelationStatistics], name: &str| {
         statistics.iter().find(|t| t.name == name).cloned()
     };
     let before = statistics_when(db, s, |statistics| {
@@ -721,7 +721,7 @@ async fn run_all(db: &dyn Database, schema: &str) {
 #[cfg(feature = "postgres-raw")]
 mod raw {
     use super::run_all;
-    use switchy_database::postgres::postgres::PostgresDatabase;
+    use blib_database::postgres::postgres::PostgresDatabase;
 
     #[tokio::test(flavor = "multi_thread")]
     async fn postgres_raw_relation_metadata() {
@@ -746,8 +746,8 @@ mod sqlx_backend {
     use std::sync::Arc;
 
     use super::run_all;
-    use switchy_async::sync::Mutex;
-    use switchy_database::sqlx::postgres::PostgresSqlxDatabase;
+    use blib_async::sync::Mutex;
+    use blib_database::sqlx::postgres::PostgresSqlxDatabase;
 
     #[tokio::test(flavor = "multi_thread")]
     async fn postgres_sqlx_relation_metadata() {

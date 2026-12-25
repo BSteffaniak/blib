@@ -1,15 +1,15 @@
 //! Painting for BMUX's owned web engine.
 //!
-//! [`build`] turns a `bmux_layout` fragment tree into a backend-neutral [`DisplayList`]
+//! [`build`] turns a `blib_layout` fragment tree into a backend-neutral [`DisplayList`]
 //! (backgrounds, borders, text runs, controls, raster islands, outlines and focus rings, in
 //! CSS paint order with their clips and group opacity), asking the document for styles and
 //! element semantics through [`PaintSource`]. A display list has two outputs:
 //!
 //! * [`cells::project`]: the cell projection, snapping it onto the terminal grid as a
-//!   `bmux_html_models::LayoutSnapshot` (box-drawing borders and rules, grapheme clusters,
+//!   `blib_html_models::LayoutSnapshot` (box-drawing borders and rules, grapheme clusters,
 //!   link regions, focus targets, anchors).
-//! * [`raster::rasterize`] (feature `raster`): pixels in a `bmux_raster` `Pixmap`, drawn with
-//!   the shared anti-aliased path rasterizer and `bmux_fonts` glyphs, for screenshots and
+//! * [`raster::rasterize`] (feature `raster`): pixels in a `blib_raster` `Pixmap`, drawn with
+//!   the shared anti-aliased path rasterizer and `blib_fonts` glyphs, for screenshots and
 //!   raster islands.
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]

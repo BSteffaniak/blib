@@ -20,7 +20,7 @@ use crate::{Complex, Fft, FftError};
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_fft::{Complex, RealFft};
+/// use blib_fft::{Complex, RealFft};
 ///
 /// let fft = RealFft::new(8)?;
 /// let signal = [1.0, 0.0, -1.0, 0.0, 1.0, 0.0, -1.0, 0.0]; // a quarter-rate cosine
@@ -31,7 +31,7 @@ use crate::{Complex, Fft, FftError};
 /// let mut restored = [0.0; 8];
 /// fft.inverse(&mut bins, &mut restored)?;
 /// assert!(restored.iter().zip(&signal).all(|(a, b)| (a - b).abs() < 1e-12));
-/// # Ok::<(), moosicbox_fft::FftError>(())
+/// # Ok::<(), blib_fft::FftError>(())
 /// ```
 #[derive(Debug, Clone)]
 pub struct RealFft {

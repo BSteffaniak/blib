@@ -1,5 +1,5 @@
 //! The simulator's wire format: what endpoints and relays send each other as
-//! `switchy_network` datagrams.
+//! `blib_network_sim` datagrams.
 //!
 //! Everything is length-checked on decode; a datagram that does not decode is
 //! dropped, as a real transport drops garbage.

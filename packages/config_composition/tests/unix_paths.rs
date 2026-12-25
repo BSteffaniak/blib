@@ -1,12 +1,12 @@
 #![cfg(unix)]
-use bmux_config_composition::{
+use blib_config_composition::{
     ConfigValue, ErrorKind, Layer, LoadContext, Loader, Requirement, SymlinkPolicy, TomlCodec,
 };
 use std::{collections::BTreeMap, fs, os::unix::fs::symlink};
 
 #[test]
 fn parent_components_are_resolved_after_symlinks_not_lexically_folded() {
-    let root = switchy_fs::standard::temp_dir::tempdir().unwrap();
+    let root = blib_fs::standard::temp_dir::tempdir().unwrap();
     fs::create_dir_all(root.path().join("target/child")).unwrap();
     fs::write(root.path().join("config"), "answer=1").unwrap();
     fs::write(root.path().join("target/config"), "answer=2").unwrap();

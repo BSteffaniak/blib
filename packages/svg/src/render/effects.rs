@@ -1,7 +1,7 @@
 //! Clip paths, masks, layer compositing and blend modes.
 
-use bmux_raster::path::composite::{BlendMode as PdMode, composite_row};
-use bmux_raster::path::{Mask, Pixmap, Transform};
+use blib_raster::path::composite::{BlendMode as PdMode, composite_row};
+use blib_raster::path::{Mask, Pixmap, Transform};
 
 use crate::tree::{BlendMode, ClipPath, Group, Mask as SvgMask, MaskType, Node, Rect, Units};
 use crate::values::concat;
@@ -73,11 +73,11 @@ fn draw_clip_children(ctx: &Context, g: &Group, ts: &Transform, layer: &mut Pixm
                 }
                 if let Some(f) = &p.fill {
                     let mask = coverage(&p.data, ts, f.rule, p.anti_alias, layer);
-                    bmux_raster::path::composite::fill_mask(
+                    blib_raster::path::composite::fill_mask(
                         layer,
                         &mask,
-                        bmux_raster::path::composite::Paint::Solid([0, 0, 0, 255]),
-                        bmux_raster::path::composite::BlendMode::SourceOver,
+                        blib_raster::path::composite::Paint::Solid([0, 0, 0, 255]),
+                        blib_raster::path::composite::BlendMode::SourceOver,
                         None,
                     );
                 }
@@ -173,7 +173,7 @@ pub fn apply_mask(
     let region_mask = coverage(
         &region.to_path(),
         ts,
-        bmux_raster::path::FillRule::NonZero,
+        blib_raster::path::FillRule::NonZero,
         true,
         layer,
     );
@@ -222,7 +222,7 @@ pub fn composite_layer(canvas: &mut Pixmap, layer: &Pixmap, opacity: f32, mode: 
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// `src` faded by `opacity`, with no coverage for what was transparent already.
     fn fade_row(src: &[[u8; 4]], opacity: f32, out: &mut [[u8; 4]], cover: &mut [u8]) {
@@ -239,7 +239,7 @@ bmux_cpu_dispatch::dispatch! {
     }
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Sse41];
     /// [`blend_pixel`] over a row, where there is coverage.
     fn blend_row(dst: &mut [[u8; 4]], src: &[[u8; 4]], cover: &[u8], mode: BlendMode) {

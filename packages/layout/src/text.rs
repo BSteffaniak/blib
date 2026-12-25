@@ -1,13 +1,13 @@
 //! The text measurement boundary.
 //!
-//! Line breaking, shaping and font metrics belong to a text engine (`bmux_text`). The layout
+//! Line breaking, shaping and font metrics belong to a text engine (`blib_text`). The layout
 //! engine only needs break opportunities with advance widths, cluster widths for emergency
 //! breaking, and font metrics. [`MonospaceMeasurer`] is a simple built-in implementation
 //! (fixed advance per character, breaks after spaces and zero-width spaces) used by tests and
 //! terminal cell layout.
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::keywords::{
+use blib_css::properties::ComputedValues;
+use blib_css::properties::keywords::{
     LineBreak, TextOrientation, TextWrapMode, WhiteSpaceCollapse, WordBreak, WritingMode,
 };
 

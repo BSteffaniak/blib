@@ -1,10 +1,10 @@
 //! Canonical application trees shared by the executable demo and acceptance tests.
 #![allow(dead_code)] // Each example/test intentionally uses a different fixture subset.
 
-use hyperchad_renderer::Color;
-use hyperchad_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
-use hyperchad_transformer::models::{LayoutDirection, LayoutOverflow};
-use hyperchad_transformer::{Container, Element, Input, Number};
+use blib_ui_renderer::Color;
+use blib_ui_renderer::canvas::{CanvasAction, CanvasUpdate, Pos};
+use blib_ui_transformer::models::{LayoutDirection, LayoutOverflow};
+use blib_ui_transformer::{Container, Element, Input, Number};
 
 #[derive(Debug, Clone, Copy)]
 pub enum Workflow {

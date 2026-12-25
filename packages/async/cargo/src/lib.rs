@@ -1,6 +1,6 @@
 //! Finds async code that `#[inject_yields]` does not cover.
 //!
-//! `switchy_async`'s `#[inject_yields]` attribute (and `inject_yields_mod!`) rewrites every
+//! `blib_async`'s `#[inject_yields]` attribute (and `inject_yields_mod!`) rewrites every
 //! `.await` inside the item it is applied to, so that under the simulator other tasks may run
 //! after each one. This crate reports the async code no such item covers:
 //!
@@ -18,7 +18,7 @@
 //! files under `src` on their own.
 //!
 //! ```rust,no_run
-//! let findings = switchy_async_cargo::uncovered(std::path::Path::new("."));
+//! let findings = blib_async_cargo::uncovered(std::path::Path::new("."));
 //! for finding in findings.iter().filter(|finding| !finding.cfg_test) {
 //!     eprintln!("{finding}");
 //! }
@@ -197,7 +197,7 @@ fn is_mod_rs(file: &Path) -> bool {
     )
 }
 
-/// Where a module's out-of-line children live (as `switchy_async_macros` resolves them).
+/// Where a module's out-of-line children live (as `blib_async_macros` resolves them).
 #[derive(Debug, Clone)]
 struct Dirs {
     /// `mod child;` loads `<children>/child.rs` or `<children>/child/mod.rs`.
@@ -630,7 +630,7 @@ mod tests {
         let code = "
             #[inject_yields]
             fn spawner() { spawn(async move { x.await }); }
-            #[switchy_async::inject_yields]
+            #[blib_async::inject_yields]
             async fn qualified() {}
             #[inject_yields]
             impl S {

@@ -14,7 +14,7 @@ use alloc::{
 use serde::{Deserialize, Serialize};
 
 use crate::{ActionEffect, ActionType, ElementTarget, Target};
-use hyperchad_transformer_models::Visibility;
+use blib_ui_transformer_models::Visibility;
 
 /// Top-level DSL statement
 #[derive(Clone, Debug, PartialEq)]

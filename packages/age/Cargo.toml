@@ -5,7 +5,7 @@ description = "Feature-selected SSH age wrapping for native and simulated execut
 edition     = { workspace = true }
 keywords    = ["age", "encryption", "simulation"]
 license     = { workspace = true }
-name        = "switchy_age"
+name        = "blib_age"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -13,7 +13,7 @@ version     = "0.6.0"
 [dependencies]
 age            = { workspace = true, optional = true, features = ["ssh"] }
 sha2           = { workspace = true, optional = true }
-switchy_random = { workspace = true, optional = true }
+blib_random = { workspace = true, optional = true }
 thiserror      = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
@@ -24,10 +24,10 @@ flate2 = { workspace = true, features = ["rust_backend"] }
 
 [features]
 default          = ["native"]
-fail-on-warnings = ["switchy_random?/fail-on-warnings"]
+fail-on-warnings = ["blib_random?/fail-on-warnings"]
 native           = ["dep:age"]
-# Owned age implementation (`switchy_age::owned`). Not a default and not the production backend:
+# Owned age implementation (`blib_age::owned`). Not a default and not the production backend:
 # it serves `wrap`/`unwrap` only in builds without `native` and `simulator`. See
 # src/owned/SECURITY-REVIEW.md.
-owned     = ["dep:switchy_random"]
-simulator = ["dep:sha2", "switchy_random?/simulator"]
+owned     = ["dep:blib_random"]
+simulator = ["dep:sha2", "blib_random?/simulator"]

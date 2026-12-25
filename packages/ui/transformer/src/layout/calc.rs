@@ -26,8 +26,8 @@ fn reset_text_wrap_metadata(root: &mut Container) {
 struct TextStyle {
     family: Option<alloc::rc::Rc<Vec<String>>>,
     weight: TextFontWeight,
-    whitespace: Option<hyperchad_transformer_models::WhiteSpace>,
-    overflow_wrap: Option<hyperchad_transformer_models::OverflowWrap>,
+    whitespace: Option<blib_ui_transformer_models::WhiteSpace>,
+    overflow_wrap: Option<blib_ui_transformer_models::OverflowWrap>,
     size: f32,
     /// The parent's address and this node's index in it, from which
     /// [`TextMeasurements::path`] rebuilds the node's path for errors.
@@ -85,7 +85,7 @@ pub(crate) fn inline_level(node: &Container) -> bool {
 // The calculator expresses that as a wrapping, centered row; the HTML renderer
 // emits the same markup as a plain block, so the browser does the same.
 mod inline_formatting {
-    use hyperchad_transformer_models::{AlignItems, LayoutDirection, LayoutOverflow, WhiteSpace};
+    use blib_ui_transformer_models::{AlignItems, LayoutDirection, LayoutOverflow, WhiteSpace};
 
     use crate::{Container, Element};
 
@@ -846,7 +846,7 @@ mod table_layout {
     // remaining allocation to ordinary unsized siblings. Do not stretch table
     // rows, discard measured sibling content, or change authored dimensions.
     pub(super) fn allocate_sibling_heights(parent: &mut Container) {
-        use hyperchad_transformer_models::LayoutDirection;
+        use blib_ui_transformer_models::LayoutDirection;
         if parent.direction != LayoutDirection::Column
             || parent.is_flex_container()
             || !parent
@@ -958,10 +958,10 @@ mod table_layout {
             Element::Raw { value } | Element::Text { value } => {
                 let mut width = 0.0_f32;
                 let style = &measurements.styles[&core::ptr::from_ref(node).addr()];
-                if style.whitespace == Some(hyperchad_transformer_models::WhiteSpace::Preserve) {
+                if style.whitespace == Some(blib_ui_transformer_models::WhiteSpace::Preserve) {
                     width = measurements.measure(node, value, f32::INFINITY)?.width();
                 } else if style.overflow_wrap
-                    == Some(hyperchad_transformer_models::OverflowWrap::Anywhere)
+                    == Some(blib_ui_transformer_models::OverflowWrap::Anywhere)
                 {
                     // `anywhere` may break between any two characters, so
                     // its min-content size is the widest one. (`break-word`
@@ -991,10 +991,10 @@ mod table_layout {
                 // A row's items sit side by side (with gaps between them)
                 // unless it wraps, when the widest item is the minimum.
                 let row = node.element == Element::TR
-                    || (node.direction == hyperchad_transformer_models::LayoutDirection::Row
+                    || (node.direction == blib_ui_transformer_models::LayoutDirection::Row
                         && !matches!(
                             node.overflow_x,
-                            hyperchad_transformer_models::LayoutOverflow::Wrap { .. }
+                            blib_ui_transformer_models::LayoutOverflow::Wrap { .. }
                         ));
                 let mut count = 0_u16;
                 for child in node.relative_positioned_elements() {
@@ -1028,9 +1028,9 @@ mod table_layout {
         // whatever its content: what's wider is cut off, not pushed out.
         let clips = matches!(
             node.overflow_x,
-            hyperchad_transformer_models::LayoutOverflow::Hidden
-                | hyperchad_transformer_models::LayoutOverflow::Auto
-                | hyperchad_transformer_models::LayoutOverflow::Scroll
+            blib_ui_transformer_models::LayoutOverflow::Hidden
+                | blib_ui_transformer_models::LayoutOverflow::Auto
+                | blib_ui_transformer_models::LayoutOverflow::Scroll
         );
         let content = match fixed {
             Some(_) if clips => 0.0,
@@ -1530,7 +1530,7 @@ mod replaced {
 /// Wrapping columns (`overflow-y: wrap` in a column): a flex column with
 /// `flex-wrap: wrap`, whose items fill one column (flex line) after another.
 mod column_wrap {
-    use hyperchad_transformer_models::{LayoutDirection, LayoutOverflow, LayoutPosition};
+    use blib_ui_transformer_models::{LayoutDirection, LayoutOverflow, LayoutPosition};
 
     use crate::Container;
 
@@ -1578,7 +1578,7 @@ mod column_wrap {
 }
 
 mod scrollbar_gutter {
-    use hyperchad_transformer_models::LayoutOverflow;
+    use blib_ui_transformer_models::LayoutOverflow;
 
     use crate::Container;
 
@@ -1641,9 +1641,9 @@ mod scrollbar_gutter {
 #[cfg(feature = "benchmark")]
 macro_rules! time {
     ($label:tt, $expr:expr $(,)?) => {{
-        let before = switchy_time::now();
+        let before = blib_time::now();
         let ret = $expr;
-        let duration = switchy_time::now().duration_since(before).unwrap();
+        let duration = blib_time::now().duration_since(before).unwrap();
         log::info!("{}: took {}µs", $label, duration.as_micros());
         ret
     }};
@@ -2419,7 +2419,7 @@ macro_rules! flex_on_axis {
                                 LayoutDirection::$cross_axis => {
                                     if let Some(LayoutPosition::Wrap { $cell: cell, .. }) = child.calculated_position {
                                         if cell != last_cell {
-                                            moosicbox_assert::assert!(cell > last_cell);
+                                            blib_assert::assert!(cell > last_cell);
                                             remaining_size -= max_cell_size;
                                             max_cell_size = paste!(child.[<calculated_ $size>]).unwrap_or_default();
                                         }
@@ -3211,7 +3211,7 @@ mod pass_margin_and_padding {
 }
 
 mod pass_flex_width {
-    use hyperchad_transformer_models::{LayoutDirection, LayoutPosition, Position};
+    use blib_ui_transformer_models::{LayoutDirection, LayoutPosition, Position};
 
     use crate::{
         BfsPaths, Container,
@@ -3411,7 +3411,7 @@ mod pass_heights {
 }
 
 mod pass_flex_height {
-    use hyperchad_transformer_models::{LayoutDirection, LayoutPosition, Position};
+    use blib_ui_transformer_models::{LayoutDirection, LayoutPosition, Position};
 
     use crate::{
         BfsPaths, Container,
@@ -3465,7 +3465,7 @@ mod pass_flex_height {
 
 mod pass_positioning {
     use bumpalo::Bump;
-    use hyperchad_transformer_models::{
+    use blib_ui_transformer_models::{
         AlignItems, JustifyContent, LayoutDirection, LayoutOverflow, LayoutPosition, Position,
         TextAlign,
     };
@@ -3627,7 +3627,7 @@ mod pass_positioning {
                             log::trace!("position_elements: wrap calculating gaps (r{row}, c{col})");
 
                             if row != last_row {
-                                moosicbox_assert::assert!(row > last_row);
+                                blib_assert::assert!(row > last_row);
 
                                 let gap = add_gap(row_width, col_count);
                                 #[allow(clippy::cast_precision_loss)]
@@ -3763,7 +3763,7 @@ mod pass_positioning {
                             let child_height = child.bounding_calculated_height().unwrap();
 
                             if row != last_row {
-                                moosicbox_assert::assert!(row > last_row);
+                                blib_assert::assert!(row > last_row);
 
                                 if !grid {
                                     gap = gaps.get(row as usize).copied().unwrap_or_default();
@@ -4266,7 +4266,7 @@ impl Container {
 
 #[cfg(test)]
 mod test {
-    use hyperchad_transformer_models::AlignItems;
+    use blib_ui_transformer_models::AlignItems;
     use maud::html;
     use paste::paste;
     use pretty_assertions::assert_eq;
@@ -4316,7 +4316,7 @@ mod test {
             let text = request.text;
             let size = request.size;
             let wrap_width =
-                if request.whitespace == Some(hyperchad_transformer_models::WhiteSpace::Preserve) {
+                if request.whitespace == Some(blib_ui_transformer_models::WhiteSpace::Preserve) {
                     f32::INFINITY
                 } else {
                     request.wrap_width
@@ -4843,7 +4843,7 @@ mod test {
     fn styled_measurement_inherits_explicit_provenance_and_reports_path() {
         let mut root = Container {
             font_family: Some(vec!["Explicit".into()]),
-            font_weight: Some(hyperchad_transformer_models::FontWeight::Bold),
+            font_weight: Some(blib_ui_transformer_models::FontWeight::Bold),
             children: vec![Container {
                 children: vec![Container {
                     element: Element::Raw {
@@ -16185,7 +16185,7 @@ mod test {
     }
 
     mod positioning {
-        use hyperchad_transformer_models::{AlignItems, TextAlign, Visibility};
+        use blib_ui_transformer_models::{AlignItems, TextAlign, Visibility};
 
         use super::*;
 

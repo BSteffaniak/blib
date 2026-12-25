@@ -1,7 +1,7 @@
 //! Deterministic simulation test harness for concurrent systems.
 //!
 //! This crate is a facade that re-exports the core simulation testing framework from
-//! [`simvar_harness`] and optional utilities from [`simvar_utils`]. It provides a unified
+//! [`blib_sim_harness`] and optional utilities from [`blib_sim_utils`]. It provides a unified
 //! interface for writing deterministic tests of distributed systems and concurrent applications.
 //!
 //! # Features
@@ -16,7 +16,7 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! use simvar::{run_simulation, SimBootstrap, Sim, SimConfig};
+//! use blib_sim::{run_simulation, SimBootstrap, Sim, SimConfig};
 //!
 //! struct MyBootstrap;
 //!
@@ -74,7 +74,7 @@
 //!   `continue` records and reports it and keeps starting runs
 //! * `NO_TUI` - Disable terminal UI when set
 //!
-//! See [`simvar_harness`] for the rest, and [`control`] for steering a running simulation:
+//! See [`blib_sim_harness`] for the rest, and [`control`] for steering a running simulation:
 //! pausing, resizing and stopping it, and replaying or shrinking earlier runs in-process.
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
@@ -89,7 +89,7 @@
 ///
 /// Requires the `utils` feature flag.
 #[cfg(feature = "utils")]
-pub use simvar_utils as utils;
+pub use blib_sim_utils as utils;
 
 /// Model checking: exhaustive (breadth- and depth-first) and seeded random-walk exploration
 /// of a [`explore::Model`]'s state space, checking its safety, reachability and bounded
@@ -97,10 +97,10 @@ pub use simvar_utils as utils;
 ///
 /// Requires the `explore` feature flag.
 #[cfg(feature = "explore")]
-pub use simvar_explore as explore;
+pub use blib_sim_explore as explore;
 
 /// Core simulation harness APIs.
 ///
-/// Re-exports all public types, traits, and functions from [`simvar_harness`],
+/// Re-exports all public types, traits, and functions from [`blib_sim_harness`],
 /// including [`run_simulation`], [`Sim`], [`SimBootstrap`], and [`SimConfig`].
-pub use simvar_harness::*;
+pub use blib_sim_harness::*;

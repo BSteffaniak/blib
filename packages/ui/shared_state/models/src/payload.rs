@@ -70,7 +70,7 @@ impl PayloadBlob {
     ///
     /// * [`PayloadError::Serialize`] - If value encoding fails
     pub fn from_serializable<T: Serialize>(value: &T) -> Result<Self, PayloadError> {
-        let bytes = bmux_codec::to_vec(value).map_err(PayloadError::Serialize)?;
+        let bytes = blib_codec::to_vec(value).map_err(PayloadError::Serialize)?;
         let data = base64::engine::general_purpose::STANDARD.encode(bytes);
 
         Ok(Self {
@@ -93,7 +93,7 @@ impl PayloadBlob {
 
         match self.format {
             PayloadFormat::BmuxCodecV1 => {
-                bmux_codec::from_bytes(&bytes).map_err(PayloadError::from)
+                blib_codec::from_bytes(&bytes).map_err(PayloadError::from)
             }
         }
     }
@@ -102,7 +102,7 @@ impl PayloadBlob {
 #[derive(Debug, thiserror::Error)]
 pub enum PayloadError {
     #[error("Payload serialization failed: {0}")]
-    Serialize(#[source] bmux_codec::Error),
+    Serialize(#[source] blib_codec::Error),
     #[error("Payload deserialization failed: {0}")]
     Deserialize(#[source] Box<dyn std::error::Error + Send + Sync>),
     #[error("Unsupported payload format value: {0}")]
@@ -117,8 +117,8 @@ impl From<base64::DecodeError> for PayloadError {
     }
 }
 
-impl From<bmux_codec::Error> for PayloadError {
-    fn from(value: bmux_codec::Error) -> Self {
+impl From<blib_codec::Error> for PayloadError {
+    fn from(value: blib_codec::Error) -> Self {
         Self::Deserialize(Box::new(value))
     }
 }

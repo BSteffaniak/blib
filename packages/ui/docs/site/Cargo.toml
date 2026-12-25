@@ -5,7 +5,7 @@ description = "HyperChad documentation site framework"
 edition     = { workspace = true }
 keywords    = ["documentation", "hyperchad", "site"]
 license     = { workspace = true }
-name        = "hyperchad_docs_site"
+name        = "blib_docs_site"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -13,26 +13,26 @@ version     = "0.6.0"
 [features]
 default = ["assets", "html", "static-routes", "vanilla-js"]
 fail-on-warnings = [
-    "hyperchad/fail-on-warnings",
-    "hyperchad_docs_config/fail-on-warnings",
+    "blib_ui/fail-on-warnings",
+    "blib_docs_config/fail-on-warnings",
 ]
 
-actix = ["hyperchad/renderer-html-actix"]
-assets = ["hyperchad/renderer-assets"]
-html = ["hyperchad/renderer-html"]
-static-routes = ["hyperchad/router-static-routes"]
+actix = ["blib_ui/renderer-html-actix"]
+assets = ["blib_ui/renderer-assets"]
+html = ["blib_ui/renderer-html"]
+static-routes = ["blib_ui/router-static-routes"]
 vanilla-js = [
     "html",
-    "hyperchad/renderer-vanilla-js",
-    "hyperchad/renderer-vanilla-js-plugin-actions-click",
-    "hyperchad/renderer-vanilla-js-plugin-actions-click-outside",
-    "hyperchad/renderer-vanilla-js-plugin-nav",
-    "hyperchad/renderer-vanilla-js-plugin-routing",
+    "blib_ui/renderer-vanilla-js",
+    "blib_ui/renderer-vanilla-js-plugin-actions-click",
+    "blib_ui/renderer-vanilla-js-plugin-actions-click-outside",
+    "blib_ui/renderer-vanilla-js-plugin-nav",
+    "blib_ui/renderer-vanilla-js-plugin-routing",
 ]
 
 [dependencies]
 clap = { workspace = true, features = ["help", "std", "usage"] }
-hyperchad = { workspace = true, features = [
+blib_ui = { workspace = true, features = [
     "actions",
     "actions-logic",
     "app",
@@ -46,4 +46,4 @@ hyperchad = { workspace = true, features = [
     "transformer",
     "transformer-models",
 ] }
-hyperchad_docs_config = { workspace = true }
+blib_docs_config = { workspace = true }

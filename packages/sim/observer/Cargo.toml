@@ -5,7 +5,7 @@ description = "Events, telemetry and replay control for observing simvar simulat
 edition     = { workspace = true }
 keywords    = ["deterministic", "observer", "simulation", "testing"]
 license     = { workspace = true }
-name        = "simvar_observer"
+name        = "blib_sim_observer"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

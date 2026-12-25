@@ -1,9 +1,9 @@
 //! What painting asks of the document: styles, element semantics and replaced content,
 //! addressed by the layout's node keys.
 
-use bmux_css::properties::ComputedValues;
-use bmux_html_models::{FocusRole, IslandKind, IslandSource, NodeId, PixelSize};
-use bmux_layout::input::NodeKey;
+use blib_css::properties::ComputedValues;
+use blib_html_models::{FocusRole, IslandKind, IslandSource, NodeId, PixelSize};
+use blib_layout::input::NodeKey;
 
 /// The pseudo-element a layout key stands for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

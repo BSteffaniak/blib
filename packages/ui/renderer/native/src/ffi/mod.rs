@@ -10,9 +10,9 @@
 //! An app's library exports the interface with [`export_ffi_app!`]:
 //!
 //! ```rust,ignore
-//! use hyperchad_renderer_native::ffi::{AppConfig, AppEnvironment, AppRoutes};
+//! use blib_ui_native::ffi::{AppConfig, AppEnvironment, AppRoutes};
 //!
-//! hyperchad_renderer_native::export_ffi_app!(|_env: &AppEnvironment| AppConfig {
+//! blib_ui_native::export_ffi_app!(|_env: &AppEnvironment| AppConfig {
 //!     routes: AppRoutes::Bundled(my_app::router()),
 //!     initial_route: "/".to_owned(),
 //!     background: None,
@@ -35,7 +35,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use crate::session::MOBILE_CALCULATOR_DEFAULTS;
 pub use crate::session::{AppConfig, AppRoutes, InputQueue};
-use hyperchad_transformer::layout::calc::Calculator;
+use blib_ui_transformer::layout::calc::Calculator;
 pub use text::{CallbackFontMetrics, MeasureFn};
 
 /// An app session measuring text through the toolkit.
@@ -356,7 +356,7 @@ macro_rules! export_ffi_app {
         ///
         /// # Safety
         ///
-        /// As `hyperchad_renderer_native::ffi::create`.
+        /// As `blib_ui_native::ffi::create`.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn hyperchad_create(
             data_dir: *const ::std::ffi::c_char,
@@ -371,7 +371,7 @@ macro_rules! export_ffi_app {
         ///
         /// # Safety
         ///
-        /// As `hyperchad_renderer_native::ffi::wake_fd`.
+        /// As `blib_ui_native::ffi::wake_fd`.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn hyperchad_wake_fd(handle: *const $crate::ffi::Handle) -> i32 {
             // SAFETY: forwarded from the toolkit.
@@ -382,7 +382,7 @@ macro_rules! export_ffi_app {
         ///
         /// # Safety
         ///
-        /// As `hyperchad_renderer_native::ffi::input`.
+        /// As `blib_ui_native::ffi::input`.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn hyperchad_input(
             handle: *const $crate::ffi::Handle,
@@ -397,7 +397,7 @@ macro_rules! export_ffi_app {
         ///
         /// # Safety
         ///
-        /// As `hyperchad_renderer_native::ffi::frame`.
+        /// As `blib_ui_native::ffi::frame`.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn hyperchad_frame(
             handle: *const $crate::ffi::Handle,
@@ -412,7 +412,7 @@ macro_rules! export_ffi_app {
         ///
         /// # Safety
         ///
-        /// As `hyperchad_renderer_native::ffi::next_deadline`.
+        /// As `blib_ui_native::ffi::next_deadline`.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn hyperchad_next_deadline(
             handle: *const $crate::ffi::Handle,
@@ -425,7 +425,7 @@ macro_rules! export_ffi_app {
         ///
         /// # Safety
         ///
-        /// As `hyperchad_renderer_native::ffi::take_effects`.
+        /// As `blib_ui_native::ffi::take_effects`.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn hyperchad_take_effects(
             handle: *const $crate::ffi::Handle,
@@ -439,7 +439,7 @@ macro_rules! export_ffi_app {
         ///
         /// # Safety
         ///
-        /// As `hyperchad_renderer_native::ffi::image`.
+        /// As `blib_ui_native::ffi::image`.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn hyperchad_image(
             handle: *const $crate::ffi::Handle,
@@ -457,7 +457,7 @@ macro_rules! export_ffi_app {
         ///
         /// # Safety
         ///
-        /// As `hyperchad_renderer_native::ffi::bytes_free`.
+        /// As `blib_ui_native::ffi::bytes_free`.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn hyperchad_bytes_free(bytes: $crate::ffi::HyperChadBytes) {
             // SAFETY: forwarded from the toolkit.
@@ -468,7 +468,7 @@ macro_rules! export_ffi_app {
         ///
         /// # Safety
         ///
-        /// As `hyperchad_renderer_native::ffi::destroy`.
+        /// As `blib_ui_native::ffi::destroy`.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn hyperchad_destroy(handle: *mut $crate::ffi::Handle) {
             // SAFETY: forwarded from the toolkit.

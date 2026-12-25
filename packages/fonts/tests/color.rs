@@ -1,10 +1,10 @@
 //! Colour glyphs: `COLR` v1 / `CPAL` rendering on the vendored test font, and `sbix` /
 //! `CBLC` + `CBDT` lookups on synthetic fonts.
 
-use bmux_fonts::color::{Paint, colr_v1_paint, palette_color};
-use bmux_fonts::sfnt::build_sfnt;
-use bmux_fonts::tables::bitmap::ImageFormat;
-use bmux_fonts::{Face, Tag};
+use blib_fonts::color::{Paint, colr_v1_paint, palette_color};
+use blib_fonts::sfnt::build_sfnt;
+use blib_fonts::tables::bitmap::ImageFormat;
+use blib_fonts::{Face, Tag};
 
 fn colr_font() -> Vec<u8> {
     std::fs::read(concat!(

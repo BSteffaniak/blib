@@ -14,7 +14,7 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! # use simvar_harness::{SimBootstrap, Sim, SimConfig};
+//! # use blib_sim_harness::{SimBootstrap, Sim, SimConfig};
 //! # struct MyBootstrap;
 //! # impl SimBootstrap for MyBootstrap {
 //! #     fn build_sim(&self, config: SimConfig) -> SimConfig { config }
@@ -31,8 +31,8 @@
 use std::{cell::RefCell, pin::Pin, rc::Rc, task::Poll};
 
 use scoped_tls::scoped_thread_local;
-use simvar_utils::run_until_simulation_cancelled;
-use switchy::{
+use blib_sim_utils::run_until_simulation_cancelled;
+use blib::{
     tcp::simulator::with_host as with_tcp_host,
     unsync::{runtime, task::JoinHandle},
 };
@@ -81,7 +81,7 @@ fn in_host_scope<T>(name: &str, f: impl FnOnce() -> T) -> T {
         let host = Handle {
             name: name.to_owned(),
         };
-        HANDLE.set(&host, || switchy::network::with_node(name, f))
+        HANDLE.set(&host, || blib::network::with_node(name, f))
     })
 }
 
@@ -192,7 +192,7 @@ impl Host {
     }
 
     /// The result of the current incarnation, waiting for it to finish if need be.
-    pub(crate) fn join(&mut self) -> Result<Option<HostResult>, switchy::unsync::task::JoinError> {
+    pub(crate) fn join(&mut self) -> Result<Option<HostResult>, blib::unsync::task::JoinError> {
         let Some(incarnation) = self.incarnation.take() else {
             return Ok(None);
         };

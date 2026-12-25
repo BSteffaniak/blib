@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
-use bmux_js::host::Rooted;
+use blib_js::host::Rooted;
 
 /// The longest delay a timer takes; longer ones fire at once, as in browsers and Node.
 const MAX_DELAY_MS: f64 = 2_147_483_647.0;

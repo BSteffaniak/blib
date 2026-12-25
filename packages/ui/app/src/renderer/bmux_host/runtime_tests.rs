@@ -5,7 +5,7 @@ use std::task::Poll;
 
 fn http() -> HostRequest {
     HostRequest::Http(Box::new(RequestEffect {
-        source: hyperchad_renderer_bmux::actions::Source {
+        source: blib_ui_bmux::actions::Source {
             key: "runtime-test".into(),
             path: Vec::new(),
             generation: 0,
@@ -15,8 +15,8 @@ fn http() -> HostRequest {
         method: "POST".into(),
         body: RequestBody::Empty,
         headers: BTreeMap::new(),
-        target: hyperchad_renderer::transformer::models::Selector::SelfTarget,
-        strategy: hyperchad_renderer::transformer::models::SwapStrategy::This,
+        target: blib_ui_renderer::transformer::models::Selector::SelfTarget,
+        strategy: blib_ui_renderer::transformer::models::SwapStrategy::This,
         request_id: None,
         navigation: false,
     }))
@@ -29,7 +29,7 @@ fn local_handler_runs_once_on_owner_runtime_not_terminal_executor() {
     let calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let observed = calls.clone();
     let owner = std::thread::spawn(move || {
-        let runtime = switchy::unsync::runtime::Builder::new().build().unwrap();
+        let runtime = blib::unsync::runtime::Builder::new().build().unwrap();
         runtime.block_on(async {
             let owner_thread = std::thread::current().id();
             let router =
@@ -39,7 +39,7 @@ fn local_handler_runs_once_on_owner_runtime_not_terminal_executor() {
                         assert_eq!(std::thread::current().id(), owner_thread);
                         observed.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                         // Exercise owner-runtime timer registration as well as thread identity.
-                        switchy::unsync::time::sleep(Duration::from_millis(1)).await;
+                        blib::unsync::time::sleep(Duration::from_millis(1)).await;
                         Ok::<_, std::io::Error>(Content::View(Box::default()))
                     }
                 });
@@ -49,7 +49,7 @@ fn local_handler_runs_once_on_owner_runtime_not_terminal_executor() {
         });
     });
     let callback = ready_rx.recv_timeout(Duration::from_secs(5)).unwrap();
-    let terminal = switchy::unsync::runtime::Builder::new().build().unwrap();
+    let terminal = blib::unsync::runtime::Builder::new().build().unwrap();
     terminal.block_on(async {
         assert!(matches!(
             callback(http()).await.unwrap(),
@@ -74,7 +74,7 @@ fn dropping_terminal_request_aborts_owner_handler_instead_of_detaching_it() {
     let (dropped_tx, dropped_rx) = std::sync::mpsc::channel();
     let (stop_tx, stop_rx) = flume::bounded::<()>(1);
     let owner = std::thread::spawn(move || {
-        let runtime = switchy::unsync::runtime::Builder::new().build().unwrap();
+        let runtime = blib::unsync::runtime::Builder::new().build().unwrap();
         runtime.block_on(async {
             let router =
                 Router::new().with_route_result("/runtime", move |_request: RouteRequest| {
@@ -93,7 +93,7 @@ fn dropping_terminal_request_aborts_owner_handler_instead_of_detaching_it() {
         });
     });
     let callback = ready_rx.recv_timeout(Duration::from_secs(5)).unwrap();
-    let terminal = switchy::unsync::runtime::Builder::new().build().unwrap();
+    let terminal = blib::unsync::runtime::Builder::new().build().unwrap();
     terminal.block_on(async {
         let mut request = callback(http());
         std::future::poll_fn(|cx| {

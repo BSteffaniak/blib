@@ -653,7 +653,7 @@ mod tests {
             db
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_get_direct_dependents_basic() {
             let db = create_test_database_with_dependencies().await;
             let tx = db.begin_transaction().await.unwrap();
@@ -681,7 +681,7 @@ mod tests {
             tx.commit().await.unwrap();
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_get_direct_dependents_non_existent_table() {
             let db = create_test_database_with_dependencies().await;
             let tx = db.begin_transaction().await.unwrap();
@@ -693,7 +693,7 @@ mod tests {
             tx.commit().await.unwrap();
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_has_any_dependents_early_termination() {
             let db = create_test_database_with_dependencies().await;
             let tx = db.begin_transaction().await.unwrap();
@@ -713,7 +713,7 @@ mod tests {
             tx.commit().await.unwrap();
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_get_all_dependents_recursive() {
             let db = create_test_database_with_dependencies().await;
             let tx = db.begin_transaction().await.unwrap();
@@ -745,7 +745,7 @@ mod tests {
             tx.commit().await.unwrap();
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_find_cascade_targets_simple_case() {
             let db = create_test_database_with_dependencies().await;
             let tx = db.begin_transaction().await.unwrap();
@@ -800,7 +800,7 @@ mod tests {
             tx.commit().await.unwrap();
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_find_cascade_targets_with_cycles() {
             let db = create_test_database_with_cycles().await;
             let tx = db.begin_transaction().await.unwrap();
@@ -845,7 +845,7 @@ mod tests {
         }
 
         #[cfg(feature = "raw-sql")]
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_edge_case_self_references() {
             let db = SimulationDatabase::new().unwrap();
 
@@ -911,7 +911,7 @@ mod tests {
             tx.commit().await.unwrap();
         }
 
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_transaction_rollback_with_failed_operations() {
             let db = create_test_database_with_dependencies().await;
 
@@ -938,7 +938,7 @@ mod tests {
         }
 
         #[cfg(feature = "raw-sql")]
-        #[switchy_async::test]
+        #[blib_async::test]
         async fn test_complex_dependency_chains() {
             let db = SimulationDatabase::new().unwrap();
 
@@ -1373,7 +1373,7 @@ mod tests {
 
     #[cfg(feature = "raw-sql")]
     #[cfg(feature = "simulator")]
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_get_column_dependencies_empty_table() {
         use crate::Database;
         use crate::simulator::SimulationDatabase;

@@ -22,10 +22,10 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::time::{Duration, SystemTime};
 
-use switchy_async::sync::watch;
-use switchy_async::task::{JoinHandle, spawn};
-use switchy_async::time::{Instant, sleep, timeout};
-use switchy_p2p::{
+use blib_async::sync::watch;
+use blib_async::task::{JoinHandle, spawn};
+use blib_async::time::{Instant, sleep, timeout};
+use blib_p2p::{
     AddrHint, CloseReason, ConnectError, ConnectStage, ConnectionEvent, DatagramError, Observed,
     Observer, PeerAddr, PeerId, Recorder, RouteInfo, RouteKind, SecretKey, TransportLimits,
 };
@@ -290,7 +290,7 @@ impl Route {
                 .meter
                 .evidence(now)
                 .or_else(|| self.peer_throttle.clone()),
-            details: switchy_p2p::Details::new(),
+            details: blib_p2p::Details::new(),
             path_history: Vec::new(),
         }
     }
@@ -335,7 +335,7 @@ pub fn route_info(backend: &str, session: &dyn Session) -> (RouteInfo, Vec<Route
         rtt: None,
         selected: true,
         stats: None,
-        details: switchy_p2p::Details::new(),
+        details: blib_p2p::Details::new(),
     });
     (info, routes)
 }
@@ -467,7 +467,7 @@ impl LinkInner {
             hub,
             bytes: Arc::new(ByteTotals::default()),
             held_back: Arc::default(),
-            opened_at: switchy_time::now(),
+            opened_at: blib_time::now(),
             incoming: Arc::new(Queue::new(None)),
             datagrams: Queue::new(Some(DATAGRAM_BACKLOG)),
             datagrams_wanted: AtomicBool::new(false),
@@ -699,7 +699,7 @@ impl LinkInner {
             session: session.clone(),
             security: session.security(),
             observer: observer.clone(),
-            joined_at: switchy_time::now(),
+            joined_at: blib_time::now(),
             attempt: None,
             punch: Punch::NotRelayed,
             throttle_reported: false,
@@ -950,7 +950,7 @@ impl LinkInner {
         let best = candidates.first().map(|candidate| candidate.route);
         let key = (outcome_kind(&outcome), current, best);
         let decision = RouteDecision {
-            at: switchy_time::now(),
+            at: blib_time::now(),
             candidates,
             current,
             best,
@@ -2511,9 +2511,9 @@ mod tests {
     use std::time::{Duration, SystemTime};
 
     use pretty_assertions::assert_eq;
-    use switchy_p2p::{ConnectionEvent, Details, Observed, RouteInfo, RouteKind};
+    use blib_p2p::{ConnectionEvent, Details, Observed, RouteInfo, RouteKind};
 
-    use switchy_async::time::Instant;
+    use blib_async::time::Instant;
 
     use super::{LinkInner, PEER_DECISION_GAP, PEER_EVENT_BURST, State, started_kind};
 
@@ -2570,7 +2570,7 @@ mod tests {
 
     /// The peer's messages record at most a burst of events at once, then
     /// one per gap, and a long quiet refills no more than the burst.
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn the_peers_events_are_a_burst_then_one_per_gap() {
         let mut state = State::default();
         let now = Instant::now();

@@ -11,7 +11,7 @@ use std::str::FromStr;
 /// # Examples
 ///
 /// ```
-/// use switchy_uuid::Uuid;
+/// use blib_uuid::Uuid;
 ///
 /// // Generate a new random UUID
 /// # #[cfg(any(feature = "uuid", feature = "simulator"))]
@@ -64,7 +64,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::from_u128(0x550e8400_e29b_41d4_a716_446655440000);
     /// ```
@@ -78,7 +78,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::from_u128_le(0x550e8400_e29b_41d4_a716_446655440000);
     /// ```
@@ -92,7 +92,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let v: u128 = 0x550e_8400_e29b_41d4_a716_4466_5544_0000;
     /// let uuid = Uuid::from_u128(v);
@@ -108,7 +108,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::from_u128(0x550e8400_e29b_41d4_a716_446655440000);
     /// let le_value = uuid.as_u128_le();
@@ -123,7 +123,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let bytes = [0x55, 0x0e, 0x84, 0x00, 0xe2, 0x9b, 0x41, 0xd4,
     ///              0xa7, 0x16, 0x44, 0x66, 0x55, 0x44, 0x00, 0x00];
@@ -145,7 +145,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let bytes = [0x55, 0x0e, 0x84, 0x00, 0xe2, 0x9b, 0x41, 0xd4,
     ///              0xa7, 0x16, 0x44, 0x66, 0x55, 0x44, 0x00, 0x00];
@@ -163,7 +163,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::nil();
     /// assert_eq!(uuid.as_bytes(), &[0u8; 16]);
@@ -185,7 +185,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::nil();
     /// let bytes: [u8; 16] = uuid.into_bytes();
@@ -201,7 +201,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let nil = Uuid::nil();
     /// assert!(nil.is_nil());
@@ -216,7 +216,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// # #[cfg(any(feature = "uuid", feature = "simulator"))]
     /// # {
@@ -236,7 +236,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let max = Uuid::max();
     /// assert!(max.is_max());
@@ -252,7 +252,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// assert!(Uuid::max().is_max());
     /// assert!(!Uuid::nil().is_max());
@@ -267,7 +267,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// # #[cfg(any(feature = "uuid", feature = "simulator"))]
     /// # {
@@ -297,7 +297,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::parse_str("550e8400-e29b-41d4-a716-446655440000").unwrap();
     /// ```
@@ -315,7 +315,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::nil();
     /// let inner: &uuid::Uuid = uuid.inner();
@@ -331,7 +331,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::nil();
     /// let inner: uuid::Uuid = uuid.into_inner();
@@ -347,7 +347,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let inner = uuid::Uuid::nil();
     /// let wrapped = Uuid::from_inner(inner);
@@ -363,7 +363,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::nil();
     /// assert_eq!(uuid.hyphenated(), "00000000-0000-0000-0000-000000000000");
@@ -378,7 +378,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::nil();
     /// assert_eq!(uuid.simple(), "00000000000000000000000000000000");
@@ -393,7 +393,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::nil();
     /// assert_eq!(uuid.urn(), "urn:uuid:00000000-0000-0000-0000-000000000000");
@@ -408,7 +408,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::nil();
     /// assert_eq!(uuid.braced(), "{00000000-0000-0000-0000-000000000000}");
@@ -510,7 +510,7 @@ impl AsRef<uuid::Uuid> for Uuid {
 /// # Examples
 ///
 /// ```
-/// use switchy_uuid::Uuid;
+/// use blib_uuid::Uuid;
 ///
 /// let err = Uuid::parse_str("not-a-uuid").unwrap_err();
 /// assert!(err.to_string().contains("invalid UUID"));

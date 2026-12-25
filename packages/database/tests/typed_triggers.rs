@@ -1,14 +1,14 @@
 //! Persistent guards exercise typed schema APIs, not caller SQL.
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
-use switchy_database::{
+use blib_database::{
     Database, DatabaseErrorKind,
     schema::{
         Column, DataType, SchemaComparison as C, SchemaExpression as E, create_index,
         create_trigger,
     },
 };
-use switchy_database_connection::{SqliteAccess, SqliteOpenOptions, open_sqlite_rusqlite};
+use blib_database_connection::{SqliteAccess, SqliteOpenOptions, open_sqlite_rusqlite};
 
 fn options() -> SqliteOpenOptions {
     SqliteOpenOptions {
@@ -196,12 +196,12 @@ async fn persistent_correlated_guards_checks_partial_indexes_and_backup() {
         0
     );
     let tx = db
-        .begin_transaction_with_mode(switchy_database::TransactionMode::Immediate)
+        .begin_transaction_with_mode(blib_database::TransactionMode::Immediate)
         .await
         .unwrap();
     assert!(matches!(
         tx.sqlite_backup_to(&backup).await,
-        Err(switchy_database::DatabaseError::UnsupportedOperation(_))
+        Err(blib_database::DatabaseError::UnsupportedOperation(_))
     ));
     tx.rollback().await.unwrap();
     let insert = db
@@ -255,10 +255,10 @@ async fn persistent_correlated_guards_checks_partial_indexes_and_backup() {
         );
     }
     for (id, other) in [
-        (1, switchy_database::DatabaseValue::Int64(2)),
-        (2, switchy_database::DatabaseValue::Int64(1)),
-        (2, switchy_database::DatabaseValue::Int64(0)),
-        (2, switchy_database::DatabaseValue::Null),
+        (1, blib_database::DatabaseValue::Int64(2)),
+        (2, blib_database::DatabaseValue::Int64(1)),
+        (2, blib_database::DatabaseValue::Int64(0)),
+        (2, blib_database::DatabaseValue::Null),
     ] {
         assert_eq!(
             db.insert("retries")

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
-use switchy_p2p::{CloseReason, PeerId};
+use blib_p2p::{CloseReason, PeerId};
 
 use super::Link;
 use super::core::LinkInner;

@@ -8,13 +8,13 @@ use std::{
     time::Duration,
 };
 
-use switchy_time::simulator::{current_step, set_step, set_step_multiplier};
+use blib_time::simulator::{current_step, set_step, set_step_multiplier};
 
 use super::*;
 
 /// Run `f` in a fresh simulation context with `seed`, one millisecond per step.
 fn run<T>(seed: u64, f: impl FnOnce() -> T) -> T {
-    switchy_simulation::with_context(switchy_simulation::Context::new(seed), || {
+    blib_sim_context::with_context(blib_sim_context::Context::new(seed), || {
         set_step_multiplier(1);
         let _ = set_step(0);
         f()

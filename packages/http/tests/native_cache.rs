@@ -19,8 +19,8 @@ use std::{
     thread,
 };
 
-use switchy_http::native::Client;
-use switchy_http_wire::{Limits, Parsed, parse_request};
+use blib_http::native::Client;
+use blib_http_wire::{Limits, Parsed, parse_request};
 
 #[derive(Default)]
 struct Seen {
@@ -34,7 +34,7 @@ struct Seen {
 fn respond(
     method: &str,
     path: &str,
-    headers: &switchy_http_wire::Headers,
+    headers: &blib_http_wire::Headers,
 ) -> (u16, String, String) {
     let if_none_match = headers.get("if-none-match");
     let if_modified_since = headers.get("if-modified-since");
@@ -291,7 +291,7 @@ fn no_store_and_unsafe_methods() {
         // The cache is the client's, and can be cleared.
         let cache = client.http_cache().unwrap();
         {
-            use switchy_http_cache::Storage as _;
+            use blib_http_cache::Storage as _;
             cache.lock().unwrap().storage().clear();
         }
         get(&client, &url, &[]).await;

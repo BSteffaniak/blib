@@ -4,7 +4,7 @@
 mod common;
 
 use common::Json;
-use switchy_url::{Url, UrlSearchParams};
+use blib_url::{Url, UrlSearchParams};
 
 fn load(name: &str) -> Json {
     let path = format!("{}/tests/data/{name}", env!("CARGO_MANIFEST_DIR"));

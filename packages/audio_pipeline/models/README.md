@@ -14,7 +14,7 @@ without pulling in the pipeline. See `spec/audio-pipeline/` for the architecture
 
 ```toml
 [dependencies]
-moosicbox_audio_pipeline_models = "0.1.0"
+blib_audio_pipeline_models = "0.1.0"
 ```
 
 ## Usage
@@ -22,7 +22,7 @@ moosicbox_audio_pipeline_models = "0.1.0"
 ```rust
 use std::{num::NonZeroU32, time::Duration};
 
-use moosicbox_audio_pipeline_models::{ChannelLayout, MediaPos, SampleFormat, StreamSpec};
+use blib_audio_pipeline_models::{ChannelLayout, MediaPos, SampleFormat, StreamSpec};
 
 let spec = StreamSpec::new(44_100, ChannelLayout::Stereo, SampleFormat::S16);
 let rate = NonZeroU32::new(spec.sample_rate).unwrap();

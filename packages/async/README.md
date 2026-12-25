@@ -41,21 +41,21 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_async = "0.1.4"
+blib_async = "0.1.4"
 ```
 
 With Tokio backend features:
 
 ```toml
 [dependencies]
-switchy_async = { version = "0.1.4", default-features = false, features = ["tokio", "rt-multi-thread", "io", "sync", "time", "macros"] }
+blib_async = { version = "0.1.4", default-features = false, features = ["tokio", "rt-multi-thread", "io", "sync", "time", "macros"] }
 ```
 
 For testing with simulation:
 
 ```toml
 [dependencies]
-switchy_async = { version = "0.1.4", default-features = false, features = ["simulator", "macros"] }
+blib_async = { version = "0.1.4", default-features = false, features = ["simulator", "macros"] }
 ```
 
 ## Usage
@@ -63,7 +63,7 @@ switchy_async = { version = "0.1.4", default-features = false, features = ["simu
 ### Runtime Creation
 
 ```rust
-use switchy_async::{Builder, GenericRuntime};
+use blib_async::{Builder, GenericRuntime};
 
 // Create runtime with default settings (current-thread)
 let runtime = Builder::new().build()?;
@@ -94,7 +94,7 @@ runtime.wait()?;
 ```rust
 // Tokio backend (when tokio feature enabled)
 #[cfg(all(feature = "tokio", feature = "time", not(feature = "simulator")))]
-use switchy_async::{Builder, task, time};
+use blib_async::{Builder, task, time};
 
 #[cfg(all(feature = "tokio", feature = "time", not(feature = "simulator")))]
 {
@@ -116,13 +116,13 @@ use switchy_async::{Builder, task, time};
 
 // Additional modules available with features
 #[cfg(feature = "io")]
-use switchy_async::io;  // Async I/O traits and utilities
+use blib_async::io;  // Async I/O traits and utilities
 
 #[cfg(feature = "sync")]
-use switchy_async::sync;  // Synchronization primitives
+use blib_async::sync;  // Synchronization primitives
 
 #[cfg(feature = "util")]
-use switchy_async::util;  // Additional utilities
+use blib_async::util;  // Additional utilities
 ```
 
 ### Simulation Backend
@@ -130,7 +130,7 @@ use switchy_async::util;  // Additional utilities
 ```rust
 // Simulation backend (when simulator feature enabled)
 #[cfg(feature = "simulator")]
-use switchy_async::simulator;
+use blib_async::simulator;
 
 #[cfg(feature = "simulator")]
 {
@@ -160,7 +160,7 @@ Tokio backend it is `tokio::task::JoinSet`; the simulator provides the same API 
 simulator, tasks finish in an order fixed by the run's seed, so `join_next` replays exactly.
 
 ```rust,ignore
-use switchy_async::task::JoinSet;
+use blib_async::task::JoinSet;
 
 let mut set = JoinSet::new();
 for i in 0..4 {
@@ -228,7 +228,7 @@ value locked by another (one holding a `Ref`).
 ### Thread Management
 
 ```rust
-use switchy_async::thread_id;
+use blib_async::thread_id;
 
 // Get unique thread ID
 let id = thread_id();
@@ -240,7 +240,7 @@ println!("Current thread ID: {}", id);
 ```rust
 // Async macros (requires macros feature)
 #[cfg(feature = "macros")]
-use switchy_async::{select, join, try_join};
+use blib_async::{select, join, try_join};
 
 #[cfg(feature = "macros")]
 {
@@ -269,7 +269,7 @@ use switchy_async::{select, join, try_join};
 
 // Yield injection for simulation testing (requires macros feature)
 #[cfg(feature = "macros")]
-use switchy_async::{inject_yields, inject_yields_mod};
+use blib_async::{inject_yields, inject_yields_mod};
 
 #[cfg(feature = "macros")]
 #[inject_yields]
@@ -279,13 +279,13 @@ async fn my_async_function() {
 
 // Runtime entry-point macros
 #[cfg(feature = "macros")]
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() {
-    println!("Runs with the selected switchy_async backend");
+    println!("Runs with the selected blib_async backend");
 }
 
 #[cfg(feature = "macros")]
-#[switchy_async::test]
+#[blib_async::test]
 async fn my_test() {
     assert_eq!(2 + 2, 4);
 }
@@ -294,7 +294,7 @@ async fn my_test() {
 ### Error Handling
 
 ```rust
-use switchy_async::Error;
+use blib_async::Error;
 
 // Runtime errors
 match runtime.wait() {
@@ -304,7 +304,7 @@ match runtime.wait() {
 }
 
 // Task join errors (when using task handles)
-use switchy_async::task::JoinError;
+use blib_async::task::JoinError;
 
 let handle = runtime.spawn(async { /* ... */ });
 match handle.await {
@@ -322,7 +322,7 @@ match handle.await {
 - **`native`**: switchy's own runtime (executor, driver, sockets), no Tokio
 - **`injected`**: no runtime of its own: tasks, blocking jobs, timers and the
   clock go to an executor installed at run time with
-  `switchy_async::injected::install` (for a plugin loaded as a dynamic library,
+  `blib_async::injected::install` (for a plugin loaded as a dynamic library,
   whose host runs the process's only runtime). `sync`, `select!`/`join!` and
   `io`'s traits work as on any backend; there are no sockets, processes or
   signals of its own (with `native` also enabled, the native runtime's, which
@@ -333,13 +333,13 @@ When several are enabled, one wins: `simulator`, then `tokio`, then
 a dependency enables `native` (as its floor), and Tokio hosts and simulations
 that also link it keep Tokio or the simulator. A host on `native` does not: if
 it links a crate enabling `injected`, or is built in the same cargo invocation
-as one (features unify over one build of `switchy_async`), it runs on the
+as one (features unify over one build of `blib_async`), it runs on the
 injected backend with no executor installed, and `Builder::build` fails saying
 so. Build such a host in a cargo invocation of its own.
 
 ### Simulated Threads
 
-- **`thread-simulator`**: The simulator together with `switchy_thread`'s
+- **`thread-simulator`**: The simulator together with `blib_thread`'s
   simulated threads. `spawn_blocking` work runs on a simulated thread (started
   when the executor reaches it, so aborting it before then still drops it
   unrun), and an executor with nothing to run blocks on the run's scheduler so
@@ -356,17 +356,17 @@ reachable). The seeded scheduler decides every switch, so runs stay deterministi
 a current-thread runtime, `worker_threads` for a multi-thread one, else the run's
 `SIMULATOR_ASYNC_WORKERS`: a number, or `swarm` (one run in four gets 1, the others 2 to 4).
 Unset, it is 1. A runtime's workers start when a step first needs them and live until it is
-shut down or the run ends (they are `switchy_thread` daemons), so a run starts at most `n - 1`
+shut down or the run ends (they are `blib_thread` daemons), so a run starts at most `n - 1`
 threads per runtime.
 
 ### Late Wakeups and Spurious `Pending`
 
 Two seeded executor faults, both off unless configured. Each takes a probability per run:
-`switchy_async::simulator::set_late_wakeups(p)` / `set_spurious_pending(p)` (for the current
+`blib_async::simulator::set_late_wakeups(p)` / `set_spurious_pending(p)` (for the current
 run), else `SIMULATOR_LATE_WAKEUPS` / `SIMULATOR_SPURIOUS_PENDING`: a number in `0..=1`, or
 `swarm` to draw it per run from `{0, 0.01, 0.05, 0.2}`. Unset, it is 0. Every decision is drawn
-from the fault's own named stream (`switchy_async::late_wakeups`,
-`switchy_async::spurious_pending`), and nothing is drawn while a fault is off, so other draws
+from the fault's own named stream (`blib_async::late_wakeups`,
+`blib_async::spurious_pending`), and nothing is drawn while a fault is off, so other draws
 and existing seeds replay exactly as before. `simulator::fault_counts()` tells how often each
 fault was drawn and fired in the run.
 
@@ -393,7 +393,7 @@ fault was drawn and fired in the run.
 - **`io`**: Async I/O operations
 - **`net`**: Networking support
 - **`process`**: Child processes (in simulation, with `thread-simulator`, the run's: see
-  `switchy_process`)
+  `blib_process`)
 - **`sync`**: Synchronization primitives (includes channels)
 - **`time`**: Timing utilities
 - **`util`**: Additional utilities
@@ -430,7 +430,7 @@ fault was drawn and fired in the run.
 
 Core dependencies:
 
-- **switchy_error_derive**: Error types
+- **blib_error_derive**: Error types
 - **pin-project-lite**: Pin projection utilities
 - **scoped-tls**: Scoped thread-local storage
 - **log**: Logging facade
@@ -442,9 +442,9 @@ Feature-gated dependencies:
 - **tokio-util**: Additional Tokio utilities (optional, enabled with the `tokio` feature; the
   simulator's `util` does not use it)
 - **flume**: MPSC/MPMC channel implementation (optional, enabled with `sync` feature)
-- **switchy_async_macros**: Macro utilities (optional, enabled with `macros` feature)
-- **switchy_random**: Random number generation for simulator (optional, enabled with `simulator` feature)
-- **switchy_time**: Time utilities for simulator (optional, enabled with `simulator` feature)
+- **blib_async_macros**: Macro utilities (optional, enabled with `macros` feature)
+- **blib_random**: Random number generation for simulator (optional, enabled with `simulator` feature)
+- **blib_time**: Time utilities for simulator (optional, enabled with `simulator` feature)
 
 ## Integration
 

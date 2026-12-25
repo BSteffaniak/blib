@@ -5,8 +5,8 @@ use std::sync::{
     atomic::{AtomicU64, Ordering},
 };
 
-use moosicbox_audio_pipeline_models::{NodeDescriptor, PortKind};
-use switchy_thread::sync::Mutex;
+use blib_audio_pipeline_models::{NodeDescriptor, PortKind};
+use blib_thread::sync::Mutex;
 
 use crate::{
     error::Result,

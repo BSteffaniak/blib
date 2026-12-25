@@ -28,8 +28,8 @@
 /// ```rust,no_run
 /// # #[cfg(feature = "sqlite")]
 /// # {
-/// # async fn example() -> Result<(), switchy_schema_test_utils::TestError> {
-/// switchy_schema_test_utils::integration_tests::demonstrate_rollback_functionality().await?;
+/// # async fn example() -> Result<(), blib_schema_test_utils::TestError> {
+/// blib_schema_test_utils::integration_tests::demonstrate_rollback_functionality().await?;
 /// # Ok(())
 /// # }
 /// # }
@@ -38,8 +38,8 @@
 pub async fn demonstrate_rollback_functionality() -> Result<(), crate::TestError> {
     use std::sync::Arc;
 
-    use switchy_database::query::FilterableQuery as _;
-    use switchy_schema::migration::Migration;
+    use blib_database::query::FilterableQuery as _;
+    use blib_schema::migration::Migration;
 
     use crate::{MigrationTestBuilder, create_empty_in_memory};
 
@@ -92,8 +92,8 @@ pub async fn demonstrate_rollback_functionality() -> Result<(), crate::TestError
 /// ```rust,no_run
 /// # #[cfg(feature = "sqlite")]
 /// # {
-/// # async fn example() -> Result<(), switchy_schema_test_utils::TestError> {
-/// switchy_schema_test_utils::integration_tests::demonstrate_complex_breakpoint_patterns()
+/// # async fn example() -> Result<(), blib_schema_test_utils::TestError> {
+/// blib_schema_test_utils::integration_tests::demonstrate_complex_breakpoint_patterns()
 ///     .await?;
 /// # Ok(())
 /// # }
@@ -103,7 +103,7 @@ pub async fn demonstrate_rollback_functionality() -> Result<(), crate::TestError
 pub async fn demonstrate_complex_breakpoint_patterns() -> Result<(), crate::TestError> {
     use std::sync::Arc;
 
-    use switchy_schema::migration::Migration;
+    use blib_schema::migration::Migration;
 
     use crate::{MigrationTestBuilder, create_empty_in_memory};
 
@@ -211,16 +211,16 @@ enum TestOperation {
 
 #[cfg(feature = "sqlite")]
 #[async_trait::async_trait]
-impl switchy_schema::migration::Migration<'static> for TestMigration {
+impl blib_schema::migration::Migration<'static> for TestMigration {
     fn id(&self) -> &str {
         &self.id
     }
 
     async fn up(
         &self,
-        db: &dyn switchy_database::Database,
-    ) -> Result<(), switchy_schema::MigrationError> {
-        use switchy_database::schema::{Column, DataType};
+        db: &dyn blib_database::Database,
+    ) -> Result<(), blib_schema::MigrationError> {
+        use blib_database::schema::{Column, DataType};
 
         let column = |name: &str, data_type, nullable| Column {
             name: name.to_string(),
@@ -259,8 +259,8 @@ impl switchy_schema::migration::Migration<'static> for TestMigration {
 
     async fn down(
         &self,
-        db: &dyn switchy_database::Database,
-    ) -> Result<(), switchy_schema::MigrationError> {
+        db: &dyn blib_database::Database,
+    ) -> Result<(), blib_schema::MigrationError> {
         match self.operation {
             TestOperation::CreateUsers => {
                 db.drop_table("users").execute(db).await?;
@@ -284,12 +284,12 @@ impl switchy_schema::migration::Migration<'static> for TestMigration {
 mod tests {
     use super::*;
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_rollback_demonstration() {
         demonstrate_rollback_functionality().await.unwrap();
     }
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn test_complex_breakpoint_demonstration() {
         demonstrate_complex_breakpoint_patterns().await.unwrap();
     }

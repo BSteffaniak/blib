@@ -200,7 +200,7 @@ impl<Id: Ord + Clone> Hints<Id> {
 /// to the last one (see [`Hints`] for what stays put) and keeping pins.
 ///
 /// ```
-/// use bmux_arrange::{Arranger, Input, Item};
+/// use blib_arrange::{Arranger, Input, Item};
 ///
 /// let mut input: Input<u32, ()> = Input::default();
 /// input.items.push(Item::new(1, 20.0, 3.0));

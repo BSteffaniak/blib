@@ -7,7 +7,7 @@
 use std::io::{ErrorKind, Read as _, Write as _};
 
 use pretty_assertions::assert_eq;
-use switchy_process::{Command, Stdio};
+use blib_process::{Command, Stdio};
 
 /// More than any pipe holds (simulated ones hold less).
 const FLOOD: usize = if cfg!(feature = "simulator") {
@@ -45,7 +45,7 @@ fn copying() -> Command {
 /// Whether processes here behave as on Windows.
 #[cfg(feature = "simulator")]
 fn windows() -> bool {
-    switchy_pty::simulator::personality().is_windows()
+    blib_pty::simulator::personality().is_windows()
 }
 
 /// Whether processes here behave as on Windows.
@@ -64,13 +64,13 @@ fn everywhere(scenario: fn()) {
     scenario();
     #[cfg(feature = "simulator")]
     for personality in [
-        switchy_pty::simulator::Personality::Linux,
-        switchy_pty::simulator::Personality::MacOs,
-        switchy_pty::simulator::Personality::Windows,
+        blib_pty::simulator::Personality::Linux,
+        blib_pty::simulator::Personality::MacOs,
+        blib_pty::simulator::Personality::Windows,
     ] {
         for (seed, short) in (0..12).zip([0.0, 0.3].into_iter().cycle()) {
-            let outcome = switchy_thread::simulator::run(seed, move || {
-                use switchy_pty::simulator::{Config, Faults, configure};
+            let outcome = blib_thread::simulator::run(seed, move || {
+                use blib_pty::simulator::{Config, Faults, configure};
                 configure(Config {
                     personality,
                     pid_reuse: 0.5,
@@ -79,9 +79,9 @@ fn everywhere(scenario: fn()) {
                         ..Faults::default()
                     },
                 });
-                switchy_pty::simulator::install_default_programs();
+                blib_pty::simulator::install_default_programs();
                 scenario();
-                switchy_pty::simulator::kill_all();
+                blib_pty::simulator::kill_all();
             });
             if let Err(panic) = outcome.result {
                 eprintln!("{personality:?}, seed {seed}");
@@ -204,7 +204,7 @@ fn killing_ends_a_child_as_the_system_reports_it() {
             assert_eq!(status.code(), None);
             #[cfg(any(feature = "simulator", unix))]
             {
-                use switchy_process::unix::ExitStatusExt as _;
+                use blib_process::unix::ExitStatusExt as _;
                 assert_eq!(status.signal(), Some(9));
             }
         }
@@ -320,12 +320,12 @@ fn writing_to_a_child_that_ended_is_a_broken_pipe() {
 #[test]
 fn a_process_group_of_its_own_can_be_signalled() {
     everywhere(|| {
-        use switchy_process::unix::{CommandExt as _, ExitStatusExt as _};
+        use blib_process::unix::{CommandExt as _, ExitStatusExt as _};
         if windows() {
             return;
         }
         let mut child = long_running().process_group(0).spawn().unwrap();
-        switchy_pty::signal_group(child.id(), switchy_pty::Signal::Terminate).unwrap();
+        blib_pty::signal_group(child.id(), blib_pty::Signal::Terminate).unwrap();
         assert_eq!(child.wait().unwrap().signal(), Some(15));
     });
 }

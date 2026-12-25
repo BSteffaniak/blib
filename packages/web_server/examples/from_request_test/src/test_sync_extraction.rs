@@ -9,8 +9,8 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use switchy_web_server::simulator::{SimulationRequest, SimulationStub};
-use switchy_web_server::{FromRequest, HttpRequest, Method, RequestData};
+use blib_web_server::simulator::{SimulationRequest, SimulationStub};
+use blib_web_server::{FromRequest, HttpRequest, Method, RequestData};
 
 /// Creates a test `HttpRequest` with predefined headers and query parameters.
 ///
@@ -218,7 +218,7 @@ fn test_bool_extraction() -> Result<(), Box<dyn std::error::Error>> {
 /// # Errors
 ///
 /// Returns an error if any test fails.
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("🧪 Testing synchronous extraction with FromRequest trait...");
     println!();

@@ -1,5 +1,5 @@
-use hyperchad_template_macros::container;
-use hyperchad_transformer::Number;
+use blib_ui_template_macros::container;
+use blib_ui_transformer::Number;
 
 #[test]
 fn test_raw_number_literals() {
@@ -117,7 +117,7 @@ fn test_computed_number_expressions() {
 
 #[test]
 fn test_explicit_number_constructors() {
-    use hyperchad_transformer::Number;
+    use blib_ui_transformer::Number;
 
     let result = container! {
         div
@@ -166,7 +166,7 @@ fn test_explicit_number_constructors() {
 
 #[test]
 fn test_mixed_raw_and_explicit_numbers() {
-    use hyperchad_transformer::Number;
+    use blib_ui_transformer::Number;
 
     let raw_padding = 12;
 

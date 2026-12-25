@@ -1,7 +1,7 @@
 //! Child processes of the simulation run, waited for asynchronously.
 //!
-//! They are `switchy_process`'s: programs registered with
-//! `switchy_pty::simulator::register_program`, on simulated threads, with bounded pipes, exit
+//! They are `blib_process`'s: programs registered with
+//! `blib_pty::simulator::register_program`, on simulated threads, with bounded pipes, exit
 //! statuses, signals and faults. See that crate's README for what is modelled.
 
 use std::{
@@ -12,15 +12,15 @@ use std::{
     task::{Context, Poll},
 };
 
-use switchy_process::simulator::Defaults;
-use switchy_pty::simulator::host::{self, HostChild, PipeRead, PipeWrite};
+use blib_process::simulator::Defaults;
+use blib_pty::simulator::host::{self, HostChild, PipeRead, PipeWrite};
 
 use crate::{
     io::{AsyncRead, AsyncReadExt, AsyncWrite, ReadBuf},
     simulator::time::{Sleep, sleep},
 };
 
-pub use switchy_process::simulator::{ExitStatus, Output, Stdio};
+pub use blib_process::simulator::{ExitStatus, Output, Stdio};
 
 /// Waiting for the kernel, which does some things by itself later (a delayed signal, a fault):
 /// a timer polls again by then.
@@ -51,7 +51,7 @@ impl Waiting {
                 return Poll::Pending;
             };
             let mut timer = Box::pin(sleep(
-                due.saturating_duration_since(switchy_time::instant_now()),
+                due.saturating_duration_since(blib_time::instant_now()),
             ));
             if timer.as_mut().poll(cx).is_pending() {
                 self.due = Some(timer);
@@ -61,16 +61,16 @@ impl Waiting {
     }
 }
 
-/// A process builder, as [`switchy_process::Command`], whose children are waited for
+/// A process builder, as [`blib_process::Command`], whose children are waited for
 /// asynchronously.
 #[derive(Debug)]
 pub struct Command {
-    command: switchy_process::simulator::Command,
+    command: blib_process::simulator::Command,
     kill_on_drop: bool,
 }
 
-impl From<switchy_process::simulator::Command> for Command {
-    fn from(command: switchy_process::simulator::Command) -> Self {
+impl From<blib_process::simulator::Command> for Command {
+    fn from(command: blib_process::simulator::Command) -> Self {
         Self {
             command,
             kill_on_drop: false,
@@ -82,17 +82,17 @@ impl Command {
     /// A command running `program`, with the run's environment.
     #[must_use]
     pub fn new(program: impl AsRef<OsStr>) -> Self {
-        switchy_process::simulator::Command::new(program).into()
+        blib_process::simulator::Command::new(program).into()
     }
 
     /// The blocking command.
     #[must_use]
-    pub const fn as_std(&self) -> &switchy_process::simulator::Command {
+    pub const fn as_std(&self) -> &blib_process::simulator::Command {
         &self.command
     }
 
     /// The blocking command, mutably.
-    pub const fn as_std_mut(&mut self) -> &mut switchy_process::simulator::Command {
+    pub const fn as_std_mut(&mut self) -> &mut blib_process::simulator::Command {
         &mut self.command
     }
 
@@ -178,7 +178,7 @@ impl Command {
     }
 
     /// Accepts Windows' process creation flags, which change nothing in simulation (see
-    /// [`switchy_process::windows::CommandExt`]).
+    /// [`blib_process::windows::CommandExt`]).
     pub const fn creation_flags(&mut self, _flags: u32) -> &mut Self {
         self
     }

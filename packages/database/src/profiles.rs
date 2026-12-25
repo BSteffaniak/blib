@@ -10,10 +10,10 @@
 //! Register database instances with profile names:
 //!
 //! ```rust,ignore
-//! use switchy_database::profiles::PROFILES;
+//! use blib_database::profiles::PROFILES;
 //! use std::sync::Arc;
 //!
-//! # async fn example(db1: Box<dyn switchy_database::Database>, db2: Box<dyn switchy_database::Database>) {
+//! # async fn example(db1: Box<dyn blib_database::Database>, db2: Box<dyn blib_database::Database>) {
 //! // Register databases for different profiles
 //! PROFILES.add("user1".to_string(), Arc::new(db1));
 //! PROFILES.add("user2".to_string(), Arc::new(db2));
@@ -26,7 +26,7 @@
 //!
 //! // List all profile names
 //! let profiles = PROFILES.names();
-//! # Ok::<(), switchy_database::DatabaseError>(())
+//! # Ok::<(), blib_database::DatabaseError>(())
 //! # }
 //! ```
 //!
@@ -38,7 +38,7 @@
 //!
 //! ```rust,ignore
 //! use actix_web::{web, HttpResponse};
-//! use switchy_database::profiles::LibraryDatabase;
+//! use blib_database::profiles::LibraryDatabase;
 //!
 //! async fn my_handler(db: LibraryDatabase) -> HttpResponse {
 //!     // db is automatically resolved from the profile header
@@ -63,10 +63,10 @@ use crate::Database;
 /// # Examples
 ///
 /// ```rust,ignore
-/// use switchy_database::profiles::PROFILES;
+/// use blib_database::profiles::PROFILES;
 /// use std::sync::Arc;
 ///
-/// # async fn example(db: Box<dyn switchy_database::Database>) {
+/// # async fn example(db: Box<dyn blib_database::Database>) {
 /// PROFILES.add("user1".to_string(), Arc::new(db));
 /// let db = PROFILES.get("user1").unwrap();
 /// # }
@@ -86,10 +86,10 @@ pub static PROFILES: LazyLock<DatabaseProfiles> = LazyLock::new(DatabaseProfiles
 /// ## Examples
 ///
 /// ```rust,ignore
-/// use switchy_database::profiles::PROFILES;
+/// use blib_database::profiles::PROFILES;
 /// use std::sync::Arc;
 ///
-/// # async fn example(db1: Box<dyn switchy_database::Database>, db2: Box<dyn switchy_database::Database>) {
+/// # async fn example(db1: Box<dyn blib_database::Database>, db2: Box<dyn blib_database::Database>) {
 /// // Register databases for different profiles
 /// PROFILES.add("user1".to_string(), Arc::new(db1));
 /// PROFILES.add("user2".to_string(), Arc::new(db2));
@@ -117,7 +117,7 @@ impl DatabaseProfiles {
     ///
     /// Will panic if `RwLock` is poisoned
     pub fn add(&self, profile: String, database: Arc<Box<dyn Database>>) {
-        moosicbox_profiles::PROFILES.add(profile.clone());
+        blib_profiles::PROFILES.add(profile.clone());
         self.profiles
             .write()
             .unwrap()
@@ -199,7 +199,7 @@ impl DatabaseProfiles {
 ///
 /// ```rust,ignore
 /// use actix_web::{web, HttpResponse};
-/// use switchy_database::profiles::LibraryDatabase;
+/// use blib_database::profiles::LibraryDatabase;
 ///
 /// async fn my_handler(db: LibraryDatabase) -> HttpResponse {
 ///     // db is automatically resolved from the profile header
@@ -250,7 +250,7 @@ impl Deref for LibraryDatabase {
 pub mod api {
     use actix_web::{FromRequest, HttpRequest, dev::Payload, error::ErrorBadRequest};
     use futures::future::{Ready, err, ok};
-    use moosicbox_profiles::api::ProfileName;
+    use blib_profiles::api::ProfileName;
 
     use super::{LibraryDatabase, PROFILES};
 

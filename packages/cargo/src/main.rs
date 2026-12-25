@@ -1,4 +1,4 @@
-//! `switchy_cargo`: check that everything a simulation links runs deterministically under it.
+//! `blib_cargo`: check that everything a simulation links runs deterministically under it.
 //! See the library documentation.
 
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
@@ -11,7 +11,7 @@ use clap::Parser;
 
 /// Check that everything a simulation links runs deterministically under it.
 #[derive(Debug, Parser)]
-#[command(name = "switchy_cargo", version)]
+#[command(name = "blib_cargo", version)]
 // Each is a command-line flag of its own.
 #[allow(clippy::struct_excessive_bools)]
 struct Args {
@@ -49,7 +49,7 @@ fn main() -> ExitCode {
     let args = Args::parse();
     let mut passed = true;
     if args.status {
-        return match switchy_cargo::status::check(&args.manifest_path, args.update) {
+        return match blib_cargo::status::check(&args.manifest_path, args.update) {
             Ok((report, held)) => {
                 println!("{report}");
                 if held {
@@ -71,7 +71,7 @@ fn main() -> ExitCode {
     if args.scan_external {
         let mut seen = std::collections::BTreeSet::new();
         for package in &args.packages {
-            let scanned = switchy_cargo::Check::with_workspace_config(&args.manifest_path, package)
+            let scanned = blib_cargo::Check::with_workspace_config(&args.manifest_path, package)
                 .and_then(|check| check.scan_external());
             match scanned {
                 Ok(crates) => {
@@ -96,7 +96,7 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     for package in &args.packages {
-        let report = switchy_cargo::Check::with_workspace_config(&args.manifest_path, package)
+        let report = blib_cargo::Check::with_workspace_config(&args.manifest_path, package)
             .and_then(|check| check.run());
         match report {
             Ok(report) => {
@@ -136,7 +136,7 @@ fn main() -> ExitCode {
 fn check_claims(args: &Args, export: &std::path::Path) -> ExitCode {
     let executed = match std::fs::read_to_string(export)
         .map_err(|e| e.to_string())
-        .and_then(|json| switchy_cargo::coverage::Executed::from_llvm_cov_export(&json))
+        .and_then(|json| blib_cargo::coverage::Executed::from_llvm_cov_export(&json))
     {
         Ok(executed) => executed,
         Err(e) => {
@@ -146,7 +146,7 @@ fn check_claims(args: &Args, export: &std::path::Path) -> ExitCode {
     };
     let mut passed = true;
     for package in &args.packages {
-        match switchy_cargo::Check::with_workspace_config(&args.manifest_path, package)
+        match blib_cargo::Check::with_workspace_config(&args.manifest_path, package)
             .and_then(|check| check.run_claims(&executed))
         {
             Ok(broken) => {

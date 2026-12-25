@@ -11,7 +11,7 @@ No app-level custom JavaScript is required.
 ## Run
 
 ```bash
-cargo run -p hyperchad_shared_state_transport_example --features vanilla-js -- serve
+cargo run -p blib_ui_shared_state_transport_example --features vanilla-js -- serve
 ```
 
 Or from this directory:
@@ -25,7 +25,7 @@ Then open <http://localhost:8343> in two browser tabs and click `+1` / `-1`.
 To open it in a native egui window instead, add the `egui` feature:
 
 ```bash
-cargo run -p hyperchad_shared_state_transport_example --features egui -- serve
+cargo run -p blib_ui_shared_state_transport_example --features egui -- serve
 ```
 
 ## What to Look For

@@ -15,10 +15,10 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_channel_utils = "0.1.4"
+blib_channel = "0.1.4"
 
 # Or explicitly enable futures-channel support (enabled by default)
-# moosicbox_channel_utils = { version = "0.1.4", features = ["futures-channel"] }
+# blib_channel = { version = "0.1.4", features = ["futures-channel"] }
 ```
 
 ## Usage
@@ -28,8 +28,8 @@ moosicbox_channel_utils = "0.1.4"
 The `MoosicBoxSender` trait provides a consistent interface for channel senders. The `PrioritizedSender` implements this trait:
 
 ```rust
-use moosicbox_channel_utils::MoosicBoxSender;
-use moosicbox_channel_utils::futures_channel::unbounded;
+use blib_channel::MoosicBoxSender;
+use blib_channel::futures_channel::unbounded;
 
 // PrioritizedSender implements MoosicBoxSender
 let (tx, mut rx) = unbounded::<String>();
@@ -39,7 +39,7 @@ tx.send("Hello".to_string()).unwrap();  // Uses the MoosicBoxSender trait
 ### Prioritized Channels
 
 ```rust
-use moosicbox_channel_utils::futures_channel::{unbounded, PrioritizedSender};
+use blib_channel::futures_channel::{unbounded, PrioritizedSender};
 use futures::StreamExt;
 
 #[tokio::main]
@@ -73,7 +73,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Priority Examples
 
 ```rust
-use moosicbox_channel_utils::futures_channel::unbounded;
+use blib_channel::futures_channel::unbounded;
 
 #[derive(Debug)]
 struct Task {

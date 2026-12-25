@@ -1,5 +1,5 @@
 use super::*;
-use hyperchad_renderer::ReplaceContainer;
+use blib_ui_renderer::ReplaceContainer;
 
 pub(super) fn node(id: &str) -> Container {
     Container {
@@ -423,9 +423,9 @@ fn source_and_string_id_updates_are_not_lost() {
     let mut after = before.clone();
     after.str_id = Some("renamed".into());
     after.data.insert("source".into(), "fresh".into());
-    after.actions.push(hyperchad_actions::Action {
-        trigger: hyperchad_actions::ActionTrigger::Click,
-        effect: hyperchad_actions::ActionEffect::default(),
+    after.actions.push(blib_ui_actions::Action {
+        trigger: blib_ui_actions::ActionTrigger::Click,
+        effect: blib_ui_actions::ActionEffect::default(),
     });
     let mut state = ViewState::from_root(before).unwrap();
     let report = state.apply_view(primary(after.clone()), None).unwrap();
@@ -438,7 +438,7 @@ fn source_and_string_id_updates_are_not_lost() {
 fn metadata_only_response_is_preserved() {
     let mut state = ViewState::from_root(node("root")).unwrap();
     let response = ResponseMetadata {
-        cookies: vec![hyperchad_renderer::ResponseCookie::secure(
+        cookies: vec![blib_ui_renderer::ResponseCookie::secure(
             "session", "value",
         )],
         ..ResponseMetadata::default()

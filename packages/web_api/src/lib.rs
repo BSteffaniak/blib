@@ -1,7 +1,7 @@
 //! Web platform bindings written once against an engine-neutral JavaScript
 //! runtime.
 //!
-//! `bmux_web_api` is the web platform scripts see (the DOM, events, timers
+//! `blib_web_api` is the web platform scripts see (the DOM, events, timers
 //! and animation frames, observers, `fetch` and `XMLHttpRequest`, storage,
 //! `URL`, the console, and the rest of the prelude) on two traits:
 //!
@@ -9,12 +9,12 @@
 //!   functions, arrays, promises, properties and accessors, native callbacks
 //!   with a `this` and arguments, exceptions, microtasks, persistent handles,
 //!   class-like interfaces, and classic and module scripts. The `quickjs`
-//!   feature implements them on `QuickJS` and the `bmux_js` feature on the
-//!   owned `bmux_js` engine; any other engine that implements them runs the
+//!   feature implements them on `QuickJS` and the `blib_js` feature on the
+//!   owned `blib_js` engine; any other engine that implements them runs the
 //!   same bindings.
 //! * [`WebHost`]: the document. A DOM addressed by node id, layout geometry,
 //!   the network and storage under the page policy, and the host's side
-//!   effects. HTML hosts such as `bmux_html` implement it over their engine
+//!   effects. HTML hosts such as `blib_html` implement it over their engine
 //!   seams.
 //!
 //! [`WebPlatform`] joins them: one engine heap per document, driven in
@@ -26,9 +26,9 @@
 #![allow(clippy::multiple_crate_versions)]
 
 mod bindings;
-#[cfg(feature = "bmux_js")]
-pub mod bmux_js;
-#[cfg(any(feature = "quickjs", feature = "bmux_js"))]
+#[cfg(feature = "blib_js")]
+pub mod blib_js;
+#[cfg(any(feature = "quickjs", feature = "blib_js"))]
 mod code_cache;
 mod frames;
 mod host;

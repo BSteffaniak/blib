@@ -10,10 +10,10 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::keywords::ContentVisibility;
-use bmux_css::properties::values::{Contain, Content, ContentItem, Counters, Quotes};
-use bmux_dom::{Dom as Arena, NodeId as Id};
+use blib_css::properties::ComputedValues;
+use blib_css::properties::keywords::ContentVisibility;
+use blib_css::properties::values::{Contain, Content, ContentItem, Counters, Quotes};
+use blib_dom::{Dom as Arena, NodeId as Id};
 
 use super::style::{Generated, NodeStyle};
 

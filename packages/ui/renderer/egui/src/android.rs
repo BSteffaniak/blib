@@ -123,7 +123,7 @@ pub(crate) fn take_back_requests() -> usize {
 
 // Platform plugins: an egui app's library has no host export macro to carry
 // their JNI functions, so the renderer does.
-hyperchad_platform::export_android_bridge!();
+blib_ui_platform::export_android_bridge!();
 
 /// The pages the activity asked to open since the last frame (deep links).
 pub(crate) fn take_open_requests() -> Vec<String> {

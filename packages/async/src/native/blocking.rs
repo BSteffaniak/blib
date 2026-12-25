@@ -85,7 +85,7 @@ impl BlockingPool {
                 Ok(handle) => state.handles.push(handle),
                 Err(e) => {
                     state.threads -= 1;
-                    switchy_log::error!("cannot start a blocking thread: {e}");
+                    blib_log::error!("cannot start a blocking thread: {e}");
                 }
             }
         }

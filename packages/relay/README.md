@@ -1,15 +1,15 @@
 # Switchy Relay
 
 Host an iroh relay server from your own code, or run one with the
-`switchy-relay` binary. Peers of `switchy_p2p`'s iroh backend (and the
-`switchy_connect` nodes over it) reach each other through relays until
+`switchy-relay` binary. Peers of `blib_p2p`'s iroh backend (and the
+`blib_connect` nodes over it) reach each other through relays until
 they find a direct path; this crate runs iroh-relay's own server, at the
 version iroh's clients speak, behind a typed configuration.
 
 ## Quick start
 
 ```rust,ignore
-use switchy_relay::{Access, Limits, RateLimit, Relay, RelayConfig, TlsConfig};
+use blib_relay::{Access, Limits, RateLimit, Relay, RelayConfig, TlsConfig};
 
 // A public relay: Let's Encrypt certificates, QUIC address discovery,
 // each client's sending rate limited.
@@ -107,7 +107,7 @@ Differences from iroh-relay 1.5's binary:
 ## The binary
 
 ```sh
-cargo install switchy_relay --features bin
+cargo install blib_relay --features bin
 switchy-relay --config relay.toml   # or --config-path, as iroh-relay
 switchy-relay --dev                  # plain HTTP on [::]:3340
 ```
@@ -119,7 +119,7 @@ SIGTERM.
 ## Local relays for tests
 
 `Relay::local()` starts a relay on `127.0.0.1` at a free port over plain
-HTTP. iroh endpoints (and `switchy_p2p`'s, with
+HTTP. iroh endpoints (and `blib_p2p`'s, with
 `RelayMode::Custom { urls: vec![relay.url().unwrap().into()] }`) accept
 `http://` relay URLs, so nothing needs trusting; what they relay is
 end-to-end encrypted QUIC either way. `RelayConfig::local()` is the same
@@ -129,11 +129,11 @@ configuration, to add access control or limits to.
 with a new self-signed certificate; clients trust
 `RelayHandle::certificate()` (with iroh, `CaTlsConfig::custom_roots`).
 
-`examples/local_relay.rs` links two `switchy_connect` nodes through a relay
+`examples/local_relay.rs` links two `blib_connect` nodes through a relay
 the example hosts:
 
 ```sh
-cargo run -p switchy_relay --example local_relay
+cargo run -p blib_relay --example local_relay
 ```
 
 ## Features

@@ -17,11 +17,11 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_paging = "0.1.4"
+blib_paging = "0.1.4"
 
 # OpenAPI schema generation is enabled by default
 # To disable it:
-moosicbox_paging = { version = "0.1.4", default-features = false }
+blib_paging = { version = "0.1.4", default-features = false }
 ```
 
 ## Usage
@@ -29,7 +29,7 @@ moosicbox_paging = { version = "0.1.4", default-features = false }
 ### Basic Page Creation
 
 ```rust
-use moosicbox_paging::Page;
+use blib_paging::Page;
 
 // Create a page with total count
 let page = Page::WithTotal {
@@ -56,7 +56,7 @@ println!("Current offset: {}, limit: {}", page.offset(), page.limit());
 ### Async Pagination with PagingResponse
 
 ```rust
-use moosicbox_paging::{PagingResponse, Page};
+use blib_paging::{PagingResponse, Page};
 use std::pin::Pin;
 use futures::Future;
 
@@ -98,7 +98,7 @@ async fn main() -> Result<(), String> {
 ### Data Transformation
 
 ```rust
-use moosicbox_paging::Page;
+use blib_paging::Page;
 
 // Map data to different types
 let numbers = Page::WithTotal {
@@ -147,7 +147,7 @@ async fn load_all_pages() -> Result<(), String> {
 ### Error Handling and Mapping
 
 ```rust
-use moosicbox_paging::{PagingResponse, Page};
+use blib_paging::{PagingResponse, Page};
 
 async fn process_with_errors(
     response: PagingResponse<Result<i32, String>, String>
@@ -170,7 +170,7 @@ async fn transpose_example(
 
 ```rust
 use serde::{Serialize, Deserialize};
-use moosicbox_paging::Page;
+use blib_paging::Page;
 
 #[derive(Serialize, Deserialize)]
 struct ApiResponse {
@@ -238,7 +238,7 @@ Simple struct for pagination parameters (offset and limit).
 
 - `serde`: Serialization and deserialization support
 - `futures`: Async utilities for pagination
-- `switchy_async`: Async utilities with tokio runtime support
+- `blib_async`: Async utilities with tokio runtime support
 - `log`: Logging support for batch operations
 - `utoipa`: OpenAPI schema generation (optional, enabled by default)
 

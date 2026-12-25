@@ -49,7 +49,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-simvar_harness = { path = "../simvar/harness" }
+blib_sim_harness = { path = "../simvar/harness" }
 ```
 
 ## Usage
@@ -57,7 +57,7 @@ simvar_harness = { path = "../simvar/harness" }
 ### Basic Simulation
 
 ```rust
-use simvar_harness::{run_simulation, SimBootstrap, Sim, SimConfig};
+use blib_sim_harness::{run_simulation, SimBootstrap, Sim, SimConfig};
 use std::time::Duration;
 
 struct MySimulation;
@@ -101,7 +101,7 @@ for result in results {
 ### Advanced Configuration
 
 ```rust
-use simvar_harness::{SimBootstrap, SimConfig, Sim};
+use blib_sim_harness::{SimBootstrap, SimConfig, Sim};
 use std::time::Duration;
 
 struct AdvancedSimulation;
@@ -180,23 +180,23 @@ sim.client("load_client", async {
 ### Fault Injection
 
 The `fault` module crashes, restarts and bounces hosts, and breaks the simulated
-network (`switchy::network`), from `on_step` or from inside any actor. A
+network (`blib::network`), from `on_step` or from inside any actor. A
 *nemesis* client is the usual way to inject faults on a schedule:
 
 ```rust
 use std::time::Duration;
 
-use simvar_harness::{fault, switchy};
+use blib_sim_harness::{fault, switchy};
 
 sim.on_crash("db", |host| {
     // Crash whatever else the host owns, e.g. its simulated filesystem.
 });
 
 sim.client("nemesis", async {
-    switchy::unsync::time::sleep(Duration::from_secs(1)).await;
+    blib::unsync::time::sleep(Duration::from_secs(1)).await;
     fault::network::partition(["n1"], ["n2", "n3"]);
     fault::bounce_after("n2", Duration::from_millis(500));
-    switchy::unsync::time::sleep(Duration::from_secs(1)).await;
+    blib::unsync::time::sleep(Duration::from_secs(1)).await;
     fault::network::heal();
     Ok(())
 });
@@ -239,14 +239,14 @@ faults.
 - `SIMULATOR_DIGEST_BACKTRACE_AT`: add a backtrace to this observation of a run's digest, to see what made it
 - `SIMULATOR_SHRINK` (thread feature): shrink a failing run's thread schedule (`1` for up to 1000 replays, or a number of replays) and print how to replay the result
 - `SIMULATOR_SCHEDULE` (thread feature): replay a thread schedule, as printed by `SIMULATOR_SHRINK`
-- `SIMULATOR_INTERLEAVING_COVERAGE` (thread feature): `1` records each run's interleaving coverage (the ordered pairs of conflicting operations of different simulated threads, by code location; see `switchy_thread`) in its result's `SimRunProperties::coverage`, which `SimBootstrap::on_result` sees, so a guided fleet can keep the inputs whose runs added pairs
+- `SIMULATOR_INTERLEAVING_COVERAGE` (thread feature): `1` records each run's interleaving coverage (the ordered pairs of conflicting operations of different simulated threads, by code location; see `blib_thread`) in its result's `SimRunProperties::coverage`, which `SimBootstrap::on_result` sees, so a guided fleet can keep the inputs whose runs added pairs
 - `NO_TUI`: Disable TUI interface when set at compile or run time
 - `RUST_LOG`: Log level configuration (e.g., "debug", "info", "warn")
 
 When a run fails, the harness prints a copy/paste rerun command that includes both
 `SIMULATOR_SEED` and the failed run's concrete `SIMULATOR_EPOCH_OFFSET` so replay is exact.
 
-`simvar_harness::control()` pauses, resumes, resizes and stops a running
+`blib_sim_harness::control()` pauses, resumes, resizes and stops a running
 simulation, and starts in-process replay and shrink jobs beside it (see the
 crate docs).
 
@@ -275,8 +275,8 @@ The package supports the following features:
 ### TUI Interface
 
 When built with the `tui` feature (enabled by default), the harness shows
-[`simvar_ratatui`](../ratatui)'s progress display whenever standard output is
-a terminal. The display is an ordinary observer (see `simvar_observer`): the
+[`blib_sim_ratatui`](../ratatui)'s progress display whenever standard output is
+a terminal. The display is an ordinary observer (see `blib_sim_observer`): the
 run loop only sends events, and any other front end can subscribe to the same
 ones with `add_observer`.
 
@@ -316,9 +316,9 @@ Comprehensive error types:
 ## Dependencies
 
 - **switchy**: Async runtime and simulation utilities
-- **simvar_utils**: Simulation utilities and helpers
+- **blib_sim_utils**: Simulation utilities and helpers
 - **color-backtrace**: Enhanced error reporting
-- **simvar_ratatui**: Optional terminal display (with `tui` feature)
+- **blib_sim_ratatui**: Optional terminal display (with `tui` feature)
 - **pretty_env_logger**: Optional environment logger integration (default feature)
 
 ## Integration

@@ -1,9 +1,9 @@
 use assert_cmd::cargo::cargo_bin_cmd;
 use insta::assert_snapshot;
-use switchy_async::test;
-use switchy_database::schema::{Column, DataType};
-use switchy_fs::TempDir;
-use switchy_schema::migration::Migration;
+use blib_async::test;
+use blib_database::schema::{Column, DataType};
+use blib_fs::TempDir;
+use blib_schema::migration::Migration;
 
 // Mix of CLI integration tests and unit tests for code migrations validation
 
@@ -71,8 +71,8 @@ async fn test_code_migration_checksum_calculation() {
 
         async fn up(
             &self,
-            db: &dyn switchy_database::Database,
-        ) -> Result<(), switchy_schema::MigrationError> {
+            db: &dyn blib_database::Database,
+        ) -> Result<(), blib_schema::MigrationError> {
             db.create_table("users")
                 .column(Column {
                     name: "id".to_string(),
@@ -91,29 +91,29 @@ async fn test_code_migration_checksum_calculation() {
                 .primary_key("id")
                 .execute(db)
                 .await
-                .map_err(|e| switchy_schema::MigrationError::Execution(e.to_string()))?;
+                .map_err(|e| blib_schema::MigrationError::Execution(e.to_string()))?;
             Ok(())
         }
 
         async fn down(
             &self,
-            db: &dyn switchy_database::Database,
-        ) -> Result<(), switchy_schema::MigrationError> {
+            db: &dyn blib_database::Database,
+        ) -> Result<(), blib_schema::MigrationError> {
             db.drop_table("users")
                 .execute(db)
                 .await
-                .map_err(|e| switchy_schema::MigrationError::Execution(e.to_string()))?;
+                .map_err(|e| blib_schema::MigrationError::Execution(e.to_string()))?;
             Ok(())
         }
 
-        async fn up_checksum(&self) -> Result<bytes::Bytes, switchy_schema::MigrationError> {
+        async fn up_checksum(&self) -> Result<bytes::Bytes, blib_schema::MigrationError> {
             use sha2::{Digest, Sha256};
             let mut hasher = Sha256::new();
             hasher.update(b"CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)");
             Ok(bytes::Bytes::from(hasher.finalize().to_vec()))
         }
 
-        async fn down_checksum(&self) -> Result<bytes::Bytes, switchy_schema::MigrationError> {
+        async fn down_checksum(&self) -> Result<bytes::Bytes, blib_schema::MigrationError> {
             use sha2::{Digest, Sha256};
             let mut hasher = Sha256::new();
             hasher.update(b"DROP TABLE users");
@@ -129,8 +129,8 @@ async fn test_code_migration_checksum_calculation() {
 
         async fn up(
             &self,
-            db: &dyn switchy_database::Database,
-        ) -> Result<(), switchy_schema::MigrationError> {
+            db: &dyn blib_database::Database,
+        ) -> Result<(), blib_schema::MigrationError> {
             db.create_table("users")
                 .column(Column {
                     name: "id".to_string(),
@@ -156,18 +156,18 @@ async fn test_code_migration_checksum_calculation() {
                 .primary_key("id")
                 .execute(db) // Different schema!
                 .await
-                .map_err(|e| switchy_schema::MigrationError::Execution(e.to_string()))?;
+                .map_err(|e| blib_schema::MigrationError::Execution(e.to_string()))?;
             Ok(())
         }
 
         async fn down(
             &self,
-            db: &dyn switchy_database::Database,
-        ) -> Result<(), switchy_schema::MigrationError> {
+            db: &dyn blib_database::Database,
+        ) -> Result<(), blib_schema::MigrationError> {
             db.drop_table("users")
                 .execute(db)
                 .await
-                .map_err(|e| switchy_schema::MigrationError::Execution(e.to_string()))?;
+                .map_err(|e| blib_schema::MigrationError::Execution(e.to_string()))?;
             Ok(())
         }
     }

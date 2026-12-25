@@ -43,10 +43,10 @@ Add this to your `Cargo.toml`:
 ```toml
 [dependencies]
 # Default features: actions, assets, debug, json
-hyperchad_renderer_html_http = { path = "../hyperchad/renderer/html/http" }
+blib_ui_html_http = { path = "../hyperchad/renderer/html/http" }
 
 # Or with specific features only:
-# hyperchad_renderer_html_http = { path = "../hyperchad/renderer/html/http", default-features = false, features = ["actions"] }
+# blib_ui_html_http = { path = "../hyperchad/renderer/html/http", default-features = false, features = ["actions"] }
 ```
 
 ## Usage
@@ -54,10 +54,10 @@ hyperchad_renderer_html_http = { path = "../hyperchad/renderer/html/http" }
 ### Basic HTTP Application
 
 ```rust
-use hyperchad_renderer_html_http::HttpApp;
-use hyperchad_renderer_html::DefaultHtmlTagRenderer;
-use hyperchad_router::{Router, RouteRequest};
-use hyperchad_template::container;
+use blib_ui_html_http::HttpApp;
+use blib_ui_html::DefaultHtmlTagRenderer;
+use blib_ui_router::{Router, RouteRequest};
+use blib_ui_template::container;
 use http::{Request, Response, StatusCode};
 use bytes::Bytes;
 use qstring::QString;
@@ -78,13 +78,13 @@ async fn handle_request(req: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Box<
     let query = QString::from(query_str).into_iter().collect();
     let route_request = RouteRequest {
         path: req.uri().path().to_string(),
-        method: switchy::http::models::Method::from(req.method().as_str()),
+        method: blib::http::models::Method::from(req.method().as_str()),
         query,
         headers: req.headers().iter()
             .map(|(k, v)| (k.to_string(), v.to_str().unwrap_or("").to_string()))
             .collect(),
         cookies: std::collections::BTreeMap::new(),
-        info: hyperchad_router::RequestInfo::default(),
+        info: blib_ui_router::RequestInfo::default(),
         body: Some(std::sync::Arc::new(Bytes::from(req.into_body()))),
     };
 
@@ -134,8 +134,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ### Advanced Routing
 
 ```rust
-use hyperchad_router::{RouteRequest, Router, RoutePath};
-use hyperchad_template::{ContainerVecExt, container};
+use blib_ui_router::{RouteRequest, Router, RoutePath};
+use blib_ui_template::{ContainerVecExt, container};
 
 fn create_router() -> Router {
     let router = Router::new();
@@ -215,7 +215,7 @@ fn render_user(user_id: &str) -> String {
 }
 
 async fn handle_api_users(req: &RouteRequest) -> Result<Content, Box<dyn std::error::Error>> {
-    use hyperchad_renderer::Content;
+    use blib_ui_renderer::Content;
 
     match req.method.as_ref() {
         "GET" => {
@@ -254,11 +254,11 @@ async fn handle_api_users(req: &RouteRequest) -> Result<Content, Box<dyn std::er
 **Note:** Static asset serving requires the `assets` feature (enabled by default).
 
 ```rust
-use hyperchad_renderer_html_http::HttpApp;
-use hyperchad_renderer_html::DefaultHtmlTagRenderer;
-use hyperchad_router::Router;
-use hyperchad_renderer::assets::AssetPathTarget;
-use hyperchad_template::{ContainerVecExt, container};
+use blib_ui_html_http::HttpApp;
+use blib_ui_html::DefaultHtmlTagRenderer;
+use blib_ui_router::Router;
+use blib_ui_renderer::assets::AssetPathTarget;
+use blib_ui_template::{ContainerVecExt, container};
 use std::path::PathBuf;
 
 fn create_app_with_assets() -> HttpApp<DefaultHtmlTagRenderer> {
@@ -318,10 +318,10 @@ fn render_page_with_assets() -> String {
 **Note:** Action handling requires the `actions` feature (enabled by default).
 
 ```rust
-use hyperchad_renderer_html_http::HttpApp;
-use hyperchad_renderer_html::DefaultHtmlTagRenderer;
-use hyperchad_router::Router;
-use hyperchad_renderer::transformer::actions::logic::Value;
+use blib_ui_html_http::HttpApp;
+use blib_ui_html::DefaultHtmlTagRenderer;
+use blib_ui_router::Router;
+use blib_ui_renderer::transformer::actions::logic::Value;
 
 fn create_app_with_actions() -> HttpApp<DefaultHtmlTagRenderer> {
     let (action_tx, action_rx) = flume::unbounded();
@@ -357,7 +357,7 @@ fn create_app_with_actions() -> HttpApp<DefaultHtmlTagRenderer> {
 
 ```rust
 use http::{Request, Response, StatusCode};
-use hyperchad_template::{ContainerVecExt, container};
+use blib_ui_template::{ContainerVecExt, container};
 
 async fn handle_request_with_errors(req: Request<Vec<u8>>) -> Response<Vec<u8>> {
     match process_request(req).await {
@@ -367,11 +367,11 @@ async fn handle_request_with_errors(req: Request<Vec<u8>>) -> Response<Vec<u8>> 
 }
 
 fn handle_error(error: Box<dyn std::error::Error>) -> Response<Vec<u8>> {
-    let (status, message) = match error.downcast_ref::<hyperchad_renderer_html_http::Error>() {
-        Some(hyperchad_renderer_html_http::Error::Navigate(nav_err)) => {
+    let (status, message) = match error.downcast_ref::<blib_ui_html_http::Error>() {
+        Some(blib_ui_html_http::Error::Navigate(nav_err)) => {
             (StatusCode::NOT_FOUND, format!("Page not found: {}", nav_err))
         }
-        Some(hyperchad_renderer_html_http::Error::IO(io_err)) => {
+        Some(blib_ui_html_http::Error::IO(io_err)) => {
             (StatusCode::INTERNAL_SERVER_ERROR, format!("IO error: {}", io_err))
         }
         _ => {
@@ -464,7 +464,7 @@ async fn handle_with_middleware(req: Request<Vec<u8>>) -> Response<Vec<u8>> {
 Default features: `actions`, `assets`, `debug`, `json`
 
 - **`actions`**: Enable server-side action processing (depends on `_json` and `serde`)
-- **`assets`**: Enable static asset serving (depends on `mime_guess`, `switchy_async`, `switchy_fs`)
+- **`assets`**: Enable static asset serving (depends on `mime_guess`, `blib_async`, `blib_fs`)
 - **`debug`**: Enable debug-specific functionality
 - **`json`**: Enable JSON content type support (depends on `_json`)
 - **`_json`**: Internal feature for JSON dependencies (do not enable directly)
@@ -498,9 +498,9 @@ Default features: `actions`, `assets`, `debug`, `json`
 Core dependencies:
 
 - **http**: Standard HTTP types and utilities
-- **hyperchad_renderer_html**: Core HTML rendering functionality
-- **hyperchad_router**: Routing and navigation
-- **hyperchad_renderer**: Renderer abstractions and traits
+- **blib_ui_html**: Core HTML rendering functionality
+- **blib_ui_router**: Routing and navigation
+- **blib_ui_renderer**: Renderer abstractions and traits
 - **thiserror**: Error handling
 - **flume**: Multi-producer, multi-consumer channels for action handling
 - **serde_json**: JSON serialization for internal use
@@ -509,7 +509,7 @@ Optional dependencies (enabled by features):
 
 - **serde**: JSON deserialization for actions (enabled by `actions` feature)
 - **mime_guess**: Content-type detection for static assets (enabled by `assets` feature)
-- **switchy_async** & **switchy_fs**: Async file I/O for asset serving (enabled by `assets` feature)
+- **blib_async** & **blib_fs**: Async file I/O for asset serving (enabled by `assets` feature)
 
 ## Integration
 

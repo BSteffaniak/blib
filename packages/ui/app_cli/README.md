@@ -1,4 +1,4 @@
-# hyperchad_app_cli
+# blib_ui_app_cli
 
 `hyperchad-app` builds a HyperChad app for Android or iOS with any of
 HyperChad's toolkits, from the app's Rust crate and config alone:
@@ -46,7 +46,7 @@ frameworks       = ["AudioToolbox"]
 
 ## Plugins
 
-Platform code lives in plugins (see `hyperchad_platform`): crates whose
+Platform code lives in plugins (see `blib_ui_platform`): crates whose
 `[package.metadata.hyperchad.plugin]` points at their Kotlin (an Android
 library's `src/main`) and Swift. `hyperchad-app` finds them among the app's
 dependencies. An app's own platform code is a plugin in its own crate.
@@ -78,5 +78,5 @@ Release APKs are signed with `HYPERCHAD_ANDROID_KEYSTORE`,
 
 From the app's workspace, with the toolchains the platform needs (the Android
 SDK and NDK; Xcode; Flutter for the Flutter toolkits): `cargo run -p
-hyperchad_app_cli --` in MoosicBox, or install it from the HyperChad revision
+blib_ui_app_cli --` in MoosicBox, or install it from the HyperChad revision
 the app's lock file pins.

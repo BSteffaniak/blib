@@ -8,7 +8,7 @@
 //!
 //! # Usage
 //!
-//! Use the exported types from the parent crate (`switchy_http::Client`, etc.) rather than
+//! Use the exported types from the parent crate (`blib_http::Client`, etc.) rather than
 //! accessing this module directly. The parent crate automatically selects the appropriate
 //! backend based on enabled features.
 
@@ -344,8 +344,8 @@ mod tests {
     /// Run `future` on a Tokio runtime, which reqwest needs whatever backend the build
     /// selects (the simulator, with `--all-features`).
     fn on_tokio<F: std::future::Future>(future: F) -> F::Output {
-        switchy_async::GenericRuntime::block_on(
-            &switchy_async::tokio::runtime::Runtime::new(),
+        blib_async::GenericRuntime::block_on(
+            &blib_async::tokio::runtime::Runtime::new(),
             future,
         )
     }

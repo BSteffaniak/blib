@@ -1,6 +1,6 @@
 //! Multiple realms: separate intrinsics and globals sharing one heap.
 
-use bmux_js::{Runtime, RuntimeOptions};
+use blib_js::{Runtime, RuntimeOptions};
 
 /// Evaluates `src` with the test262 host (`$262.createRealm`) and returns its completion value
 /// as a string.
@@ -89,7 +89,7 @@ fn embedder_realms() {
     let main = rt.eval_script("typeof inner", "main.js").unwrap();
     assert_eq!(rt.display_value(&main), "undefined");
     let g = rt.realm_global(frame);
-    rt.set_global("frame", bmux_js::Value::Object(g));
+    rt.set_global("frame", blib_js::Value::Object(g));
     let v = rt
         .eval_script("frame.inner + (frame.Object !== Object)", "main.js")
         .unwrap();
@@ -104,18 +104,18 @@ fn each_realm_consults_its_own_compile_hook() {
     let main = rt.current_realm();
     // The main realm refuses string compilation; the frame's realm has no hook.
     rt.set_compile_hook(Some(Rc::new(
-        move |rt: &mut Runtime, request: &bmux_js::CompileRequest<'_>| {
+        move |rt: &mut Runtime, request: &blib_js::CompileRequest<'_>| {
             assert_eq!(request.realm, main);
             rt.eval_script("throw new EvalError('refused')", "hook.js")
                 .map(|_| None)
                 .map_err(|e| match e {
-                    bmux_js::JsError::Thrown { value, .. } => bmux_js::Throw::Value(value),
-                    _ => bmux_js::Throw::Value(bmux_js::Value::Undefined),
+                    blib_js::JsError::Thrown { value, .. } => blib_js::Throw::Value(value),
+                    _ => blib_js::Throw::Value(blib_js::Value::Undefined),
                 })
         },
     )));
     let g = rt.realm_global(frame);
-    rt.set_global("frame", bmux_js::Value::Object(g));
+    rt.set_global("frame", blib_js::Value::Object(g));
     let v = rt
         .eval_script(
             "var r = [];

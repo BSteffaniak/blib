@@ -17,7 +17,7 @@ pub use chrono::*;
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_date_utils::chrono::parse_date_time;
+/// use blib_date::chrono::parse_date_time;
 ///
 /// // Parse an ISO datetime
 /// let dt = parse_date_time("2024-10-24T12:30:45Z").unwrap();

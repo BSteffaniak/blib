@@ -1,12 +1,12 @@
 //! The native backend: the owned engine crates behind every seam.
 //!
-//! * **DOM.** `bmux_html_parser` builds a `bmux_dom` arena ([`dom::NativeDom`] is the `Dom`
+//! * **DOM.** `blib_html_parser` builds a `blib_dom` arena ([`dom::NativeDom`] is the `Dom`
 //!   seam). When scripts run, the parse pauses at each parser-inserted `</script>` so the
 //!   script engine can run it (and `document.write` into the parser) before parsing goes on.
-//! * **Style.** A `bmux_css` `Stylist` over the user-agent sheet, the cell sheet, `<style>`,
+//! * **Style.** A `blib_css` `Stylist` over the user-agent sheet, the cell sheet, `<style>`,
 //!   `<link rel=stylesheet>` (through the [`AssetLoader`]) and `style` attributes, restyled
-//!   incrementally from `bmux_dom` invalidations ([`style`]).
-//! * **Layout.** `bmux_layout` over the DOM and styles ([`source`]), measured by `bmux_text`
+//!   incrementally from `blib_dom` invalidations ([`style`]).
+//! * **Layout.** `blib_layout` over the DOM and styles ([`source`]), measured by `blib_text`
 //!   with a cell font, in CSS px with the viewport's cell size, then snapped to cells.
 //! * **Paint.** The snapped fragment tree projected into a [`LayoutSnapshot`] ([`paint`]).
 //!
@@ -30,17 +30,17 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::values::Display;
-use bmux_dom::NodeId as Id;
-use bmux_layout::geom::{AvailableSpace, Point, Size};
-use bmux_layout::input::{NodeKey, ReplacedContent};
-use bmux_layout::snap::CellSize;
-use bmux_layout::text::{FontMetrics, TextMeasurer, TextSegment};
-use bmux_layout::text_engine::{ShapeCache, TextEngineMeasurer};
-use bmux_layout::tree::{FragmentTree, ScrollState};
-use bmux_layout::{LayoutTree, StyleChange};
-use bmux_text::font::MonospaceFont;
+use blib_css::properties::ComputedValues;
+use blib_css::properties::values::Display;
+use blib_dom::NodeId as Id;
+use blib_layout::geom::{AvailableSpace, Point, Size};
+use blib_layout::input::{NodeKey, ReplacedContent};
+use blib_layout::snap::CellSize;
+use blib_layout::text::{FontMetrics, TextMeasurer, TextSegment};
+use blib_layout::text_engine::{ShapeCache, TextEngineMeasurer};
+use blib_layout::tree::{FragmentTree, ScrollState};
+use blib_layout::{LayoutTree, StyleChange};
+use blib_text::font::MonospaceFont;
 
 pub use self::dom::NativeDom;
 use self::dom::ext;
@@ -68,9 +68,9 @@ struct Geometry {
 struct Laid {
     tree: FragmentTree,
     /// The display list painted from `tree`.
-    list: bmux_paint::DisplayList,
+    list: blib_paint::DisplayList,
     /// The cell projection of `list`, kept across scroll-only repaints.
-    painter: bmux_paint::cells::CellPainter,
+    painter: blib_paint::cells::CellPainter,
     /// The document's extent in cells (columns, rows), which scrolling does not change.
     extent: (u32, u32),
     /// The focused element the list was painted with.
@@ -88,15 +88,15 @@ struct Laid {
     /// [`NativePage::whole_snapshot`]), until the next layout or scroll.
     whole_metadata: Vec<(SnapshotOffsets, Arc<LayoutSnapshot>)>,
     /// The laid-out texts of `tree`, indexed on the first whole-document text query.
-    texts: std::cell::OnceCell<bmux_paint::query::TextIndex>,
+    texts: std::cell::OnceCell<blib_paint::query::TextIndex>,
 }
 
 /// The tree and display list a relayout paints, with the document extent when nothing
 /// that could change it changed.
 struct Kept {
     tree: FragmentTree,
-    list: bmux_paint::DisplayList,
-    painter: bmux_paint::cells::CellPainter,
+    list: blib_paint::DisplayList,
+    painter: blib_paint::cells::CellPainter,
     extent: Option<(u32, u32)>,
 }
 
@@ -109,7 +109,7 @@ struct Facts {
 /// A focus order: the DOM order version it holds at, the focus targets (node, tab index)
 /// in the order the snapshot lists them, their sorted order, and the flat-tree rank of
 /// every focus target seen at this order version. Inserting and removing nodes keep the
-/// order of the others (see [`bmux_dom::Dom::order_version`]), so the ranks hold while
+/// order of the others (see [`blib_dom::Dom::order_version`]), so the ranks hold while
 /// the order version does, and the same targets keep their sorted order.
 struct FocusOrder {
     version: u64,
@@ -167,7 +167,7 @@ struct Visibility {
     auto: Vec<u64>,
     /// Elements with `contain-intrinsic-size: auto …` in either axis (id bits), with
     /// their `content-visibility`.
-    intrinsic: BTreeMap<u64, bmux_css::properties::keywords::ContentVisibility>,
+    intrinsic: BTreeMap<u64, blib_css::properties::keywords::ContentVisibility>,
 }
 
 /// How many times [`NativePage::relayout`] lays out again for contents that came into the
@@ -200,7 +200,7 @@ pub struct NativePage {
     /// How many times the box tree was built from scratch.
     rebuilds: u64,
     /// Script event dispatches in progress, by handle.
-    dispatches: BTreeMap<u64, (bmux_dom::Dispatcher, bmux_dom::Event)>,
+    dispatches: BTreeMap<u64, (blib_dom::Dispatcher, blib_dom::Event)>,
     next_dispatch: u64,
     laid: Option<Laid>,
     /// What the latest layout showed: DOM version, style generation, image loads, viewport.
@@ -215,7 +215,7 @@ pub struct NativePage {
     /// Words shaped with the cell font, and the cell size they were shaped for.
     cell_shapes: (CellSize, ShapeCache),
     /// The pool layouts run on, if any ([`LayoutEngine::set_layout_threads`]).
-    parallel: Option<bmux_layout::Parallel>,
+    parallel: Option<blib_layout::Parallel>,
     /// Scroll container offsets in CSS px ([`scroll`]).
     scroll: ScrollState,
     /// Whether offsets changed since the latest layout painted them.
@@ -252,7 +252,7 @@ pub struct NativePage {
     /// until the root window moves after the layout that showed it (the window then).
     revealed: Option<Revealed>,
     /// The latest [`Self::content_skips`] answers and what they read.
-    skips_memo: Vec<(SkipsKey, bmux_layout::ContentSkips)>,
+    skips_memo: Vec<(SkipsKey, blib_layout::ContentSkips)>,
     /// Bumped by every change of the set of elements whose contents skip.
     skips_set: u64,
     /// Bumped whenever what remembered sizes come from may have changed.
@@ -357,7 +357,7 @@ impl NativePage {
         page
     }
 
-    const fn dom(&self) -> &bmux_dom::Dom {
+    const fn dom(&self) -> &blib_dom::Dom {
         &self.native.dom
     }
 
@@ -395,7 +395,7 @@ impl NativePage {
     fn focus_permutation(
         &mut self,
         key: Vec<(NodeId, i32)>,
-        (tree, list): (&FragmentTree, &bmux_paint::DisplayList),
+        (tree, list): (&FragmentTree, &blib_paint::DisplayList),
     ) -> Vec<usize> {
         let version = self.native.dom.order_version();
         let mut cached = self
@@ -553,7 +553,7 @@ impl NativePage {
         let text_cells = |text: &str| {
             #[allow(clippy::cast_precision_loss)]
             // A short label's width in cells.
-            let cells = bmux_cell_geometry::display_width(text) as f32;
+            let cells = blib_cell_geometry::display_width(text) as f32;
             cells
         };
         let content = match (html, tag) {
@@ -652,7 +652,7 @@ impl NativePage {
             .into_iter()
             .filter(|&node| {
                 dom.dirty_flags(node)
-                    .contains(bmux_dom::NodeFlags::ATTRIBUTES_DIRTY)
+                    .contains(blib_dom::NodeFlags::ATTRIBUTES_DIRTY)
             })
             .map(Id::to_bits)
             .collect();
@@ -730,7 +730,7 @@ impl NativePage {
         for node in dom.layout_dirty_nodes(dom.document()) {
             if !dom
                 .dirty_flags(node)
-                .contains(bmux_dom::NodeFlags::CHILDREN_DIRTY)
+                .contains(blib_dom::NodeFlags::CHILDREN_DIRTY)
             {
                 continue;
             }
@@ -854,15 +854,15 @@ impl NativePage {
         let document = dom.document();
         for node in dom.layout_dirty_nodes(document) {
             match &dom.node(node).data {
-                bmux_dom::NodeData::Text(text) | bmux_dom::NodeData::CData(text) => {
+                blib_dom::NodeData::Text(text) | blib_dom::NodeData::CData(text) => {
                     if has_boxes(boxes, node.to_bits()) {
                         boxes.update_text(NodeKey(node.to_bits()), text);
                     }
                 }
-                bmux_dom::NodeData::Element(_) => {
+                blib_dom::NodeData::Element(_) => {
                     let attributes = dom
                         .dirty_flags(node)
-                        .contains(bmux_dom::NodeFlags::ATTRIBUTES_DIRTY);
+                        .contains(blib_dom::NodeFlags::ATTRIBUTES_DIRTY);
                     if attributes && box_shaping_element(dom, node) {
                         // The element's own boxes may change (a table cell's span, an
                         // image's size, a closed `<details>`).
@@ -879,7 +879,7 @@ impl NativePage {
     /// Layout counters (boxes laid out, cache hits) since the last reset, and how many
     /// times the box tree was built from scratch.
     #[cfg(test)]
-    fn layout_stats(&self) -> (bmux_layout::LayoutStats, u64) {
+    fn layout_stats(&self) -> (blib_layout::LayoutStats, u64) {
         (
             self.boxes
                 .as_ref()
@@ -976,7 +976,7 @@ impl NativePage {
             .is_some_and(|(_, _, loads, _)| loads != self.images.completions);
         let shown = scroll::painted(&self.scroll, cell);
         let mut tree = previous.tree;
-        let mut changes = bmux_layout::tree::TreeChanges::default();
+        let mut changes = blib_layout::tree::TreeChanges::default();
         if unchanged {
             tree.set_scroll(&shown);
         } else {
@@ -1017,13 +1017,13 @@ impl NativePage {
         let mut list = previous.list;
         let mut painter = previous.painter;
         if all {
-            list = bmux_paint::DisplayList::default();
-            painter = bmux_paint::cells::CellPainter::new();
+            list = blib_paint::DisplayList::default();
+            painter = blib_paint::cells::CellPainter::new();
             changes.changed = tree.fragments().map(|(index, _)| index).collect();
         }
         let dirty = self.paint_fragments(&tree, &dirty);
         // Items are built for what the paint shows ([`Self::relayout`] realizes them).
-        bmux_paint::update_deferred(&mut list, &tree, &changes, &dirty);
+        blib_paint::update_deferred(&mut list, &tree, &changes, &dirty);
         Ok(Kept {
             tree,
             list,
@@ -1057,7 +1057,7 @@ impl NativePage {
         }
         self.paint_dirty.clear();
         self.paint_all = false;
-        let mut list = bmux_paint::build_deferred(&tree);
+        let mut list = blib_paint::build_deferred(&tree);
         // The layout kept at the width before (a new width: `place_tree`) painted the same
         // document: what its list derived from it still holds.
         if clean && let Some(retained) = self.retained.as_mut() {
@@ -1066,7 +1066,7 @@ impl NativePage {
         Ok(Kept {
             tree,
             list,
-            painter: bmux_paint::cells::CellPainter::new(),
+            painter: blib_paint::cells::CellPainter::new(),
             extent: None,
         })
     }
@@ -1107,7 +1107,7 @@ impl NativePage {
     /// The elements that take part in `content-visibility` at the current style
     /// generation (see [`Visibility`]).
     fn visibility(&mut self) -> &Visibility {
-        use bmux_css::properties::keywords::ContentVisibility;
+        use blib_css::properties::keywords::ContentVisibility;
         let generation = self.styles.generation;
         if self
             .auto_visibility
@@ -1170,7 +1170,7 @@ impl NativePage {
     fn content_skips(
         &mut self,
         laid: Option<(&FragmentTree, CellSize)>,
-    ) -> bmux_layout::ContentSkips {
+    ) -> blib_layout::ContentSkips {
         self.visibility();
         // The same inputs as last time: the same answer (a layout and the check after it,
         // and a page laid out again at a width it has a layout for, ask twice).
@@ -1191,7 +1191,7 @@ impl NativePage {
     fn skips_key(&mut self, laid: Option<(&FragmentTree, CellSize)>) -> SkipsKey {
         let dom = &mut self.native.dom;
         let document = dom.document();
-        let point = |p: Option<bmux_dom::BoundaryPoint>| p.map(|p| (p.node.to_bits(), p.offset));
+        let point = |p: Option<blib_dom::BoundaryPoint>| p.map(|p| (p.node.to_bits(), p.offset));
         SkipsKey {
             tree: laid.map(|(tree, cell)| (tree.serial(), tree.epoch(), cell.height.to_bits())),
             window: self.root_window.clone().filter(|_| !self.progress.whole),
@@ -1218,8 +1218,8 @@ impl NativePage {
     fn compute_skips(
         &mut self,
         laid: Option<(&FragmentTree, CellSize)>,
-    ) -> bmux_layout::ContentSkips {
-        let mut skips = bmux_layout::ContentSkips::default();
+    ) -> blib_layout::ContentSkips {
+        let mut skips = blib_layout::ContentSkips::default();
         let Some(visibility) = self.auto_visibility.take() else {
             return skips;
         };
@@ -1280,7 +1280,7 @@ impl NativePage {
     /// `content-visibility: auto` elements started or stopped skipping their contents
     /// since the previous layout (`contentvisibilityautostatechange`).
     fn note_contents(&mut self) {
-        use bmux_css::properties::keywords::ContentVisibility;
+        use blib_css::properties::keywords::ContentVisibility;
         self.visibility();
         let (Some(visibility), Some(boxes)) = (self.auto_visibility.as_ref(), self.boxes.as_ref())
         else {
@@ -1357,7 +1357,7 @@ impl NativePage {
     fn dress(
         &mut self,
         snapshot: &mut LayoutSnapshot,
-        (tree, list): (&FragmentTree, &bmux_paint::DisplayList),
+        (tree, list): (&FragmentTree, &blib_paint::DisplayList),
         viewport: Viewport,
         (cols, rows): (u32, u32),
     ) {
@@ -1434,10 +1434,10 @@ impl NativePage {
         let fragments = self.requested_fragments(&laid, request);
         let source = self.paint_source();
         if request.metadata {
-            bmux_paint::realize_metadata(&mut laid.list, &laid.tree, &source);
+            blib_paint::realize_metadata(&mut laid.list, &laid.tree, &source);
         }
-        bmux_paint::realize(&mut laid.list, &laid.tree, &source, &fragments);
-        let mut snapshot = bmux_paint::cells::project_fragments(
+        blib_paint::realize(&mut laid.list, &laid.tree, &source, &fragments);
+        let mut snapshot = blib_paint::cells::project_fragments(
             &laid.list,
             &laid.tree,
             laid.cell,
@@ -1484,7 +1484,7 @@ impl NativePage {
         let source = self.paint_source();
         let texts = || {
             laid.texts
-                .get_or_init(|| bmux_paint::query::TextIndex::new(tree, &source))
+                .get_or_init(|| blib_paint::query::TextIndex::new(tree, &source))
         };
         let picked = match &request.text {
             SnapshotText::Nothing => return Vec::new(),
@@ -1496,13 +1496,13 @@ impl NativePage {
         // Rows are far below f32 precision limits.
         let rows = request.rows.as_ref().map(|rows| {
             let px = |row: u32| row as f32 * laid.cell.height;
-            bmux_paint::cells::fragments_on_rows(tree, (px(rows.start), px(rows.end)))
+            blib_paint::cells::fragments_on_rows(tree, (px(rows.start), px(rows.end)))
         });
         match (picked, rows) {
             (None, None) => tree.paint_order(),
             (None, Some(rows)) => rows,
             (Some(picked), rows) => {
-                let picked = bmux_paint::cells::in_paint_order(tree, &picked);
+                let picked = blib_paint::cells::in_paint_order(tree, &picked);
                 match rows {
                     None => picked,
                     Some(rows) => {
@@ -1540,7 +1540,7 @@ impl NativePage {
             color_scheme: setup.color_scheme,
         };
         self.finish_parsing();
-        self.styles.set_media(bmux_css::media::MediaType::Print);
+        self.styles.set_media(blib_css::media::MediaType::Print);
         self.restyle(viewport);
         let source = source::Source {
             dom: &self.native.dom,
@@ -1557,10 +1557,10 @@ impl NativePage {
         };
         let styles = &self.styles;
         // Each page's resolved box, by index, for its page-margin boxes.
-        let mut boxes_by_page: BTreeMap<usize, bmux_css::page::PageBox> = BTreeMap::new();
+        let mut boxes_by_page: BTreeMap<usize, blib_css::page::PageBox> = BTreeMap::new();
         let pages = boxes.paginate_with(&measurer, &mut |request| {
             let page = styles.page_box(
-                &bmux_css::page::PageContext {
+                &blib_css::page::PageContext {
                     index: request.index,
                     name: request.name,
                     left: request.left,
@@ -1570,9 +1570,9 @@ impl NativePage {
                 setup.margins,
             );
             let [top, right, bottom, left] = page.margins;
-            let spec = bmux_layout::PageSpec {
+            let spec = blib_layout::PageSpec {
                 size: Size::new(page.size.0, page.size.1),
-                margins: bmux_layout::geom::Sides::new(top, right, bottom, left),
+                margins: blib_layout::geom::Sides::new(top, right, bottom, left),
             };
             boxes_by_page.insert(request.index, page);
             spec
@@ -1593,7 +1593,7 @@ impl NativePage {
             })
             .collect();
         // Back to screen styles: everything restyles, and the boxes and layout are rebuilt.
-        self.styles.set_media(bmux_css::media::MediaType::Screen);
+        self.styles.set_media(blib_css::media::MediaType::Screen);
         self.restyle(self.viewport);
         self.built = None;
         self.laid = None;
@@ -1699,7 +1699,7 @@ impl NativePage {
         }));
         // Build the items of what this paint shows (the rest wait until they show).
         let shown = painter.painted_fragments(&list, &tree, cell);
-        bmux_paint::realize(&mut list, &tree, &self.paint_source(), &shown);
+        blib_paint::realize(&mut list, &tree, &self.paint_source(), &shown);
         // Where each frame's `<iframe>` paints: its frame goes there.
         let framed: Vec<(usize, NodeId)> = self
             .frames
@@ -1872,10 +1872,10 @@ impl NativePage {
             .collect()
     }
 
-    fn event_target(&self, target: EventTargetId) -> Option<bmux_dom::EventTarget> {
+    fn event_target(&self, target: EventTargetId) -> Option<blib_dom::EventTarget> {
         match target {
-            EventTargetId::Window => Some(bmux_dom::EventTarget::Window),
-            EventTargetId::Node(node) => self.id(node).map(bmux_dom::EventTarget::Node),
+            EventTargetId::Window => Some(blib_dom::EventTarget::Window),
+            EventTargetId::Node(node) => self.id(node).map(blib_dom::EventTarget::Node),
         }
     }
 
@@ -1946,7 +1946,7 @@ impl NativePage {
     }
 
     /// A node's border box in CSS px from the script geometry layout.
-    fn rect_px(&self, node: NodeId) -> Option<bmux_layout::geom::Rect> {
+    fn rect_px(&self, node: NodeId) -> Option<blib_layout::geom::Rect> {
         let id = self.id(node)?;
         self.with_geometry(|tree| tree.bounding_client_rect(NodeKey(id.to_bits())))
             .flatten()
@@ -2065,12 +2065,12 @@ fn document_extent(tree: &FragmentTree, snapshot: &LayoutSnapshot, cell: CellSiz
 
 /// The nodes of the focus targets `list` paints, hidden or not.
 fn focus_targets<'a>(
-    list: &'a bmux_paint::DisplayList,
+    list: &'a blib_paint::DisplayList,
     tree: &FragmentTree,
 ) -> impl Iterator<Item = NodeId> + 'a {
     list.meta_order(tree).iter().flat_map(move |&index| {
         list.items_of(index).iter().filter_map(|item| match item {
-            bmux_paint::DisplayItem::Box(item) if item.focus.is_some() && !item.generated => {
+            blib_paint::DisplayItem::Box(item) if item.focus.is_some() && !item.generated => {
                 Some(item.node)
             }
             _ => None,
@@ -2100,12 +2100,12 @@ enum Edge {
 /// scroll containers (inside their boxes) is never visited, and a subtree whose bounds end
 /// before the best edge so far is skipped.
 fn fragments_extent(tree: &FragmentTree, cell: CellSize, edge: Edge) -> u32 {
-    use bmux_layout::snap::snap_rect;
+    use blib_layout::snap::snap_rect;
     let size = match edge {
         Edge::Right => cell.width,
         Edge::Bottom => cell.height,
     };
-    let far = |rect: bmux_layout::snap::CellRect| match edge {
+    let far = |rect: blib_layout::snap::CellRect| match edge {
         Edge::Right => rect.col_end(),
         Edge::Bottom => rect.row_end(),
     };
@@ -2136,7 +2136,7 @@ fn fragments_extent(tree: &FragmentTree, cell: CellSize, edge: Edge) -> u32 {
         if index != 0
             && !matches!(
                 flat.fragment.kind,
-                bmux_layout::fragment::FragmentKind::Line { .. }
+                blib_layout::fragment::FragmentKind::Line { .. }
             )
         {
             let snapped = snap_rect(tree.rect(index), cell);
@@ -2200,7 +2200,7 @@ fn fragments_extent(tree: &FragmentTree, cell: CellSize, edge: Edge) -> u32 {
 /// hidden by a closed `<details>` or a `<select>`). `known` holds the answers so far, so
 /// that every element of a deep tree does not climb it all.
 fn renders(
-    dom: &bmux_dom::Dom,
+    dom: &blib_dom::Dom,
     styles: &Styles,
     element: Id,
     known: &mut BTreeMap<Id, bool>,
@@ -2235,7 +2235,7 @@ fn renders(
 
 /// Whether an attribute change of `element` can change the boxes it generates (table
 /// spans, disclosure state, replaced content and form controls, line breaks).
-fn box_shaping_element(dom: &bmux_dom::Dom, element: Id) -> bool {
+fn box_shaping_element(dom: &blib_dom::Dom, element: Id) -> bool {
     dom.is_html_namespace(element)
         && matches!(
             dom.local_name(element),
@@ -2329,7 +2329,7 @@ impl<M: TextMeasurer> TextMeasurer for Measurer<M> {
 fn hidden_style() -> ComputedValues {
     let mut style = ComputedValues::initial(16.0);
     std::sync::Arc::make_mut(&mut style.reset).display =
-        bmux_css::properties::values::Display::None;
+        blib_css::properties::values::Display::None;
     style
 }
 
@@ -2474,7 +2474,7 @@ impl StyleEngine for NativePage {
         self.restyle(self.viewport);
         self.styles
             .cascaded(&self.native.dom, id)
-            .map(|style| bmux_paint::style::computed(style))
+            .map(|style| blib_paint::style::computed(style))
     }
 
     fn set_style_property(
@@ -2516,11 +2516,11 @@ impl StyleEngine for NativePage {
         // CSSOM resolved values: used sizes of elements with boxes, and used margins where
         // the computed margin is `auto` or a percentage (as browsers report them; an
         // over-constrained margin keeps its computed length).
-        let margin = |value: &bmux_css::properties::values::ComputedLengthPercentageOrAuto| {
+        let margin = |value: &blib_css::properties::values::ComputedLengthPercentageOrAuto| {
             !matches!(
                 value,
-                bmux_css::properties::values::ComputedLengthPercentageOrAuto::LengthPercentage(
-                    bmux_css::values::length::ComputedLengthPercentage::Length(_)
+                blib_css::properties::values::ComputedLengthPercentageOrAuto::LengthPercentage(
+                    blib_css::values::length::ComputedLengthPercentage::Length(_)
                 )
             )
         };
@@ -2543,7 +2543,7 @@ impl StyleEngine for NativePage {
             }
             self.ensure_layout();
             let border_box =
-                style.reset.box_sizing == bmux_css::properties::keywords::BoxSizing::BorderBox;
+                style.reset.box_sizing == blib_css::properties::keywords::BoxSizing::BorderBox;
             self.with_geometry(|tree| {
                 let index = *tree.fragments_of(NodeKey(id.to_bits())).first()?;
                 let flat = tree.get(index)?;
@@ -2587,13 +2587,13 @@ impl LayoutEngine for NativePage {
         let laid = self.laid.as_ref()?;
         laid.rects
             .get_or_init(|| {
-                if bmux_paint::has_stale(&laid.list) {
+                if blib_paint::has_stale(&laid.list) {
                     // Every node's rectangles: the items not built yet are built aside.
                     let mut list = laid.list.clone();
-                    bmux_paint::realize_all(&mut list, &laid.tree, &self.paint_source());
-                    bmux_paint::cells::all_node_rects(&list, &laid.tree, laid.cell)
+                    blib_paint::realize_all(&mut list, &laid.tree, &self.paint_source());
+                    blib_paint::cells::all_node_rects(&list, &laid.tree, laid.cell)
                 } else {
-                    bmux_paint::cells::all_node_rects(&laid.list, &laid.tree, laid.cell)
+                    blib_paint::cells::all_node_rects(&laid.list, &laid.tree, laid.cell)
                 }
             })
             .get(&node)?
@@ -2936,7 +2936,7 @@ impl Page for NativePage {
         }
         if !self.laid.as_ref().is_some_and(|laid| {
             laid.list.all_items().any(|item| {
-                    matches!(item, bmux_paint::DisplayItem::Island(found) if found.island == island)
+                    matches!(item, blib_paint::DisplayItem::Island(found) if found.island == island)
                 })
         }) && !self.printed_shows(island)
         {
@@ -2965,7 +2965,7 @@ impl Page for NativePage {
         }
     }
 
-    /// Inline SVG is lowered straight from the arena (`bmux_svg`'s `Tree::from_dom`), except
+    /// Inline SVG is lowered straight from the arena (`blib_svg`'s `Tree::from_dom`), except
     /// subtrees with a `<foreignObject>`, whose HTML only the markup path turns into SVG
     /// text.
     fn svg_content(&self, svg: NodeId) -> IslandContent {
@@ -3053,8 +3053,8 @@ impl Page for NativePage {
             .add_event_listener(
                 target,
                 event_type,
-                bmux_dom::ListenerCallback(callback),
-                bmux_dom::ListenerOptions {
+                blib_dom::ListenerCallback(callback),
+                blib_dom::ListenerOptions {
                     capture: options.capture,
                     passive: options.passive,
                     once: options.once,
@@ -3068,7 +3068,7 @@ impl Page for NativePage {
             self.native.dom.remove_event_listener(
                 target,
                 event_type,
-                bmux_dom::ListenerCallback(callback),
+                blib_dom::ListenerCallback(callback),
                 capture,
             );
         }
@@ -3080,9 +3080,9 @@ impl Page for NativePage {
         init: &DispatchInit,
     ) -> Option<(u64, Vec<EventTargetId>)> {
         let target = self.event_target(target)?;
-        let mut event = bmux_dom::Event::new(
+        let mut event = blib_dom::Event::new(
             &init.event_type,
-            bmux_dom::EventInit {
+            blib_dom::EventInit {
                 bubbles: init.bubbles,
                 cancelable: init.cancelable,
                 composed: init.composed,
@@ -3090,7 +3090,7 @@ impl Page for NativePage {
         );
         event.is_trusted = init.trusted;
         event.set_related_target(init.related.and_then(|related| self.event_target(related)));
-        let dispatcher = bmux_dom::Dispatcher::begin(
+        let dispatcher = blib_dom::Dispatcher::begin(
             &mut self.native.dom,
             &mut ScriptEvents,
             target,
@@ -3141,7 +3141,7 @@ impl Page for NativePage {
         laid.list
             .items(&laid.tree)
             .filter_map(|(_, item)| match item {
-                bmux_paint::DisplayItem::Island(island) => Some((
+                blib_paint::DisplayItem::Island(island) => Some((
                     island.island,
                     PixelSize::new(pixels(island.rect.width), pixels(island.rect.height)),
                 )),
@@ -3165,14 +3165,14 @@ impl Page for NativePage {
         } else {
             (Rgba::new(255, 255, 255, 255), Rgba::new(0, 0, 0, 255))
         };
-        let options = bmux_paint::raster::RasterOptions {
+        let options = blib_paint::raster::RasterOptions {
             scale,
             background,
             foreground,
-            ..bmux_paint::raster::RasterOptions::default()
+            ..blib_paint::raster::RasterOptions::default()
         };
         let pixmap =
-            bmux_paint::raster::rasterize(&laid.list, &laid.tree, &options, &IslandMap(islands));
+            blib_paint::raster::rasterize(&laid.list, &laid.tree, &options, &IslandMap(islands));
         let width = u32::try_from(pixmap.width).unwrap_or(u32::MAX);
         let height = u32::try_from(pixmap.height).unwrap_or(u32::MAX);
         Ok(RasterImage {
@@ -3186,22 +3186,22 @@ impl Page for NativePage {
 /// `Dispatcher` steps, and the document runs default actions itself afterwards.
 struct ScriptEvents;
 
-impl bmux_dom::EventHost for ScriptEvents {
+impl blib_dom::EventHost for ScriptEvents {
     fn call_listener(
         &mut self,
-        _: &mut bmux_dom::Dom,
-        _: bmux_dom::ListenerCallback,
-        _: &mut bmux_dom::Event,
+        _: &mut blib_dom::Dom,
+        _: blib_dom::ListenerCallback,
+        _: &mut blib_dom::Event,
     ) {
     }
 
-    fn has_activation_behavior(&self, _: &bmux_dom::Dom, _: Id) -> bool {
+    fn has_activation_behavior(&self, _: &blib_dom::Dom, _: Id) -> bool {
         false
     }
 }
 
 /// The propagation state a script engine reported, applied to the dispatch's event.
-const fn apply_flags(event: &mut bmux_dom::Event, flags: DispatchFlags) {
+const fn apply_flags(event: &mut blib_dom::Event, flags: DispatchFlags) {
     if flags.stop {
         event.stop_propagation();
     }
@@ -3213,9 +3213,9 @@ const fn apply_flags(event: &mut bmux_dom::Event, flags: DispatchFlags) {
     }
 }
 
-const fn ext_target(target: bmux_dom::EventTarget) -> EventTargetId {
+const fn ext_target(target: blib_dom::EventTarget) -> EventTargetId {
     match target {
-        bmux_dom::EventTarget::Node(id) => EventTargetId::Node(ext(id)),
+        blib_dom::EventTarget::Node(id) => EventTargetId::Node(ext(id)),
         _ => EventTargetId::Window,
     }
 }
@@ -3223,7 +3223,7 @@ const fn ext_target(target: bmux_dom::EventTarget) -> EventTargetId {
 /// Island pixels the document drew ahead of a screenshot.
 struct IslandMap<'a>(&'a BTreeMap<IslandId, RasterImage>);
 
-impl bmux_paint::raster::IslandPixels for IslandMap<'_> {
+impl blib_paint::raster::IslandPixels for IslandMap<'_> {
     fn pixels(&self, island: IslandId, _: u32, _: u32) -> Option<RasterImage> {
         self.0.get(&island).cloned()
     }
@@ -3250,7 +3250,7 @@ fn compose_frames(
         let place = key.and_then(|key| {
             let &index = tree.fragments_of(key).first()?;
             let cells = |rect| {
-                let snapped = bmux_layout::snap::snap_rect(rect, cell);
+                let snapped = blib_layout::snap::snap_rect(rect, cell);
                 let at = |v: i32| u32::try_from(v.max(0)).unwrap_or(0);
                 let col = at(snapped.col);
                 let row = at(snapped.row);
@@ -4050,7 +4050,7 @@ mod tests {
     }
 
     /// A long document: `count` sections of a heading and a paragraph, each section its own
-    /// block formatting context (`bmux_layout` caches formatting context roots; in-flow
+    /// block formatting context (`blib_layout` caches formatting context roots; in-flow
     /// blocks relay out with their formatting context).
     fn long(count: usize) -> String {
         let mut body = String::from(
@@ -4172,17 +4172,17 @@ mod tests {
                 let laid = page.laid.take().expect("laid out");
                 let source = page.paint_source();
                 let mut list = laid.list.clone();
-                bmux_paint::realize_all(&mut list, &laid.tree, &source);
-                let fresh = bmux_paint::build(&laid.tree, &source);
+                blib_paint::realize_all(&mut list, &laid.tree, &source);
+                let fresh = blib_paint::build(&laid.tree, &source);
                 let cell = laid.cell;
                 let what = || format!("seed {seed:#x} step {step}:\n{}", log.join("\n"));
                 assert_eq!(
-                    bmux_paint::cells::project(&list, &laid.tree, cell).snapshot,
-                    bmux_paint::cells::project(&fresh, &laid.tree, cell).snapshot,
+                    blib_paint::cells::project(&list, &laid.tree, cell).snapshot,
+                    blib_paint::cells::project(&fresh, &laid.tree, cell).snapshot,
                     "items: {}",
                     what()
                 );
-                let expected = bmux_paint::cells::CellPainter::new()
+                let expected = blib_paint::cells::CellPainter::new()
                     .paint(&laid.list, &laid.tree, cell)
                     .snapshot;
                 let mut painter = laid.painter.clone();
@@ -4312,11 +4312,11 @@ mod tests {
             !page.styles.restyle_pending(),
             "an invalidation stayed pending"
         );
-        page.styles.restyle_stats = bmux_css::stylist::RestyleStats::default();
+        page.styles.restyle_stats = blib_css::stylist::RestyleStats::default();
         let _ = page.layout(viewport).expect("layout");
         assert_eq!(
             page.styles.restyle_stats,
-            bmux_css::stylist::RestyleStats::default()
+            blib_css::stylist::RestyleStats::default()
         );
     }
 
@@ -4472,7 +4472,7 @@ mod tests {
     }
 
     /// Times each stage of loading the benchmark's large document (release builds):
-    /// `cargo test --release -p bmux_html --features native --lib -- --ignored --nocapture
+    /// `cargo test --release -p blib_html --features native --lib -- --ignored --nocapture
     /// profile_large_document`.
     #[test]
     #[ignore = "profiling aid"]

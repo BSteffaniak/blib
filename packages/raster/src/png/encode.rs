@@ -1,11 +1,11 @@
 //! PNG encoding (PNG 3rd edition, sections 7-12): every color type and bit depth, palettes
-//! and transparency, adaptive row filters and zlib compression through `switchy_deflate`.
+//! and transparency, adaptive row filters and zlib compression through `blib_deflate`.
 //!
 //! Output is a pure function of the input and options: the same pixels always encode to
 //! the same bytes.
 
-use switchy_deflate::checksum::Crc32;
-use switchy_deflate::{Deflater, Format, Level};
+use blib_deflate::checksum::Crc32;
+use blib_deflate::{Deflater, Format, Level};
 
 use super::filter::filter_adaptive;
 use super::{ColorType, Layout, SIGNATURE};
@@ -373,7 +373,7 @@ pub fn encode_image(
     let mut chunks = Vec::new();
     spec.write_chunks(&mut chunks);
     let image_data = compressed.len() - (8 + 25 + chunks.len() + 12 + 12);
-    if image_data > switchy_deflate::stored_size(Format::Zlib, (row + 1) * height as usize) {
+    if image_data > blib_deflate::stored_size(Format::Zlib, (row + 1) * height as usize) {
         return encode_rows(width, height, spec, samples, Compression::Stored);
     }
     Ok(compressed)

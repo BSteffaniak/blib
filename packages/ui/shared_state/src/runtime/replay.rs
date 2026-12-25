@@ -1,4 +1,4 @@
-use hyperchad_shared_state_models::{EventEnvelope, SnapshotEnvelope};
+use blib_ui_shared_state_models::{EventEnvelope, SnapshotEnvelope};
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ReplayBundle {

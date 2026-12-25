@@ -1,4 +1,4 @@
-# switchy_regex
+# blib_regex
 
 Regular expressions for the switchy stack with the syntax and match semantics of the `regex`
 crate (1.x), in time linear in the haystack.
@@ -6,7 +6,7 @@ crate (1.x), in time linear in the haystack.
 ## Usage
 
 ```rust
-use switchy_regex::{Regex, RegexBuilder};
+use blib_regex::{Regex, RegexBuilder};
 
 let re = Regex::new(r"(?m)^(?<key>\w+)=(\d+)$").unwrap();
 let caps = re.captures("a=1\nbb=22").unwrap();
@@ -18,7 +18,7 @@ let filter = RegexBuilder::new("error").case_insensitive(true).unicode(false).bu
 assert!(filter.is_match("ERROR: disk full"));
 
 // Bytes that need not be UTF-8.
-let bytes = switchy_regex::bytes::Regex::new(r"(?-u)\xFF+").unwrap();
+let bytes = blib_regex::bytes::Regex::new(r"(?-u)\xFF+").unwrap();
 assert_eq!(bytes.find(b"a\xFF\xFFb").unwrap().range(), 1..3);
 ```
 
@@ -53,10 +53,10 @@ Patterns anchored at either end search only from that end.
 
 ## ECMAScript patterns
 
-`switchy_regex::ecma` is a second front end over the same engines, for JavaScript engines:
+`blib_regex::ecma` is a second front end over the same engines, for JavaScript engines:
 
 ```rust
-use switchy_regex::ecma::{Builtin, Flags, Regex};
+use blib_regex::ecma::{Builtin, Flags, Regex};
 
 let pattern: Vec<u16> = r"(?<y>\d{4})-(?<m>\d{2})".encode_utf16().collect();
 let re = Regex::new(&pattern, Flags { unicode: true, ..Flags::default() }, &Builtin).unwrap();
@@ -106,7 +106,7 @@ assert_eq!(caps[1], Some((3, 7)));
   it. `src/ecma/tests.rs` checks every engine against it on generated patterns and subjects
   (each flag, lookaround, references, modifiers, class strings), at every start position,
   sticky or not, over both encodings: a few thousand patterns in each test run, 400 000 with
-  `cargo test --release -p switchy_regex -- --ignored generated`. Patterns exponential for a
+  `cargo test --release -p blib_regex -- --ignored generated`. Patterns exponential for a
   backtracker run over 30 000 units on the automata, and out of steps where those cannot run.
 
 ## Evidence

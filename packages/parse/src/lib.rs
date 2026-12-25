@@ -10,7 +10,7 @@
 //! Parse comma-separated integers:
 //!
 //! ```rust
-//! use moosicbox_parsing_utils::integer_range::parse_integer_sequences;
+//! use blib_parse::integer_range::parse_integer_sequences;
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! let result = parse_integer_sequences("1,2,3,10")?;
@@ -22,7 +22,7 @@
 //! Parse ranges:
 //!
 //! ```rust
-//! use moosicbox_parsing_utils::integer_range::parse_integer_ranges;
+//! use blib_parse::integer_range::parse_integer_ranges;
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! let result = parse_integer_ranges("1,2-5,10")?;

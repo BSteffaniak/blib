@@ -206,7 +206,7 @@ impl OtelConfig {
     /// * [`OtelConfigError::UnsupportedExporter`] if an exporter variable names
     ///   an exporter other than `otlp` or `none`
     pub fn from_env(default_service_name: &str) -> Result<Option<Self>, OtelConfigError> {
-        Self::from_vars(default_service_name, |name| switchy_env::var(name).ok())
+        Self::from_vars(default_service_name, |name| blib_env::var(name).ok())
     }
 
     /// Reads the configuration through `var`, which looks up one environment

@@ -1,6 +1,6 @@
 // Typed serde cases shared by the fixture generator (tools/toml-reference, which runs them
 // through the TOML crates BMUX used before) and by `tests/fixtures.rs` (which runs them through
-// bmux_toml). Each side defines the `de` and `ser` macros the case lists call.
+// blib_toml). Each side defines the `de` and `ser` macros the case lists call.
 
 use std::collections::{BTreeMap, HashMap};
 

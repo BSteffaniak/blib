@@ -1,8 +1,8 @@
 //! Screen-space structural paint primitives. No egui layout allocation occurs here.
 
 use eframe::egui::{self, Color32, Pos2, Rect, Shape, Stroke, epaint::Vertex, pos2};
-use hyperchad_color::Color;
-use hyperchad_transformer::{Container, models::LayoutOverflow};
+use blib_ui_color::Color;
+use blib_ui_transformer::{Container, models::LayoutOverflow};
 
 /// Convert straight-alpha document color; opacity is applied by the painter once.
 pub(super) fn color(value: Color) -> Color32 {

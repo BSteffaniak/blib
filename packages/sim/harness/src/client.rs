@@ -7,7 +7,7 @@
 //! # Example
 //!
 //! ```rust,no_run
-//! # use simvar_harness::{SimBootstrap, Sim, SimConfig};
+//! # use blib_sim_harness::{SimBootstrap, Sim, SimConfig};
 //! # struct MyBootstrap;
 //! # impl SimBootstrap for MyBootstrap {
 //! #     fn build_sim(&self, config: SimConfig) -> SimConfig { config }
@@ -23,8 +23,8 @@
 use std::pin::Pin;
 
 use scoped_tls::scoped_thread_local;
-use simvar_utils::run_until_simulation_cancelled;
-use switchy::unsync::{futures::FutureExt as _, runtime, task::JoinHandle};
+use blib_sim_utils::run_until_simulation_cancelled;
+use blib::unsync::{futures::FutureExt as _, runtime, task::JoinHandle};
 
 use crate::Actor;
 
@@ -120,7 +120,7 @@ impl Actor for Client {
     fn tick(&self) {
         // A client is a node of the simulated network too.
         with_client(self.name.clone(), |name| {
-            switchy::network::with_node(name, || self.runtime.tick());
+            blib::network::with_node(name, || self.runtime.tick());
         });
     }
 }

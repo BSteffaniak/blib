@@ -6,7 +6,7 @@
 //! point at the user's code.
 //!
 //! ```
-//! use switchy_macro_toolkit::{Ident, Span, tokens};
+//! use blib_macro_toolkit::{Ident, Span, tokens};
 //!
 //! let name = Ident::new("Config", Span::call_site());
 //! let count = 3_usize;
@@ -207,7 +207,7 @@ fn fill(stream: TokenStream, holes: &[(&str, TokenStream)], span: Option<Span>) 
 /// the same name, just `name`. Values are anything [`ToTokens`].
 ///
 /// ```
-/// # use switchy_macro_toolkit::tokens;
+/// # use blib_macro_toolkit::tokens;
 /// let fields = vec![tokens!("a: u8,"), tokens!("b: u8,")];
 /// let code = tokens!("struct S { #fields }", fields);
 /// assert_eq!(code.to_string(), "struct S { a : u8 , b : u8 , }");

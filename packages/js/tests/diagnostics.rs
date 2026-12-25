@@ -1,6 +1,6 @@
 //! Error stacks (V8's `stack` format) and promise rejection tracking.
 
-use bmux_js::{Runtime, RuntimeOptions, Value};
+use blib_js::{Runtime, RuntimeOptions, Value};
 
 fn eval_in(rt: &mut Runtime, src: &str) -> String {
     let v = rt.eval_script(src, "https://example.com/app.js").unwrap();

@@ -1,6 +1,6 @@
 use chrono::{NaiveDateTime, Utc};
 use std::sync::Arc;
-use switchy_database::{Database, DatabaseValue};
+use blib_database::{Database, DatabaseValue};
 
 /// Comprehensive datetime test suite trait for cross-backend testing
 #[allow(unused)]

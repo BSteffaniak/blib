@@ -1,4 +1,4 @@
-use hyperchad_template::container;
+use blib_ui_template::container;
 
 fn main() {
     // Should fail: summary must be first child of details

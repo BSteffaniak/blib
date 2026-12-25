@@ -16,8 +16,8 @@
 //!
 //! ```rust
 //! # // This example can't actually run in doc tests because env vars are evaluated at compile time
-//! # // of the moosicbox_env_utils crate itself, not the doc test
-//! # use moosicbox_env_utils::{env_usize, default_env_usize, option_env_usize};
+//! # // of the blib_env_utils crate itself, not the doc test
+//! # use blib_env_utils::{env_usize, default_env_usize, option_env_usize};
 //! // Read a required environment variable as usize (panics if not set or invalid)
 //! // const THREADS: usize = env_usize!("THREAD_COUNT");
 //!
@@ -106,7 +106,7 @@ pub(crate) const POW10: [u128; 20] = {
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_env_utils::{ParseIntError, parse_usize};
+/// use blib_env_utils::{ParseIntError, parse_usize};
 ///
 /// assert_eq!(parse_usize("42"), Ok(42));
 /// assert_eq!(parse_usize(""), Err(ParseIntError::Empty));
@@ -159,7 +159,7 @@ pub const fn parse_usize(b: &str) -> Result<usize, ParseIntError> {
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_env_utils::{ParseIntError, parse_isize};
+/// use blib_env_utils::{ParseIntError, parse_isize};
 ///
 /// assert_eq!(parse_isize("+42"), Ok(42));
 /// assert_eq!(parse_isize("-42"), Ok(-42));

@@ -132,7 +132,7 @@ fn jpeg(bytes: &[u8], limits: Limits, layout: Layout) -> Result<Samples, String>
     })
 }
 
-bmux_cpu_dispatch::dispatch! {
+blib_cpu_dispatch::dispatch! {
     tiers: [Avx2Fma, Ssse3];
     /// Give the RGB pixels at the start of `pixels` an opaque alpha, filling it.
     fn expand_rgb(pixels: &mut [u8]) {

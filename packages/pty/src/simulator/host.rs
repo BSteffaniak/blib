@@ -1,6 +1,6 @@
 //! Processes the program under test starts itself, with no terminal: what `std::process` and
-//! asynchronous process APIs are built on in simulation (see `switchy_process` and
-//! `switchy_async::process`).
+//! asynchronous process APIs are built on in simulation (see `blib_process` and
+//! `blib_async::process`).
 //!
 //! They are the kernel's processes like any other: programs registered with
 //! [`register_program`](super::register_program), on simulated threads, with the run's signals,

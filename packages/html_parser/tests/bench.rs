@@ -4,14 +4,14 @@
 //! optimized with
 //!
 //! ```text
-//! cargo test --release -p bmux_html_parser --test bench -- --ignored --nocapture
+//! cargo test --release -p blib_html_parser --test bench -- --ignored --nocapture
 //! ```
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
-use bmux_html_parser::{
+use blib_html_parser::{
     Dom, ParseOpts, Position, RunResult, SinkResult, Token, TokenSink, Tokenizer, TokenizerOpts,
     parse_document,
 };
@@ -132,7 +132,7 @@ struct Links {
     parents: Vec<Option<usize>>,
 }
 
-impl bmux_html_parser::TreeSink for Links {
+impl blib_html_parser::TreeSink for Links {
     type Handle = usize;
 
     fn document(&self) -> usize {
@@ -141,9 +141,9 @@ impl bmux_html_parser::TreeSink for Links {
 
     fn create_element(
         &mut self,
-        _: bmux_html_parser::QualName,
-        _: Vec<bmux_html_parser::Attribute>,
-        _: bmux_html_parser::ElementFlags,
+        _: blib_html_parser::QualName,
+        _: Vec<blib_html_parser::Attribute>,
+        _: blib_html_parser::ElementFlags,
     ) -> usize {
         self.parents.push(None);
         self.parents.len()
@@ -179,7 +179,7 @@ impl bmux_html_parser::TreeSink for Links {
         *template
     }
 
-    fn add_attributes_if_missing(&mut self, _: &usize, _: Vec<bmux_html_parser::Attribute>) {}
+    fn add_attributes_if_missing(&mut self, _: &usize, _: Vec<blib_html_parser::Attribute>) {}
 
     fn remove_from_parent(&mut self, node: &usize) {
         self.parents[*node - 1] = None;
@@ -187,7 +187,7 @@ impl bmux_html_parser::TreeSink for Links {
 
     fn reparent_children(&mut self, _: &usize, _: &usize) {}
 
-    fn set_quirks_mode(&mut self, _: bmux_html_parser::QuirksMode) {}
+    fn set_quirks_mode(&mut self, _: blib_html_parser::QuirksMode) {}
 }
 
 #[test]
@@ -197,7 +197,7 @@ fn tree_builder_throughput() {
     let megabytes = input.len() as f64 / (1024.0 * 1024.0);
     let start = Instant::now();
     let links =
-        bmux_html_parser::parse_document_str(Links::default(), &input, ParseOpts::default());
+        blib_html_parser::parse_document_str(Links::default(), &input, ParseOpts::default());
     let elapsed = start.elapsed().as_secs_f64();
     println!(
         "tree builder without a DOM: {megabytes:.1} MiB, {} nodes in {elapsed:.3}s = {:.0} MiB/s",

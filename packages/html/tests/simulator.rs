@@ -4,9 +4,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use bmux_html::HtmlEngine;
-use bmux_html::models::{PagePolicy, Viewport};
-use bmux_html::simulator::{DomOperation, SimulatorOptions};
+use blib_html::HtmlEngine;
+use blib_html::models::{PagePolicy, Viewport};
+use blib_html::simulator::{DomOperation, SimulatorOptions};
 
 #[test]
 fn dom_operations_are_recorded_in_order() {
@@ -86,7 +86,7 @@ fn streaming_documents_reload_their_source_in_full() {
 
 #[test]
 fn backends_without_scroll_containers_leave_scrolling_to_the_host() {
-    use bmux_html::models::{CellPoint, InputEvent, Modifiers, ScrollGranularity, ScrollRequest};
+    use blib_html::models::{CellPoint, InputEvent, Modifiers, ScrollGranularity, ScrollRequest};
     let document = HtmlEngine::simulator()
         .load("<p>one</p><p>two</p>", None, PagePolicy::default())
         .unwrap();

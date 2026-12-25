@@ -20,7 +20,7 @@ use bmux_tui_components::button::ButtonState;
 use bmux_tui_components::checkbox::CheckboxState;
 use bmux_tui_components::select_dropdown::SelectDropdownState;
 use bmux_tui_components::text_input::TextInputState;
-use hyperchad_transformer::Container;
+use blib_ui_transformer::Container;
 
 use crate::layout::{
     CellRect, LayoutTree, LeafMeasure, ResolvedNode, ViewportProjection, node_key,
@@ -1224,7 +1224,7 @@ impl Control {
 mod clipped_prepare_tests {
     use super::*;
     use crate::layout::{DefaultLeafMeasure, LayoutOptions, layout};
-    use hyperchad_transformer::{Element, Input};
+    use blib_ui_transformer::{Element, Input};
 
     #[test]
     fn projection_prepare_is_candidate_bounded_and_resolves_offscreen_tab_geometry() {
@@ -1233,11 +1233,11 @@ mod clipped_prepare_tests {
 
         for count in [128, 1024] {
             let root = Container {
-                overflow_y: hyperchad_transformer::models::LayoutOverflow::Auto,
+                overflow_y: blib_ui_transformer::models::LayoutOverflow::Auto,
                 children: (0..count)
                     .map(|index| Container {
                         str_id: Some(format!("input-{index}")),
-                        height: Some(hyperchad_transformer::Number::Integer(16)),
+                        height: Some(blib_ui_transformer::Number::Integer(16)),
                         element: Element::Input {
                             input: Input::Text {
                                 value: Some("retained".into()),

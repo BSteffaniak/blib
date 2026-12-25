@@ -1,13 +1,13 @@
 //! Link navigation history and redirects through the production router path.
 
 use eframe::egui;
-use hyperchad_router::Router;
+use blib_ui_router::Router;
 
 use crate::{driver::Driver, fixture::parse};
 
 /// A page whose root has `id` and a link to `href`.
-fn page(id: &str, href: &str) -> hyperchad_renderer::View {
-    hyperchad_renderer::View::from(parse(&format!(
+fn page(id: &str, href: &str) -> blib_ui_renderer::View {
+    blib_ui_renderer::View::from(parse(&format!(
         r#"<div id="{id}" sx-width="300" sx-height="200"><a id="link-{id}" href="{href}" sx-width="100" sx-height="30">Next</a></div>"#
     )))
 }
@@ -102,7 +102,7 @@ fn route_handlers_run_on_the_supplied_app_runtime() {
             page("where", "/")
         }
     });
-    let runtime = switchy_async::runtime::Builder::new()
+    let runtime = blib_async::runtime::Builder::new()
         .thread_name("app-runtime")
         .build()
         .unwrap();
@@ -117,7 +117,7 @@ fn route_handlers_run_on_the_supplied_app_runtime() {
         r#"<div id="start" sx-width="300" sx-height="200"><a id="to-where" href="/where" sx-width="100" sx-height="30">Where</a></div>"#,
     );
     let mut driver = Driver::with_router(root.clone(), router.clone());
-    driver.app = hyperchad_renderer_egui::feedback::FeedbackApp::new(
+    driver.app = blib_ui_egui::feedback::FeedbackApp::new(
         root,
         crate::driver::FixtureCalc::default(),
     )
@@ -140,9 +140,9 @@ fn redirects_are_followed_and_a_newer_navigation_supersedes_an_older_one() {
     let (release, released) = flume::unbounded::<()>();
     let router = router()
         .with_route("/moved", |_| async {
-            hyperchad_renderer::View {
-                response: hyperchad_renderer::ResponseMetadata {
-                    navigation: Some(hyperchad_renderer::ResponseNavigation::Internal(
+            blib_ui_renderer::View {
+                response: blib_ui_renderer::ResponseMetadata {
+                    navigation: Some(blib_ui_renderer::ResponseNavigation::Internal(
                         "/artists".into(),
                     )),
                     ..Default::default()
@@ -185,25 +185,25 @@ fn redirects_are_followed_and_a_newer_navigation_supersedes_an_older_one() {
 
 /// What the App's `navigate_send` hands to `Renderer::render`: the view,
 /// stamped when its navigation started.
-fn app_navigation(router: &Router, path: &str) -> hyperchad_renderer::View {
-    switchy_async::runtime::Builder::new()
+fn app_navigation(router: &Router, path: &str) -> blib_ui_renderer::View {
+    blib_async::runtime::Builder::new()
         .build()
         .unwrap()
         .block_on(router.navigate_send(path))
         .unwrap();
     match router.receiver.try_recv() {
-        Ok(hyperchad_renderer::Content::View(view)) => *view,
+        Ok(blib_ui_renderer::Content::View(view)) => *view,
         other => panic!("expected a view from {path}: {other:?}"),
     }
 }
 
 /// `Renderer::render`: the App's views enter the document mailbox as navigations.
-fn render(driver: &mut Driver, view: hyperchad_renderer::View) {
+fn render(driver: &mut Driver, view: blib_ui_renderer::View) {
     driver
         .app
-        .submit(hyperchad_renderer_egui::runtime::DocumentCommand::Apply {
+        .submit(blib_ui_egui::runtime::DocumentCommand::Apply {
             view,
-            origin: hyperchad_renderer_egui::document::ViewOrigin::Navigation,
+            origin: blib_ui_egui::document::ViewOrigin::Navigation,
         })
         .unwrap();
     for _ in 0..5 {
@@ -216,9 +216,9 @@ fn the_newest_navigation_wins_across_app_renders_and_link_navigations() {
     let (release, released) = flume::unbounded::<()>();
     let router = router()
         .with_route("/status", |_| async {
-            hyperchad_renderer::View::builder()
-                .with_fragment(hyperchad_renderer::ReplaceContainer {
-                    selector: hyperchad_transformer::models::Selector::Id("link-home".into()),
+            blib_ui_renderer::View::builder()
+                .with_fragment(blib_ui_renderer::ReplaceContainer {
+                    selector: blib_ui_transformer::models::Selector::Id("link-home".into()),
                     container: parse(
                         r#"<div id="updated" sx-width="50" sx-height="20">Updated</div>"#,
                     ),

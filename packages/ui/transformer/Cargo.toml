@@ -5,7 +5,7 @@ description = "HyperChad Transformer package"
 edition     = { workspace = true }
 keywords    = ["dom", "gui", "hyperchad", "transformer", "web"]
 license     = { workspace = true }
-name        = "hyperchad_transformer"
+name        = "blib_ui_transformer"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,12 +17,12 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_actions            = { workspace = true, features = ["serde"] }
-hyperchad_color              = { workspace = true, features = ["serde"] }
-hyperchad_transformer_models = { workspace = true, default-features = false }
-moosicbox_assert             = { workspace = true, optional = true }
-switchy_env                  = { workspace = true, optional = true, features = ["std"] }
-switchy_time                 = { workspace = true, optional = true, features = ["std"] }
+blib_ui_actions            = { workspace = true, features = ["serde"] }
+blib_ui_color              = { workspace = true, features = ["serde"] }
+blib_ui_transformer_models = { workspace = true, default-features = false }
+blib_assert             = { workspace = true, optional = true }
+blib_env                  = { workspace = true, optional = true, features = ["std"] }
+blib_time                 = { workspace = true, optional = true, features = ["std"] }
 
 bumpalo     = { workspace = true, features = ["collections"], optional = true }
 html-escape = { workspace = true }
@@ -38,11 +38,11 @@ tl          = { workspace = true, optional = true }
 xml         = { workspace = true, optional = true }
 
 [dev-dependencies]
-hyperchad_actions            = { workspace = true, features = ["arb", "serde"] }
-hyperchad_color              = { workspace = true, features = ["arb"] }
-hyperchad_transformer_models = { workspace = true, features = ["arb"] }
+blib_ui_actions            = { workspace = true, features = ["arb", "serde"] }
+blib_ui_color              = { workspace = true, features = ["arb"] }
+blib_ui_transformer_models = { workspace = true, features = ["arb"] }
 maud                         = { workspace = true }
-moosicbox_arb                = { workspace = true, features = ["css", "serde", "xml"] }
+blib_arb                = { workspace = true, features = ["css", "serde", "xml"] }
 pretty_assertions            = { workspace = true }
 proptest                     = { workspace = true }
 serial_test                  = { workspace = true }
@@ -63,28 +63,28 @@ default = [
 ]
 
 fail-on-warnings = [
-    "hyperchad_actions/fail-on-warnings",
-    "hyperchad_color/fail-on-warnings",
-    "hyperchad_transformer_models/fail-on-warnings",
-    "moosicbox_assert?/fail-on-warnings",
-    "switchy_env?/fail-on-warnings",
-    "switchy_time?/fail-on-warnings",
+    "blib_ui_actions/fail-on-warnings",
+    "blib_ui_color/fail-on-warnings",
+    "blib_ui_transformer_models/fail-on-warnings",
+    "blib_assert?/fail-on-warnings",
+    "blib_env?/fail-on-warnings",
+    "blib_time?/fail-on-warnings",
 ]
 
 # Builds against `std`. Without it the crate only needs `core` and `alloc`; the
 # layout engine, HTML parsing, formatting and syntax highlighting all need `std`.
 std = [
-    "dep:moosicbox_assert",
-    "dep:switchy_env",
+    "dep:blib_assert",
+    "dep:blib_env",
     "html-escape/std",
-    "hyperchad_actions/std",
-    "hyperchad_color/std",
-    "hyperchad_transformer_models/std",
+    "blib_ui_actions/std",
+    "blib_ui_color/std",
+    "blib_ui_transformer_models/std",
     "serde/std",
     "serde_json/std",
     "strum/std",
-    "switchy_env?/std",
-    "switchy_time?/std",
+    "blib_env?/std",
+    "blib_time?/std",
     "thiserror/std",
 ]
 
@@ -105,20 +105,20 @@ profiling-tracy = ["profiling", "profiling/profile-with-tracy"]
 
 layout = [
     "dep:bumpalo",
-    "dep:switchy_time",
-    "hyperchad_transformer_models/layout",
+    "dep:blib_time",
+    "blib_ui_transformer_models/layout",
     "std",
 ]
 layout-offset = ["layout"]
-logic = ["hyperchad_actions/logic"]
+logic = ["blib_ui_actions/logic"]
 
-html = ["dep:tl", "hyperchad_actions/serde", "std"]
+html = ["dep:tl", "blib_ui_actions/serde", "std"]
 
 # Serde for views, so a remote origin can send them to a native client.
 serde = [
-    "hyperchad_actions/serde",
-    "hyperchad_color/serde",
-    "hyperchad_transformer_models/serde",
+    "blib_ui_actions/serde",
+    "blib_ui_color/serde",
+    "blib_ui_transformer_models/serde",
 ]
 simd  = ["tl?/simd"]
 

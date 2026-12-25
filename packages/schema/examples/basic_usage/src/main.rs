@@ -3,9 +3,9 @@
 #![allow(clippy::multiple_crate_versions)]
 #![allow(clippy::unnecessary_literal_bound)]
 
-//! Basic usage example for `switchy_schema` demonstrating type-safe database migrations.
+//! Basic usage example for `blib_schema` demonstrating type-safe database migrations.
 //!
-//! This example showcases the core features of `switchy_schema`:
+//! This example showcases the core features of `blib_schema`:
 //!
 //! * Creating tables with type-safe schema builders
 //! * Adding indexes to improve query performance
@@ -29,10 +29,10 @@
 
 use async_trait::async_trait;
 use std::sync::Arc;
-use switchy_database::schema::{Column, DataType};
-use switchy_database::{Database, DatabaseValue};
-use switchy_schema::migration::{Migration, MigrationSource};
-use switchy_schema::runner::MigrationRunner;
+use blib_database::schema::{Column, DataType};
+use blib_database::{Database, DatabaseValue};
+use blib_schema::migration::{Migration, MigrationSource};
+use blib_schema::runner::MigrationRunner;
 
 /// Migration to create users table with proper schema builder
 struct CreateUsersTable;
@@ -54,7 +54,7 @@ impl Migration<'static> for CreateUsersTable {
     /// * Database connection errors
     /// * SQL syntax errors in table creation
     /// * Constraint violations if table already exists
-    async fn up(&self, db: &dyn Database) -> Result<(), switchy_schema::MigrationError> {
+    async fn up(&self, db: &dyn Database) -> Result<(), blib_schema::MigrationError> {
         // Create users table using type-safe schema builder
         db.create_table("users")
             .column(Column {
@@ -91,7 +91,7 @@ impl Migration<'static> for CreateUsersTable {
     ///
     /// * Database connection errors
     /// * SQL execution errors when dropping the table
-    async fn down(&self, db: &dyn Database) -> Result<(), switchy_schema::MigrationError> {
+    async fn down(&self, db: &dyn Database) -> Result<(), blib_schema::MigrationError> {
         // Drop users table for rollback
         db.drop_table("users").if_exists(true).execute(db).await?;
 
@@ -119,7 +119,7 @@ impl Migration<'static> for AddEmailIndex {
     /// * Database connection errors
     /// * SQL syntax errors in index creation
     /// * Index creation failures (e.g., if column doesn't exist)
-    async fn up(&self, db: &dyn Database) -> Result<(), switchy_schema::MigrationError> {
+    async fn up(&self, db: &dyn Database) -> Result<(), blib_schema::MigrationError> {
         // Create index using type-safe schema builder
         db.create_index("idx_users_email")
             .table("users")
@@ -137,7 +137,7 @@ impl Migration<'static> for AddEmailIndex {
     ///
     /// * Database connection errors
     /// * SQL execution errors when dropping the index
-    async fn down(&self, db: &dyn Database) -> Result<(), switchy_schema::MigrationError> {
+    async fn down(&self, db: &dyn Database) -> Result<(), blib_schema::MigrationError> {
         // Drop index for rollback
         db.drop_index("idx_users_email", "users")
             .if_exists()
@@ -168,7 +168,7 @@ impl Migration<'static> for AddCreatedAtColumn {
     /// * Database connection errors
     /// * SQL syntax errors in ALTER TABLE statement
     /// * Column addition failures (e.g., if table doesn't exist)
-    async fn up(&self, db: &dyn Database) -> Result<(), switchy_schema::MigrationError> {
+    async fn up(&self, db: &dyn Database) -> Result<(), blib_schema::MigrationError> {
         // Add column using type-safe schema builder
         db.alter_table("users")
             .add_column(
@@ -189,7 +189,7 @@ impl Migration<'static> for AddCreatedAtColumn {
     ///
     /// * Database connection errors
     /// * SQL execution errors when dropping the column
-    async fn down(&self, db: &dyn Database) -> Result<(), switchy_schema::MigrationError> {
+    async fn down(&self, db: &dyn Database) -> Result<(), blib_schema::MigrationError> {
         // Drop column for rollback
         db.alter_table("users")
             .drop_column("created_at".to_string())
@@ -212,7 +212,7 @@ impl MigrationSource<'static> for BasicUsageMigrations {
     /// * Currently never returns errors, but trait requires Result for extensibility
     async fn migrations(
         &self,
-    ) -> Result<Vec<Arc<dyn Migration<'static> + 'static>>, switchy_schema::MigrationError> {
+    ) -> Result<Vec<Arc<dyn Migration<'static> + 'static>>, blib_schema::MigrationError> {
         Ok(vec![
             Arc::new(CreateUsersTable),
             Arc::new(AddEmailIndex),
@@ -221,7 +221,7 @@ impl MigrationSource<'static> for BasicUsageMigrations {
     }
 }
 
-/// Runs the basic usage example demonstrating `switchy_schema` features.
+/// Runs the basic usage example demonstrating `blib_schema` features.
 ///
 /// This example creates an in-memory `SQLite` database, runs migrations to create
 /// a users table with indexes, inserts test data, and displays migration status.
@@ -236,13 +236,13 @@ impl MigrationSource<'static> for BasicUsageMigrations {
 /// # Panics
 ///
 /// * When retrieving database values if the expected column types don't match
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Initialize logging to see migration progress
     env_logger::init();
 
     // Setup database connection (SQLite in-memory for demo)
-    let db = switchy_database_connection::init_sqlite_sqlx(None).await?;
+    let db = blib_database_connection::init_sqlite_sqlx(None).await?;
     let db = &*db;
 
     println!("🚀 Starting Basic Usage Example");
@@ -320,7 +320,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("\n🔄 Rollback demonstration (optional):");
     println!("Uncommenting this will rollback the last migration...");
 
-    runner.rollback(db, switchy_schema::runner::RollbackStrategy::Steps(1)).await?;
+    runner.rollback(db, blib_schema::runner::RollbackStrategy::Steps(1)).await?;
     println!("✅ Rollback completed - created_at column removed");
 
     let post_rollback_users = db.select("users").execute(db).await?;

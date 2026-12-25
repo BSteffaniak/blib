@@ -2,10 +2,10 @@
 //! the vendored OFL test fonts. Expected shaping results come from HarfBuzz 12.1
 //! (`hb-shape --no-glyph-names --utf8-clusters`), used as an oracle; see the README.
 
-use bmux_fonts::shape::{
+use blib_fonts::shape::{
     Direction, Feature, GlyphPosition, Language, Script, ShapeOptions, shape, shape_with,
 };
-use bmux_fonts::{Face, OutlineFormat, Tag};
+use blib_fonts::{Face, OutlineFormat, Tag};
 
 const FONTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fonts");
 
@@ -44,7 +44,7 @@ fn format(glyphs: &[GlyphPosition], face: Option<&Face<'_>>) -> String {
 
 #[test]
 fn bundled_diagram_font_parses_with_metrics_and_names() {
-    let face = Face::parse(bmux_fonts::DIAGRAM_FONT, 0).unwrap();
+    let face = Face::parse(blib_fonts::DIAGRAM_FONT, 0).unwrap();
     assert_eq!(face.family_name().as_deref(), Some("BMUX Diagram"));
     assert_eq!(face.units_per_em(), 1000);
     assert_eq!(face.outline_format(), OutlineFormat::TrueType);
@@ -203,7 +203,7 @@ fn arabic_takes_joined_forms_in_visual_order() {
 
 #[test]
 fn rasterized_glyph_matches_the_golden_mask() {
-    let face = Face::parse(bmux_fonts::DIAGRAM_FONT, 0).unwrap();
+    let face = Face::parse(blib_fonts::DIAGRAM_FONT, 0).unwrap();
     let golden_path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/golden/diagram-A-16px.txt"
@@ -240,12 +240,12 @@ fn rasterized_glyph_matches_the_golden_mask() {
 
 #[test]
 fn cmap_variation_sequences_and_collections() {
-    let face = Face::parse(bmux_fonts::DIAGRAM_FONT, 0).unwrap();
+    let face = Face::parse(blib_fonts::DIAGRAM_FONT, 0).unwrap();
     // Text presentation selector falls back to the default glyph when unmapped.
     let g = face.glyph_index('A');
     assert_eq!(face.glyph_variant('A', '\u{fe0e}').unwrap_or(g), g);
     // A one-face collection built around the font resolves table offsets.
-    let data = bmux_fonts::DIAGRAM_FONT;
+    let data = blib_fonts::DIAGRAM_FONT;
     let mut ttc = b"ttcf\x00\x01\x00\x00\x00\x00\x00\x01\x00\x00\x00\x10".to_vec();
     ttc.extend_from_slice(data);
     let count = usize::from(u16::from_be_bytes([data[4], data[5]]));
@@ -254,7 +254,7 @@ fn cmap_variation_sequences_and_collections() {
         let v = u32::from_be_bytes(ttc[at..at + 4].try_into().unwrap()) + 16;
         ttc[at..at + 4].copy_from_slice(&v.to_be_bytes());
     }
-    assert_eq!(bmux_fonts::face_count(&ttc), 1);
+    assert_eq!(blib_fonts::face_count(&ttc), 1);
     let face = Face::parse(&ttc, 0).unwrap();
     assert_eq!(face.glyph_index('A'), g);
     assert!(face.glyph_path(g).is_some());

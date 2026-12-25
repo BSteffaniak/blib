@@ -1,11 +1,11 @@
 [package]
 authors     = { workspace = true }
 categories  = ["gui"]
-description = "HyperChad platform plugin: Firebase Cloud Messaging as a push provider for hyperchad_notifications"
+description = "HyperChad platform plugin: Firebase Cloud Messaging as a push provider for blib_ui_notifications"
 edition     = { workspace = true }
 keywords    = ["android", "fcm", "firebase", "notifications", "push"]
 license     = { workspace = true }
-name        = "hyperchad_notifications_fcm"
+name        = "blib_ui_notifications_fcm"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.1.0"
@@ -27,9 +27,9 @@ plugins      = ["notifications"]
 source       = "android"
 
 [dependencies]
-hyperchad_notifications = { workspace = true }
+blib_ui_notifications = { workspace = true }
 
 [features]
 default = []
 
-fail-on-warnings = ["hyperchad_notifications/fail-on-warnings"]
+fail-on-warnings = ["blib_ui_notifications/fail-on-warnings"]

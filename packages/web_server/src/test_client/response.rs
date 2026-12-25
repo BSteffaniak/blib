@@ -9,7 +9,7 @@
 //! The test response utilities enable expressive, fluent assertions in tests:
 //!
 //! ```rust,ignore
-//! use switchy_web_server::test_client::{TestResponse, TestResponseExt};
+//! use blib_web_server::test_client::{TestResponse, TestResponseExt};
 //!
 //! // Chain assertions fluently
 //! response

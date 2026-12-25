@@ -1,7 +1,7 @@
 //! Where bmux tests create their temporary directories.
 //!
 //! Fixtures that start servers once kept Unix socket paths short (macOS allows 103
-//! bytes) by writing straight to `/tmp`; `bmux_socket_path` now aliases over-long
+//! bytes) by writing straight to `/tmp`; `blib_socket_path` now aliases over-long
 //! socket paths, so the root may be any length. Their trees are not small: a fixture server
 //! retains a copy of the bmux executable for nested shells (over a gigabyte for a debug
 //! build), hard-linked only when it shares a file system with the run's executable

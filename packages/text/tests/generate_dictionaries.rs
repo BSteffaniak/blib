@@ -5,7 +5,7 @@
 //!
 //! ```sh
 //! BMUX_TEXT_ICU_DICTS=/path/to/dir \
-//!   cargo test -p bmux_text --test generate_dictionaries -- --ignored
+//!   cargo test -p blib_text --test generate_dictionaries -- --ignored
 //! ```
 
 use std::collections::BTreeSet;

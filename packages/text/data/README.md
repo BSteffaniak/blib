@@ -8,8 +8,8 @@ and the tables derived from it.
 `tests/generate_tables.rs` turns them into `src/tables/ucd.rs`:
 
 ```sh
-cargo test -p bmux_text --test generate_tables                       # check the tables are fresh
-cargo test -p bmux_text --test generate_tables -- --ignored regenerate  # rewrite them
+cargo test -p blib_text --test generate_tables                       # check the tables are fresh
+cargo test -p blib_text --test generate_tables -- --ignored regenerate  # rewrite them
 ```
 
 To move to a new Unicode version, add a `<version>/` directory with the same files (and

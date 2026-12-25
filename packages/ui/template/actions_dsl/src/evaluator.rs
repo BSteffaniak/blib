@@ -7,7 +7,7 @@ use std::collections::VecDeque;
 use proc_macro2::{Ident, TokenStream};
 use quote::{format_ident, quote};
 
-use hyperchad_actions::dsl::{
+use blib_ui_actions::dsl::{
     BinaryOp, Block, Expression, Literal, MatchArm, Pattern, Statement, UnaryOp,
 };
 
@@ -189,11 +189,11 @@ fn generate_statement_push(
                         else_actions.extend(new_actions);
 
                         // Create the If statement with collected actions
-                        let mut if_action = hyperchad_actions::logic::if_stmt(condition_result, hyperchad_actions::ActionType::NoOp);
+                        let mut if_action = blib_ui_actions::logic::if_stmt(condition_result, blib_ui_actions::ActionType::NoOp);
                         if_action.actions = then_actions;
                         if_action.else_actions = else_actions;
 
-                        #output_var.push(hyperchad_actions::ActionType::Logic(if_action).into());
+                        #output_var.push(blib_ui_actions::ActionType::Logic(if_action).into());
                     }
                 }
             } else if is_boolean_literal {
@@ -218,10 +218,10 @@ fn generate_statement_push(
                     then_actions.extend(new_actions);
 
                     // Create the If statement with collected actions
-                    let mut if_action = hyperchad_actions::logic::if_stmt(condition_result, hyperchad_actions::ActionType::NoOp);
+                    let mut if_action = blib_ui_actions::logic::if_stmt(condition_result, blib_ui_actions::ActionType::NoOp);
                     if_action.actions = then_actions;
 
-                    #output_var.push(hyperchad_actions::ActionType::Logic(if_action).into());
+                    #output_var.push(blib_ui_actions::ActionType::Logic(if_action).into());
                 }
             };
 
@@ -298,7 +298,7 @@ pub fn generate_statement_code(
             let value_code = generate_expression_code(context, value)?;
             context.add_variable(name);
             Ok(quote! {
-                hyperchad_actions::ActionType::Let {
+                blib_ui_actions::ActionType::Let {
                     name: #var_name.to_string(),
                     value: #value_code,
                 }
@@ -319,7 +319,7 @@ pub fn generate_statement_code(
             if let Some(condition) = constant_condition {
                 let actions = if condition {
                     if then_block.statements.is_empty() {
-                        return Ok(quote! { hyperchad_actions::ActionEffect::NoOp });
+                        return Ok(quote! { blib_ui_actions::ActionEffect::NoOp });
                     } else if then_block.statements.len() == 1 {
                         let action = generate_statement_code(context, &then_block.statements[0])?;
                         return Ok(quote! { #action });
@@ -338,7 +338,7 @@ pub fn generate_statement_code(
                         .collect::<Vec<_>>()
                 } else if let Some(else_block) = &else_block {
                     if else_block.statements.is_empty() {
-                        return Ok(quote! { hyperchad_actions::ActionEffect::NoOp });
+                        return Ok(quote! { blib_ui_actions::ActionEffect::NoOp });
                     } else if else_block.statements.len() == 1 {
                         let action = generate_statement_code(context, &else_block.statements[0])?;
                         return Ok(quote! { #action });
@@ -360,7 +360,7 @@ pub fn generate_statement_code(
                 };
 
                 Ok(quote! {
-                    hyperchad_actions::ActionType::MultiEffect(vec![#(#actions),*])
+                    blib_ui_actions::ActionType::MultiEffect(vec![#(#actions),*])
                 })
             } else {
                 let condition_code = generate_expression_code(context, condition)?;
@@ -396,7 +396,7 @@ pub fn generate_statement_code(
                 };
 
                 Ok(quote! {
-                    hyperchad_actions::ActionType::Logic(hyperchad_actions::logic::If {
+                    blib_ui_actions::ActionType::Logic(blib_ui_actions::logic::If {
                         condition: #condition_code,
                         actions: vec![#(#then_actions),*],
                         else_actions: vec![#(#else_actions),*],
@@ -580,7 +580,7 @@ pub fn generate_expression_code(
     match expr {
         Expression::Literal(lit) => {
             let lit_code = generate_literal_code(lit);
-            Ok(quote! { hyperchad_actions::dsl::Expression::Literal(#lit_code) })
+            Ok(quote! { blib_ui_actions::dsl::Expression::Literal(#lit_code) })
         }
         Expression::Variable(name) => {
             // Generic enum variant handling: Type::Variant pattern
@@ -592,7 +592,7 @@ pub fn generate_expression_code(
             if context.is_variable_defined(name) {
                 let name = syn::LitStr::new(name, proc_macro2::Span::call_site());
                 Ok(quote! {
-                    hyperchad_actions::dsl::ElementVariable {
+                    blib_ui_actions::dsl::ElementVariable {
                         name: #name.to_string(),
                     }
                 })
@@ -606,9 +606,9 @@ pub fn generate_expression_code(
             Expression::Literal(Literal::String(selector)) => {
                 let selector = selector.clone();
                 Ok(quote! {
-                    hyperchad_actions::dsl::Expression::ElementRef(
-                        Box::new(hyperchad_actions::dsl::Expression::Literal(
-                            hyperchad_actions::dsl::Literal::String(#selector.to_string())
+                    blib_ui_actions::dsl::Expression::ElementRef(
+                        Box::new(blib_ui_actions::dsl::Expression::Literal(
+                            blib_ui_actions::dsl::Literal::String(#selector.to_string())
                         ))
                     )
                 })
@@ -616,9 +616,9 @@ pub fn generate_expression_code(
             Expression::Variable(selector) => {
                 let selector = format_ident!("{selector}");
                 Ok(quote! {
-                    hyperchad_actions::dsl::Expression::ElementRef(
-                        Box::new(hyperchad_actions::dsl::Expression::Literal(
-                            hyperchad_actions::dsl::Literal::String(
+                    blib_ui_actions::dsl::Expression::ElementRef(
+                        Box::new(blib_ui_actions::dsl::Expression::Literal(
+                            blib_ui_actions::dsl::Literal::String(
                                 format!("#{}", #selector)
                             )
                         ))
@@ -631,9 +631,9 @@ pub fn generate_expression_code(
             Expression::Literal(Literal::String(id)) => {
                 let id = id.clone();
                 Ok(quote! {
-                    hyperchad_actions::dsl::Expression::ElementByIdRef(
-                        Box::new(hyperchad_actions::dsl::Expression::Literal(
-                            hyperchad_actions::dsl::Literal::String(#id.to_string())
+                    blib_ui_actions::dsl::Expression::ElementByIdRef(
+                        Box::new(blib_ui_actions::dsl::Expression::Literal(
+                            blib_ui_actions::dsl::Literal::String(#id.to_string())
                         ))
                     )
                 })
@@ -657,22 +657,22 @@ pub fn generate_expression_code(
                 if fn_name == "element" && fn_args.len() == 1 {
                     match &fn_args[0] {
                         Expression::Literal(Literal::String(selector)) => {
-                            let reference = hyperchad_actions::dsl::ElementReference {
+                            let reference = blib_ui_actions::dsl::ElementReference {
                                 selector: selector.clone(),
                             };
                             match reference.parse_selector() {
-                                hyperchad_actions::dsl::ParsedSelector::Id(id) => {
+                                blib_ui_actions::dsl::ParsedSelector::Id(id) => {
                                     let id = syn::LitStr::new(&id, proc_macro2::Span::call_site());
                                     let id = quote! { #id };
                                     return generate_action_for_id(context, &id, method, args);
                                 }
-                                hyperchad_actions::dsl::ParsedSelector::Class(class) => {
+                                blib_ui_actions::dsl::ParsedSelector::Class(class) => {
                                     return generate_action_for_class(
                                         context, &class, method, args,
                                     );
                                 }
-                                hyperchad_actions::dsl::ParsedSelector::Complex(..)
-                                | hyperchad_actions::dsl::ParsedSelector::Invalid => {}
+                                blib_ui_actions::dsl::ParsedSelector::Complex(..)
+                                | blib_ui_actions::dsl::ParsedSelector::Invalid => {}
                             }
                         }
                         Expression::Variable(selector) => {
@@ -702,23 +702,23 @@ pub fn generate_expression_code(
             }
 
             // Handle element() expression method chaining (for already-evaluated expressions)
-            if let hyperchad_actions::dsl::Expression::ElementRef(element_ref) = &**receiver {
+            if let blib_ui_actions::dsl::Expression::ElementRef(element_ref) = &**receiver {
                 match &**element_ref {
                     Expression::Literal(Literal::String(selector)) => {
-                        let reference = hyperchad_actions::dsl::ElementReference {
+                        let reference = blib_ui_actions::dsl::ElementReference {
                             selector: selector.clone(),
                         };
                         match reference.parse_selector() {
-                            hyperchad_actions::dsl::ParsedSelector::Id(id) => {
+                            blib_ui_actions::dsl::ParsedSelector::Id(id) => {
                                 let id = syn::LitStr::new(&id, proc_macro2::Span::call_site());
                                 let id = quote! { #id };
                                 return generate_action_for_id(context, &id, method, args);
                             }
-                            hyperchad_actions::dsl::ParsedSelector::Class(class) => {
+                            blib_ui_actions::dsl::ParsedSelector::Class(class) => {
                                 return generate_action_for_class(context, &class, method, args);
                             }
-                            hyperchad_actions::dsl::ParsedSelector::Complex(..)
-                            | hyperchad_actions::dsl::ParsedSelector::Invalid => {}
+                            blib_ui_actions::dsl::ParsedSelector::Complex(..)
+                            | blib_ui_actions::dsl::ParsedSelector::Invalid => {}
                         }
                     }
                     Expression::Variable(selector) => {
@@ -730,7 +730,7 @@ pub fn generate_expression_code(
                 }
             }
             // Handle element_by_id() expression method chaining (for already-evaluated expressions)
-            if let hyperchad_actions::dsl::Expression::ElementByIdRef(element_ref) = &**receiver {
+            if let blib_ui_actions::dsl::Expression::ElementByIdRef(element_ref) = &**receiver {
                 match &**element_ref {
                     Expression::Literal(Literal::String(id)) => {
                         let id = syn::LitStr::new(id, proc_macro2::Span::call_site());
@@ -766,7 +766,7 @@ pub fn generate_expression_code(
                 match expr {
                     Expression::Variable(name) if name.contains("::") => {
                         // This is an enum variant, wrap it in Value::from for logical operations
-                        quote! { hyperchad_actions::logic::Value::from(#code) }
+                        quote! { blib_ui_actions::logic::Value::from(#code) }
                     }
                     _ => code,
                 }
@@ -780,7 +780,7 @@ pub fn generate_expression_code(
                     let left_wrapped = wrap_for_logic(left, left_code);
                     let right_wrapped = wrap_for_logic(right, right_code);
                     Ok(quote! {
-                        hyperchad_actions::logic::eq(#left_wrapped, #right_wrapped)
+                        blib_ui_actions::logic::eq(#left_wrapped, #right_wrapped)
                     })
                 }
                 BinaryOp::NotEqual => {
@@ -849,7 +849,7 @@ pub fn generate_expression_code(
             Ok(quote! {
                 // Match expressions in expression context are complex
                 // For now, return a placeholder that won't cause compilation errors
-                hyperchad_actions::ActionType::NoOp
+                blib_ui_actions::ActionType::NoOp
             })
         }
         Expression::Block(block) => {
@@ -860,9 +860,9 @@ pub fn generate_expression_code(
 
             Ok(quote! {
                 {
-                    let mut #output_var: Vec<hyperchad_actions::ActionEffect> = Vec::new();
+                    let mut #output_var: Vec<blib_ui_actions::ActionEffect> = Vec::new();
                     #block_code
-                    hyperchad_actions::ActionType::Multi(
+                    blib_ui_actions::ActionType::Multi(
                         #output_var.into_iter().map(|effect| effect.action).collect()
                     )
                 }
@@ -937,7 +937,7 @@ pub fn generate_expression_code(
             // Generate the inner expression surrounded by parentheses to preserve grouping
             let inner_code = generate_expression_code(context, inner)?;
             Ok(quote! {
-                hyperchad_actions::logic::Arithmetic::Grouping(#inner_code.into())
+                blib_ui_actions::logic::Arithmetic::Grouping(#inner_code.into())
             })
         }
     }
@@ -949,16 +949,16 @@ pub fn generate_expression_code(
 fn element_by_id_variable(context: &Context, name: &str) -> TokenStream {
     if context.is_variable_defined(name) {
         quote! {
-            hyperchad_actions::dsl::Expression::ElementByIdRef(
-                Box::new(hyperchad_actions::dsl::Expression::Variable(#name.to_string()))
+            blib_ui_actions::dsl::Expression::ElementByIdRef(
+                Box::new(blib_ui_actions::dsl::Expression::Variable(#name.to_string()))
             )
         }
     } else {
         let ident = format_ident!("{name}");
         quote! {
-            hyperchad_actions::dsl::Expression::ElementByIdRef(
-                Box::new(hyperchad_actions::dsl::Expression::Literal(
-                    hyperchad_actions::dsl::Literal::String(#ident.to_string())
+            blib_ui_actions::dsl::Expression::ElementByIdRef(
+                Box::new(blib_ui_actions::dsl::Expression::Literal(
+                    blib_ui_actions::dsl::Literal::String(#ident.to_string())
                 ))
             )
         }
@@ -988,7 +988,7 @@ fn generate_action_for_id(
     method: &str,
     args: &[Expression],
 ) -> Result<TokenStream, String> {
-    let target = quote! { hyperchad_actions::Target::literal(#id) };
+    let target = quote! { blib_ui_actions::Target::literal(#id) };
 
     Ok(match method {
         "show" => {
@@ -996,7 +996,7 @@ fn generate_action_for_id(
                 return Err("ElementReference.show() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::show_by_id(#target)
+                blib_ui_actions::ActionType::show_by_id(#target)
             }
         }
         "hide" => {
@@ -1004,7 +1004,7 @@ fn generate_action_for_id(
                 return Err("ElementReference.hide() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::hide_by_id(#target)
+                blib_ui_actions::ActionType::hide_by_id(#target)
             }
         }
         "toggle_visibility" => {
@@ -1012,7 +1012,7 @@ fn generate_action_for_id(
                 return Err("ElementReference.toggle_visibility() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::toggle_visibility_by_id(#target)
+                blib_ui_actions::ActionType::toggle_visibility_by_id(#target)
             }
         }
         "set_visibility" => {
@@ -1023,7 +1023,7 @@ fn generate_action_for_id(
             }
             let visibility = generate_expression_code(context, &args[0])?;
             quote! {
-                hyperchad_actions::ActionType::set_visibility_by_id(#visibility, #target)
+                blib_ui_actions::ActionType::set_visibility_by_id(#visibility, #target)
             }
         }
         "focus" => {
@@ -1031,7 +1031,7 @@ fn generate_action_for_id(
                 return Err("ElementReference.focus() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::focus_by_id(#target)
+                blib_ui_actions::ActionType::focus_by_id(#target)
             }
         }
         "get_visibility" => {
@@ -1039,7 +1039,7 @@ fn generate_action_for_id(
                 return Err("ElementReference.get_visibility() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::get_visibility_by_id(#target)
+                blib_ui_actions::ActionType::get_visibility_by_id(#target)
             }
         }
         "scroll_into_view" => {
@@ -1047,7 +1047,7 @@ fn generate_action_for_id(
                 return Err("ElementReference.scroll_into_view() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::scroll_into_view_by_id(#target)
+                blib_ui_actions::ActionType::scroll_into_view_by_id(#target)
             }
         }
         "select" => {
@@ -1055,7 +1055,7 @@ fn generate_action_for_id(
                 return Err("ElementReference.select() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::select_by_id(#target)
+                blib_ui_actions::ActionType::select_by_id(#target)
             }
         }
         "display" => {
@@ -1063,7 +1063,7 @@ fn generate_action_for_id(
                 return Err("ElementReference.display() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::display_by_id(#target)
+                blib_ui_actions::ActionType::display_by_id(#target)
             }
         }
         "no_display" => {
@@ -1071,7 +1071,7 @@ fn generate_action_for_id(
                 return Err("ElementReference.no_display() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::no_display_by_id(#target)
+                blib_ui_actions::ActionType::no_display_by_id(#target)
             }
         }
         "toggle_display" => {
@@ -1079,7 +1079,7 @@ fn generate_action_for_id(
                 return Err("ElementReference.toggle_display() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::toggle_display_by_id(#target)
+                blib_ui_actions::ActionType::toggle_display_by_id(#target)
             }
         }
         "set_display" => {
@@ -1088,7 +1088,7 @@ fn generate_action_for_id(
             }
             let display = generate_expression_code(context, &args[0])?;
             quote! {
-                hyperchad_actions::ActionType::set_display_by_id(#display, #target)
+                blib_ui_actions::ActionType::set_display_by_id(#display, #target)
             }
         }
         unknown => {
@@ -1119,7 +1119,7 @@ fn generate_action_for_class(
                 return Err("ElementReference.show() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::show_str_class(hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::show_str_class(blib_ui_actions::Target::literal(#class))
             }
         }
         "hide" => {
@@ -1127,7 +1127,7 @@ fn generate_action_for_class(
                 return Err("ElementReference.hide() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::hide_str_class(hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::hide_str_class(blib_ui_actions::Target::literal(#class))
             }
         }
         "toggle_visibility" => {
@@ -1135,7 +1135,7 @@ fn generate_action_for_class(
                 return Err("ElementReference.toggle_visibility() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::toggle_visibility_str_class(hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::toggle_visibility_str_class(blib_ui_actions::Target::literal(#class))
             }
         }
         "set_visibility" => {
@@ -1146,7 +1146,7 @@ fn generate_action_for_class(
             }
             let visibility = generate_expression_code(context, &args[0])?;
             quote! {
-                hyperchad_actions::ActionType::set_visibility_class(#visibility, hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::set_visibility_class(#visibility, blib_ui_actions::Target::literal(#class))
             }
         }
         "focus" => {
@@ -1154,7 +1154,7 @@ fn generate_action_for_class(
                 return Err("ElementReference.focus() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::focus_str_class(hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::focus_str_class(blib_ui_actions::Target::literal(#class))
             }
         }
         "get_visibility" => {
@@ -1162,7 +1162,7 @@ fn generate_action_for_class(
                 return Err("ElementReference.get_visibility() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::get_visibility_str_class(hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::get_visibility_str_class(blib_ui_actions::Target::literal(#class))
             }
         }
         "scroll_into_view" => {
@@ -1170,7 +1170,7 @@ fn generate_action_for_class(
                 return Err("ElementReference.scroll_into_view() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::scroll_into_view_class(hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::scroll_into_view_class(blib_ui_actions::Target::literal(#class))
             }
         }
         "select" => {
@@ -1178,7 +1178,7 @@ fn generate_action_for_class(
                 return Err("ElementReference.select() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::select_str_class(hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::select_str_class(blib_ui_actions::Target::literal(#class))
             }
         }
         "display" => {
@@ -1186,7 +1186,7 @@ fn generate_action_for_class(
                 return Err("ElementReference.display() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::display_class(hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::display_class(blib_ui_actions::Target::literal(#class))
             }
         }
         "no_display" => {
@@ -1194,7 +1194,7 @@ fn generate_action_for_class(
                 return Err("ElementReference.no_display() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::no_display_class(hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::no_display_class(blib_ui_actions::Target::literal(#class))
             }
         }
         "toggle_display" => {
@@ -1202,7 +1202,7 @@ fn generate_action_for_class(
                 return Err("ElementReference.toggle_display() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::toggle_display_str_class(hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::toggle_display_str_class(blib_ui_actions::Target::literal(#class))
             }
         }
         "set_display" => {
@@ -1211,7 +1211,7 @@ fn generate_action_for_class(
             }
             let display = generate_expression_code(context, &args[0])?;
             quote! {
-                hyperchad_actions::ActionType::set_display_class(#display, hyperchad_actions::Target::literal(#class))
+                blib_ui_actions::ActionType::set_display_class(#display, blib_ui_actions::Target::literal(#class))
             }
         }
         unknown => {
@@ -1243,7 +1243,7 @@ fn generate_action_for_by_id(
     method: &str,
     args: &[Expression],
 ) -> Result<TokenStream, String> {
-    let target = quote! { hyperchad_actions::Target::literal(#id) };
+    let target = quote! { blib_ui_actions::Target::literal(#id) };
 
     Ok(match method {
         "show" => {
@@ -1251,10 +1251,10 @@ fn generate_action_for_by_id(
                 return Err("ElementReference.show() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Visible
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetVisibility(
+                        blib_ui_transformer_models::Visibility::Visible
                     ),
                 }
             }
@@ -1264,10 +1264,10 @@ fn generate_action_for_by_id(
                 return Err("ElementReference.hide() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Hidden
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetVisibility(
+                        blib_ui_transformer_models::Visibility::Hidden
                     ),
                 }
             }
@@ -1277,7 +1277,7 @@ fn generate_action_for_by_id(
                 return Err("ElementReference.toggle_visibility() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::toggle_visibility_by_id(#target)
+                blib_ui_actions::ActionType::toggle_visibility_by_id(#target)
             }
         }
         "set_visibility" => {
@@ -1288,9 +1288,9 @@ fn generate_action_for_by_id(
             }
             let visibility = generate_expression_code(context, &args[0])?;
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetVisibility(#visibility),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetVisibility(#visibility),
                 }
             }
         }
@@ -1299,9 +1299,9 @@ fn generate_action_for_by_id(
                 return Err("ElementReference.scroll_into_view() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Input(
-                    hyperchad_actions::InputActionType::ScrollIntoView {
-                        target: hyperchad_actions::ElementTarget::ById(#target),
+                blib_ui_actions::ActionType::Input(
+                    blib_ui_actions::InputActionType::ScrollIntoView {
+                        target: blib_ui_actions::ElementTarget::ById(#target),
                     }
                 )
             }
@@ -1311,8 +1311,8 @@ fn generate_action_for_by_id(
                 return Err("ElementReference.focus() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Focus {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
+                blib_ui_actions::ActionType::Focus {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
                     focus: true,
                 }
             }
@@ -1322,9 +1322,9 @@ fn generate_action_for_by_id(
                 return Err("ElementReference.display() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetDisplay(true),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetDisplay(true),
                 }
             }
         }
@@ -1333,9 +1333,9 @@ fn generate_action_for_by_id(
                 return Err("ElementReference.no_display() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetDisplay(false),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetDisplay(false),
                 }
             }
         }
@@ -1344,7 +1344,7 @@ fn generate_action_for_by_id(
                 return Err("ElementReference.toggle_display() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::toggle_display_by_id(#target)
+                blib_ui_actions::ActionType::toggle_display_by_id(#target)
             }
         }
         "set_display" => {
@@ -1353,9 +1353,9 @@ fn generate_action_for_by_id(
             }
             let display = generate_expression_code(context, &args[0])?;
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetDisplay(#display),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetDisplay(#display),
                 }
             }
         }
@@ -1382,7 +1382,7 @@ fn generate_action_for_selector(
     method: &str,
     args: &[Expression],
 ) -> Result<TokenStream, String> {
-    let target = quote! { hyperchad_actions::Target::literal(#selector) };
+    let target = quote! { blib_ui_actions::Target::literal(#selector) };
 
     Ok(match method {
         "show" => {
@@ -1390,10 +1390,10 @@ fn generate_action_for_selector(
                 return Err("ElementReference.show() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::Selector(#target),
-                    action: hyperchad_actions::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Visible
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::Selector(#target),
+                    action: blib_ui_actions::StyleAction::SetVisibility(
+                        blib_ui_transformer_models::Visibility::Visible
                     ),
                 }
             }
@@ -1403,10 +1403,10 @@ fn generate_action_for_selector(
                 return Err("ElementReference.hide() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::Selector(#target),
-                    action: hyperchad_actions::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Hidden
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::Selector(#target),
+                    action: blib_ui_actions::StyleAction::SetVisibility(
+                        blib_ui_transformer_models::Visibility::Hidden
                     ),
                 }
             }
@@ -1416,7 +1416,7 @@ fn generate_action_for_selector(
                 return Err("ElementReference.toggle_visibility() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::toggle_visibility_selector(#target)
+                blib_ui_actions::ActionType::toggle_visibility_selector(#target)
             }
         }
         "set_visibility" => {
@@ -1427,9 +1427,9 @@ fn generate_action_for_selector(
             }
             let visibility = generate_expression_code(context, &args[0])?;
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::Selector(#target),
-                    action: hyperchad_actions::StyleAction::SetVisibility(#visibility),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::Selector(#target),
+                    action: blib_ui_actions::StyleAction::SetVisibility(#visibility),
                 }
             }
         }
@@ -1438,9 +1438,9 @@ fn generate_action_for_selector(
                 return Err("ElementReference.scroll_into_view() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Input(
-                    hyperchad_actions::InputActionType::ScrollIntoView {
-                        target: hyperchad_actions::ElementTarget::Selector(#target),
+                blib_ui_actions::ActionType::Input(
+                    blib_ui_actions::InputActionType::ScrollIntoView {
+                        target: blib_ui_actions::ElementTarget::Selector(#target),
                     }
                 )
             }
@@ -1450,8 +1450,8 @@ fn generate_action_for_selector(
                 return Err("ElementReference.focus() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Focus {
-                    target: hyperchad_actions::ElementTarget::Selector(#target),
+                blib_ui_actions::ActionType::Focus {
+                    target: blib_ui_actions::ElementTarget::Selector(#target),
                     focus: true,
                 }
             }
@@ -1461,9 +1461,9 @@ fn generate_action_for_selector(
                 return Err("ElementReference.display() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::Selector(#target),
-                    action: hyperchad_actions::StyleAction::SetDisplay(true),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::Selector(#target),
+                    action: blib_ui_actions::StyleAction::SetDisplay(true),
                 }
             }
         }
@@ -1472,9 +1472,9 @@ fn generate_action_for_selector(
                 return Err("ElementReference.no_display() expects no arguments".to_string());
             }
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::Selector(#target),
-                    action: hyperchad_actions::StyleAction::SetDisplay(false),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::Selector(#target),
+                    action: blib_ui_actions::StyleAction::SetDisplay(false),
                 }
             }
         }
@@ -1493,9 +1493,9 @@ fn generate_action_for_selector(
             }
             let display = generate_expression_code(context, &args[0])?;
             quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::Selector(#target),
-                    action: hyperchad_actions::StyleAction::SetDisplay(#display),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::Selector(#target),
+                    action: blib_ui_actions::StyleAction::SetDisplay(#display),
                 }
             }
         }
@@ -1523,14 +1523,14 @@ fn target_to_expr(
             if context.is_variable_defined(name) {
                 let name = syn::LitStr::new(name, proc_macro2::Span::call_site());
                 return Ok(quote! {
-                    hyperchad_actions::Target::reference(#name)
+                    blib_ui_actions::Target::reference(#name)
                 });
             }
         }
         Expression::Literal(Literal::String(name)) => {
             let name = syn::LitStr::new(name, proc_macro2::Span::call_site());
             return Ok(quote! {
-                hyperchad_actions::Target::literal(#name)
+                blib_ui_actions::Target::literal(#name)
             });
         }
         Expression::Literal(..)
@@ -1633,8 +1633,8 @@ fn generate_function_call_code(
             // are optimized in the method call handler. This case handles standalone element() calls.
             let selector = generate_expression_code(context, &args[0])?;
             Ok(quote! {
-                hyperchad_actions::dsl::Expression::ElementRef(
-                    hyperchad_actions::dsl::ElementReference {
+                blib_ui_actions::dsl::Expression::ElementRef(
+                    blib_ui_actions::dsl::ElementReference {
                         selector: #selector.to_string()
                     }
                 )
@@ -1653,9 +1653,9 @@ fn generate_function_call_code(
                 Expression::Literal(Literal::String(id)) => {
                     let id = id.clone();
                     Ok(quote! {
-                        hyperchad_actions::dsl::Expression::ElementByIdRef(
-                            Box::new(hyperchad_actions::dsl::Expression::Literal(
-                                hyperchad_actions::dsl::Literal::String(#id.to_string())
+                        blib_ui_actions::dsl::Expression::ElementByIdRef(
+                            Box::new(blib_ui_actions::dsl::Expression::Literal(
+                                blib_ui_actions::dsl::Literal::String(#id.to_string())
                             ))
                         )
                     })
@@ -1664,9 +1664,9 @@ fn generate_function_call_code(
                 _ => {
                     let id = generate_expression_code(context, &args[0])?;
                     Ok(quote! {
-                        hyperchad_actions::dsl::Expression::ElementByIdRef(
-                            Box::new(hyperchad_actions::dsl::Expression::Literal(
-                                hyperchad_actions::dsl::Literal::String(#id.to_string())
+                        blib_ui_actions::dsl::Expression::ElementByIdRef(
+                            Box::new(blib_ui_actions::dsl::Expression::Literal(
+                                blib_ui_actions::dsl::Literal::String(#id.to_string())
                             ))
                         )
                     })
@@ -1681,10 +1681,10 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], true)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Hidden
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetVisibility(
+                        blib_ui_transformer_models::Visibility::Hidden
                     ),
                 }
             })
@@ -1695,10 +1695,10 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], true)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetVisibility(
-                        hyperchad_transformer_models::Visibility::Visible
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetVisibility(
+                        blib_ui_transformer_models::Visibility::Visible
                     ),
                 }
             })
@@ -1710,9 +1710,9 @@ fn generate_function_call_code(
             let target = target_to_expr(context, &args[0], true)?;
             let visibility = generate_expression_code(context, &args[1])?;
             Ok(quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetVisibility(#visibility),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetVisibility(#visibility),
                 }
             })
         }
@@ -1724,9 +1724,9 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], true)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetDisplay(true),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetDisplay(true),
                 }
             })
         }
@@ -1736,9 +1736,9 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], true)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetDisplay(false),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetDisplay(false),
                 }
             })
         }
@@ -1749,9 +1749,9 @@ fn generate_function_call_code(
             let target = target_to_expr(context, &args[0], true)?;
             let display = generate_expression_code(context, &args[1])?;
             Ok(quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
-                    action: hyperchad_actions::StyleAction::SetDisplay(#display),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
+                    action: blib_ui_actions::StyleAction::SetDisplay(#display),
                 }
             })
         }
@@ -1761,7 +1761,7 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], true)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::toggle_display_by_id(#target)
+                blib_ui_actions::ActionType::toggle_display_by_id(#target)
             })
         }
 
@@ -1772,7 +1772,7 @@ fn generate_function_call_code(
             }
             let background = generate_expression_code(context, &args[0])?;
             Ok(quote! {
-                hyperchad_actions::ActionType::set_background_self(#background.to_string())
+                blib_ui_actions::ActionType::set_background_self(#background.to_string())
             })
         }
 
@@ -1784,9 +1784,9 @@ fn generate_function_call_code(
             let visibility = generate_expression_code(context, &args[0])?;
             let target = target_to_expr(context, &args[1], true)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::Style {
-                    target: hyperchad_actions::ElementTarget::ChildClass(#target),
-                    action: hyperchad_actions::StyleAction::SetVisibility(#visibility),
+                blib_ui_actions::ActionType::Style {
+                    target: blib_ui_actions::ElementTarget::ChildClass(#target),
+                    action: blib_ui_actions::StyleAction::SetVisibility(#visibility),
                 }
             })
         }
@@ -1798,7 +1798,7 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], false)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::display_by_id(#target)
+                blib_ui_actions::ActionType::display_by_id(#target)
             })
         }
         "no_display_by_id" => {
@@ -1807,7 +1807,7 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], false)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::no_display_by_id(#target)
+                blib_ui_actions::ActionType::no_display_by_id(#target)
             })
         }
         "display_class" => {
@@ -1816,7 +1816,7 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], false)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::display_class(#target)
+                blib_ui_actions::ActionType::display_class(#target)
             })
         }
         "no_display_class" => {
@@ -1825,7 +1825,7 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], false)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::no_display_class(#target)
+                blib_ui_actions::ActionType::no_display_class(#target)
             })
         }
 
@@ -1836,8 +1836,8 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], true)?;
             Ok(quote! {
-                hyperchad_actions::logic::CalcValue::Visibility {
-                    target: hyperchad_actions::ElementTarget::ById(#target),
+                blib_ui_actions::logic::CalcValue::Visibility {
+                    target: blib_ui_actions::ElementTarget::ById(#target),
                 }
             })
         }
@@ -1847,7 +1847,7 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], false)?;
             Ok(quote! {
-                hyperchad_actions::logic::get_display_by_id(#target)
+                blib_ui_actions::logic::get_display_by_id(#target)
             })
         }
         "get_width" => {
@@ -1856,7 +1856,7 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], false)?;
             Ok(quote! {
-                hyperchad_actions::logic::get_width_px_by_id(#target)
+                blib_ui_actions::logic::get_width_px_by_id(#target)
             })
         }
         "get_width_px_self" => {
@@ -1864,7 +1864,7 @@ fn generate_function_call_code(
                 return Err("get_width_px_self() expects no arguments".to_string());
             }
             Ok(quote! {
-                hyperchad_actions::logic::get_width_px_self()
+                blib_ui_actions::logic::get_width_px_self()
             })
         }
         "get_height" => {
@@ -1873,7 +1873,7 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], false)?;
             Ok(quote! {
-                hyperchad_actions::logic::get_height_px_by_id(#target)
+                blib_ui_actions::logic::get_height_px_by_id(#target)
             })
         }
         "get_height_px_by_id" => {
@@ -1882,18 +1882,18 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], false)?;
             Ok(quote! {
-                hyperchad_actions::logic::get_height_px_by_id(#target)
+                blib_ui_actions::logic::get_height_px_by_id(#target)
             })
         }
         "get_mouse_x" => {
             if args.is_empty() {
                 Ok(quote! {
-                    hyperchad_actions::logic::get_mouse_x()
+                    blib_ui_actions::logic::get_mouse_x()
                 })
             } else if args.len() == 1 {
                 let target = target_to_expr(context, &args[0], false)?;
                 Ok(quote! {
-                    hyperchad_actions::logic::get_mouse_x_by_id(#target)
+                    blib_ui_actions::logic::get_mouse_x_by_id(#target)
                 })
             } else {
                 Err("get_mouse_x() expects 0 or 1 arguments".to_string())
@@ -1904,18 +1904,18 @@ fn generate_function_call_code(
                 return Err("get_mouse_x_self() expects no arguments".to_string());
             }
             Ok(quote! {
-                hyperchad_actions::logic::get_mouse_x_self()
+                blib_ui_actions::logic::get_mouse_x_self()
             })
         }
         "get_mouse_y" => {
             if args.is_empty() {
                 Ok(quote! {
-                    hyperchad_actions::logic::get_mouse_y()
+                    blib_ui_actions::logic::get_mouse_y()
                 })
             } else if args.len() == 1 {
                 let target = target_to_expr(context, &args[0], false)?;
                 Ok(quote! {
-                    hyperchad_actions::logic::get_mouse_y_by_id(#target)
+                    blib_ui_actions::logic::get_mouse_y_by_id(#target)
                 })
             } else {
                 Err("get_mouse_y() expects 0 or 1 arguments".to_string())
@@ -1927,7 +1927,7 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], false)?;
             Ok(quote! {
-                hyperchad_actions::logic::get_mouse_y_by_id(#target)
+                blib_ui_actions::logic::get_mouse_y_by_id(#target)
             })
         }
 
@@ -1938,7 +1938,7 @@ fn generate_function_call_code(
             let target = target_to_expr(context, &args[0], false)?;
             let attr = literal_or_stmt(context, &args[1])?;
             Ok(quote! {
-                hyperchad_actions::logic::get_data_attr_value(#target, #attr)
+                blib_ui_actions::logic::get_data_attr_value(#target, #attr)
             })
         }
 
@@ -1948,13 +1948,13 @@ fn generate_function_call_code(
             }
             let attr = literal_or_stmt(context, &args[0])?;
             Ok(quote! {
-                hyperchad_actions::logic::get_data_attr_value_self(#attr)
+                blib_ui_actions::logic::get_data_attr_value_self(#attr)
             })
         }
 
         // Utility functions
         "noop" => Ok(quote! {
-            hyperchad_actions::ActionType::NoOp
+            blib_ui_actions::ActionType::NoOp
         }),
         "log" => {
             if args.len() != 1 {
@@ -1962,9 +1962,9 @@ fn generate_function_call_code(
             }
             let message = generate_expression_code(context, &args[0])?;
             Ok(quote! {
-                hyperchad_actions::ActionType::Log {
+                blib_ui_actions::ActionType::Log {
                     message: #message.to_string(),
-                    level: hyperchad_actions::LogLevel::Info,
+                    level: blib_ui_actions::LogLevel::Info,
                 }
             })
         }
@@ -1974,7 +1974,7 @@ fn generate_function_call_code(
             }
             let url = generate_expression_code(context, &args[0])?;
             Ok(quote! {
-                hyperchad_actions::ActionType::Navigate {
+                blib_ui_actions::ActionType::Navigate {
                     url: #url.to_string(),
                 }
             })
@@ -1986,7 +1986,7 @@ fn generate_function_call_code(
             let key = generate_expression_code(context, &args[0])?;
             let value = generate_expression_code(context, &args[1])?;
             Ok(quote! {
-                hyperchad_actions::ActionType::set_ui_state(#key, #value)
+                blib_ui_actions::ActionType::set_ui_state(#key, #value)
             })
         }
         "toggle_ui_state" => {
@@ -1997,7 +1997,7 @@ fn generate_function_call_code(
             let first = generate_expression_code(context, &args[1])?;
             let second = generate_expression_code(context, &args[2])?;
             Ok(quote! {
-                hyperchad_actions::ActionType::toggle_ui_state(#key, #first, #second)
+                blib_ui_actions::ActionType::toggle_ui_state(#key, #first, #second)
             })
         }
         "get_ui_state" => {
@@ -2006,7 +2006,7 @@ fn generate_function_call_code(
             }
             let key = generate_expression_code(context, &args[0])?;
             Ok(quote! {
-                hyperchad_actions::logic::get_ui_state(#key)
+                blib_ui_actions::logic::get_ui_state(#key)
             })
         }
         "custom" => {
@@ -2015,7 +2015,7 @@ fn generate_function_call_code(
             }
             let action = generate_expression_code(context, &args[0])?;
             Ok(quote! {
-                hyperchad_actions::ActionType::Custom {
+                blib_ui_actions::ActionType::Custom {
                     action: #action.to_string(),
                 }
             })
@@ -2023,16 +2023,16 @@ fn generate_function_call_code(
 
         // Logic functions
         "visible" => Ok(quote! {
-            hyperchad_actions::logic::visible()
+            blib_ui_actions::logic::visible()
         }),
         "hidden" => Ok(quote! {
-            hyperchad_actions::logic::hidden()
+            blib_ui_actions::logic::hidden()
         }),
         "displayed" => Ok(quote! {
-            hyperchad_actions::logic::displayed()
+            blib_ui_actions::logic::displayed()
         }),
         "not_displayed" => Ok(quote! {
-            hyperchad_actions::logic::not_displayed()
+            blib_ui_actions::logic::not_displayed()
         }),
         "eq" => {
             if args.len() != 2 {
@@ -2041,7 +2041,7 @@ fn generate_function_call_code(
             let left = generate_expression_code(context, &args[0])?;
             let right = generate_expression_code(context, &args[1])?;
             Ok(quote! {
-                hyperchad_actions::logic::eq(#left, #right)
+                blib_ui_actions::logic::eq(#left, #right)
             })
         }
 
@@ -2099,11 +2099,11 @@ fn generate_function_call_code(
 
             let value = generate_expression_code(context, &args[1])?;
             Ok(quote! {
-                hyperchad_actions::ActionType::Parameterized {
-                    action: Box::new(hyperchad_actions::ActionType::Custom {
+                blib_ui_actions::ActionType::Parameterized {
+                    action: Box::new(blib_ui_actions::ActionType::Custom {
                         action: serde_json::to_string(&#action_code).unwrap_or_else(|_| #action_code.to_string()),
                     }),
-                    value: hyperchad_actions::logic::Value::from(#value),
+                    value: blib_ui_actions::logic::Value::from(#value),
                 }
             })
         }
@@ -2116,7 +2116,7 @@ fn generate_function_call_code(
             let duration = generate_expression_code(context, &args[0])?;
             let action = generate_expression_code(context, &args[1])?;
             Ok(quote! {
-                hyperchad_actions::ActionEffect {
+                blib_ui_actions::ActionEffect {
                     action: #action,
                     throttle: Some(#duration as u64),
                     ..Default::default()
@@ -2134,7 +2134,7 @@ fn generate_function_call_code(
             let duration = generate_expression_code(context, &args[0])?;
             let action = generate_expression_code(context, &args[1])?;
             Ok(quote! {
-                hyperchad_actions::ActionEffect {
+                blib_ui_actions::ActionEffect {
                     action: #action,
                     delay_off: Some(#duration as u64),
                     ..Default::default()
@@ -2149,7 +2149,7 @@ fn generate_function_call_code(
             }
             let action = generate_expression_code(context, &args[0])?;
             Ok(quote! {
-                hyperchad_actions::ActionEffect {
+                blib_ui_actions::ActionEffect {
                     action: #action,
                     unique: Some(true),
                     ..Default::default()
@@ -2177,7 +2177,7 @@ fn generate_function_call_code(
             }
             let expr = generate_expression_code(context, &args[0])?;
             Ok(quote! {
-                hyperchad_actions::logic::Arithmetic::Grouping(Box::new(#expr))
+                blib_ui_actions::logic::Arithmetic::Grouping(Box::new(#expr))
             })
         }
 
@@ -2197,7 +2197,7 @@ fn generate_function_call_code(
                 // Replace the closure parameter with get_event_value() calls
                 let transformed_body = transform_closure_for_event(context, params, body)?;
                 Ok(quote! {
-                    hyperchad_actions::ActionType::Event {
+                    blib_ui_actions::ActionType::Event {
                         name: #event_name.to_string(),
                         action: Box::new(#transformed_body),
                     }
@@ -2206,7 +2206,7 @@ fn generate_function_call_code(
                 // If it's not a closure, just use the regular action
                 let action = generate_expression_code(context, &args[1])?;
                 Ok(quote! {
-                    hyperchad_actions::ActionType::Event {
+                    blib_ui_actions::ActionType::Event {
                         name: #event_name.to_string(),
                         action: Box::new(#action),
                     }
@@ -2215,24 +2215,24 @@ fn generate_function_call_code(
         }
 
         // ActionType struct constructors
-        name if name.starts_with("hyperchad_actions::ActionType::") => {
+        name if name.starts_with("blib_ui_actions::ActionType::") => {
             let variant = name
-                .strip_prefix("hyperchad_actions::ActionType::")
+                .strip_prefix("blib_ui_actions::ActionType::")
                 .unwrap();
             match variant {
                 "Navigate" => {
-                    // Handle hyperchad_actions::ActionType::Navigate { url: "..." }
+                    // Handle blib_ui_actions::ActionType::Navigate { url: "..." }
                     if args.len() == 1 {
                         // Expecting a tuple with field name and value
                         let url_arg = generate_expression_code(context, &args[0])?;
                         Ok(quote! {
-                            hyperchad_actions::ActionType::Navigate {
+                            blib_ui_actions::ActionType::Navigate {
                                 url: #url_arg.to_string()
                             }
                         })
                     } else {
                         Err(
-                            "hyperchad_actions::ActionType::Navigate expects exactly 1 field (url)"
+                            "blib_ui_actions::ActionType::Navigate expects exactly 1 field (url)"
                                 .to_string(),
                         )
                     }
@@ -2240,34 +2240,34 @@ fn generate_function_call_code(
                 "hide_by_id" => {
                     if args.len() != 1 {
                         return Err(
-                            "hyperchad_actions::ActionType::hide_by_id() expects exactly 1 argument".to_string()
+                            "blib_ui_actions::ActionType::hide_by_id() expects exactly 1 argument".to_string()
                         );
                     }
                     let target = target_to_expr(context, &args[0], false)?;
                     Ok(quote! {
-                        hyperchad_actions::ActionType::hide_by_id(#target)
+                        blib_ui_actions::ActionType::hide_by_id(#target)
                     })
                 }
                 "show_by_id" => {
                     if args.len() != 1 {
                         return Err(
-                            "hyperchad_actions::ActionType::show_by_id() expects exactly 1 argument".to_string()
+                            "blib_ui_actions::ActionType::show_by_id() expects exactly 1 argument".to_string()
                         );
                     }
                     let target = target_to_expr(context, &args[0], false)?;
                     Ok(quote! {
-                        hyperchad_actions::ActionType::show_by_id(#target)
+                        blib_ui_actions::ActionType::show_by_id(#target)
                     })
                 }
                 "show_self" => {
                     if !args.is_empty() {
                         return Err(
-                            "hyperchad_actions::ActionType::show_self() expects no arguments"
+                            "blib_ui_actions::ActionType::show_self() expects no arguments"
                                 .to_string(),
                         );
                     }
                     Ok(quote! {
-                        hyperchad_actions::ActionType::show_self()
+                        blib_ui_actions::ActionType::show_self()
                     })
                 }
                 "hide_self" => {
@@ -2275,7 +2275,7 @@ fn generate_function_call_code(
                         return Err("hide_self() expects no arguments".to_string());
                     }
                     Ok(quote! {
-                        hyperchad_actions::ActionType::hide_self()
+                        blib_ui_actions::ActionType::hide_self()
                     })
                 }
                 "no_display_self" => {
@@ -2283,7 +2283,7 @@ fn generate_function_call_code(
                         return Err("no_display_self() expects no arguments".to_string());
                     }
                     Ok(quote! {
-                        hyperchad_actions::ActionType::no_display_self()
+                        blib_ui_actions::ActionType::no_display_self()
                     })
                 }
                 "display_self" => {
@@ -2291,7 +2291,7 @@ fn generate_function_call_code(
                         return Err("display_self() expects no arguments".to_string());
                     }
                     Ok(quote! {
-                        hyperchad_actions::ActionType::display_self()
+                        blib_ui_actions::ActionType::display_self()
                     })
                 }
                 "remove_background_self" => {
@@ -2299,7 +2299,7 @@ fn generate_function_call_code(
                         return Err("remove_background_self() expects no arguments".to_string());
                     }
                     Ok(quote! {
-                        hyperchad_actions::ActionType::remove_background_self()
+                        blib_ui_actions::ActionType::remove_background_self()
                     })
                 }
                 "remove_background_by_id" => {
@@ -2311,7 +2311,7 @@ fn generate_function_call_code(
                     }
                     let target = target_to_expr(context, &args[0], false)?;
                     Ok(quote! {
-                        hyperchad_actions::ActionType::remove_background_by_id(#target)
+                        blib_ui_actions::ActionType::remove_background_by_id(#target)
                     })
                 }
                 "remove_background_id" => {
@@ -2321,7 +2321,7 @@ fn generate_function_call_code(
                     }
                     let target = target_to_expr(context, &args[0], false)?;
                     Ok(quote! {
-                        hyperchad_actions::ActionType::remove_background_id(#target)
+                        blib_ui_actions::ActionType::remove_background_id(#target)
                     })
                 }
                 "remove_background_class" => {
@@ -2333,7 +2333,7 @@ fn generate_function_call_code(
                     }
                     let class_name = generate_expression_code(context, &args[0])?;
                     Ok(quote! {
-                        hyperchad_actions::ActionType::remove_background_class(#class_name)
+                        blib_ui_actions::ActionType::remove_background_class(#class_name)
                     })
                 }
                 "remove_background_child_class" => {
@@ -2342,7 +2342,7 @@ fn generate_function_call_code(
                     }
                     let class_name = generate_expression_code(context, &args[0])?;
                     Ok(quote! {
-                        hyperchad_actions::ActionType::remove_background_child_class(#class_name)
+                        blib_ui_actions::ActionType::remove_background_child_class(#class_name)
                     })
                 }
                 "remove_background_last_child" => {
@@ -2352,13 +2352,13 @@ fn generate_function_call_code(
                         );
                     }
                     Ok(quote! {
-                        hyperchad_actions::ActionType::remove_background_last_child()
+                        blib_ui_actions::ActionType::remove_background_last_child()
                     })
                 }
                 _ => {
                     let variant_ident = format_ident!("{}", variant);
                     Ok(quote! {
-                        hyperchad_actions::ActionType::#variant_ident
+                        blib_ui_actions::ActionType::#variant_ident
                     })
                 }
             }
@@ -2369,7 +2369,7 @@ fn generate_function_call_code(
             let variant = name.strip_prefix("Visibility::").unwrap();
             let variant_ident = format_ident!("{}", variant);
             Ok(quote! {
-                hyperchad_transformer_models::Visibility::#variant_ident
+                blib_ui_transformer_models::Visibility::#variant_ident
             })
         }
 
@@ -2417,7 +2417,7 @@ fn generate_function_call_code(
             let variant = name.strip_prefix("Key::").unwrap();
             let variant_ident = format_ident!("{}", variant);
             Ok(quote! {
-                hyperchad_actions::logic::Value::Key(hyperchad_actions::Key::#variant_ident)
+                blib_ui_actions::logic::Value::Key(blib_ui_actions::Key::#variant_ident)
             })
         }
 
@@ -2427,7 +2427,7 @@ fn generate_function_call_code(
                 return Err("show_self() expects no arguments".to_string());
             }
             Ok(quote! {
-                hyperchad_actions::ActionType::show_self()
+                blib_ui_actions::ActionType::show_self()
             })
         }
         "hide_self" => {
@@ -2435,7 +2435,7 @@ fn generate_function_call_code(
                 return Err("hide_self() expects no arguments".to_string());
             }
             Ok(quote! {
-                hyperchad_actions::ActionType::hide_self()
+                blib_ui_actions::ActionType::hide_self()
             })
         }
         "no_display_self" => {
@@ -2443,7 +2443,7 @@ fn generate_function_call_code(
                 return Err("no_display_self() expects no arguments".to_string());
             }
             Ok(quote! {
-                hyperchad_actions::ActionType::no_display_self()
+                blib_ui_actions::ActionType::no_display_self()
             })
         }
         "display_self" => {
@@ -2451,7 +2451,7 @@ fn generate_function_call_code(
                 return Err("display_self() expects no arguments".to_string());
             }
             Ok(quote! {
-                hyperchad_actions::ActionType::display_self()
+                blib_ui_actions::ActionType::display_self()
             })
         }
         "remove_background_self" => {
@@ -2459,7 +2459,7 @@ fn generate_function_call_code(
                 return Err("remove_background_self() expects no arguments".to_string());
             }
             Ok(quote! {
-                hyperchad_actions::ActionType::remove_background_self()
+                blib_ui_actions::ActionType::remove_background_self()
             })
         }
         "remove_background_by_id" => {
@@ -2470,7 +2470,7 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], false)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::remove_background_by_id(#target)
+                blib_ui_actions::ActionType::remove_background_by_id(#target)
             })
         }
         "remove_background_id" => {
@@ -2481,7 +2481,7 @@ fn generate_function_call_code(
             }
             let target = target_to_expr(context, &args[0], false)?;
             Ok(quote! {
-                hyperchad_actions::ActionType::remove_background_id(#target)
+                blib_ui_actions::ActionType::remove_background_id(#target)
             })
         }
         "remove_background_class" => {
@@ -2492,7 +2492,7 @@ fn generate_function_call_code(
             }
             let class_name = generate_expression_code(context, &args[0])?;
             Ok(quote! {
-                hyperchad_actions::ActionType::remove_background_class(#class_name)
+                blib_ui_actions::ActionType::remove_background_class(#class_name)
             })
         }
         "remove_background_child_class" => {
@@ -2504,7 +2504,7 @@ fn generate_function_call_code(
             }
             let class_name = generate_expression_code(context, &args[0])?;
             Ok(quote! {
-                hyperchad_actions::ActionType::remove_background_child_class(#class_name)
+                blib_ui_actions::ActionType::remove_background_child_class(#class_name)
             })
         }
         "remove_background_last_child" => {
@@ -2512,7 +2512,7 @@ fn generate_function_call_code(
                 return Err("remove_background_last_child() expects no arguments".to_string());
             }
             Ok(quote! {
-                hyperchad_actions::ActionType::remove_background_last_child()
+                blib_ui_actions::ActionType::remove_background_last_child()
             })
         }
         "show_last_child" => {
@@ -2520,7 +2520,7 @@ fn generate_function_call_code(
                 return Err("show_last_child() expects no arguments".to_string());
             }
             Ok(quote! {
-                hyperchad_actions::ActionType::show_last_child()
+                blib_ui_actions::ActionType::show_last_child()
             })
         }
         "get_visibility_self" => {
@@ -2528,7 +2528,7 @@ fn generate_function_call_code(
                 return Err("get_visibility_self() expects no arguments".to_string());
             }
             Ok(quote! {
-                hyperchad_actions::logic::get_visibility_self()
+                blib_ui_actions::logic::get_visibility_self()
             })
         }
         "get_event_value" => {
@@ -2536,7 +2536,7 @@ fn generate_function_call_code(
                 return Err("get_event_value() expects no arguments".to_string());
             }
             Ok(quote! {
-                hyperchad_actions::logic::get_event_value()
+                blib_ui_actions::logic::get_event_value()
             })
         }
 
@@ -2595,11 +2595,11 @@ fn generate_function_call_code(
 /// Converts DSL literals into `HyperChad` literal token streams.
 fn generate_literal_code(lit: &Literal) -> TokenStream {
     match lit {
-        Literal::String(s) => quote! { hyperchad_actions::dsl::Literal::String(#s.to_string()) },
-        Literal::Integer(i) => quote! { hyperchad_actions::dsl::Literal::Integer(#i) },
-        Literal::Float(f) => quote! { hyperchad_actions::dsl::Literal::Float(#f) },
-        Literal::Bool(b) => quote! { hyperchad_actions::dsl::Literal::Bool(#b) },
-        Literal::Unit => quote! { hyperchad_actions::dsl::Literal::Unit },
+        Literal::String(s) => quote! { blib_ui_actions::dsl::Literal::String(#s.to_string()) },
+        Literal::Integer(i) => quote! { blib_ui_actions::dsl::Literal::Integer(#i) },
+        Literal::Float(f) => quote! { blib_ui_actions::dsl::Literal::Float(#f) },
+        Literal::Bool(b) => quote! { blib_ui_actions::dsl::Literal::Bool(#b) },
+        Literal::Unit => quote! { blib_ui_actions::dsl::Literal::Unit },
     }
 }
 
@@ -3145,7 +3145,7 @@ fn replace_param_in_block(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyperchad_actions::dsl::{BinaryOp, Expression, Literal, Pattern, Statement};
+    use blib_ui_actions::dsl::{BinaryOp, Expression, Literal, Pattern, Statement};
 
     #[test_log::test]
     fn test_context_default_creates_one_scope() {
@@ -3371,7 +3371,7 @@ mod tests {
         let expr = Expression::Literal(Literal::Integer(42));
         let result = generate_expression_code(&mut context, &expr).unwrap();
         let result_str = result.to_string();
-        assert!(result_str.contains("hyperchad_actions :: dsl :: Expression :: Literal"));
+        assert!(result_str.contains("blib_ui_actions :: dsl :: Expression :: Literal"));
     }
 
     #[test_log::test]
@@ -3476,7 +3476,7 @@ mod tests {
         };
         let result = generate_expression_code(&mut context, &expr).unwrap();
         let result_str = result.to_string();
-        assert!(result_str.contains("hyperchad_actions :: logic :: eq"));
+        assert!(result_str.contains("blib_ui_actions :: logic :: eq"));
     }
 
     #[test_log::test]
@@ -3492,7 +3492,7 @@ mod tests {
         let result = generate_expression_code(&mut context, &expr).unwrap();
         let result_str = result.to_string();
         // Enum variant should be wrapped in Value::from
-        assert!(result_str.contains("hyperchad_actions :: logic :: Value :: from"));
+        assert!(result_str.contains("blib_ui_actions :: logic :: Value :: from"));
         assert!(result_str.contains("Key"));
         assert!(result_str.contains("Escape"));
     }
@@ -3613,7 +3613,7 @@ mod tests {
         };
         let result = generate_statement_code(&mut context, &stmt).unwrap();
         let result_str = result.to_string();
-        assert!(result_str.contains("hyperchad_actions :: ActionType :: Let"));
+        assert!(result_str.contains("blib_ui_actions :: ActionType :: Let"));
         assert!(result_str.contains('x'));
     }
 
@@ -4099,7 +4099,7 @@ mod tests {
         match result {
             Expression::Call { function, args } => {
                 assert_eq!(function, "get_event_value");
-                assert_eq!(args, [] as [hyperchad_actions::dsl::Expression; 0]);
+                assert_eq!(args, [] as [blib_ui_actions::dsl::Expression; 0]);
             }
             _ => panic!("Expected Call expression"),
         }
@@ -4135,7 +4135,7 @@ mod tests {
             } => match *left {
                 Expression::Call { function, args } => {
                     assert_eq!(function, "get_event_value");
-                    assert_eq!(args, [] as [hyperchad_actions::dsl::Expression; 0]);
+                    assert_eq!(args, [] as [blib_ui_actions::dsl::Expression; 0]);
                 }
                 _ => panic!("Expected Call expression in left"),
             },
@@ -5849,7 +5849,7 @@ mod tests {
         let mut context = Context::default();
         let stmt = Statement::Match {
             expr: Expression::Variable("value".to_string()),
-            arms: vec![hyperchad_actions::dsl::MatchArm {
+            arms: vec![blib_ui_actions::dsl::MatchArm {
                 pattern: Pattern::Wildcard,
                 body: Expression::Call {
                     function: "noop".to_string(),

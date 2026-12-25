@@ -42,7 +42,7 @@ def capture(kind, target_directory, receipt_path, reference=None):
         "--target-dir",
         str(target_directory),
         "-p",
-        "moosicbox_opus_native_test_runner",
+        "blib_opus_test_runner",
         "--example",
         example,
         "--message-format=json",

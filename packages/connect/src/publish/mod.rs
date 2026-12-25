@@ -13,17 +13,17 @@
 //!
 //! [`Publisher`] is the host's side. The relay's side (accepting hosts,
 //! checking slugs, quotas, opening visitors' streams, and a public HTTP
-//! front) is the `switchy_share_relay` crate; both read the wire from one
+//! front) is the `blib_share_relay` crate; both read the wire from one
 //! [`PublishConfig`].
 //!
 //! ```no_run
 //! # async fn run(
-//! #     endpoint: impl switchy_p2p::Endpoint,
-//! #     relay: switchy_p2p::PeerAddr,
-//! #     forwarding: switchy_connect::forward::Forwarding,
+//! #     endpoint: impl blib_p2p::Endpoint,
+//! #     relay: blib_p2p::PeerAddr,
+//! #     forwarding: blib_connect::forward::Forwarding,
 //! # ) -> std::io::Result<()> {
 //! use std::time::Duration;
-//! use switchy_connect::publish::{PublishConfig, Publisher, generate_secret};
+//! use blib_connect::publish::{PublishConfig, Publisher, generate_secret};
 //!
 //! let publisher =
 //!     Publisher::connect(&endpoint, &relay, PublishConfig::new(), Duration::from_secs(20))
@@ -98,9 +98,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use switchy_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
-use switchy_async::sync::Mutex;
-use switchy_p2p::{Endpoint, PeerAddr, PeerId, TransportLimits};
+use blib_async::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
+use blib_async::sync::Mutex;
+use blib_p2p::{Endpoint, PeerAddr, PeerId, TransportLimits};
 
 use crate::backend::{BoxRecvStream, BoxSendStream, Session};
 use crate::forward::{ForwardConfig, ForwardRoute, Forwarding, Printable, Requester};
@@ -251,7 +251,7 @@ impl SlugScheme {
         input.extend_from_slice(&self.tag);
         input.extend_from_slice(host.as_bytes());
         input.extend_from_slice(secret);
-        let token = base32(&switchy_digest::sha256(&input));
+        let token = base32(&blib_digest::sha256(&input));
         let length = token_len.clamp(1, token.len());
         format!("{name}-{}", &token[..length])
     }
@@ -306,7 +306,7 @@ pub fn base32(bytes: &[u8]) -> String {
 /// * No secure randomness is available
 pub fn generate_secret() -> io::Result<[u8; SECRET_LEN]> {
     let mut secret = [0; SECRET_LEN];
-    switchy_random::secure_fill_bytes(&mut secret)
+    blib_random::secure_fill_bytes(&mut secret)
         .map_err(|_| io::Error::other("no secure randomness for a publish secret"))?;
     Ok(secret)
 }
@@ -653,7 +653,7 @@ impl Publisher {
         config: PublishConfig,
         timeout: Duration,
     ) -> io::Result<Self> {
-        let connection = switchy_async::time::timeout(
+        let connection = blib_async::time::timeout(
             timeout,
             endpoint.connect(relay, &config.protocol, &TransportLimits::default()),
         )
@@ -693,7 +693,7 @@ impl Publisher {
             self.config.write_message(send, request).await?;
             self.config.read_message(recv).await
         };
-        let Ok(answer) = switchy_async::time::timeout(self.config.answer_timeout, exchange).await
+        let Ok(answer) = blib_async::time::timeout(self.config.answer_timeout, exchange).await
         else {
             // A late answer would be read as the next request's.
             self.close();

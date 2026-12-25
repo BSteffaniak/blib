@@ -9,14 +9,14 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::keywords::Visibility as CssVisibility;
-use bmux_css::properties::values::{Display, DisplayInside, DisplayInternal, TextDecorationLine};
-use bmux_html_models::{ComputedStyle, LineStyle, NodeId, Rgba, TextStyle};
-use bmux_layout::fragment::FragmentKind;
-use bmux_layout::geom::{Point, Rect};
-use bmux_layout::input::NodeKey;
-use bmux_layout::tree::{FlatFragment, FragmentTree, TreeChanges};
+use blib_css::properties::ComputedValues;
+use blib_css::properties::keywords::Visibility as CssVisibility;
+use blib_css::properties::values::{Display, DisplayInside, DisplayInternal, TextDecorationLine};
+use blib_html_models::{ComputedStyle, LineStyle, NodeId, Rgba, TextStyle};
+use blib_layout::fragment::FragmentKind;
+use blib_layout::geom::{Point, Rect};
+use blib_layout::input::NodeKey;
+use blib_layout::tree::{FlatFragment, FragmentTree, TreeChanges};
 
 use crate::list::{
     BoxItem, BoxRole, ControlItem, ControlText, DisplayItem, DisplayList, IslandItem, Link,
@@ -192,7 +192,7 @@ fn update_with(
     dirty: &[usize],
     structural: bool,
 ) {
-    let _stage = bmux_layout::probe::stage(bmux_layout::probe::Stage::Items);
+    let _stage = blib_layout::probe::stage(blib_layout::probe::Stage::Items);
     let size = tree.document_size();
     list.width = size.width;
     list.height = size.height;
@@ -559,7 +559,7 @@ impl Memo {
 #[derive(Debug, Clone)]
 struct ElementShared {
     anchor: Option<Arc<str>>,
-    focus: Option<(bmux_html_models::FocusRole, i32)>,
+    focus: Option<(blib_html_models::FocusRole, i32)>,
     legend: Option<NodeKey>,
     is_legend: bool,
     focused: bool,
@@ -779,7 +779,7 @@ impl<'a> Builder<'a> {
             self.out.push(DisplayItem::Island(IslandItem {
                 fragment: index,
                 node,
-                island: bmux_html_models::IslandId(node.0),
+                island: blib_html_models::IslandId(node.0),
                 rect: local_content,
                 kind: content.kind,
                 intrinsic: content.intrinsic,
@@ -868,7 +868,7 @@ impl<'a> Builder<'a> {
     }
 
     /// The nearest table element (by fragments) above a cell fragment.
-    fn table_of(&self, index: usize) -> Option<bmux_html_models::NodeId> {
+    fn table_of(&self, index: usize) -> Option<blib_html_models::NodeId> {
         let mut at = self.flat(index).parent;
         while let Some(parent) = at {
             let flat = self.flat(parent);
@@ -1134,7 +1134,7 @@ impl<'a> Builder<'a> {
             }
         }
         let ellipsis = self.source.style(context).is_some_and(|style| {
-            style.reset.overflow_x != bmux_css::properties::keywords::Overflow::Visible
+            style.reset.overflow_x != blib_css::properties::keywords::Overflow::Visible
                 && conv::ellipsis(style)
         });
         Some(RunShared {
@@ -1147,8 +1147,8 @@ impl<'a> Builder<'a> {
             ellipsis,
             context: self.source.node_id(context),
             font_size: resolved.style.inherited.font_size,
-            orientation: match bmux_layout::text::upright_orientation(resolved.style) {
-                Some(bmux_css::properties::keywords::TextOrientation::Upright) => {
+            orientation: match blib_layout::text::upright_orientation(resolved.style) {
+                Some(blib_css::properties::keywords::TextOrientation::Upright) => {
                     VerticalText::Upright
                 }
                 Some(_) => VerticalText::Mixed,

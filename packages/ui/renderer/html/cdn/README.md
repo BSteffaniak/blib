@@ -21,8 +21,8 @@ If `None` is provided, the corresponding HTML elements are omitted from the skel
 ## Usage
 
 ```rust
-use hyperchad_router::Router;
-use hyperchad_renderer_html_cdn::setup_cdn_optimization;
+use blib_ui_router::Router;
+use blib_ui_html_cdn::setup_cdn_optimization;
 
 // Create router with dynamic root route
 let router = Router::new()

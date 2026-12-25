@@ -9,7 +9,7 @@
 //! page. Withdrawn, the link answers 404.
 //!
 //! ```sh
-//! cargo run -p switchy_share_relay --example share --features server
+//! cargo run -p blib_share_relay --example share --features server
 //! ```
 //!
 //! A deployed relay is the same [`Server`] on a public iroh endpoint and
@@ -25,15 +25,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_connect::forward::{
+use blib_connect::forward::{
     Destination, ForwardLimits, Forwarding, Refusal, Requester, Resolver,
 };
-use switchy_connect::publish::{PublishConfig, Publisher, generate_secret};
-use switchy_p2p::iroh::IrohEndpoint;
-use switchy_p2p::iroh::test_utils::{local_addr, local_config};
-use switchy_share_relay::front::DefaultSite;
-use switchy_share_relay::server::Server;
-use switchy_share_relay::{PublicBase, ShareRelay};
+use blib_connect::publish::{PublishConfig, Publisher, generate_secret};
+use blib_p2p::iroh::IrohEndpoint;
+use blib_p2p::iroh::test_utils::{local_addr, local_config};
+use blib_share_relay::front::DefaultSite;
+use blib_share_relay::server::Server;
+use blib_share_relay::{PublicBase, ShareRelay};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 /// A tiny HTTP app on loopback answering every request with `body`.
@@ -99,7 +99,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The relay: hosts dial its iroh endpoint, visitors its TCP port.
     let endpoint = IrohEndpoint::bind(&local_config(vec![config.protocol.clone()])).await?;
     let relay_addr = local_addr(&endpoint);
-    let listener = switchy_tcp::TcpListener::bind("127.0.0.1:0").await?;
+    let listener = blib_tcp::TcpListener::bind("127.0.0.1:0").await?;
     let front = listener.local_addr()?;
     let links = PublicBase::new("http", "share.localhost").with_port(front.port());
     let relay = ShareRelay::new(links.clone(), config.clone());

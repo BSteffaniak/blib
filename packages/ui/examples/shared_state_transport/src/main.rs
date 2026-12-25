@@ -10,7 +10,7 @@ use std::{
     },
 };
 
-use hyperchad::{
+use blib_ui::{
     app::AppBuilder,
     renderer::{Content, Renderer, View},
     router::{RouteRequest, Router},
@@ -29,7 +29,7 @@ use hyperchad::{
 use log::info;
 
 #[cfg(feature = "actix")]
-use hyperchad::shared_state::runtime::RuntimeFanoutTransportDispatcher;
+use blib_ui::shared_state::runtime::RuntimeFanoutTransportDispatcher;
 
 #[cfg(feature = "assets")]
 use std::sync::LazyLock;
@@ -46,16 +46,16 @@ type SharedStateRuntime = SharedStateEngine<
 >;
 
 #[cfg(feature = "assets")]
-static ASSETS: LazyLock<Vec<hyperchad::renderer::assets::StaticAssetRoute>> = LazyLock::new(|| {
+static ASSETS: LazyLock<Vec<blib_ui::renderer::assets::StaticAssetRoute>> = LazyLock::new(|| {
     vec![
         #[cfg(feature = "vanilla-js")]
-        hyperchad::renderer::assets::StaticAssetRoute {
+        blib_ui::renderer::assets::StaticAssetRoute {
             route: format!(
                 "js/{}",
-                hyperchad::renderer_vanilla_js::SCRIPT_NAME_HASHED.as_str()
+                blib_ui::renderer_vanilla_js::SCRIPT_NAME_HASHED.as_str()
             ),
-            target: hyperchad::renderer::assets::AssetPathTarget::FileContents(
-                hyperchad::renderer_vanilla_js::SCRIPT.as_bytes().into(),
+            target: blib_ui::renderer::assets::AssetPathTarget::FileContents(
+                blib_ui::renderer_vanilla_js::SCRIPT.as_bytes().into(),
             ),
             not_found_behavior: None,
         },
@@ -151,7 +151,7 @@ fn create_main_page(counter: i64) -> Containers {
     }
 }
 
-fn create_counter_value_fragment(counter: i64) -> hyperchad::transformer::Container {
+fn create_counter_value_fragment(counter: i64) -> blib_ui::transformer::Container {
     container! {
         h2 id="counter-value" { (counter.to_string()) }
     }
@@ -297,7 +297,7 @@ async fn apply_command_with_retry(
 
 fn spawn_command_processor(
     renderer: impl Renderer + Clone + 'static,
-    runtime_handle: &switchy::unsync::runtime::Handle,
+    runtime_handle: &blib::unsync::runtime::Handle,
     command_rx: flume::Receiver<CommandEnvelope>,
     engine: Arc<SharedStateRuntime>,
     store: SwitchySharedStateStore,
@@ -313,11 +313,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     env_logger::init();
     info!("Starting HyperChad shared-state transport example");
 
-    let runtime = switchy::unsync::runtime::Builder::new().build()?;
+    let runtime = blib::unsync::runtime::Builder::new().build()?;
 
     #[cfg_attr(not(feature = "actix"), allow(unused_variables))]
     let (store, engine, fanout_bus) = runtime.block_on(async {
-        let database = switchy_database_connection::init_sqlite_sqlx(None).await?;
+        let database = blib_database_connection::init_sqlite_sqlx(None).await?;
         let database = Arc::new(database);
         migrate_shared_state(database.as_ref().as_ref()).await?;
 
@@ -340,7 +340,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dispatcher = Arc::new(RuntimeFanoutTransportDispatcher::new(
         engine.clone(),
         fanout_bus,
-        Arc::new(hyperchad::shared_state_transport::AllowAllSharedStateTransportPolicy),
+        Arc::new(blib_ui::shared_state_transport::AllowAllSharedStateTransportPolicy),
     ));
 
     let command_sequence = Arc::new(AtomicU64::new(1));

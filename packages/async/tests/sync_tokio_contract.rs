@@ -63,15 +63,15 @@ impl Trace {
     }
 }
 
-/// Defines each scenario twice, as `switchy::NAME` with the simulator's primitives and
+/// Defines each scenario twice, as `blib::NAME` with the simulator's primitives and
 /// `tokio_impl::NAME` with tokio's, each a `fn() -> Vec<String>` of what it observed.
 macro_rules! scenarios {
     ($($scenario:item)*) => {
         mod switchy {
             use super::Trace;
             use std::{pin::Pin, sync::Arc};
-            use switchy_async::sync as s;
-            use switchy_async::util::CancellationToken;
+            use blib_async::sync as s;
+            use blib_async::util::CancellationToken;
 
             $(
                 // Scenarios hold guards and permits on purpose, to observe the primitive while
@@ -103,7 +103,7 @@ macro_rules! compare {
         $(
             #[test]
             fn $name() {
-                assert_eq!(switchy::$name(), tokio_impl::$name());
+                assert_eq!(blib::$name(), tokio_impl::$name());
             }
         )*
     };
@@ -699,19 +699,19 @@ compare!(
 #[test]
 fn futures_and_guards_are_send() {
     fn send<T: Send>(_: &T) {}
-    let mutex = switchy_async::sync::Mutex::new(0);
+    let mutex = blib_async::sync::Mutex::new(0);
     send(&mutex.lock());
-    let lock = switchy_async::sync::RwLock::new(0);
+    let lock = blib_async::sync::RwLock::new(0);
     send(&lock.read());
     send(&lock.write());
-    let semaphore = switchy_async::sync::Semaphore::new(1);
+    let semaphore = blib_async::sync::Semaphore::new(1);
     send(&semaphore.acquire());
-    let notify = switchy_async::sync::Notify::new();
+    let notify = blib_async::sync::Notify::new();
     send(&notify.notified());
-    let (sender, mut receiver) = switchy_async::sync::broadcast::channel::<u8>(1);
+    let (sender, mut receiver) = blib_async::sync::broadcast::channel::<u8>(1);
     send(&receiver.recv());
     send(&sender);
-    let token = switchy_async::util::CancellationToken::new();
+    let token = blib_async::util::CancellationToken::new();
     send(&token.cancelled());
     send(&token.run_until_cancelled(async {}));
 }

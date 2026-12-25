@@ -1,9 +1,9 @@
 #![cfg(all(feature = "snapshots", feature = "raw-sql"))]
 
 use std::path::PathBuf;
-use switchy_schema_test_utils::snapshots::MigrationSnapshotTest;
+use blib_schema_test_utils::snapshots::MigrationSnapshotTest;
 
-#[test_log::test(switchy_async::test(real_fs))]
+#[test_log::test(blib_async::test(real_fs))]
 async fn test_snapshot_infrastructure() {
     MigrationSnapshotTest::new("basic")
         .migrations_dir("./test_utils/test-resources/snapshot-migrations/minimal")
@@ -12,7 +12,7 @@ async fn test_snapshot_infrastructure() {
         .unwrap();
 }
 
-#[test_log::test(switchy_async::test(real_fs))]
+#[test_log::test(blib_async::test(real_fs))]
 async fn test_builder_methods() {
     // Test 1: Builder methods chain correctly
     let test = MigrationSnapshotTest::new("builder_test")

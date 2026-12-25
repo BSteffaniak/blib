@@ -1,6 +1,6 @@
 //! [`init_with_options`]: open a [`ConnectionTarget`] with the best enabled backend.
 
-use switchy_database::Database;
+use blib_database::Database;
 
 #[allow(unused_imports)]
 use crate::{
@@ -58,16 +58,16 @@ fn pool_size_u32(options: &ConnectOptions) -> u32 {
 ///     never sent to run, unless it is read-only; one that passes runs in a
 ///     transaction that is rolled back
 ///     (`libSQL` servers refuse `PRAGMA query_only`); see
-///     [`switchy_database::libsql`]
+///     [`blib_database::libsql`]
 ///   * `ClickHouse`: the server's `readonly=1` mode, sent with every request
 ///   * SQL Server (which has no read-only session setting): each statement
 ///     must be a query or a read-only catalog procedure, and runs in a
 ///     transaction that is always rolled back; see
-///     [`switchy_database::mssql`]
+///     [`blib_database::mssql`]
 ///   * Oracle: each statement must be a query that calls only built-in
 ///     functions, and runs in a `SET TRANSACTION READ ONLY` transaction that
 ///     is rolled back, in a read-only session on 23ai and later; see
-///     [`switchy_database::oracle`]
+///     [`blib_database::oracle`]
 /// * `statement_timeout`:
 ///   * `PostgreSQL`: startup option `statement_timeout` (milliseconds)
 ///   * `MySQL`: `SET SESSION max_execution_time` (milliseconds; applies to
@@ -88,7 +88,7 @@ fn pool_size_u32(options: &ConnectOptions) -> u32 {
 /// * `connect_address`: `libSQL` only (refused for other targets): requests
 ///   connect to that address, while TLS still checks the certificate
 ///   against the URL's host name; see
-///   [`switchy_database::libsql::LibsqlDatabaseBuilder::connect_address`]
+///   [`blib_database::libsql::LibsqlDatabaseBuilder::connect_address`]
 /// * `pool_size`: maximum pool size (default 5, except Turso, which
 ///   defaults to a single connection that runs operations one at a time);
 ///   ignored by `libSQL` (which opens a server stream per statement or transaction) and
@@ -286,7 +286,7 @@ async fn oracle(
     target: &ConnectionTarget,
     options: &ConnectOptions,
 ) -> Result<Box<dyn Database>, InitDbError> {
-    use switchy_database::oracle::{OracleDatabase, OracleDatabaseBuilder};
+    use blib_database::oracle::{OracleDatabase, OracleDatabaseBuilder};
 
     let ConnectionTarget::Oracle {
         creds,
@@ -362,7 +362,7 @@ async fn mssql(
     target: &ConnectionTarget,
     options: &ConnectOptions,
 ) -> Result<Box<dyn Database>, InitDbError> {
-    use switchy_database::mssql::{Encryption, MssqlDatabase};
+    use blib_database::mssql::{Encryption, MssqlDatabase};
 
     let ConnectionTarget::Mssql {
         creds,
@@ -644,7 +644,7 @@ async fn postgres_sqlx(
     use std::sync::Arc;
 
     use sqlx::postgres::PgPoolOptions;
-    use switchy_database::sqlx::postgres::PostgresSqlxDatabase;
+    use blib_database::sqlx::postgres::PostgresSqlxDatabase;
 
     let connect_options = pg_connect_options(creds, ssl_mode, tls_files, params, options)?;
 
@@ -670,7 +670,7 @@ async fn postgres_sqlx(
     .map_err(crate::InitDatabaseError::from)?;
 
     Ok(Box::new(PostgresSqlxDatabase::new(Arc::new(
-        switchy_async::sync::Mutex::new(pool),
+        blib_async::sync::Mutex::new(pool),
     ))))
 }
 
@@ -742,7 +742,7 @@ fn postgres_raw(
 ) -> Result<Box<dyn Database>, InitDbError> {
     use std::fmt::Write as _;
 
-    use switchy_database::postgres::postgres::PostgresDatabase;
+    use blib_database::postgres::postgres::PostgresDatabase;
 
     // tokio-postgres only connects over Unix-domain sockets on Unix.
     #[cfg(not(unix))]
@@ -967,7 +967,7 @@ async fn mysql_sqlx(
     use std::sync::Arc;
 
     use sqlx::mysql::MySqlPoolOptions;
-    use switchy_database::sqlx::mysql::MySqlSqlxDatabase;
+    use blib_database::sqlx::mysql::MySqlSqlxDatabase;
 
     let connect_options = mysql_connect_options(creds, ssl_mode, tls_files);
     if options.application_name.is_some() {
@@ -1005,7 +1005,7 @@ async fn mysql_sqlx(
         .map_err(crate::InitMySqlSqlxError::from)?;
 
     Ok(Box::new(MySqlSqlxDatabase::new(Arc::new(
-        switchy_async::sync::Mutex::new(pool),
+        blib_async::sync::Mutex::new(pool),
     ))))
 }
 
@@ -1147,7 +1147,7 @@ async fn sqlite_sqlx(
     use std::sync::Arc;
 
     use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
-    use switchy_database::sqlx::sqlite::SqliteSqlxDatabase;
+    use blib_database::sqlx::sqlite::SqliteSqlxDatabase;
 
     reject_read_only_in_memory("SQLite", path, options)?;
     log_ignored_statement_timeout("SQLite", options);
@@ -1169,7 +1169,7 @@ async fn sqlite_sqlx(
         .map_err(crate::InitSqliteSqlxDatabaseError::from)?;
 
     Ok(Box::new(SqliteSqlxDatabase::new(Arc::new(
-        switchy_async::sync::Mutex::new(pool),
+        blib_async::sync::Mutex::new(pool),
     ))))
 }
 
@@ -1203,7 +1203,7 @@ async fn libsql(
     target: &ConnectionTarget,
     options: &ConnectOptions,
 ) -> Result<Box<dyn Database>, InitDbError> {
-    use switchy_database::libsql::LibsqlDatabase;
+    use blib_database::libsql::LibsqlDatabase;
 
     let ConnectionTarget::Libsql {
         url,
@@ -1238,7 +1238,7 @@ async fn clickhouse(
     target: &ConnectionTarget,
     options: &ConnectOptions,
 ) -> Result<Box<dyn Database>, InitDbError> {
-    use switchy_database::clickhouse::ClickHouseDatabase;
+    use blib_database::clickhouse::ClickHouseDatabase;
 
     let ConnectionTarget::ClickHouse {
         creds,
@@ -1475,10 +1475,10 @@ mod tests {
         ));
     }
 
-    // DuckDB uses switchy_async blocking tasks, which require the simulator
+    // DuckDB uses blib_async blocking tasks, which require the simulator
     // runtime when the `simulator` feature is enabled.
     #[cfg(all(feature = "duckdb", feature = "raw-sql"))]
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn duckdb_read_only_rejects_writes() {
         let path = std::env::temp_dir().join(format!(
             "switchy_conn_duck_{}_{}.duckdb",

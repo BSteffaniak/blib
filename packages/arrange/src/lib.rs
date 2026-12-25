@@ -78,7 +78,7 @@
 //! # Example
 //!
 //! ```
-//! use bmux_arrange::{Input, Item, arrange};
+//! use blib_arrange::{Input, Item, arrange};
 //!
 //! let mut input: Input<&str, &str> = Input::default();
 //! input.items.push(Item::new("raw", 30.0, 4.0).in_zones(vec!["ingest"]));

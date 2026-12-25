@@ -12,7 +12,7 @@ set -euo pipefail
 example="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 exec "$example/../build-app.sh" \
     --workspace "$example/../../../../../.." \
-    --crate hyperchad_mobile_example \
+    --crate blib_ui_mobile_example \
     --app "$example" \
     --name HyperChadExample \
     "$@"

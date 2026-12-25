@@ -1,5 +1,5 @@
-use hyperchad_template::container;
-use hyperchad_transformer_models::FontWeight;
+use blib_ui_template::container;
+use blib_ui_transformer_models::FontWeight;
 
 #[test]
 fn test_font_weight_named_variants() {

@@ -92,7 +92,7 @@ pub fn generate(project: &Project, toolkit: Toolkit, options: &BuildOptions) -> 
 /// Generates the app folder and builds the simulator app.
 pub fn build(project: &Project, toolkit: Toolkit, options: &BuildOptions) -> Result<PathBuf> {
     let dir = generate(project, toolkit, options)?;
-    let toolkit_dir = Project::require(project.ios_toolkit.as_ref(), "hyperchad_renderer_ios")?;
+    let toolkit_dir = Project::require(project.ios_toolkit.as_ref(), "blib_ui_ios")?;
     let name = executable(project);
     let mut command = Command::new(toolkit_dir.join("build-app.sh"));
     command

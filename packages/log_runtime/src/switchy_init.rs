@@ -1,14 +1,14 @@
-//! Logging initialization through `switchy_log`: the sinks and directives of
-//! [`init`](crate::init), with `switchy_log`'s filter, subscriber and text layer.
+//! Logging initialization through `blib_log`: the sinks and directives of
+//! [`init`](crate::init), with `blib_log`'s filter, subscriber and text layer.
 //!
 //! Records look the same as through `init`. With `log-bridge` and `tracing-bridge`, records
 //! of the `log` and `tracing` crates reach the same sinks.
 
 use std::io::IsTerminal as _;
 
-use switchy_log::filter::Filter;
-use switchy_log::fmt::{FmtLayer, Stderr};
-use switchy_log::registry::{Layer, Registry};
+use blib_log::filter::Filter;
+use blib_log::fmt::{FmtLayer, Stderr};
+use blib_log::registry::{Layer, Registry};
 
 use crate::sinks::{SinkConfig, filter_directives, open_file_sink};
 use crate::{LogRuntimePaths, ensure_paths};
@@ -51,7 +51,7 @@ impl<'a> InitConfig<'a> {
 }
 
 /// Errors that can occur while initializing runtime logging.
-#[derive(Debug, switchy_error_derive::Error)]
+#[derive(Debug, blib_error_derive::Error)]
 pub enum InitError {
     /// Creating one of the required runtime directories failed.
     #[error("failed ensuring log directories")]
@@ -64,7 +64,7 @@ pub enum InitError {
     CreateLogFile(#[source] std::io::Error),
     /// A subscriber was already installed.
     #[error("failed to initialize global tracing subscriber")]
-    Subscriber(#[source] switchy_log::SetGlobalDefaultError),
+    Subscriber(#[source] blib_log::SetGlobalDefaultError),
 }
 
 impl From<crate::sinks::FileSinkError> for InitError {
@@ -88,12 +88,12 @@ pub struct LoggingHandle {
 ///
 /// [`InitError::Subscriber`] if a subscriber is already installed.
 pub fn install(registry: Registry) -> Result<(), InitError> {
-    switchy_log::set_global_default(registry).map_err(InitError::Subscriber)?;
+    blib_log::set_global_default(registry).map_err(InitError::Subscriber)?;
     // Only fails when the crate already has a logger or subscriber, which then keeps it.
     #[cfg(feature = "log-bridge")]
-    let _ = switchy_log::log_bridge::LogBridge::init();
+    let _ = blib_log::log_bridge::LogBridge::init();
     #[cfg(feature = "tracing-bridge")]
-    let _ = switchy_log::tracing_bridge::TracingBridge::init();
+    let _ = blib_log::tracing_bridge::TracingBridge::init();
     Ok(())
 }
 

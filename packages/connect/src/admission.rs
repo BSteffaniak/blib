@@ -8,7 +8,7 @@
 //! * A refused channel never joins a link, so no byte of the application's
 //!   crosses it. Its session is closed with the [`Refusal`]'s code and
 //!   reason, which the dialing side reads from its
-//!   [`ConnectError::closed`](switchy_p2p::ConnectError::closed) (or, for a
+//!   [`ConnectError::closed`](blib_p2p::ConnectError::closed) (or, for a
 //!   route a link already has, from its
 //!   [`LinkEvent::RouteRefused`](crate::LinkEvent::RouteRefused)).
 //! * An admitted channel that starts a link applies the [`Admitted`]'s
@@ -27,10 +27,10 @@
 //! [`PeerInfo::credential`].
 //!
 //! ```
-//! use switchy_connect::admission::{Admitted, PeerInfo, Refusal};
+//! use blib_connect::admission::{Admitted, PeerInfo, Refusal};
 //!
 //! // Only links for one protocol, from peers on an allow list.
-//! fn admit(peer: &PeerInfo, allowed: &[switchy_p2p::PeerId]) -> Result<Admitted, Refusal> {
+//! fn admit(peer: &PeerInfo, allowed: &[blib_p2p::PeerId]) -> Result<Admitted, Refusal> {
 //!     if peer.protocol != b"example/1" {
 //!         return Err(Refusal::new(0x10, "unknown protocol"));
 //!     }
@@ -50,7 +50,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use switchy_p2p::{
+use blib_p2p::{
     CloseReason, ConnectionEvent, DatagramError, Details, Observer, PeerId, RouteInfo,
 };
 
@@ -131,7 +131,7 @@ impl Refusal {
     /// The refusal a dial failed with, when the peer closed it with an
     /// application code (an [`Admission`]'s refusal, say).
     #[must_use]
-    pub fn of(error: &switchy_p2p::ConnectError) -> Option<Self> {
+    pub fn of(error: &blib_p2p::ConnectError) -> Option<Self> {
         match error.closed.as_ref()? {
             CloseReason::ApplicationClosed { code, reason } => Some(Self {
                 code: *code,

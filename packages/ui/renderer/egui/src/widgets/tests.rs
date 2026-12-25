@@ -33,7 +33,7 @@ fn document(node: Container) -> (Document, ElementStamp) {
     let mut document = Document::new();
     document
         .apply_view(
-            hyperchad_renderer::View {
+            blib_ui_renderer::View {
                 primary: Some(node),
                 ..Default::default()
             },
@@ -366,7 +366,7 @@ fn production_html_raw_labels_emit_visible_white_glyph_meshes() {
                             let stamp = document.stamp(key).unwrap();
                             let authored = document.get(key).unwrap();
                             let mut calculated = authored.clone();
-                            calculated.color = Some(hyperchad_color::Color {
+                            calculated.color = Some(blib_ui_color::Color {
                                 r: 255,
                                 g: 255,
                                 b: 255,
@@ -506,7 +506,7 @@ fn drag_select_and_copy(
 
 #[test]
 fn static_text_selects_with_a_drag_and_copies_unless_user_select_none() {
-    use hyperchad_transformer::models::UserSelect;
+    use blib_ui_transformer::models::UserSelect;
     let text = |user_select| Container {
         element: Element::Text {
             value: "Hello world".to_owned(),
@@ -525,9 +525,9 @@ fn static_text_selects_with_a_drag_and_copies_unless_user_select_none() {
     assert_eq!(cursor, egui::CursorIcon::Default);
     // A press on an `fx-drop` element drags it instead.
     let mut draggable = text(None);
-    draggable.actions = vec![hyperchad_actions::Action {
-        trigger: hyperchad_actions::ActionTrigger::Drop,
-        effect: hyperchad_actions::ActionType::NoOp.into(),
+    draggable.actions = vec![blib_ui_actions::Action {
+        trigger: blib_ui_actions::ActionTrigger::Drop,
+        effect: blib_ui_actions::ActionType::NoOp.into(),
     }];
     let (copied, _) = drag_select_and_copy(&draggable, from, to);
     assert_eq!(copied, None);

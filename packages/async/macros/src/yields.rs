@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use switchy_macro_toolkit::item::{Attribute, ItemMod, Meta, attribute_tokens, outer_attributes};
-use switchy_macro_toolkit::{
+use blib_macro_toolkit::item::{Attribute, ItemMod, Meta, attribute_tokens, outer_attributes};
+use blib_macro_toolkit::{
     Cursor, Delimiter, Error, Group, Literal, Result, Spacing, Span, TokenStream, TokenTree,
     is_keyword, lex_file, tokens, tokens_spanned,
 };
@@ -150,7 +150,7 @@ fn own_injection_end(trees: &[TokenTree], start: usize, len: usize) -> Option<us
 /// The end of an item whose keyword is at `start`: after its body (the first top-level brace
 /// group) or its `;`, for an item with a block; after its `;` otherwise.
 fn item_end(trees: &[TokenTree], start: usize, block: bool) -> usize {
-    let mut depth = switchy_macro_toolkit::AngleDepth::default();
+    let mut depth = blib_macro_toolkit::AngleDepth::default();
     for index in start..trees.len() {
         let tree = &trees[index];
         if depth.is_top()
@@ -741,12 +741,12 @@ mod tests {
     use super::*;
 
     fn toks(text: &str) -> TokenStream {
-        switchy_macro_toolkit::lex(text).unwrap()
+        blib_macro_toolkit::lex(text).unwrap()
     }
 
     fn inject(item: &TokenStream) -> String {
         let injector = YieldInjector {
-            yield_path: toks("::switchy_async"),
+            yield_path: toks("::blib_async"),
         };
         injector.inject_item(item).to_string()
     }
@@ -760,7 +760,7 @@ mod tests {
         let item = toks("async fn f() { some_future().await; }");
         let output = inject(&item);
         assert!(
-            output.contains(":: switchy_async :: task :: yield_after (some_future ()) . await"),
+            output.contains(":: blib_async :: task :: yield_after (some_future ()) . await"),
             "{output}"
         );
     }
@@ -795,7 +795,7 @@ mod tests {
         // `let ... else` takes a plain call expression, which no `}` ends.
         assert!(
             output.contains(
-                "let Some (x) = :: switchy_async :: task :: yield_after (i ()) . await else"
+                "let Some (x) = :: blib_async :: task :: yield_after (i ()) . await else"
             ),
             "{output}"
         );
@@ -826,7 +826,7 @@ mod tests {
             "mod m {
                 #[inject_yields]
                 async fn a() { x.await }
-                #[switchy_async::inject_yields]
+                #[blib_async::inject_yields]
                 impl S {
                     async fn b(&self) { y.await }
                 }

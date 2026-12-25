@@ -40,8 +40,8 @@ use std::sync::LazyLock;
 ///
 /// # Example
 /// ```
-/// use switchy_database::query_transform::{transform_query_for_params, QuestionMarkHandler};
-/// use switchy_database::DatabaseValue;
+/// use blib_database::query_transform::{transform_query_for_params, QuestionMarkHandler};
+/// use blib_database::DatabaseValue;
 ///
 /// let query = "INSERT INTO users (created_at, name) VALUES (?, ?)";
 /// let params = vec![DatabaseValue::Now, DatabaseValue::String("Alice".to_string())];
@@ -310,7 +310,7 @@ impl NamedColonHandler {
     /// # Examples
     ///
     /// ```
-    /// # use switchy_database::query_transform::NamedColonHandler;
+    /// # use blib_database::query_transform::NamedColonHandler;
     /// let handler = NamedColonHandler::new(vec!["user_id".to_string(), "name".to_string()]);
     /// ```
     #[must_use]

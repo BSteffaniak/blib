@@ -1,4 +1,4 @@
-//! Replaying a finished run in-process with `simvar::control().replay`: the replay does
+//! Replaying a finished run in-process with `blib_sim::control().replay`: the replay does
 //! exactly what the run did.
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
@@ -7,7 +7,7 @@
 mod common;
 
 use common::{Recorder, TracedBank, finished_runs, set_env};
-use simvar::{
+use blib_sim::{
     ReplayRequest,
     observer::{RunId, RunKind},
 };
@@ -24,7 +24,7 @@ fn a_replay_job_reproduces_its_run_exactly() {
 
     // Nothing to replay before a simulation starts.
     assert!(
-        simvar::control()
+        blib_sim::control()
             .replay(ReplayRequest {
                 seed: 1,
                 epoch_offset: 0,
@@ -33,7 +33,7 @@ fn a_replay_job_reproduces_its_run_exactly() {
             .is_err()
     );
 
-    let results = simvar::run_simulation(TracedBank { racy: true }).unwrap();
+    let results = blib_sim::run_simulation(TracedBank { racy: true }).unwrap();
     assert_eq!(results.len(), 12);
 
     let originals = finished_runs(&recorder.events());
@@ -47,7 +47,7 @@ fn a_replay_job_reproduces_its_run_exactly() {
     assert!(distinct.len() > 1, "{originals:?}");
 
     // Replay them all at once, after the fleet finished.
-    let control = simvar::control();
+    let control = blib_sim::control();
     let jobs: Vec<(RunId, common::Run)> = originals
         .iter()
         .map(|run| {

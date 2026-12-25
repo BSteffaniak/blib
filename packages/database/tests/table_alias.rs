@@ -1,6 +1,6 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
-use switchy_database::{
+use blib_database::{
     Database,
     query::{FilterableQuery, SortDirection, qualified_column, select},
     rusqlite::RusqliteDatabase,
@@ -9,7 +9,7 @@ use switchy_database::{
 
 #[tokio::test]
 async fn correlated_latest_per_node_aliases_preserve_bounds_and_order() {
-    let db = RusqliteDatabase::new(vec![std::sync::Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![std::sync::Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     db.create_table("activations")
@@ -70,13 +70,13 @@ async fn correlated_latest_per_node_aliases_preserve_bounds_and_order() {
         for (node, row) in rows.iter().enumerate() {
             assert_eq!(
                 row.get("node"),
-                Some(switchy_database::DatabaseValue::Int64(
+                Some(blib_database::DatabaseValue::Int64(
                     i64::try_from(node).unwrap()
                 ))
             );
             assert_eq!(
                 row.get("generation"),
-                Some(switchy_database::DatabaseValue::Int64(511))
+                Some(blib_database::DatabaseValue::Int64(511))
             );
         }
     }

@@ -15,17 +15,17 @@ version     = { workspace = true }
 tests = false
 
 [dependencies]
-switchy_async = { workspace = true, features = [
+blib_async = { workspace = true, features = [
     "macros",
     "rt-multi-thread",
     "tokio",
 ] }
-switchy_database = { workspace = true, features = ["raw-sql", "turso"] }
+blib_database = { workspace = true, features = ["raw-sql", "turso"] }
 
 [features]
 fail-on-warnings = [
-    "switchy_async/fail-on-warnings",
-    "switchy_database/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_database/fail-on-warnings",
 ]
 
 [[bin]]

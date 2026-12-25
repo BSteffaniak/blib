@@ -1,4 +1,4 @@
-# switchy_web_server_cors
+# blib_web_server_cors
 
 CORS (Cross-Origin Resource Sharing) configuration for web servers.
 
@@ -13,14 +13,14 @@ Add the dependency to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_web_server_cors = { path = "..." }
+blib_web_server_cors = { path = "..." }
 ```
 
 ### Basic Example
 
 ```rust
-use switchy_web_server_cors::Cors;
-use switchy_web_server_cors::switchy_http_models::Method;
+use blib_web_server_cors::Cors;
+use blib_web_server_cors::blib_http_models::Method;
 
 let cors = Cors::default()
     .allow_origin("https://example.com")
@@ -36,7 +36,7 @@ let cors = Cors::default()
 For development environments where you want to allow any cross-origin request:
 
 ```rust
-use switchy_web_server_cors::Cors;
+use blib_web_server_cors::Cors;
 
 let cors = Cors::default()
     .allow_any_origin()

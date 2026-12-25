@@ -1,5 +1,5 @@
-use hyperchad_template_macros::container;
-use hyperchad_transformer::{Element, Input};
+use blib_ui_template_macros::container;
+use blib_ui_transformer::{Element, Input};
 
 #[test]
 fn test_simple_input() {

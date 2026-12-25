@@ -1,6 +1,6 @@
 # Mutation Migration Test Example
 
-This example demonstrates how to use `switchy_schema` with the `verify_migrations_with_mutations` test utility to test migrations with data changes happening between migration steps.
+This example demonstrates how to use `blib_schema` with the `verify_migrations_with_mutations` test utility to test migrations with data changes happening between migration steps.
 
 ## What This Example Shows
 

@@ -5,7 +5,7 @@
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss
 )]
-use moosicbox_opus_native::{Channels, Decoder, Encoder, EncoderConfig};
+use blib_opus::{Channels, Decoder, Encoder, EncoderConfig};
 use std::io::Write;
 use std::process::{Command, Stdio};
 
@@ -343,7 +343,7 @@ fn public_libopus_rates_and_durations() {
             for divisor in [400, 200, 100, 50] {
                 let frame_size = rate / divisor;
                 let mut encoder = Encoder::new(EncoderConfig {
-                    sample_rate: moosicbox_opus_native::SampleRate::from_hz(rate as u32).unwrap(),
+                    sample_rate: blib_opus::SampleRate::from_hz(rate as u32).unwrap(),
                     channels: channel_layout(channels),
                     frame_size,
                     bitrate: 128000,
@@ -414,7 +414,7 @@ fn public_libopus_silk_audio_quality() {
             for kind in 0..4 {
                 let frame_size = rate / divisor;
                 let config = EncoderConfig {
-                    sample_rate: moosicbox_opus_native::SampleRate::from_hz(rate as u32).unwrap(),
+                    sample_rate: blib_opus::SampleRate::from_hz(rate as u32).unwrap(),
                     channels: Channels::Mono,
                     frame_size,
                     bitrate: 48000,
@@ -493,7 +493,7 @@ fn public_libopus_silk_stereo() {
     for rate in [8000, 12000, 16000] {
         for divisor in [100, 50] {
             let config = EncoderConfig {
-                sample_rate: moosicbox_opus_native::SampleRate::from_hz(rate as u32).unwrap(),
+                sample_rate: blib_opus::SampleRate::from_hz(rate as u32).unwrap(),
                 channels: Channels::Stereo,
                 frame_size: rate / divisor,
                 bitrate: 96000,
@@ -672,7 +672,7 @@ fn silk_encoding_is_deterministic_and_preserves_input_contract() {
         for channels in [1, 2] {
             for divisor in [100, 50] {
                 let config = EncoderConfig {
-                    sample_rate: moosicbox_opus_native::SampleRate::from_hz(rate as u32).unwrap(),
+                    sample_rate: blib_opus::SampleRate::from_hz(rate as u32).unwrap(),
                     channels: channel_layout(channels),
                     frame_size: rate / divisor,
                     bitrate: 48000 * channels as u32,
@@ -754,7 +754,7 @@ fn hybrid_is_deterministic_and_drains_queried_delay() {
 #[test]
 fn silk_low_bitrate_stereo_regression() {
     let config = EncoderConfig {
-        sample_rate: moosicbox_opus_native::SampleRate::Hz8000,
+        sample_rate: blib_opus::SampleRate::Hz8000,
         channels: Channels::Stereo,
         frame_size: 80,
         bitrate: 32000,
@@ -765,7 +765,7 @@ fn silk_low_bitrate_stereo_regression() {
         .collect();
     let packet = encoder.encode(&input).unwrap();
     let mut decoder =
-        moosicbox_opus_native::Decoder::new(config.sample_rate, config.channels).unwrap();
+        blib_opus::Decoder::new(config.sample_rate, config.channels).unwrap();
     let mut decoded = vec![0; 160];
     assert_eq!(
         decoder.decode(Some(&packet), &mut decoded, false).unwrap(),
@@ -782,7 +782,7 @@ fn public_libopus_silk_bitrate_boundaries() {
             for frame_size in [rate / 100, rate / 50] {
                 for bitrate in [if channels == 1 { 48000 } else { 96000 }, 128000] {
                     let config = EncoderConfig {
-                        sample_rate: moosicbox_opus_native::SampleRate::from_hz(rate as u32)
+                        sample_rate: blib_opus::SampleRate::from_hz(rate as u32)
                             .unwrap(),
                         channels: channel_layout(channels),
                         frame_size,
@@ -931,7 +931,7 @@ fn public_libopus_hybrid_bitrate_boundaries() {
 
 #[test]
 fn bitrate_requests_clamp_like_libopus_instead_of_rejecting() {
-    use moosicbox_opus_native::Error;
+    use blib_opus::Error;
 
     // libopus rejects only non-positive bitrates (OPUS_BAD_ARG).
     let zero = EncoderConfig {
@@ -975,7 +975,7 @@ fn bitrate_requests_clamp_like_libopus_instead_of_rejecting() {
     // 10 ms native SILK needs 7.2/10.4 kbit/s.
     for (channels, minimum) in [(Channels::Mono, 7_200), (Channels::Stereo, 10_400)] {
         let config = EncoderConfig {
-            sample_rate: moosicbox_opus_native::SampleRate::Hz8000,
+            sample_rate: blib_opus::SampleRate::Hz8000,
             channels,
             frame_size: 80,
             bitrate: 16_000,
@@ -990,14 +990,14 @@ fn bitrate_requests_clamp_like_libopus_instead_of_rejecting() {
             assert_eq!(encoder.bitrate(), effective, "{channels:?} {requested}");
             assert_eq!(
                 encoder.active_mode(),
-                moosicbox_opus_native::encoder::EncoderMode::Silk
+                blib_opus::encoder::EncoderMode::Silk
             );
         }
     }
     #[cfg(feature = "hybrid")]
     {
-        use moosicbox_opus_native::SampleRate;
-        use moosicbox_opus_native::encoder::EncoderMode;
+        use blib_opus::SampleRate;
+        use blib_opus::encoder::EncoderMode;
 
         for (sample_rate, channels) in [
             (SampleRate::Hz48000, Channels::Stereo),

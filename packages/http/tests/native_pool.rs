@@ -20,8 +20,8 @@ use std::{
     time::Duration,
 };
 
-use switchy_http::native::{Client, PoolConfig};
-use switchy_http_wire::{Limits, Parsed, parse_request};
+use blib_http::native::{Client, PoolConfig};
+use blib_http_wire::{Limits, Parsed, parse_request};
 
 /// A keep-alive server answering every request on every connection, counting
 /// connections and requests.

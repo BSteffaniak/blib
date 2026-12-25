@@ -3,8 +3,8 @@
 
 #[test]
 fn lock_contends_across_rename_and_releases_on_drop() {
-    use switchy_fs::sync::{File, rename_file, write};
-    let root = switchy_fs::temp_dir::TempDir::new().unwrap();
+    use blib_fs::sync::{File, rename_file, write};
+    let root = blib_fs::temp_dir::TempDir::new().unwrap();
     let path = root.path().join("owner");
     let moved = root.path().join("moved");
     write(&path, b"lock").unwrap();

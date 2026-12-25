@@ -25,7 +25,7 @@ use std::time::SystemTime;
 pub use directives::{CacheControl, format_http_date, parse_http_date};
 pub use policy::{Decision, Entry, Policy, Request, Response};
 pub use storage::{MemoryStorage, Storage};
-use switchy_http_wire::Headers;
+use blib_http_wire::Headers;
 
 /// The result of looking a request up.
 #[derive(Debug, Clone, PartialEq, Eq)]

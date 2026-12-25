@@ -1,7 +1,7 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database,
     rusqlite::RusqliteDatabase,
     schema::{Column, DataType, alter_table},
@@ -9,7 +9,7 @@ use switchy_database::{
 
 #[tokio::test]
 async fn basic_alter_names_are_exact() {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     let table = if cfg!(feature = "raw-sql") {
@@ -64,7 +64,7 @@ async fn basic_alter_names_are_exact() {
 #[cfg(feature = "cascade")]
 #[tokio::test]
 async fn cascade_dependencies_use_exact_identifiers_and_rollback_together() {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     let (table, index) = if cfg!(feature = "raw-sql") {
@@ -92,7 +92,7 @@ async fn cascade_dependencies_use_exact_identifiers_and_rollback_together() {
             .await
             .unwrap();
     }
-    switchy_database::schema::create_index(index)
+    blib_database::schema::create_index(index)
         .table(table)
         .column("payload")
         .execute(&db)
@@ -103,7 +103,7 @@ async fn cascade_dependencies_use_exact_identifiers_and_rollback_together() {
             .drop_column_restrict("payload".into())
             .execute(&db)
             .await,
-        Err(switchy_database::DatabaseError::ForeignKeyViolation(_))
+        Err(blib_database::DatabaseError::ForeignKeyViolation(_))
     ));
     assert!(
         db.get_table_info(table)
@@ -162,7 +162,7 @@ async fn cascade_dependencies_use_exact_identifiers_and_rollback_together() {
 
 #[tokio::test]
 async fn rejected_modify_default_releases_connection_without_schema_changes() {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     db.create_table("rejected_default")
@@ -186,14 +186,14 @@ async fn rejected_modify_default_releases_connection_without_schema_changes() {
             "payload".into(),
             DataType::Text,
             Some(true),
-            Some(switchy_database::DatabaseValue::StringOpt(None)),
+            Some(blib_database::DatabaseValue::StringOpt(None)),
         )
         .execute(&db)
         .await
         .unwrap_err();
     assert!(matches!(
         error,
-        switchy_database::DatabaseError::InvalidSchema(_)
+        blib_database::DatabaseError::InvalidSchema(_)
     ));
     let after = db
         .get_table_info("rejected_default")
@@ -209,7 +209,7 @@ async fn rejected_modify_default_releases_connection_without_schema_changes() {
 
 #[tokio::test]
 async fn modified_column_string_default_is_literal() {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     db.create_table("defaults")

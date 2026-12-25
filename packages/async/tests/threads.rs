@@ -1,10 +1,10 @@
-//! The simulator executor together with `switchy_thread`'s simulated threads.
+//! The simulator executor together with `blib_thread`'s simulated threads.
 #![cfg(feature = "thread-simulator")]
 
 use std::time::Duration;
 
-use switchy_async::simulator::runtime::Runtime;
-use switchy_thread::{
+use blib_async::simulator::runtime::Runtime;
+use blib_thread::{
     simulator,
     sync::{
         Arc, Mutex,
@@ -61,13 +61,13 @@ fn blocking_sleep_moves_the_run_clock() {
     let (elapsed, _) = run(1, |runtime| {
         let handle = runtime.handle();
         runtime.block_on(async move {
-            let start = switchy_time::instant_now();
+            let start = blib_time::instant_now();
             let slept = handle.spawn_blocking(|| {
                 thread::sleep(Duration::from_millis(50));
                 7
             });
             assert_eq!(slept.await.unwrap(), 7);
-            switchy_time::instant_now().duration_since(start)
+            blib_time::instant_now().duration_since(start)
         })
     });
     assert!(elapsed >= Duration::from_millis(50), "{elapsed:?}");
@@ -150,7 +150,7 @@ fn aborting_started_blocking_work_keeps_its_result() {
                 });
                 // Let the executor start the work, then wait (blocking this thread, so the
                 // work's thread runs) until it has.
-                switchy_async::simulator::task::yield_now().await;
+                blib_async::simulator::task::yield_now().await;
                 started_rx.recv().unwrap();
                 work.abort();
                 go_tx.send(()).unwrap();
@@ -186,9 +186,9 @@ fn block_on_wakes_for_a_future_completed_by_another_thread() {
                 tx.send(5).unwrap();
                 thread::sleep(Duration::from_secs(3600));
             });
-            let start = switchy_time::instant_now();
+            let start = blib_time::instant_now();
             assert_eq!(runtime.block_on(rx).unwrap(), 5);
-            let elapsed = switchy_time::instant_now().duration_since(start);
+            let elapsed = blib_time::instant_now().duration_since(start);
             sender.join().unwrap();
             elapsed
         });
@@ -205,13 +205,13 @@ fn block_on_repolls_a_future_that_wakes_itself() {
         let (elapsed, _) = run(seed, |runtime| {
             // Another thread stays alive, so an idle executor would wait on the scheduler.
             let sleeper = thread::spawn(|| thread::sleep(Duration::from_secs(3600)));
-            let start = switchy_time::instant_now();
+            let start = blib_time::instant_now();
             runtime.block_on(async {
                 for _ in 0..3 {
-                    switchy_async::task::yield_now().await;
+                    blib_async::task::yield_now().await;
                 }
             });
-            let elapsed = switchy_time::instant_now().duration_since(start);
+            let elapsed = blib_time::instant_now().duration_since(start);
             sleeper.join().unwrap();
             elapsed
         });
@@ -290,7 +290,7 @@ fn a_task_can_spawn_onto_another_runtime_and_drive_it() {
                     if let Some(value) = futures::FutureExt::now_or_never(&mut done) {
                         break value.unwrap();
                     }
-                    switchy_async::task::yield_now().await;
+                    blib_async::task::yield_now().await;
                 }
             })
         });
@@ -303,9 +303,9 @@ fn a_task_can_spawn_onto_another_runtime_and_drive_it() {
 #[cfg(feature = "sync")]
 #[test]
 fn blocking_sync_calls_wait_on_the_scheduler() {
-    use switchy_async::sync::{Mutex as AsyncMutex, RwLock, Semaphore, broadcast, oneshot};
+    use blib_async::sync::{Mutex as AsyncMutex, RwLock, Semaphore, broadcast, oneshot};
 
-    async fn work(handle: switchy_async::simulator::runtime::Handle) -> u32 {
+    async fn work(handle: blib_async::simulator::runtime::Handle) -> u32 {
         let mutex = Arc::new(AsyncMutex::new(0));
         let lock = Arc::new(RwLock::new(0));
         let semaphore = Arc::new(Semaphore::new(0));
@@ -328,10 +328,10 @@ fn blocking_sync_calls_wait_on_the_scheduler() {
             })
         };
         // Let the blocking thread start and wait for each in turn.
-        switchy_async::simulator::task::yield_now().await;
+        blib_async::simulator::task::yield_now().await;
         reply.send(5).unwrap();
         for _ in 0..3 {
-            switchy_async::simulator::task::yield_now().await;
+            blib_async::simulator::task::yield_now().await;
         }
         semaphore.add_permits(1);
         drop(held);
@@ -362,9 +362,9 @@ mod workers {
 
     /// A multi-thread runtime of `workers` workers.
     fn multi(workers: usize) -> Runtime {
-        let mut builder = switchy_async::Builder::new();
+        let mut builder = blib_async::Builder::new();
         builder
-            .flavor(switchy_async::RuntimeFlavor::MultiThread)
+            .flavor(blib_async::RuntimeFlavor::MultiThread)
             .worker_threads(workers);
         builder.build().unwrap()
     }
@@ -378,12 +378,12 @@ mod workers {
             runtime.block_on(async move {
                 let first = {
                     let (a, b) = (Arc::clone(&a), Arc::clone(&b));
-                    switchy_async::task::spawn(async move {
+                    blib_async::task::spawn(async move {
                         let _a = a.lock().unwrap();
                         let _b = b.lock().unwrap();
                     })
                 };
-                let second = switchy_async::task::spawn(async move {
+                let second = blib_async::task::spawn(async move {
                     let _b = b.lock().unwrap();
                     let _a = a.lock().unwrap();
                 });
@@ -414,14 +414,14 @@ mod workers {
         let (count, trace) = run_multi(seed, workers, |runtime| {
             let counter = Arc::new(std::sync::atomic::AtomicUsize::new(0));
             let shared =
-                switchy_thread::sync::Arc::new(switchy_thread::sync::atomic::AtomicUsize::new(0));
+                blib_thread::sync::Arc::new(blib_thread::sync::atomic::AtomicUsize::new(0));
             let _ = counter;
             runtime.block_on(async move {
                 let handles: Vec<_> = (0..2)
                     .map(|_| {
-                        let shared = switchy_thread::sync::Arc::clone(&shared);
-                        switchy_async::task::spawn(async move {
-                            use switchy_thread::sync::atomic::Ordering;
+                        let shared = blib_thread::sync::Arc::clone(&shared);
+                        blib_async::task::spawn(async move {
+                            use blib_thread::sync::atomic::Ordering;
                             let value = shared.load(Ordering::SeqCst);
                             shared.store(value + 1, Ordering::SeqCst);
                         })
@@ -430,7 +430,7 @@ mod workers {
                 for handle in handles {
                     handle.await.unwrap();
                 }
-                shared.load(switchy_thread::sync::atomic::Ordering::SeqCst)
+                shared.load(blib_thread::sync::atomic::Ordering::SeqCst)
             })
         });
         (count, trace)
@@ -458,9 +458,9 @@ mod workers {
             runtime.block_on(async {
                 let handles: Vec<_> = (0..4)
                     .map(|_| {
-                        switchy_async::task::spawn(async {
+                        blib_async::task::spawn(async {
                             for _ in 0..50 {
-                                switchy_async::task::yield_now().await;
+                                blib_async::task::yield_now().await;
                             }
                         })
                     })
@@ -469,7 +469,7 @@ mod workers {
                     handle.await.unwrap();
                 }
             });
-            let threads = switchy_thread::simulator::scheduler()
+            let threads = blib_thread::simulator::scheduler()
                 .snapshot()
                 .threads
                 .len();
@@ -499,10 +499,10 @@ mod workers {
                 runtime.block_on(async move {
                     for _ in 0..3 {
                         drop(handle.spawn(async {
-                            switchy_async::time::sleep(Duration::from_secs(3600)).await;
+                            blib_async::time::sleep(Duration::from_secs(3600)).await;
                         }));
                     }
-                    switchy_async::task::yield_now().await;
+                    blib_async::task::yield_now().await;
                 });
                 runtime.shutdown_now();
             });
@@ -524,9 +524,9 @@ fn shutting_down_a_runtime_while_another_thread_polls_its_task_ends_it_at_that_p
         let outcome = simulator::run(seed, || {
             let server = Runtime::new();
             let client = {
-                let mut builder = switchy_async::Builder::new();
+                let mut builder = blib_async::Builder::new();
                 builder
-                    .flavor(switchy_async::RuntimeFlavor::MultiThread)
+                    .flavor(blib_async::RuntimeFlavor::MultiThread)
                     .worker_threads(2);
                 builder.build().unwrap()
             };
@@ -539,19 +539,19 @@ fn shutting_down_a_runtime_while_another_thread_polls_its_task_ends_it_at_that_p
                     drop(lock.lock().unwrap());
                     counted.fetch_add(1, Ordering::SeqCst);
                 }
-                switchy_async::time::sleep(Duration::from_secs(3600)).await;
+                blib_async::time::sleep(Duration::from_secs(3600)).await;
             }));
             let (pumped, killed) = (server.clone(), server.clone());
             let watched = Arc::clone(&progress);
             let at_shutdown = client.block_on(async move {
-                let pump = switchy_async::task::spawn(async move {
+                let pump = blib_async::task::spawn(async move {
                     for _ in 0..20 {
                         pumped.tick();
-                        switchy_async::task::yield_now().await;
+                        blib_async::task::yield_now().await;
                     }
                 });
                 // Ready in the pump's first step, so the two may run at once.
-                let crash = switchy_async::task::spawn(async move {
+                let crash = blib_async::task::spawn(async move {
                     let before = watched.load(Ordering::SeqCst);
                     killed.shutdown_now();
                     (before, watched.load(Ordering::SeqCst))

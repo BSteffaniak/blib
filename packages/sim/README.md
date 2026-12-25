@@ -6,23 +6,23 @@ Simulation variable system and testing harness for deterministic async testing.
 
 The MoosicBox Simvar package is a facade that re-exports functionality from:
 
-- **Simvar Harness**: Core simulation testing framework (`simvar_harness`)
-- **Simvar Utils**: Simulation utilities (`simvar_utils`, with `utils` feature)
-- **Simvar Explore**: Model checking (`simvar_explore`, with `explore` feature)
+- **Simvar Harness**: Core simulation testing framework (`blib_sim_harness`)
+- **Simvar Utils**: Simulation utilities (`blib_sim_utils`, with `utils` feature)
+- **Simvar Explore**: Model checking (`blib_sim_explore`, with `explore` feature)
 - **Switchy**: Underlying simulation and switching framework
 
 This package provides a unified interface for simulation-based testing with deterministic async execution.
 
 ## Core Functionality
 
-The package re-exports from `simvar_harness`:
+The package re-exports from `blib_sim_harness`:
 
 - **`run_simulation`**: Main function to run simulation tests
 - **`SimBootstrap` trait**: Trait for configuring simulation lifecycle hooks (`init`, `on_start`, `on_step`, `on_end`, `on_result`, `props`, `build_sim`)
 - **`Sim` trait**: Interface for managing hosts and clients in simulations
 - **Configuration types**: `SimConfig`, `SimProperties`, `SimResult`, `SimRunProperties`
 - **Modules**: `client`, `host`, `plan`
-- **`utils` module**: Re-exports `simvar_utils` functionality
+- **`utils` module**: Re-exports `blib_sim_utils` functionality
 - **`switchy`**: Underlying simulation and switching framework
 
 ## Installation
@@ -45,7 +45,7 @@ simvar = {
 ### Basic Simulation
 
 ```rust
-use simvar::*;
+use blib_sim::*;
 
 struct MySimBootstrap;
 
@@ -69,7 +69,7 @@ fn main() {
 
 ```rust
 #[cfg(feature = "utils")]
-use simvar::utils;
+use blib_sim::utils;
 ```
 
 ## Feature Flags
@@ -79,7 +79,7 @@ By default, the `all` feature is enabled. Individual features can be selected:
 - **`all`** (default): Enable the primary simulation feature set
 - **`async`**: Async runtime support
 - **`database`**: Database simulation
-- **`explore`**: Model checking (`simvar::explore`): exhaustive and random-walk exploration of a state machine model
+- **`explore`**: Model checking (`blib_sim::explore`): exhaustive and random-walk exploration of a state machine model
 - **`fs`**: Filesystem simulation
 - **`fs-simulator-real-fs`**: Enable real filesystem seeding helpers for simulator filesystem setup
 - **`http`**: HTTP client/server simulation
@@ -109,7 +109,7 @@ By default, the `all` feature is enabled. Individual features can be selected:
 - **`SIMULATOR_VERIFY_DETERMINISM`**: replay every run and fail if the replay
   observed anything differently: the thread schedule, processes and terminal output,
   the final file tree, random draws, the clock and `record`ed values (each switchy
-  simulator reports to the run's digest; see `switchy_simulation::digest`). `1`
+  simulator reports to the run's digest; see `blib_sim_context::digest`). `1`
   replays in the same process; `process` in a fresh process of the simulation,
   perturbed (`SIMULATOR_PERTURB`: process-wide counters start elsewhere), which also
   catches a run depending on what else its process ran. A failure names the first
@@ -125,7 +125,7 @@ By default, the `all` feature is enabled. Individual features can be selected:
 
 ## Steering a Running Simulation
 
-`simvar::control()` steers the simulation from any thread (an observer, a
+`blib_sim::control()` steers the simulation from any thread (an observer, a
 dashboard, a test) while it runs:
 
 - `pause()` / `resume()`: hold workers from starting new runs; runs in progress finish
@@ -150,9 +150,9 @@ to and which `ReplayControl` (if any) holds it.
 
 ## Dependencies
 
-- **simvar_harness** (workspace): Core simulation testing framework
-- **simvar_utils** (workspace, optional): Simulation utilities
-- **simvar_explore** (workspace, optional): Model checking
+- **blib_sim_harness** (workspace): Core simulation testing framework
+- **blib_sim_utils** (workspace, optional): Simulation utilities
+- **blib_sim_explore** (workspace, optional): Model checking
 
 ## Integration
 
@@ -167,9 +167,9 @@ This package is designed for:
 
 [Making a crate simulatable](SIMULATABLE.md) lists what code a simulation runs must use, and
 how each run's determinism is checked: full-observation verification in a fresh process, the
-dependency-graph check (`switchy_cargo`), interception of randomness and the environment, and
+dependency-graph check (`blib_cargo`), interception of randomness and the environment, and
 tripwires.
 
 ## Note
 
-This package serves as a facade for the simulation variable system, re-exporting functionality from the core harness and providing optional utilities. The `simvar_harness` package provides the actual implementation of the simulation framework.
+This package serves as a facade for the simulation variable system, re-exporting functionality from the core harness and providing optional utilities. The `blib_sim_harness` package provides the actual implementation of the simulation framework.

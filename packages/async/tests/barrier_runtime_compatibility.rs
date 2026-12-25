@@ -1,14 +1,14 @@
 //! Test demonstrating that Barrier works identically across simulator and tokio runtimes.
 //! This test can run with either backend and produces the same results.
 // Tests on a runtime of the backend's own: the injected backend has none (its tests are in
-// `switchy_async_injected_tests`).
+// `blib_async_injected_tests`).
 #![cfg(not(switchy_injected))]
 #![cfg(all(feature = "_any_backend", feature = "macros", feature = "sync"))]
 
 use std::sync::Arc;
-use switchy_async::sync::Barrier;
+use blib_async::sync::Barrier;
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_barrier_cross_runtime_compatibility() {
     // This exact same code works with both simulator and tokio runtimes
     let barrier = Arc::new(Barrier::new(4));
@@ -16,10 +16,10 @@ async fn test_barrier_cross_runtime_compatibility() {
 
     for i in 0..4 {
         let b = barrier.clone();
-        handles.push(switchy_async::task::spawn(async move {
+        handles.push(blib_async::task::spawn(async move {
             // Simulate some work
             for _ in 0..i {
-                switchy_async::task::yield_now().await;
+                blib_async::task::yield_now().await;
             }
 
             println!("Task {} reaching barrier", i);
@@ -46,7 +46,7 @@ async fn test_barrier_cross_runtime_compatibility() {
     println!("Barrier test completed successfully with one leader");
 }
 
-#[switchy_async::test]
+#[blib_async::test]
 async fn test_barrier_reuse_across_runtime() {
     // Test barrier reuse works the same way across runtimes
     let barrier = Arc::new(Barrier::new(2));
@@ -54,7 +54,7 @@ async fn test_barrier_reuse_across_runtime() {
     // First use
     let b1 = barrier.clone();
     let b2 = barrier.clone();
-    let (r1, r2) = switchy_async::join!(
+    let (r1, r2) = blib_async::join!(
         async move { b1.wait().await },
         async move { b2.wait().await }
     );
@@ -64,7 +64,7 @@ async fn test_barrier_reuse_across_runtime() {
     // Reuse the same barrier
     let b3 = barrier.clone();
     let b4 = barrier.clone();
-    let (r3, r4) = switchy_async::join!(
+    let (r3, r4) = blib_async::join!(
         async move { b3.wait().await },
         async move { b4.wait().await }
     );

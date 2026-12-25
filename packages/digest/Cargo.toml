@@ -5,7 +5,7 @@ description = "Switchy message digests: SHA-256 with hardware acceleration and a
 edition     = { workspace = true }
 keywords    = ["digest", "hash", "sha2", "sha256"]
 license     = { workspace = true }
-name        = "switchy_digest"
+name        = "blib_digest"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"

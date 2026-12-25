@@ -6,7 +6,7 @@
 use std::time::Duration;
 
 use bytes::Bytes;
-use moosicbox_audio_pipeline::{
+use blib_audio_pipeline::{
     ByteChunk, Data, Emitter, ErrorKind, FormatInfo, PipelineBuilder, PipelineError, Pull, Result,
     Source,
     models::{ByteFormat, Epoch, Format, NodeDescriptor, PortKind},
@@ -53,9 +53,9 @@ impl Source for Faulty {
     }
 }
 
-fn runtime() -> switchy_async::runtime::Runtime {
-    switchy_async::runtime::Builder::new()
-        .flavor(switchy_async::RuntimeFlavor::MultiThread)
+fn runtime() -> blib_async::runtime::Runtime {
+    blib_async::runtime::Builder::new()
+        .flavor(blib_async::RuntimeFlavor::MultiThread)
         .build()
         .unwrap()
 }
@@ -75,7 +75,7 @@ fn every_byte_arrives_in_order_with_backpressure() {
             received.extend_from_slice(&chunk.unwrap());
             // A slow consumer: the producer must wait rather than buffer everything.
             if received.len() % 100_000 < 1_000 {
-                switchy_async::time::sleep(Duration::from_millis(1)).await;
+                blib_async::time::sleep(Duration::from_millis(1)).await;
             }
         }
         assert!(received == expected);
@@ -124,7 +124,7 @@ fn dropping_the_stream_stops_the_pipeline() {
         let mut stream = stream.with_handle(handle.clone());
         assert!(stream.next().await.unwrap().is_ok());
         drop(stream);
-        let outcome = switchy_async::time::timeout(Duration::from_secs(10), handle.finished())
+        let outcome = blib_async::time::timeout(Duration::from_secs(10), handle.finished())
             .await
             .expect("the pipeline kept running after its consumer left");
         assert!(outcome.is_err());

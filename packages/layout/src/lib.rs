@@ -1,9 +1,9 @@
 //! An owned CSS layout engine.
 //!
-//! `bmux_layout` turns a styled document tree into positioned fragments in CSS px:
+//! `blib_layout` turns a styled document tree into positioned fragments in CSS px:
 //!
 //! * [`input`]: the [`input::LayoutSource`] trait hosts implement (elements with
-//!   [`bmux_css`] computed values, text, replaced elements, generated content).
+//!   [`blib_css`] computed values, text, replaced elements, generated content).
 //! * [`boxtree`]: box tree generation per CSS Display 3 (anonymous boxes, `display: contents`,
 //!   block-in-inline splitting, list markers, table fixup).
 //! * Formatting contexts: block (margin collapsing, floats, clearance), inline (line
@@ -41,7 +41,7 @@ mod writing;
 
 use std::sync::Arc;
 
-use bmux_css::properties::ComputedValues;
+use blib_css::properties::ComputedValues;
 
 use crate::boxtree::{BoxId, BoxKind, BoxTree};
 use crate::engine::{BoxCache, Engine, Input, Mode, Sizing, positioned};
@@ -827,7 +827,7 @@ impl LayoutTree {
             child.fragment.flags.out_of_flow
                 && child.fragment.box_id.is_some_and(|id| {
                     self.boxes.get(id).style.reset.position
-                        == bmux_css::properties::keywords::Position::Fixed
+                        == blib_css::properties::keywords::Position::Fixed
                 })
         };
         let (document, fixed) = if document.children.iter().any(is_fixed) {
@@ -1041,7 +1041,7 @@ fn page_of(
     request: &PageRequest<'_>,
     spec: PageSpec,
     sheet: &Fragment,
-    mode: bmux_css::properties::keywords::WritingMode,
+    mode: blib_css::properties::keywords::WritingMode,
 ) -> Page {
     let mut page = Fragment::new(FragmentKind::Box, spec.size);
     page.children.push(Child {

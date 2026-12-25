@@ -5,7 +5,7 @@ description = "HyperChad shared state protocol models"
 edition     = { workspace = true }
 keywords    = ["hyperchad", "realtime", "state", "sync"]
 license     = { workspace = true }
-name        = "hyperchad_shared_state_models"
+name        = "blib_ui_shared_state_models"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -19,11 +19,11 @@ group = "hyperchad"
 [dependencies]
 
 base64     = { workspace = true }
-bmux_codec = { workspace = true, features = ["serde", "stable"] }
+blib_codec = { workspace = true, features = ["serde", "stable"] }
 serde      = { workspace = true, features = ["derive", "std"] }
 thiserror  = { workspace = true, features = ["std"] }
 
 [features]
 default = []
 
-fail-on-warnings = ["bmux_codec/fail-on-warnings"]
+fail-on-warnings = ["blib_codec/fail-on-warnings"]

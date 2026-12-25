@@ -48,7 +48,7 @@ The Switchy Database package provides:
 ### Basic Query Operations
 
 ```rust
-use switchy_database::{Database, DatabaseError, query::FilterableQuery};
+use blib_database::{Database, DatabaseError, query::FilterableQuery};
 
 async fn query_examples(db: &dyn Database) -> Result<(), DatabaseError> {
     // SELECT query
@@ -98,7 +98,7 @@ instead with `execute_stream` (or `Database::query_stream`):
 
 ```rust
 use futures::StreamExt;
-use switchy_database::{Database, DatabaseError};
+use blib_database::{Database, DatabaseError};
 
 async fn count_long_tracks(db: &dyn Database) -> Result<usize, DatabaseError> {
     let mut rows = db.select("tracks").execute_stream(db);
@@ -121,7 +121,7 @@ its rows out one at a time.
 ### Transactions
 
 ```rust
-use switchy_database::{Database, DatabaseError};
+use blib_database::{Database, DatabaseError};
 
 async fn transaction_example(db: &dyn Database) -> Result<(), DatabaseError> {
     // Begin transaction
@@ -185,7 +185,7 @@ async fn transaction_with_rollback(db: &dyn Database) -> Result<(), DatabaseErro
 Savepoints allow partial rollback within a transaction, enabling complex error recovery:
 
 ```rust
-use switchy_database::{Database, DatabaseError};
+use blib_database::{Database, DatabaseError};
 
 async fn batch_import_with_recovery(
     db: &dyn Database,
@@ -242,9 +242,9 @@ async fn process_batch(tx: &dyn Database, batch: &[String]) -> Result<(), Databa
 ### Schema Management
 
 ```rust
-use switchy_database::{Database, DatabaseError};
-use switchy_database::schema::{create_table, Column, DataType};
-use switchy_database::DatabaseValue;
+use blib_database::{Database, DatabaseError};
+use blib_database::schema::{create_table, Column, DataType};
+use blib_database::DatabaseValue;
 
 async fn create_schema(db: &dyn Database) -> Result<(), DatabaseError> {
     // Check if table exists first
@@ -314,7 +314,7 @@ Backends without a kind of object return `DatabaseError::UnsupportedOperation`.
 | Oracle        | yes      | yes           | object and collection types                | granted roles and all users |
 
 ```rust
-use switchy_database::{Database, DatabaseError};
+use blib_database::{Database, DatabaseError};
 
 async fn audit(db: &dyn Database) -> Result<(), DatabaseError> {
     for trigger in db.list_triggers(Some("shop")).await? {
@@ -340,7 +340,7 @@ functions mapping the rows, for callers that run it their own way.
 ### Schema Introspection
 
 ```rust
-use switchy_database::{Database, DatabaseError};
+use blib_database::{Database, DatabaseError};
 
 async fn inspect_schema(db: &dyn Database) -> Result<(), DatabaseError> {
     // List all tables
@@ -410,7 +410,7 @@ relation methods work across schemas and include views, materialized views
 and foreign tables:
 
 ```rust
-use switchy_database::{Database, DatabaseError, schema::RelationRef};
+use blib_database::{Database, DatabaseError, schema::RelationRef};
 
 async fn browse(db: &dyn Database) -> Result<(), DatabaseError> {
     for schema in db.list_schemas().await? {
@@ -446,7 +446,7 @@ query, and `get_referencing_foreign_keys` keeps the referencing ones (both
 require the `schema` and `raw-sql` features):
 
 ```rust
-use switchy_database::{Database, DatabaseError, schema::RelationRef};
+use blib_database::{Database, DatabaseError, schema::RelationRef};
 
 async fn referencing(db: &dyn Database) -> Result<(), DatabaseError> {
     let orders = RelationRef::with_schema("shop", "orders");
@@ -466,7 +466,7 @@ async fn referencing(db: &dyn Database) -> Result<(), DatabaseError> {
 ### Raw SQL Queries
 
 ```rust
-use switchy_database::{Database, DatabaseError, DatabaseValue};
+use blib_database::{Database, DatabaseError, DatabaseValue};
 
 async fn raw_queries(db: &dyn Database) -> Result<(), DatabaseError> {
     // Raw query without parameters (string interpolation - use carefully!)
@@ -528,7 +528,7 @@ The following feature flags are available in `Cargo.toml`:
 Applications can opt in with:
 
 ```toml
-switchy_database = { version = "0.4.0", default-features = false, features = ["turso-mimalloc"] }
+blib_database = { version = "0.4.0", default-features = false, features = ["turso-mimalloc"] }
 ```
 
 This forwards to `turso/mimalloc`, which installs a Rust global allocator for the
@@ -566,7 +566,7 @@ and platform-dependent; benchmark before enabling it.
 ## Error Handling
 
 ```rust
-use switchy_database::{Database, DatabaseError, query::FilterableQuery};
+use blib_database::{Database, DatabaseError, query::FilterableQuery};
 
 // Within an async function with access to db: &dyn Database and track_id
 match db.select("tracks").where_eq("id", track_id).execute_first(db).await {
@@ -663,7 +663,7 @@ example `chrono::NaiveDate::try_from(row.get("released").unwrap())`) parses it.
 `Vec<T>::try_from(value)` accepts both forms, so the same code works everywhere:
 
 ```rust
-use switchy_database::query::FilterableQuery as _;
+use blib_database::query::FilterableQuery as _;
 
 db.insert("albums")
     .value("id", 1i64)

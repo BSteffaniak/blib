@@ -1,10 +1,10 @@
-// Produces fixture records with bmux_toml. Shared by `tests/fixtures.rs` (which compares them
+// Produces fixture records with blib_toml. Shared by `tests/fixtures.rs` (which compares them
 // with the committed records) and the generator's differential mode.
 
 use std::fmt::Write as _;
 
-use bmux_toml::edit::{Document, Item, Table, Value as EditValue, value};
-use bmux_toml::{Table as TomlTable, Value};
+use blib_toml::edit::{Document, Item, Table, Value as EditValue, value};
+use blib_toml::{Table as TomlTable, Value};
 
 use super::edits::{Edit, Padding};
 use super::records::{Records, escape};
@@ -52,7 +52,7 @@ fn dumped(value: &Value) -> String {
 
 /// Parse, document round trip and serialization records for one input.
 pub fn text_records(input: &str, records: &mut Records) {
-    let parsed = bmux_toml::from_str::<Value>(input);
+    let parsed = blib_toml::from_str::<Value>(input);
     records.section(
         "parse",
         &match &parsed {
@@ -68,14 +68,14 @@ pub fn text_records(input: &str, records: &mut Records) {
         },
     );
     if let Ok(value) = parsed {
-        let written = |result: Result<String, bmux_toml::SerializeError>| match result {
+        let written = |result: Result<String, blib_toml::SerializeError>| match result {
             Ok(text) => format!("ok\n{text}"),
             Err(error) => format!("err\n{error}"),
         };
-        records.section("to_string", &written(bmux_toml::to_string(&value)));
+        records.section("to_string", &written(blib_toml::to_string(&value)));
         records.section(
             "to_string_pretty",
-            &written(bmux_toml::to_string_pretty(&value)),
+            &written(blib_toml::to_string_pretty(&value)),
         );
         records.section("inline", &value.to_string());
     }
@@ -180,7 +180,7 @@ pub fn edit_output(source: &str, edit: &Edit) -> String {
     outcome.unwrap_or_else(|_| "panic".to_owned())
 }
 
-fn debug_result<T: std::fmt::Debug>(result: Result<T, bmux_toml::Error>) -> String {
+fn debug_result<T: std::fmt::Debug>(result: Result<T, blib_toml::Error>) -> String {
     match result {
         Ok(value) => format!("ok {value:?}"),
         Err(error) => format!("err {error}"),
@@ -190,9 +190,9 @@ fn debug_result<T: std::fmt::Debug>(result: Result<T, bmux_toml::Error>) -> Stri
 macro_rules! bmux_de {
     ($records:ident, $name:expr, $ty:ty, $text:expr) => {{
         $records.case($name);
-        $records.section("from_str", &debug_result(bmux_toml::from_str::<$ty>($text)));
-        let from_value = match bmux_toml::from_str::<Value>($text) {
-            Ok(value) => debug_result(bmux_toml::from_value::<$ty>(value)),
+        $records.section("from_str", &debug_result(blib_toml::from_str::<$ty>($text)));
+        let from_value = match blib_toml::from_str::<Value>($text) {
+            Ok(value) => debug_result(blib_toml::from_value::<$ty>(value)),
             Err(_) => "no value".to_owned(),
         };
         $records.section("from_value", &from_value);
@@ -203,16 +203,16 @@ macro_rules! bmux_ser {
     ($records:ident, $name:expr, $value:expr) => {{
         let value = $value;
         $records.case($name);
-        let written = |result: Result<String, bmux_toml::SerializeError>| match result {
+        let written = |result: Result<String, blib_toml::SerializeError>| match result {
             Ok(text) => format!("ok\n{text}"),
             Err(error) => format!("err\n{error}\n{error:?}"),
         };
-        $records.section("to_string", &written(bmux_toml::to_string(&value)));
+        $records.section("to_string", &written(blib_toml::to_string(&value)));
         $records.section(
             "to_string_pretty",
-            &written(bmux_toml::to_string_pretty(&value)),
+            &written(blib_toml::to_string_pretty(&value)),
         );
-        let converted = bmux_toml::to_value(&value);
+        let converted = blib_toml::to_value(&value);
         $records.section(
             "to_value",
             &match &converted {

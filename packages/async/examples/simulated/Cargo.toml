@@ -12,9 +12,9 @@ version     = { workspace = true }
 tests = true
 
 [dependencies]
-switchy_async  = { workspace = true, features = ["time", "tokio"] }
-switchy_random = { workspace = true, features = ["simulator"] }
-switchy_time   = { workspace = true, features = ["random", "simulator"] }
+blib_async  = { workspace = true, features = ["time", "tokio"] }
+blib_random = { workspace = true, features = ["simulator"] }
+blib_time   = { workspace = true, features = ["random", "simulator"] }
 
 pretty_env_logger = { workspace = true }
 
@@ -22,14 +22,14 @@ pretty_env_logger = { workspace = true }
 default = []
 
 fail-on-warnings = [
-    "switchy_async/fail-on-warnings",
-    "switchy_random/fail-on-warnings",
-    "switchy_time/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_random/fail-on-warnings",
+    "blib_time/fail-on-warnings",
 ]
 
 simulator = [
-    "switchy_async/simulator",
-    "switchy_random/simulator",
-    "switchy_time/random",
-    "switchy_time/simulator",
+    "blib_async/simulator",
+    "blib_random/simulator",
+    "blib_time/random",
+    "blib_time/simulator",
 ]

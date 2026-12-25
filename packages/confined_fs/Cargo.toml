@@ -5,7 +5,7 @@ description = "Handle-relative, no-follow filesystem access for confining untrus
 edition     = { workspace = true }
 keywords    = ["bcode", "filesystem", "openat", "security"]
 license     = { workspace = true }
-name        = "bcode_confined_fs"
+name        = "blib_confined_fs"
 readme      = { workspace = true }
 repository  = { workspace = true }
 version     = { workspace = true }

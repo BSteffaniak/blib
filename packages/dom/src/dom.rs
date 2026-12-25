@@ -661,7 +661,7 @@ impl Dom {
             style: None,
             template_contents: None,
             shadow_root: None,
-            user_state: bmux_css::selectors::ElementState::EMPTY,
+            user_state: blib_css::selectors::ElementState::EMPTY,
             defined,
             form,
             script: ScriptFlags::default(),

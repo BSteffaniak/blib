@@ -7,9 +7,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::mem::discriminant;
 use std::sync::Arc;
 
-use hyperchad_renderer::{ResponseMetadata, View};
-use hyperchad_transformer::{Container, Element, Input};
-use hyperchad_transformer_models::{Selector, SwapStrategy};
+use blib_ui_renderer::{ResponseMetadata, View};
+use blib_ui_transformer::{Container, Element, Input};
+use blib_ui_transformer_models::{Selector, SwapStrategy};
 
 use crate::layout::node_key;
 
@@ -845,11 +845,11 @@ mod primary_fragment_tests {
                         .collect::<Vec<_>>(),
                 );
                 response.response.navigation =
-                    Some(hyperchad_renderer::ResponseNavigation::internal("/next").unwrap());
+                    Some(blib_ui_renderer::ResponseNavigation::internal("/next").unwrap());
                 response
                     .response
                     .cookies
-                    .push(hyperchad_renderer::ResponseCookie::secure(
+                    .push(blib_ui_renderer::ResponseCookie::secure(
                         "session", "test",
                     ));
                 let metadata = response.response.clone();

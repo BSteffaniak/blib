@@ -16,7 +16,7 @@ use std::{borrow::Cow, fmt, hash::Hash};
 /// # Examples
 ///
 /// ```rust
-/// use simvar_explore::{Checker, Model, Properties};
+/// use blib_sim_explore::{Checker, Model, Properties};
 ///
 /// /// A counter that can be incremented or doubled, up to 20.
 /// struct Counter;

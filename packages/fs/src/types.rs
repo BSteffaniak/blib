@@ -223,7 +223,7 @@ impl Metadata {
 
     /// The time of the last data access (POSIX `atime`).
     ///
-    /// The simulator takes timestamps from the simulated clock (`switchy_time`).
+    /// The simulator takes timestamps from the simulated clock (`blib_time`).
     ///
     /// # Errors
     /// * `Unsupported` when the platform does not report it.

@@ -1,21 +1,21 @@
-//! A `bmux_dom` document styled by `bmux_css` (user-agent sheet, an author sheet and `style`
+//! A `blib_dom` document styled by `blib_css` (user-agent sheet, an author sheet and `style`
 //! attributes) flowing into layout through the `LayoutSource` boundary.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bmux_css::media::Device;
-use bmux_css::properties::ComputedValues;
-use bmux_css::stylesheet::{Origin, ParseOptions, Stylesheet};
-use bmux_css::stylist::Stylist;
-use bmux_dom::{Dom, NodeId, NodeType};
-use bmux_html_parser::ParseOpts;
-use bmux_layout::LayoutTree;
-use bmux_layout::geom::{AvailableSpace, Size};
-use bmux_layout::input::{
+use blib_css::media::Device;
+use blib_css::properties::ComputedValues;
+use blib_css::stylesheet::{Origin, ParseOptions, Stylesheet};
+use blib_css::stylist::Stylist;
+use blib_dom::{Dom, NodeId, NodeType};
+use blib_html_parser::ParseOpts;
+use blib_layout::LayoutTree;
+use blib_layout::geom::{AvailableSpace, Size};
+use blib_layout::input::{
     ElementData, ElementKind, LayoutSource, NodeData, NodeKey, ReplacedContent,
 };
-use bmux_layout::text::MonospaceMeasurer;
+use blib_layout::text::MonospaceMeasurer;
 
 /// A DOM plus computed styles, exposed to layout.
 struct DomSource {

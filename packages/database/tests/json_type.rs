@@ -1,5 +1,5 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
-use switchy_database::{
+use blib_database::{
     Database, DatabaseValue,
     query::{FilterableQuery, JsonPath, JsonType, SortDirection, identifier, json_type_is},
     rusqlite::RusqliteDatabase,
@@ -8,7 +8,7 @@ use switchy_database::{
 
 #[tokio::test]
 async fn json_integer_filter_precedes_order_limit_and_rejects_malformed_json() {
-    let db = RusqliteDatabase::new(vec![std::sync::Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![std::sync::Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     db.create_table("outputs")

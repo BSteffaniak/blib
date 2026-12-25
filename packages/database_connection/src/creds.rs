@@ -12,7 +12,7 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "creds")]
 //! # {
-//! # use switchy_database_connection::creds::get_db_creds;
+//! # use blib_database_connection::creds::get_db_creds;
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! // Retrieve credentials from environment or AWS SSM
 //! let creds = get_db_creds().await?;
@@ -77,9 +77,9 @@ pub enum GetDbCredsError {
 /// ```rust,no_run
 /// # #[cfg(feature = "creds")]
 /// # {
-/// use switchy_database_connection::creds::get_db_creds;
+/// use blib_database_connection::creds::get_db_creds;
 ///
-/// # async fn example() -> Result<(), switchy_database_connection::creds::GetDbCredsError> {
+/// # async fn example() -> Result<(), blib_database_connection::creds::GetDbCredsError> {
 /// let creds = get_db_creds().await?;
 /// let _host = creds.host();
 /// # Ok(())
@@ -91,17 +91,17 @@ pub async fn get_db_creds() -> Result<Credentials, GetDbCredsError> {
     log::trace!("get_db_creds");
 
     // First try DATABASE_URL
-    if let Ok(database_url) = switchy_env::var("DATABASE_URL") {
+    if let Ok(database_url) = blib_env::var("DATABASE_URL") {
         log::debug!("get_db_creds: Using DATABASE_URL");
         return Credentials::from_url(&database_url)
             .map_err(GetDbCredsError::CredentialsParseError);
     }
 
-    let env_db_host = switchy_env::var("DB_HOST").ok();
-    let env_db_name = switchy_env::var("DB_NAME").ok();
-    let env_db_user = switchy_env::var("DB_USER").ok();
-    let env_db_password = switchy_env::var("DB_PASSWORD").ok();
-    let env_db_port = switchy_env::var("DB_PORT")
+    let env_db_host = blib_env::var("DB_HOST").ok();
+    let env_db_name = blib_env::var("DB_NAME").ok();
+    let env_db_user = blib_env::var("DB_USER").ok();
+    let env_db_password = blib_env::var("DB_PASSWORD").ok();
+    let env_db_port = blib_env::var("DB_PORT")
         .ok()
         .and_then(|p| p.parse::<u16>().ok());
 
@@ -129,13 +129,13 @@ pub async fn get_db_creds() -> Result<Credentials, GetDbCredsError> {
 
             let client = Client::new(&config);
 
-            let ssm_db_name_param_name = switchy_env::var("SSM_DB_NAME_PARAM_NAME")
+            let ssm_db_name_param_name = blib_env::var("SSM_DB_NAME_PARAM_NAME")
                 .unwrap_or_else(|_| "moosicbox_db_name".to_string());
-            let ssm_db_host_param_name = switchy_env::var("SSM_DB_HOST_PARAM_NAME")
+            let ssm_db_host_param_name = blib_env::var("SSM_DB_HOST_PARAM_NAME")
                 .unwrap_or_else(|_| "moosicbox_db_hostname".to_string());
-            let ssm_db_user_param_name = switchy_env::var("SSM_DB_USER_PARAM_NAME")
+            let ssm_db_user_param_name = blib_env::var("SSM_DB_USER_PARAM_NAME")
                 .unwrap_or_else(|_| "moosicbox_db_user".to_string());
-            let ssm_db_password_param_name = switchy_env::var("SSM_DB_PASSWORD_PARAM_NAME")
+            let ssm_db_password_param_name = blib_env::var("SSM_DB_PASSWORD_PARAM_NAME")
                 .unwrap_or_else(|_| "moosicbox_db_password".to_string());
 
             let ssm_db_name_param_name = ssm_db_name_param_name.as_str();

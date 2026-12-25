@@ -2,7 +2,7 @@
 //! process records every allocation's call stack (`bmux_bench::allocation_sites`) while a
 //! sampler thread reads `/proc/self/smaps` every few milliseconds, and the child prints:
 //!
-//! - the resident set at its sampled peak, by mapping: the `bmux_js` cell heap (the cage),
+//! - the resident set at its sampled peak, by mapping: the `blib_js` cell heap (the cage),
 //!   `malloc`'s memory, stacks, and the binary;
 //! - allocator slack: `malloc`'s resident memory minus the Rust bytes live at that moment;
 //! - the live Rust heap at its own peak by owner (the first frame outside the allocator, the
@@ -27,60 +27,60 @@ const CLASSES: &[(&str, &[&str])] = &[
     (
         "compiled code (bytecode, tables, feedback, placeholders)",
         &[
-            "bmux_js::compiler",
-            "bmux_js::bytecode",
-            "bmux_js::code_cache",
-            "bmux_web_api::code_cache",
+            "blib_js::compiler",
+            "blib_js::bytecode",
+            "blib_js::code_cache",
+            "blib_web_api::code_cache",
         ],
     ),
     (
         "front end (source, tokens, AST)",
         &[
-            "bmux_js::parser",
-            "bmux_js::lexer",
-            "bmux_js::ast",
-            "bmux_js::arena",
-            "bmux_js::module",
+            "blib_js::parser",
+            "blib_js::lexer",
+            "blib_js::ast",
+            "blib_js::arena",
+            "blib_js::module",
         ],
     ),
-    ("element buffers", &["bmux_js::heap::elements"]),
+    ("element buffers", &["blib_js::heap::elements"]),
     (
         "strings outside the cage",
-        &["bmux_js::heap::strings", "bmux_js::string"],
+        &["blib_js::heap::strings", "blib_js::string"],
     ),
-    ("atoms and shapes", &["bmux_js::atoms", "bmux_js::shape"]),
-    ("cell heap side tables", &["bmux_js::heap"]),
-    ("regexp", &["bmux_js::regexp"]),
-    ("JS runtime (other)", &["bmux_js"]),
-    ("web API bindings", &["bmux_web_api"]),
+    ("atoms and shapes", &["blib_js::atoms", "blib_js::shape"]),
+    ("cell heap side tables", &["blib_js::heap"]),
+    ("regexp", &["blib_js::regexp"]),
+    ("JS runtime (other)", &["blib_js"]),
+    ("web API bindings", &["blib_web_api"]),
     (
         "DOM",
-        &["bmux_dom", "bmux_html_parser", "bmux_html::native::dom"],
+        &["blib_dom", "blib_html_parser", "blib_html::native::dom"],
     ),
     (
         "CSS and style",
-        &["bmux_css", "bmux_style", "bmux_selectors"],
+        &["blib_css", "bmux_style", "bmux_selectors"],
     ),
     (
         "layout and text",
-        &["bmux_layout", "bmux_text", "bmux_font", "bmux_unicode"],
+        &["blib_layout", "blib_text", "bmux_font", "bmux_unicode"],
     ),
     (
         "paint, display lists and snapshot",
         &[
-            "bmux_paint",
+            "blib_paint",
             "bmux_display",
-            "bmux_raster",
-            "bmux_svg",
-            "bmux_canvas",
-            "bmux_html::snapshot",
+            "blib_raster",
+            "blib_svg",
+            "blib_canvas",
+            "blib_html::snapshot",
         ],
     ),
     (
         "fetch and IO",
         &["switchy", "bmux_fetch", "bmux_http", "bmux_url"],
     ),
-    ("page host (bmux_html)", &["bmux_html"]),
+    ("page host (blib_html)", &["blib_html"]),
     (
         "bench harness",
         &[

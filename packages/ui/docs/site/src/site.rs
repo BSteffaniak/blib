@@ -3,14 +3,14 @@
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-use hyperchad::app::{App, AppBuilder, renderer::DefaultRenderer};
-use hyperchad::markdown::markdown_to_container;
-use hyperchad::router::Router;
-use hyperchad::template::{Container, Containers, container};
-use hyperchad::transformer::Element;
+use blib_ui::app::{App, AppBuilder, renderer::DefaultRenderer};
+use blib_ui::markdown::markdown_to_container;
+use blib_ui::router::Router;
+use blib_ui::template::{Container, Containers, container};
+use blib_ui::transformer::Element;
 
 #[cfg(feature = "assets")]
-use hyperchad::renderer::assets::StaticAssetRoute;
+use blib_ui::renderer::assets::StaticAssetRoute;
 
 use crate::link_map::LinkMap;
 use crate::markdown::MarkdownStyle;
@@ -609,20 +609,20 @@ fn render_sidebar(sections: &[NavSection], current_path: &str, theme: &Theme) ->
 /// # Errors
 ///
 /// Returns an error if the `HyperChad` app fails to build.
-pub fn build_app(builder: AppBuilder) -> Result<App<DefaultRenderer>, hyperchad::app::Error> {
-    use hyperchad::renderer::Renderer as _;
+pub fn build_app(builder: AppBuilder) -> Result<App<DefaultRenderer>, blib_ui::app::Error> {
+    use blib_ui::renderer::Renderer as _;
 
     let mut app = builder.build_default()?;
     app.renderer.add_responsive_trigger(
         "mobile".into(),
-        hyperchad::renderer::transformer::ResponsiveTrigger::MaxWidth(
-            hyperchad::renderer::transformer::Number::Integer(600),
+        blib_ui::renderer::transformer::ResponsiveTrigger::MaxWidth(
+            blib_ui::renderer::transformer::Number::Integer(600),
         ),
     );
     app.renderer.add_responsive_trigger(
         "tablet".into(),
-        hyperchad::renderer::transformer::ResponsiveTrigger::MaxWidth(
-            hyperchad::renderer::transformer::Number::Integer(900),
+        blib_ui::renderer::transformer::ResponsiveTrigger::MaxWidth(
+            blib_ui::renderer::transformer::Number::Integer(900),
         ),
     );
     Ok(app)

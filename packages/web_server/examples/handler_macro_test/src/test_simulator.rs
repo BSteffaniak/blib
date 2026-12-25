@@ -9,14 +9,14 @@
 #![allow(clippy::multiple_crate_versions)]
 
 use serde::Deserialize;
-use switchy_web_server::{Headers, HttpResponse, Method, Query, RequestInfo, Route};
+use blib_web_server::{Headers, HttpResponse, Method, Query, RequestInfo, Route};
 
 /// Test handler with no parameters - completely Send-safe.
 ///
 /// # Errors
 ///
 /// Returns an error if the response cannot be created.
-async fn simple_handler() -> Result<HttpResponse, switchy_web_server::Error> {
+async fn simple_handler() -> Result<HttpResponse, blib_web_server::Error> {
     Ok(HttpResponse::ok().with_body("Simple handler response - no params!"))
 }
 
@@ -25,7 +25,7 @@ async fn simple_handler() -> Result<HttpResponse, switchy_web_server::Error> {
 /// # Errors
 ///
 /// Returns an error if the response cannot be created.
-async fn info_handler(info: RequestInfo) -> Result<HttpResponse, switchy_web_server::Error> {
+async fn info_handler(info: RequestInfo) -> Result<HttpResponse, blib_web_server::Error> {
     let response = format!("Request to {} via {:?}", info.path, info.method);
     Ok(HttpResponse::ok().with_body(response))
 }
@@ -35,7 +35,7 @@ async fn info_handler(info: RequestInfo) -> Result<HttpResponse, switchy_web_ser
 /// # Errors
 ///
 /// Returns an error if the response cannot be created.
-async fn headers_handler(headers: Headers) -> Result<HttpResponse, switchy_web_server::Error> {
+async fn headers_handler(headers: Headers) -> Result<HttpResponse, blib_web_server::Error> {
     let user_agent = headers.user_agent().map_or("Unknown", String::as_str);
     let response = format!("User-Agent: {user_agent}");
     Ok(HttpResponse::ok().with_body(response))
@@ -57,7 +57,7 @@ struct SearchQuery {
 /// Returns an error if the response cannot be created.
 async fn query_handler(
     Query(query): Query<SearchQuery>,
-) -> Result<HttpResponse, switchy_web_server::Error> {
+) -> Result<HttpResponse, blib_web_server::Error> {
     let search_term = query.q.unwrap_or_else(|| "nothing".to_string());
     let limit = query.limit.unwrap_or(10);
     let response = format!("Searching for '{search_term}' with limit {limit}");
@@ -72,7 +72,7 @@ async fn query_handler(
 async fn multi_handler(
     info: RequestInfo,
     headers: Headers,
-) -> Result<HttpResponse, switchy_web_server::Error> {
+) -> Result<HttpResponse, blib_web_server::Error> {
     let response = format!(
         "Path: {}, Method: {:?}, User-Agent: {}",
         info.path,
@@ -87,7 +87,7 @@ async fn multi_handler(
 /// # Errors
 ///
 /// Returns an error if any handler fails to compile or convert to a route.
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Testing handler macro system with Simulator backend...");
 

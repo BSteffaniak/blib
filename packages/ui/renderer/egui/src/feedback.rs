@@ -7,8 +7,8 @@
 use std::{collections::BTreeMap, path::PathBuf};
 
 use eframe::egui;
-use hyperchad_actions::logic::Value;
-use hyperchad_transformer::Container;
+use blib_ui_actions::logic::Value;
+use blib_ui_transformer::Container;
 
 use crate::{
     backend::BackendFrame,
@@ -50,15 +50,15 @@ pub struct FeedbackApp<C: EguiCalc + Clone + Send + Sync> {
     handle: Option<crate::runtime::DocumentHandle>,
     pending_route_admission: Option<crate::runtime::DocumentCommand>,
     routing: Option<crate::routing::Routing>,
-    resource_router: Option<hyperchad_router::Router>,
+    resource_router: Option<blib_ui_router::Router>,
     /// Where route and form requests are answered, and the clock their pages are
     /// stamped on.
     origin: Option<(
-        std::sync::Arc<dyn hyperchad_router::Origin>,
-        hyperchad_renderer::NavigationClock,
+        std::sync::Arc<dyn blib_ui_router::Origin>,
+        blib_ui_renderer::NavigationClock,
     )>,
     /// Runtime that runs route handlers; without one they get a private thread.
-    route_runtime: Option<hyperchad_renderer::Handle>,
+    route_runtime: Option<blib_ui_renderer::Handle>,
     current_url: String,
     history: History,
     app: BackendFrame<C>,
@@ -102,7 +102,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
         let (handle, app) = BackendFrame::new(calculator);
         handle
             .submit(crate::runtime::DocumentCommand::Apply {
-                view: hyperchad_renderer::View {
+                view: blib_ui_renderer::View {
                     primary: Some(view),
                     ..Default::default()
                 },
@@ -167,7 +167,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
     ///
     /// This is a bundled app: the router answers every request in process.
     #[must_use]
-    pub fn with_router(mut self, router: hyperchad_router::Router, current_url: String) -> Self {
+    pub fn with_router(mut self, router: blib_ui_router::Router, current_url: String) -> Self {
         self.resource_router = Some(router.clone());
         let clock = router.navigation_clock().clone();
         self.origin = Some((std::sync::Arc::new(router), clock));
@@ -180,8 +180,8 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
     #[must_use]
     pub fn with_origin(
         mut self,
-        origin: std::sync::Arc<dyn hyperchad_router::Origin>,
-        clock: hyperchad_renderer::NavigationClock,
+        origin: std::sync::Arc<dyn blib_ui_router::Origin>,
+        clock: blib_ui_renderer::NavigationClock,
         current_url: String,
     ) -> Self {
         self.origin = Some((origin, clock));
@@ -191,7 +191,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
 
     /// Run route handlers on `runtime` (the App's) instead of a private thread.
     #[must_use]
-    pub fn with_route_runtime(mut self, runtime: Option<hyperchad_renderer::Handle>) -> Self {
+    pub fn with_route_runtime(mut self, runtime: Option<blib_ui_renderer::Handle>) -> Self {
         self.route_runtime = runtime;
         self
     }
@@ -264,7 +264,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
                         runtime.spawn(worker.run(origin));
                     } else {
                         std::thread::spawn(move || {
-                            match switchy_async::runtime::Builder::new().build() {
+                            match blib_async::runtime::Builder::new().build() {
                                 Ok(runtime) => runtime.block_on(worker.run(origin)),
                                 Err(error) => log::error!("route worker startup: {error}"),
                             }
@@ -323,7 +323,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
                     return None;
                 }
                 match &self.app.document().get(interaction.stamp.key)?.element {
-                    hyperchad_transformer::Element::Anchor {
+                    blib_ui_transformer::Element::Anchor {
                         href: Some(href),
                         target,
                     } => Some((interaction.stamp, href.clone(), target.clone())),
@@ -452,7 +452,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
         ctx: &egui::Context,
     ) -> (BTreeMap<String, crate::interaction::Node>, Option<String>) {
         use crate::interaction::Node;
-        use hyperchad_transformer::Element;
+        use blib_ui_transformer::Element;
         let document = self.app.document();
         let identity = |key| {
             document
@@ -724,8 +724,8 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
             match crate::routing::RequestContext::get(
                 source,
                 &url,
-                hyperchad_transformer::models::Selector::SelfTarget,
-                hyperchad_transformer::models::SwapStrategy::This,
+                blib_ui_transformer::models::Selector::SelfTarget,
+                blib_ui_transformer::models::SwapStrategy::This,
             ) {
                 Ok(mut request) => {
                     request.trigger = crate::routing::Trigger::Navigation;
@@ -765,7 +765,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
         ctx: &egui::Context,
         source: crate::document::ElementStamp,
         url: &str,
-        target: Option<&hyperchad_transformer::models::LinkTarget>,
+        target: Option<&blib_ui_transformer::models::LinkTarget>,
     ) {
         let Some(routing) = &self.routing else {
             self.app
@@ -777,8 +777,8 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
             Ok(crate::routing::Link::Local(url)) => match crate::routing::RequestContext::get(
                 source,
                 &url,
-                hyperchad_transformer::models::Selector::SelfTarget,
-                hyperchad_transformer::models::SwapStrategy::This,
+                blib_ui_transformer::models::Selector::SelfTarget,
+                blib_ui_transformer::models::SwapStrategy::This,
             ) {
                 Ok(mut request) => {
                     request.trigger = crate::routing::Trigger::Navigation;
@@ -916,7 +916,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
                             );
                             self.current_url.clone_from(&completion.context.path);
                         }
-                        if mutation.response != hyperchad_renderer::ResponseMetadata::default() {
+                        if mutation.response != blib_ui_renderer::ResponseMetadata::default() {
                             self.app.response_effects.push(mutation.response.clone());
                         }
                         self.app.retain_route_mutation(mutation);
@@ -926,15 +926,15 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
                         // Follow the redirect here, so a newer navigation cancels it
                         // like any other instead of racing it through the App.
                         match metadata.navigation.take() {
-                            Some(hyperchad_renderer::ResponseNavigation::Internal(path)) => {
+                            Some(blib_ui_renderer::ResponseNavigation::Internal(path)) => {
                                 redirect = Some(path);
                             }
-                            Some(hyperchad_renderer::ResponseNavigation::External(url)) => {
+                            Some(blib_ui_renderer::ResponseNavigation::External(url)) => {
                                 self.navigation_outputs.push(url);
                             }
                             None => {}
                         }
-                        if metadata != hyperchad_renderer::ResponseMetadata::default() {
+                        if metadata != blib_ui_renderer::ResponseMetadata::default() {
                             self.app.response_effects.push(metadata);
                         }
                     }
@@ -969,7 +969,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
     /// value. A `delay:` waits until the value has settled: each new event
     /// restarts the wait, as htmx does.
     fn value_routes(&mut self, ctx: &egui::Context) -> Vec<crate::routing::RequestContext> {
-        use hyperchad_transformer::models::RouteTrigger;
+        use blib_ui_transformer::models::RouteTrigger;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let now = ctx.input(|input| (input.time.max(0.0) * 1000.0) as u64);
         let mut due = Vec::new();
@@ -979,7 +979,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
                 .document()
                 .get(source.key)
                 .and_then(|node| node.route.as_ref())
-                .and_then(hyperchad_transformer::models::Route::trigger)
+                .and_then(blib_ui_transformer::models::Route::trigger)
                 .map(RouteTrigger::parse)
             else {
                 continue;
@@ -1050,7 +1050,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
                 // A routed button sends only its own route, never also its form,
                 // like vanilla-js's preventDefault on hx-* buttons.
                 if node.route.is_none()
-                    && matches!(node.element, hyperchad_transformer::Element::Button { .. })
+                    && matches!(node.element, blib_ui_transformer::Element::Button { .. })
                     && let Err(error) = self
                         .painter
                         .forms_mut()
@@ -1060,7 +1060,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> FeedbackApp<C> {
                 }
                 if let Some(route) = &node.route {
                     let revealed =
-                        matches!(route, hyperchad_transformer::models::Route::Get { .. })
+                        matches!(route, blib_ui_transformer::models::Route::Get { .. })
                             && route.trigger_event() == Some("revealed");
                     if revealed && let Some(routing) = &mut self.routing {
                         routing.retry_revealed(source);
@@ -1379,7 +1379,7 @@ impl<C: EguiCalc + Clone + Send + Sync + 'static> eframe::App for FeedbackApp<C>
 
 #[cfg(feature = "feedback")]
 fn observation_control_metadata(container: &Container) -> (Option<String>, bool) {
-    use hyperchad_transformer::Element;
+    use blib_ui_transformer::Element;
     let name = match &container.element {
         Element::Input { name, .. }
         | Element::Select { name, .. }
@@ -1415,7 +1415,7 @@ fn observation_value(
     stamp: crate::document::ElementStamp,
     container: &Container,
 ) -> crate::interaction::ExportValue {
-    use hyperchad_transformer::{Element, Input};
+    use blib_ui_transformer::{Element, Input};
     let secret = matches!(
         &container.element,
         Element::Input {
@@ -1445,7 +1445,7 @@ fn observation_value(
 
 #[cfg(feature = "feedback")]
 fn observation_text(container: &Container) -> String {
-    use hyperchad_transformer::Element;
+    use blib_ui_transformer::Element;
     // Never serialize controls or their authored values to derive accessible text.
     match &container.element {
         Element::Input { .. } | Element::Select { .. } | Element::Textarea { .. } => String::new(),
@@ -1460,7 +1460,7 @@ fn observation_text(container: &Container) -> String {
 }
 
 async fn load_router_resource(
-    router: &hyperchad_router::Router,
+    router: &blib_ui_router::Router,
     source: &str,
     maximum: usize,
 ) -> Result<Vec<u8>, String> {
@@ -1469,16 +1469,16 @@ async fn load_router_resource(
     }
     // The query is the route's, not part of its path
     let request =
-        hyperchad_router::RouteRequest::from_path(source, hyperchad_router::RequestInfo::default());
+        blib_ui_router::RouteRequest::from_path(source, blib_ui_router::RequestInfo::default());
     match router
         .navigate(request)
         .await
         .map_err(|error| error.to_string())?
     {
-        Some(hyperchad_renderer::Content::Raw { data, .. }) if data.len() <= maximum => {
+        Some(blib_ui_renderer::Content::Raw { data, .. }) if data.len() <= maximum => {
             Ok(data.to_vec())
         }
-        Some(hyperchad_renderer::Content::Raw { .. }) => {
+        Some(blib_ui_renderer::Content::Raw { .. }) => {
             Err("encoded application image exceeds budget".to_owned())
         }
         _ => Err("application image route did not return raw bytes".to_owned()),
@@ -1487,14 +1487,14 @@ async fn load_router_resource(
 
 fn load_application_resource(
     request: &crate::resources::LoadRequest,
-    router: Option<&hyperchad_router::Router>,
+    router: Option<&blib_ui_router::Router>,
 ) -> Result<Vec<u8>, String> {
-    switchy_async::runtime::Builder::new()
+    blib_async::runtime::Builder::new()
         .build()
         .map_err(|error| error.to_string())
         .and_then(|runtime| {
             runtime.block_on(async {
-                switchy_async::time::timeout(std::time::Duration::from_secs(30), async {
+                blib_async::time::timeout(std::time::Duration::from_secs(30), async {
                     if request.is_cancelled() {
                         return Err("image request cancelled".to_owned());
                     }
@@ -1519,7 +1519,7 @@ fn service_resource_requests(
     worker: &ResourceWorker,
     completions: &std::sync::Arc<std::sync::Mutex<Vec<crate::resources::LoadCompletion>>>,
     ctx: &egui::Context,
-    router: Option<&hyperchad_router::Router>,
+    router: Option<&blib_ui_router::Router>,
 ) {
     while let Some(request) = worker.try_request() {
         let router = router.cloned();
@@ -1534,12 +1534,12 @@ fn service_resource_requests(
             let result = if request.source.starts_with('/') {
                 load_application_resource(&request, router.as_ref())
             } else if path.starts_with("http://") || path.starts_with("https://") {
-                let runtime = switchy_async::runtime::Builder::new().build();
+                let runtime = blib_async::runtime::Builder::new().build();
                 match runtime {
                     Ok(runtime) => runtime.block_on(async {
-                        switchy_async::time::timeout(std::time::Duration::from_secs(30), async {
+                        blib_async::time::timeout(std::time::Duration::from_secs(30), async {
                             use futures_util::StreamExt;
-                            let response = switchy_http::Client::new()
+                            let response = blib_http::Client::new()
                                 .get(path)
                                 .send()
                                 .await
@@ -1624,8 +1624,8 @@ fn save_capture(image: &egui::ColorImage, path: &std::path::Path) -> Result<(), 
     result
 }
 
-const fn log_level(level: hyperchad_actions::handler::LogLevel) -> log::Level {
-    use hyperchad_actions::handler::LogLevel;
+const fn log_level(level: blib_ui_actions::handler::LogLevel) -> log::Level {
+    use blib_ui_actions::handler::LogLevel;
     match level {
         LogLevel::Error => log::Level::Error,
         LogLevel::Warn => log::Level::Warn,
@@ -1641,11 +1641,11 @@ mod tests {
 
     #[derive(Clone)]
     struct NoLayout;
-    impl hyperchad_transformer::layout::Calc for NoLayout {
+    impl blib_ui_transformer::layout::Calc for NoLayout {
         fn try_calc(
             &self,
             _: &mut Container,
-        ) -> Result<bool, hyperchad_transformer::layout::LayoutError> {
+        ) -> Result<bool, blib_ui_transformer::layout::LayoutError> {
             Ok(false)
         }
         fn calc(&self, _: &mut Container) -> bool {
@@ -1661,7 +1661,7 @@ mod tests {
     #[test]
     fn frame_admits_hidden_load_after_geometry_without_revealing_distant_nodes() {
         use crate::routing::Routing;
-        use hyperchad_transformer::models::{Route, Selector, SwapStrategy};
+        use blib_ui_transformer::models::{Route, Selector, SwapStrategy};
         use std::future::Future;
         let route = |trigger: &str| {
             Some(Route::Get {
@@ -1723,9 +1723,9 @@ mod tests {
         // duplicated it or the offscreen sentinel drained, the handler count grows.
         let seen = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let count = seen.clone();
-        let router = hyperchad_router::Router::new().with_route("/generic-fragment", move |_| {
+        let router = blib_ui_router::Router::new().with_route("/generic-fragment", move |_| {
             count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            async { hyperchad_renderer::View::default() }
+            async { blib_ui_renderer::View::default() }
         });
         let mut work = std::pin::pin!(worker.run(router));
         assert!(
@@ -1738,7 +1738,7 @@ mod tests {
 
     #[test]
     fn scene_image_membership_excludes_hidden_clipped_and_transparent_but_not_missing_source() {
-        use hyperchad_transformer::models::Visibility;
+        use blib_ui_transformer::models::Visibility;
         fn image(id: usize, x: f32) -> Container {
             Container {
                 id,
@@ -1746,7 +1746,7 @@ mod tests {
                 calculated_y: Some(0.0),
                 calculated_width: Some(20.0),
                 calculated_height: Some(20.0),
-                element: hyperchad_transformer::Element::Image {
+                element: blib_ui_transformer::Element::Image {
                     source: None,
                     alt: None,
                     fit: None,
@@ -1813,7 +1813,7 @@ mod tests {
     #[cfg(feature = "feedback")]
     #[test]
     fn observation_reports_current_generation_and_redacts_password_before_export() {
-        use hyperchad_transformer::{Element, Input};
+        use blib_ui_transformer::{Element, Input};
         let root = Container {
             id: 1,
             calculated_width: Some(100.0),
@@ -1872,7 +1872,7 @@ mod tests {
     #[cfg(feature = "feedback")]
     #[test]
     fn observation_snapshot_preserves_raw_text_and_nested_literal_unicode() {
-        use hyperchad_transformer::Element;
+        use blib_ui_transformer::Element;
         let leaf = |id, element| Container {
             id,
             str_id: Some(format!("text-{id}")),
@@ -1945,8 +1945,8 @@ mod tests {
 
     #[test]
     fn raw_asset_routes_get_the_query_of_their_url() {
-        let router = hyperchad_router::Router::new().with_route("/qr", |req| async move {
-            hyperchad_renderer::Content::Raw {
+        let router = blib_ui_router::Router::new().with_route("/qr", |req| async move {
+            blib_ui_renderer::Content::Raw {
                 data: req
                     .query
                     .get("text")
@@ -1957,7 +1957,7 @@ mod tests {
                 content_type: "image/svg+xml".to_owned(),
             }
         });
-        let runtime = switchy_async::runtime::Builder::new().build().unwrap();
+        let runtime = blib_async::runtime::Builder::new().build().unwrap();
         runtime.block_on(async {
             assert_eq!(
                 load_router_resource(&router, "/qr?text=a%20b", 64)
@@ -1970,17 +1970,17 @@ mod tests {
 
     #[test]
     fn registered_raw_asset_routes_resolve_without_filesystem_fallback() {
-        let router = hyperchad_router::Router::new()
+        let router = blib_ui_router::Router::new()
             .with_route("/public/img/test.svg", |_| async {
-                hyperchad_renderer::Content::Raw {
+                blib_ui_renderer::Content::Raw {
                     data: b"<svg/>".as_slice().into(),
                     content_type: "image/svg+xml".to_owned(),
                 }
             })
             .with_route("/not-image", |_| async {
-                hyperchad_renderer::View::default()
+                blib_ui_renderer::View::default()
             });
-        let runtime = switchy_async::runtime::Builder::new().build().unwrap();
+        let runtime = blib_async::runtime::Builder::new().build().unwrap();
         runtime.block_on(async {
             assert_eq!(
                 load_router_resource(&router, "/public/img/test.svg", 64)
@@ -2022,11 +2022,11 @@ mod tests {
             routing::{RequestContext, Routing},
             runtime::DocumentCommand,
         };
-        use hyperchad_renderer::{
+        use blib_ui_renderer::{
             View,
             canvas::{CanvasAction, CanvasUpdate},
         };
-        use hyperchad_transformer::models::{Selector, SwapStrategy};
+        use blib_ui_transformer::models::{Selector, SwapStrategy};
         use std::future::Future;
         let ctx = egui::Context::default();
         let canvas = Container {
@@ -2034,7 +2034,7 @@ mod tests {
             str_id: Some("drawing".to_owned()),
             calculated_x: Some(0.0),
             calculated_y: Some(0.0),
-            element: hyperchad_transformer::Element::Canvas,
+            element: blib_ui_transformer::Element::Canvas,
             calculated_width: Some(32.0),
             calculated_height: Some(32.0),
             ..Container::default()
@@ -2079,7 +2079,7 @@ mod tests {
                 .unwrap(),
             )
             .unwrap();
-        let router = hyperchad_router::Router::new().with_route("/replace", move |_| {
+        let router = blib_ui_router::Router::new().with_route("/replace", move |_| {
             let canvas = canvas.clone();
             async move {
                 View::from(Container {
@@ -2142,12 +2142,12 @@ mod tests {
     }
 
     fn complete_navigation_for_test(
-        view: hyperchad_renderer::View,
+        view: blib_ui_renderer::View,
         stale: bool,
         failed: bool,
     ) -> FeedbackApp<NoLayout> {
         use crate::routing::{RequestContext, Routing, Trigger};
-        use hyperchad_transformer::models::{Selector, SwapStrategy};
+        use blib_ui_transformer::models::{Selector, SwapStrategy};
         use std::future::Future;
         let ctx = egui::Context::default();
         let mut host = FeedbackApp::new(
@@ -2177,7 +2177,7 @@ mod tests {
         .unwrap();
         request.trigger = Trigger::Navigation;
         routing.submit(host.app.document_mut(), request).unwrap();
-        let router = hyperchad_router::Router::new().with_route(
+        let router = blib_ui_router::Router::new().with_route(
             if failed { "/other" } else { "/settings" },
             move |_| {
                 let view = view.clone();
@@ -2196,7 +2196,7 @@ mod tests {
             host.app
                 .document_mut()
                 .apply_view(
-                    hyperchad_renderer::View::from(Container {
+                    blib_ui_renderer::View::from(Container {
                         id: 8,
                         ..Default::default()
                     }),
@@ -2243,7 +2243,7 @@ mod tests {
 
     #[test]
     fn navigation_route_changes_only_after_primary_commit() {
-        let view = hyperchad_renderer::View::from(Container {
+        let view = blib_ui_renderer::View::from(Container {
             id: 9,
             ..Default::default()
         });
@@ -2260,24 +2260,24 @@ mod tests {
         );
         let stale = complete_navigation_for_test(view, true, false);
         assert_eq!(stale.current_url, "/");
-        let failed = complete_navigation_for_test(hyperchad_renderer::View::default(), false, true);
+        let failed = complete_navigation_for_test(blib_ui_renderer::View::default(), false, true);
         assert_eq!(failed.current_url, "/");
         assert_ne!(failed.app.diagnostics.len(), 0);
         let fragment_only =
-            complete_navigation_for_test(hyperchad_renderer::View::default(), false, false);
+            complete_navigation_for_test(blib_ui_renderer::View::default(), false, false);
         assert_eq!(fragment_only.current_url, "/");
     }
 
     #[test]
     fn composite_navigation_commits_primary_despite_missing_fragment_diagnostic() {
-        let view = hyperchad_renderer::View {
+        let view = blib_ui_renderer::View {
             primary: Some(Container {
                 id: 9,
                 str_id: Some("new-target".into()),
                 ..Default::default()
             }),
-            fragments: vec![hyperchad_renderer::ReplaceContainer {
-                selector: hyperchad_transformer::models::Selector::Id("new-target".into()),
+            fragments: vec![blib_ui_renderer::ReplaceContainer {
+                selector: blib_ui_transformer::models::Selector::Id("new-target".into()),
                 container: Container {
                     id: 10,
                     ..Default::default()
@@ -2292,7 +2292,7 @@ mod tests {
     #[test]
     fn terminal_dispatch_failure_cancels_response_and_consumes_boundary_once() {
         use crate::routing::{RequestContext, Routing};
-        use hyperchad_transformer::models::{Selector, SwapStrategy};
+        use blib_ui_transformer::models::{Selector, SwapStrategy};
         use std::future::Future;
         let ctx = egui::Context::default();
         let mut host = FeedbackApp::new(
@@ -2322,8 +2322,8 @@ mod tests {
                     .unwrap(),
             )
             .unwrap();
-        let router = hyperchad_router::Router::new().with_route("/result", |_| async {
-            hyperchad_renderer::View::from(Container {
+        let router = blib_ui_router::Router::new().with_route("/result", |_| async {
+            blib_ui_renderer::View::from(Container {
                 id: 9,
                 ..Container::default()
             })
@@ -2349,7 +2349,7 @@ mod tests {
         );
         assert_eq!(
             host.app.response_effects,
-            [] as [hyperchad_renderer::ResponseMetadata; 0]
+            [] as [blib_ui_renderer::ResponseMetadata; 0]
         );
         assert_ne!(host.app.diagnostics, [] as [String; 0]);
         let count = host.app.diagnostics.len();
@@ -2388,9 +2388,9 @@ mod tests {
             routing::{RequestContext, Routing},
             runtime::DocumentCommand,
         };
-        use hyperchad_actions::{Action, ActionTrigger, ActionType};
-        use hyperchad_renderer::View;
-        use hyperchad_transformer::models::{Selector, SwapStrategy};
+        use blib_ui_actions::{Action, ActionTrigger, ActionType};
+        use blib_ui_renderer::View;
+        use blib_ui_transformer::models::{Selector, SwapStrategy};
         use std::future::Future;
         let ctx = egui::Context::default();
         let target = Container {
@@ -2480,7 +2480,7 @@ mod tests {
                 .unwrap(),
             )
             .unwrap();
-        let router = hyperchad_router::Router::new().with_route("/late", |_| async {
+        let router = blib_ui_router::Router::new().with_route("/late", |_| async {
             View::from(Container {
                 id: 4,
                 str_id: Some("late".into()),
@@ -2587,7 +2587,7 @@ mod tests {
             routing::{RequestContext, Routing},
             runtime::DocumentCommand,
         };
-        use hyperchad_transformer::models::{Selector, SwapStrategy};
+        use blib_ui_transformer::models::{Selector, SwapStrategy};
         use std::future::Future;
         let ctx = egui::Context::default();
         let root = Container {
@@ -2618,8 +2618,8 @@ mod tests {
                     .unwrap(),
             )
             .unwrap();
-        let router = hyperchad_router::Router::new().with_route("/result", |_| async {
-            hyperchad_renderer::View::from(Container {
+        let router = blib_ui_router::Router::new().with_route("/result", |_| async {
+            blib_ui_renderer::View::from(Container {
                 id: 3,
                 str_id: Some("must-not-apply".to_owned()),
                 ..Container::default()
@@ -2635,7 +2635,7 @@ mod tests {
         host.app
             .handle()
             .submit(DocumentCommand::Apply {
-                view: hyperchad_renderer::View::from(Container {
+                view: blib_ui_renderer::View::from(Container {
                     id: 2,
                     str_id: Some("new-navigation".to_owned()),
                     calculated_width: Some(100.0),
@@ -2670,8 +2670,8 @@ mod tests {
     #[test]
     fn two_ready_completions_yield_separate_projected_frames() {
         use crate::routing::{RequestContext, Routing};
-        use hyperchad_actions::{Action, ActionTrigger, ActionType};
-        use hyperchad_transformer::models::{Selector, SwapStrategy};
+        use blib_ui_actions::{Action, ActionTrigger, ActionType};
+        use blib_ui_transformer::models::{Selector, SwapStrategy};
         use std::future::Future;
         let ctx = egui::Context::default();
         let mut host = FeedbackApp::new(
@@ -2716,8 +2716,8 @@ mod tests {
             request.scope = scope.to_owned();
             routing.submit(host.app.document_mut(), request).unwrap();
         }
-        let router = hyperchad_router::Router::new().with_route("/result", |_| async {
-            hyperchad_renderer::View {
+        let router = blib_ui_router::Router::new().with_route("/result", |_| async {
+            blib_ui_renderer::View {
                 primary: None,
                 ..Default::default()
             }
@@ -2775,8 +2775,8 @@ mod tests {
         let ctx = egui::Context::default();
         let node = Container {
             str_id: Some("editor".to_owned()),
-            element: hyperchad_transformer::Element::Input {
-                input: hyperchad_transformer::Input::Text {
+            element: blib_ui_transformer::Element::Input {
+                input: blib_ui_transformer::Input::Text {
                     value: Some("Aλ界".to_owned()),
                     placeholder: None,
                 },

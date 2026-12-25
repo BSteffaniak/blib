@@ -1,4 +1,4 @@
-# bmux_config_composition
+# blib_config_composition
 
 Deterministic, bounded configuration capture and composition for BMUX and the
 tools built on it.
@@ -14,7 +14,7 @@ tools built on it.
   `Debug` and `Display` redact values and captured bytes.
 
 ```rust
-use bmux_config_composition::{Layer, LoadContext, Loader, Requirement, TomlCodec};
+use blib_config_composition::{Layer, LoadContext, Loader, Requirement, TomlCodec};
 
 let context = LoadContext::new(std::env::current_dir()?, std::env::vars().collect())?;
 let settings: Settings = Loader::builder()

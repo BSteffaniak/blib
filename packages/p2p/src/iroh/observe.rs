@@ -31,13 +31,13 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 /// Iroh runs on Tokio threads, never in a simulation. With the `simulator`
-/// feature on as well, `switchy_time` would give each of those threads its own
+/// feature on as well, `blib_time` would give each of those threads its own
 /// simulated clock, so the iroh backend reads real time: its instants, and the
 /// time its events are recorded at.
 pub fn real_time<T>(f: impl FnOnce() -> T) -> T {
     #[cfg(feature = "simulator")]
     {
-        switchy_time::simulator::with_real_time(f)
+        blib_time::simulator::with_real_time(f)
     }
     #[cfg(not(feature = "simulator"))]
     {
@@ -47,8 +47,8 @@ pub fn real_time<T>(f: impl FnOnce() -> T) -> T {
 
 /// Now, on the clock the iroh backend measures with (see [`real_time`]).
 #[must_use]
-pub fn now() -> switchy_time::Instant {
-    real_time(switchy_time::Instant::now)
+pub fn now() -> blib_time::Instant {
+    real_time(blib_time::Instant::now)
 }
 
 fn record<E: Clone + Send + 'static>(recorder: &Recorder<E>, event: E) {
@@ -126,7 +126,7 @@ impl EndpointLog {
             },
         );
         drop(refusals);
-        switchy_log::warn!(relay = %url, reason, "p2p.iroh.relay.refused");
+        blib_log::warn!(relay = %url, reason, "p2p.iroh.relay.refused");
     }
 
     /// The relays that refused the endpoint, with their reasons.
@@ -145,7 +145,7 @@ impl EndpointLog {
             return;
         }
         lock(&self.relay_map).extend(urls.iter().cloned());
-        switchy_log::info!(relays = ?urls, reason = %reason, "p2p.iroh.relay.added");
+        blib_log::info!(relays = ?urls, reason = %reason, "p2p.iroh.relay.added");
         record(&self.recorder, EndpointEvent::RelaysAdded { urls, reason });
     }
 
@@ -160,7 +160,7 @@ impl EndpointLog {
                 map.remove(url);
             }
         }
-        switchy_log::info!(relays = ?urls, reason = %reason, "p2p.iroh.relay.removed");
+        blib_log::info!(relays = ?urls, reason = %reason, "p2p.iroh.relay.removed");
         record(
             &self.recorder,
             EndpointEvent::RelaysRemoved { urls, reason },
@@ -315,14 +315,14 @@ impl Seen {
             let connected = relay.is_connected();
             if connected && !was {
                 let latency = latency(report, &url);
-                switchy_log::info!(relay = %url, ?latency, "p2p.iroh.relay.connected");
+                blib_log::info!(relay = %url, ?latency, "p2p.iroh.relay.connected");
                 log.record(EndpointEvent::RelayConnected {
                     url: url.clone(),
                     latency,
                 });
             } else if !connected && was {
                 let reason = relay.last_error().map(|error| format!("{error:#}"));
-                switchy_log::info!(relay = %url, ?reason, "p2p.iroh.relay.disconnected");
+                blib_log::info!(relay = %url, ?reason, "p2p.iroh.relay.disconnected");
                 log.record(EndpointEvent::RelayDisconnected {
                     url: url.clone(),
                     reason,
@@ -335,7 +335,7 @@ impl Seen {
         }
         for (url, was) in &self.relays {
             if *was && !now.contains_key(url) {
-                switchy_log::info!(relay = %url, "p2p.iroh.relay.disconnected");
+                blib_log::info!(relay = %url, "p2p.iroh.relay.disconnected");
                 log.record(EndpointEvent::RelayDisconnected {
                     url: url.clone(),
                     reason: Some("no longer a home relay".to_owned()),
@@ -345,7 +345,7 @@ impl Seen {
         self.relays = now;
         let home = status.first().map(|relay| relay.url().to_string());
         if home != self.home {
-            switchy_log::info!(from = ?self.home, to = ?home, "p2p.iroh.relay.home");
+            blib_log::info!(from = ?self.home, to = ?home, "p2p.iroh.relay.home");
             log.record(EndpointEvent::HomeRelayChanged {
                 from: self.home.take(),
                 to: home.clone(),
@@ -357,7 +357,7 @@ impl Seen {
     fn addr(&mut self, log: &EndpointLog, addr: &::iroh::EndpointAddr) {
         let addr = convert::peer_addr(addr);
         if self.addr.as_ref() != Some(&addr) {
-            switchy_log::debug!(addr = ?addr.hints, "p2p.iroh.addr.changed");
+            blib_log::debug!(addr = ?addr.hints, "p2p.iroh.addr.changed");
             log.record(EndpointEvent::AddrChanged { addr: addr.clone() });
             self.addr = Some(addr);
         }
@@ -369,7 +369,7 @@ impl Seen {
         };
         let summary = ReportSummary::of(report);
         if self.report.as_ref() != Some(&summary) {
-            switchy_log::info!(report = ?summary, "p2p.iroh.net_report");
+            blib_log::info!(report = ?summary, "p2p.iroh.net_report");
             log.record(EndpointEvent::Note {
                 message: "network report".to_owned(),
                 details: report_details(report),
@@ -382,7 +382,7 @@ impl Seen {
         let changes = metrics.actor_tick_portmap_changed.get();
         if changes > self.portmap_changes {
             self.portmap_changes = changes;
-            switchy_log::info!(changes, "p2p.iroh.portmap.changed");
+            blib_log::info!(changes, "p2p.iroh.portmap.changed");
             let mut details = Details::new();
             detail(&mut details, "portmap_changes", changes);
             log.record(EndpointEvent::Note {
@@ -408,7 +408,7 @@ pub async fn watch_endpoint(endpoint: ::iroh::Endpoint, log: Arc<EndpointLog>) {
     seen.report(&log, report.get().as_ref());
     seen.relays(&log, &status.get(), report.get().as_ref());
     loop {
-        switchy_async::tokio::select! {
+        blib_async::tokio::select! {
             relays = status.updated() => {
                 let Ok(relays) = relays else { return };
                 seen.relays(&log, &relays, report.get().as_ref());
@@ -431,7 +431,7 @@ pub async fn watch_endpoint(endpoint: ::iroh::Endpoint, log: Arc<EndpointLog>) {
 pub struct ConnectionLog {
     recorder: Recorder<ConnectionEvent>,
     /// When the connection was established.
-    pub established: switchy_time::Instant,
+    pub established: blib_time::Instant,
     /// How long its handshake took (from the dial or the incoming
     /// connection to establishment).
     pub handshake: Duration,
@@ -458,7 +458,7 @@ impl Paths {
             return;
         }
         route.selected = false;
-        switchy_log::debug!(path = %id, kind = ?route.kind, remote = %route.remote, "p2p.iroh.path.opened");
+        blib_log::debug!(path = %id, kind = ?route.kind, remote = %route.remote, "p2p.iroh.path.opened");
         self.open.insert(id, route.clone());
         record(recorder, ConnectionEvent::PathOpened { path: route });
     }
@@ -478,7 +478,7 @@ impl Paths {
             self.selected = None;
         }
         path.selected = false;
-        switchy_log::debug!(path = %id, kind = ?path.kind, remote = %path.remote, ?reason, "p2p.iroh.path.closed");
+        blib_log::debug!(path = %id, kind = ?path.kind, remote = %path.remote, ?reason, "p2p.iroh.path.closed");
         record(recorder, ConnectionEvent::PathClosed { path, reason });
     }
 
@@ -501,7 +501,7 @@ impl Paths {
                 route
             })
         });
-        switchy_log::info!(
+        blib_log::info!(
             path = %id,
             kind = ?route.kind,
             remote = %route.remote,
@@ -581,7 +581,7 @@ fn path_routes(connection: &::iroh::endpoint::Connection) -> Vec<(PathId, RouteI
 /// this returns), then each change, until it closes; then why it closed.
 pub fn watch_connection(
     connection: &::iroh::endpoint::Connection,
-    established: switchy_time::Instant,
+    established: blib_time::Instant,
     handshake: Duration,
 ) -> Arc<ConnectionLog> {
     let log = Arc::new(ConnectionLog {
@@ -613,10 +613,10 @@ pub fn watch_connection(
         paths.selected(&recorder, *id, first, Duration::ZERO);
     }
     paths.resync(&recorder, &routes, established.elapsed());
-    drop(switchy_async::tokio::task::spawn(async move {
+    drop(blib_async::tokio::task::spawn(async move {
         let mut closed = std::pin::pin!(closed);
         let closed = loop {
-            switchy_async::tokio::select! {
+            blib_async::tokio::select! {
                 event = next_event(&mut events) => {
                     let Some(event) = event else {
                         break (&mut closed).await;
@@ -641,7 +641,7 @@ pub fn watch_connection(
                 Some("the connection closed".to_owned()),
             );
         }
-        switchy_log::info!(connection = connection_id, reason = %reason, "p2p.iroh.connection.closed");
+        blib_log::info!(connection = connection_id, reason = %reason, "p2p.iroh.connection.closed");
         record(&recorder, ConnectionEvent::Closed { reason });
         recorder.close();
     }));

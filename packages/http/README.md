@@ -20,23 +20,23 @@ Add this to your `Cargo.toml`:
 ```toml
 [dependencies]
 # Default enables: reqwest + simulator + json + stream
-switchy_http = "0.1.4"
+blib_http = "0.1.4"
 
 # Real network backend
-# switchy_http = { version = "0.1.4", default-features = false, features = ["reqwest", "json", "stream"] }
+# blib_http = { version = "0.1.4", default-features = false, features = ["reqwest", "json", "stream"] }
 
 # Simulated backend (no network requests)
-# switchy_http = { version = "0.1.4", default-features = false, features = ["simulator", "json", "stream"] }
+# blib_http = { version = "0.1.4", default-features = false, features = ["simulator", "json", "stream"] }
 ```
 
-When both `reqwest` and `simulator` are enabled, `switchy_http::Client` uses the simulator backend. Enable only one backend if you need deterministic backend selection.
+When both `reqwest` and `simulator` are enabled, `blib_http::Client` uses the simulator backend. Enable only one backend if you need deterministic backend selection.
 
 ## Usage
 
 ### Basic HTTP Requests
 
 ```rust
-use switchy_http::{Client, Error};
+use blib_http::{Client, Error};
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
@@ -62,7 +62,7 @@ async fn main() -> Result<(), Error> {
 ### POST with JSON Body
 
 ```rust
-use switchy_http::Client;
+use blib_http::Client;
 use serde_json::json;
 
 async fn create_user() -> Result<(), Box<dyn std::error::Error>> {
@@ -91,7 +91,7 @@ async fn create_user() -> Result<(), Box<dyn std::error::Error>> {
 ### Handling Different Response Types
 
 ```rust
-use switchy_http::Client;
+use blib_http::Client;
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -141,7 +141,7 @@ async fn fetch_user_data() -> Result<(), Box<dyn std::error::Error>> {
 ### Streaming Large Responses
 
 ```rust
-use switchy_http::Client;
+use blib_http::Client;
 use futures::StreamExt;
 
 async fn download_large_file() -> Result<(), Box<dyn std::error::Error>> {
@@ -171,7 +171,7 @@ async fn download_large_file() -> Result<(), Box<dyn std::error::Error>> {
 ### Custom Headers and Query Parameters
 
 ```rust
-use switchy_http::{Client, Header};
+use blib_http::{Client, Header};
 
 async fn api_request_with_auth() -> Result<(), Box<dyn std::error::Error>> {
     let client = Client::new();
@@ -198,9 +198,9 @@ Requests have no timeout by default. Set one for the whole client, or per reques
 ```rust
 use std::time::Duration;
 
-use switchy_http::Client;
+use blib_http::Client;
 
-async fn fetch_with_timeouts() -> Result<(), switchy_http::Error> {
+async fn fetch_with_timeouts() -> Result<(), blib_http::Error> {
     let client = Client::builder()
         .timeout(Duration::from_secs(30)) // connect + send + read the whole body
         .connect_timeout(Duration::from_secs(5))
@@ -226,7 +226,7 @@ The simulator backend accepts these options and ignores them.
 ### Error Handling
 
 ```rust
-use switchy_http::{Client, Error};
+use blib_http::{Client, Error};
 
 async fn handle_errors() {
     let client = Client::new();
@@ -280,42 +280,42 @@ Enables integration with the popular `reqwest` HTTP client library.
 
 ### Native features (`blocking`, `native`, `server`)
 
-Owned HTTP/1.1 over [`switchy_http_wire`](wire/README.md), with no reqwest, hyper or
+Owned HTTP/1.1 over [`blib_http_wire`](wire/README.md), with no reqwest, hyper or
 actix underneath. TLS is `rustls` with the operating system's trust store
 (`rustls-platform-verifier`) unless a configuration is supplied.
 
-- `blocking`: `switchy_http::blocking`, a client over std sockets. Explicit policy: a
+- `blocking`: `blib_http::blocking`, a client over std sockets. Explicit policy: a
   deadline covering connect through the whole body, a connect timeout, a redirect limit,
   `https_only`, proxies from `HTTP_PROXY`/`HTTPS_PROXY`/`ALL_PROXY`/`NO_PROXY`, keep-alive
   reuse.
-- `native`: `switchy_http::native`, the same client over `switchy_tcp` and
-  `switchy_rustls`, plus WebSocket connections (`Client::websocket`, `switchy_http::ws`).
+- `native`: `blib_http::native`, the same client over `blib_tcp` and
+  `blib_rustls`, plus WebSocket connections (`Client::websocket`, `blib_http::ws`).
   Connections are pooled per origin (`PoolConfig`): keep-alive reuse, an idle
   timeout, a cap on idle connections per host, and a cap on open connections per host
   (6 by default; requests past it wait for a connection).
-- `http2`: HTTP/2 for `native` (the sans-IO `switchy_http_wire::h2`). TLS
+- `http2`: HTTP/2 for `native` (the sans-IO `blib_http_wire::h2`). TLS
   connections offer `h2` and `http/1.1` through ALPN; an HTTP/2 connection carries
-  every request to its origin, multiplexed, driven by one `switchy_async` task.
+  every request to its origin, multiplexed, driven by one `blib_async` task.
   Concurrent first requests wait for the first connection instead of each opening
   one, refused streams (`REFUSED_STREAM`, `GOAWAY`) are retried on a new connection,
   dropped responses cancel their stream, and idle connections close after the pool
   idle timeout. `ClientBuilder::http2(false)` turns it off and
   `http2_prior_knowledge(true)` speaks h2c on cleartext `http` URLs.
 - `cookies`: an RFC 6265bis cookie jar for `native`
-  ([`switchy_http_cookie`](cookie/README.md)): `ClientBuilder::cookies()` or
+  ([`blib_http_cookie`](cookie/README.md)): `ClientBuilder::cookies()` or
   `cookie_store(jar)` stores every response's `Set-Cookie` (redirects included) and
   sends matching cookies with each request that does not set its own `Cookie`.
   `cookies-psl` adds the Public Suffix List.
-- `server`: `switchy_http::server`, an HTTP/1.1 server with WebSocket upgrades that
+- `server`: `blib_http::server`, an HTTP/1.1 server with WebSocket upgrades that
   refuses request-smuggling framings.
-- Sockets for `native` and `server`: `net-switchy` (`switchy_async::net`, switchy's own
-  runtime), `net-tokio` (`switchy_tcp` on Tokio, for programs not yet on the native
-  backend) or `net-simulator` (`switchy_tcp`'s simulated TCP under the switchy
+- Sockets for `native` and `server`: `net-switchy` (`blib_async::net`, switchy's own
+  runtime), `net-tokio` (`blib_tcp` on Tokio, for programs not yet on the native
+  backend) or `net-simulator` (`blib_tcp`'s simulated TCP under the switchy
   simulator, for deterministic tests; it selects the simulator backend for the whole
   build, so build it in its own cargo invocation). One of them is required.
   `tests/native_h2_simulated.rs` runs the HTTP/2 client (prior knowledge, multiplexed
   requests, a request body past the flow-control window) on it:
-  `cargo test -p switchy_http --no-default-features --features net-simulator,http2
+  `cargo test -p blib_http --no-default-features --features net-simulator,http2
   --test native_h2_simulated`.
 
 ### `simulator` Feature
@@ -332,9 +332,9 @@ Enables streaming response support for handling large responses.
 
 ### `cache` Feature
 
-An HTTP cache (RFC 9111) for the async client, on `switchy_http_cache`:
+An HTTP cache (RFC 9111) for the async client, on `blib_http_cache`:
 `ClientBuilder::memory_cache(max_bytes)`, `ClientBuilder::cache(storage)` for any
-`switchy_http_cache::Storage`, or `ClientBuilder::cache_store(shared)` to share one
+`blib_http_cache::Storage`, or `ClientBuilder::cache_store(shared)` to share one
 `SharedCache` between clients (`Client::http_cache` returns it). Fresh responses are
 served from the cache with an `Age` field; stale ones are revalidated with
 `If-None-Match` / `If-Modified-Since` and a 304 freshens the stored entry; request
@@ -343,14 +343,14 @@ served from the cache with an `Age` field; stale ones are revalidated with
 `no-store` and other unstorable responses pass through; successful unsafe requests
 invalidate the target, `Location` and `Content-Location`. Responses are stored
 (decoded, up to 16 MiB) once their body has been read to the end. Times come from
-`switchy_time`, so the cache follows the simulator's clock. `stale-while-revalidate`
+`blib_time`, so the cache follows the simulator's clock. `stale-while-revalidate`
 serves the stale entry without a background revalidation.
 
 ### Compression Features
 
 Enable automatic decompression of HTTP responses: through reqwest with the `reqwest`
-feature, and with owned decoders for `native` (`switchy_deflate` for `gzip` and
-`deflate`, `switchy_brotli` for `br`, `switchy_zstd` for `zstd` with windows up to
+feature, and with owned decoders for `native` (`blib_deflate` for `gzip` and
+`deflate`, `blib_brotli` for `br`, `blib_zstd` for `zstd` with windows up to
 8 MiB as RFC 9659 allows; `Accept-Encoding` lists the enabled codings unless the
 request sets its own, and `ClientBuilder::decompress(false)` turns it off):
 

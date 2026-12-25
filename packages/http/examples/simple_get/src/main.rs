@@ -2,7 +2,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-//! Simple HTTP GET request example using the `switchy_http` crate.
+//! Simple HTTP GET request example using the `blib_http` crate.
 //!
 //! This binary demonstrates basic HTTP GET request functionality by accepting a URL
 //! as a command-line argument, fetching the content, and printing the response text.
@@ -26,7 +26,7 @@
 pub enum Error {
     /// HTTP request error.
     #[error(transparent)]
-    Http(#[from] switchy_http::Error),
+    Http(#[from] blib_http::Error),
     /// URL argument was not provided.
     #[error("MissingUrlArgument")]
     MissingUrlArgument,
@@ -41,7 +41,7 @@ pub enum Error {
 ///
 /// * `Error::MissingUrlArgument` - No URL argument was provided
 /// * `Error::Http` - HTTP request failed or response could not be read
-#[switchy_async::main]
+#[blib_async::main]
 async fn main() -> Result<(), Error> {
     pretty_env_logger::init();
 
@@ -51,7 +51,7 @@ async fn main() -> Result<(), Error> {
 
     log::info!("args={url:?}");
 
-    let response = switchy_http::Client::new().get(&url).send().await?;
+    let response = blib_http::Client::new().get(&url).send().await?;
 
     println!("response: {}", response.text().await?);
 

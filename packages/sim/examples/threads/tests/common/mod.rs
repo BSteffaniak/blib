@@ -15,11 +15,11 @@ use std::{
     time::{Duration, Instant, UNIX_EPOCH},
 };
 
-use simvar::{
+use blib_sim::{
     Sim, SimBootstrap, SimConfig, SimResult,
     observer::{RunId, RunKind, SimEvent, SimObserver},
 };
-use simvar_threads_example::{ACCOUNTS, STARTING_BALANCE, run_bank};
+use blib_sim_threads_example::{ACCOUNTS, STARTING_BALANCE, run_bank};
 
 /// What a run did, as the bank reports it at its end: two runs that did the same thing
 /// report the same fingerprint.
@@ -52,11 +52,11 @@ impl SimBootstrap for TracedBank {
         let racy = self.racy;
         sim.client("bank", async move {
             let total: u64 = run_bank(false, racy).iter().sum();
-            let scheduler = switchy_thread::simulator::scheduler();
-            simvar::emit(Arc::new(Fingerprint {
+            let scheduler = blib_thread::simulator::scheduler();
+            blib_sim::emit(Arc::new(Fingerprint {
                 trace_hash: scheduler.trace_hash(),
                 decisions: scheduler.decisions(),
-                now_millis: simvar::switchy::time::now()
+                now_millis: blib_sim::blib::time::now()
                     .duration_since(UNIX_EPOCH)
                     .unwrap()
                     .as_millis(),
@@ -99,7 +99,7 @@ impl Recorder {
     /// A recorder registered with the harness.
     pub fn install() -> Arc<Self> {
         let recorder = Arc::new(Self::default());
-        simvar::add_observer(recorder.clone());
+        blib_sim::add_observer(recorder.clone());
         recorder
     }
 
@@ -237,13 +237,13 @@ impl SimBootstrap for CutShort {
         sim.client("worker", async move {
             if first {
                 while started.load(Ordering::SeqCst) < in_flight {
-                    simvar::switchy::unsync::time::sleep(Duration::from_millis(1)).await;
+                    blib_sim::blib::unsync::time::sleep(Duration::from_millis(1)).await;
                 }
                 return Err(Box::new(std::io::Error::other("the first run failed"))
                     as Box<dyn std::error::Error + Send>);
             }
             loop {
-                simvar::switchy::unsync::time::sleep(Duration::from_millis(1)).await;
+                blib_sim::blib::unsync::time::sleep(Duration::from_millis(1)).await;
             }
         });
     }
@@ -285,7 +285,7 @@ pub fn assert_cut_short(results: &[SimResult], events: &[SimEvent], in_flight: u
         "{runs:#?}"
     );
 
-    let status = simvar::control().status();
+    let status = blib_sim::control().status();
     assert_eq!(status.active, 0, "{status:?}");
     assert_eq!(status.failed, 1, "{status:?}");
     assert_eq!(status.completed, 1, "{status:?}");

@@ -50,9 +50,9 @@ artifacts available for its own startup archive/config verification.
 
 ```sh
 CARGO_BUILD_JOBS=2 cargo build --locked --offline --release \
-  -p moosicbox_opus_native_test_runner --example native_oracle
+  -p blib_opus_test_runner --example native_oracle
 CARGO_BUILD_JOBS=2 cargo build --locked --offline --release \
-  -p moosicbox_opus_native_libopus --example reference_oracle
+  -p blib_opus_libopus --example reference_oracle
 python3 -B -m unittest discover -s packages/opus_native/test_runner/src \
   -p qualification_inputs_tests.py
 python3 -B packages/opus_native/test_runner/src/qualification_matrix.py \
@@ -175,7 +175,7 @@ After a granted build slot, capture source identity around this actual build:
 
 ```sh
 CARGO_BUILD_JOBS=2 cargo build --locked --offline --release \
-  -p moosicbox_opus_native_test_runner --example qualification_performance
+  -p blib_opus_test_runner --example qualification_performance
 ```
 
 Supply a separate local receipt (not a quality-matrix receipt):

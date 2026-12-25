@@ -4,7 +4,7 @@ description = "Basic web server example demonstrating HyperChad HTML renderer wi
 edition     = { workspace = true }
 keywords    = ["example", "html", "hyperchad", "web-server"]
 license     = { workspace = true }
-name        = "hyperchad_web_server_example"
+name        = "blib_ui_web_server_example"
 publish     = false
 repository  = { workspace = true }
 version     = { workspace = true }
@@ -17,7 +17,7 @@ name = "basic_web_server"
 path = "src/main.rs"
 
 [dependencies]
-hyperchad = { workspace = true, features = [
+blib_ui = { workspace = true, features = [
     "renderer",
     "renderer-assets",
     "renderer-html",
@@ -27,12 +27,12 @@ hyperchad = { workspace = true, features = [
     "template",
 ] }
 
-switchy = { workspace = true, features = [
+blib = { workspace = true, features = [
     "async-net",
     "async-time",
     "async-tokio",
 ] }
-switchy_time = { workspace = true }
+blib_time = { workspace = true }
 
 # Logging and utilities
 env_logger = { workspace = true }
@@ -43,9 +43,9 @@ serde_json = { workspace = true, features = ["std"] }
 default = ["actix"]
 
 fail-on-warnings = [
-    "hyperchad/fail-on-warnings",
-    "switchy/fail-on-warnings",
-    "switchy_time/fail-on-warnings",
+    "blib_ui/fail-on-warnings",
+    "blib/fail-on-warnings",
+    "blib_time/fail-on-warnings",
 ]
 
 actix = []

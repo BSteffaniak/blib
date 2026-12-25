@@ -1,13 +1,13 @@
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 
 use std::sync::Arc;
-use switchy_database::{
+use blib_database::{
     Database, query::FilterableQuery, rusqlite::RusqliteDatabase, schema::DataType,
 };
 
 #[tokio::test]
 async fn delete_table_boundary_preserves_rows_and_transaction_rollback() {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     let names: &[&str] = if cfg!(feature = "raw-sql") {
@@ -17,7 +17,7 @@ async fn delete_table_boundary_preserves_rows_and_transaction_rollback() {
     };
     for name in names {
         db.create_table(name)
-            .column(switchy_database::schema::Column {
+            .column(blib_database::schema::Column {
                 name: "id".into(),
                 data_type: DataType::BigInt,
                 nullable: false,
@@ -74,12 +74,12 @@ async fn delete_table_boundary_preserves_rows_and_transaction_rollback() {
 
 #[tokio::test]
 async fn insert_quotes_column_delimiters_and_binds_payloads() {
-    let db = RusqliteDatabase::new(vec![Arc::new(switchy_async::sync::Mutex::new(
+    let db = RusqliteDatabase::new(vec![Arc::new(blib_async::sync::Mutex::new(
         rusqlite::Connection::open_in_memory().unwrap(),
     ))]);
     let column = "value`雪";
     db.create_table("insert_columns")
-        .column(switchy_database::schema::Column {
+        .column(blib_database::schema::Column {
             name: if cfg!(feature = "raw-sql") {
                 "\"value`雪\"".into()
             } else {
@@ -102,7 +102,7 @@ async fn insert_quotes_column_delimiters_and_binds_payloads() {
         .unwrap();
     assert_eq!(
         row.get(column),
-        Some(switchy_database::DatabaseValue::String(payload.into()))
+        Some(blib_database::DatabaseValue::String(payload.into()))
     );
     assert_eq!(
         db.select("insert_columns")

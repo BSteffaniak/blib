@@ -14,7 +14,7 @@ use std::{
     },
 };
 
-use simvar_observer::{ReplayControl, RunId};
+use blib_sim_observer::{ReplayControl, RunId};
 
 /// What the fleet does when one of its runs fails: `SIMULATOR_ON_FAILURE`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -220,7 +220,7 @@ impl FleetControl {
     }
 
     /// Re-run the run that `request.seed` and `request.epoch_offset` produced, exactly, on a
-    /// thread of its own (kind [`simvar_observer::RunKind::Replay`]), with the usual events.
+    /// thread of its own (kind [`blib_sim_observer::RunKind::Replay`]), with the usual events.
     /// Works while the fleet runs, while it is paused and after it finished; several replays
     /// may run at once. A replay never counts toward the fleet and never stops it.
     ///
@@ -232,10 +232,10 @@ impl FleetControl {
     }
 
     /// Check that the run `seed` and `epoch_offset` produced is deterministic, on a thread of
-    /// its own: run it (kind [`simvar_observer::RunKind::Replay`], with the usual events),
+    /// its own: run it (kind [`blib_sim_observer::RunKind::Replay`], with the usual events),
     /// recording everything it observes, then replay it alone in a fresh, perturbed process of
     /// this program, as `SIMULATOR_VERIFY_DETERMINISM=process` does, and report what was found
-    /// as a [`simvar_observer::SimEvent::Verified`]: where the two runs part, if they do.
+    /// as a [`blib_sim_observer::SimEvent::Verified`]: where the two runs part, if they do.
     ///
     /// # Errors
     ///
@@ -245,9 +245,9 @@ impl FleetControl {
     }
 
     /// Shrink the thread schedule of the run that `seed` and `epoch_offset` produced, on a
-    /// thread of its own: the run itself first (kind [`simvar_observer::RunKind::Shrink`],
+    /// thread of its own: the run itself first (kind [`blib_sim_observer::RunKind::Shrink`],
     /// with the usual events), then silent replays reported as
-    /// [`simvar_observer::SimEvent::Shrink`] progress, up to `SIMULATOR_SHRINK` replays (1000
+    /// [`blib_sim_observer::SimEvent::Shrink`] progress, up to `SIMULATOR_SHRINK` replays (1000
     /// when it is not a number). The last `Shrink` event (`done`) carries the smallest
     /// failing schedule for `SIMULATOR_SCHEDULE`.
     ///
@@ -271,8 +271,8 @@ impl FleetControl {
         // are all done leaves every run cancelled; a job started afterwards must still run.
         {
             let state = self.lock();
-            if !state.running && !state.stopped && simvar_utils::is_global_simulator_cancelled() {
-                simvar_utils::reset_global_simulator_cancellation_token();
+            if !state.running && !state.stopped && blib_sim_utils::is_global_simulator_cancelled() {
+                blib_sim_utils::reset_global_simulator_cancellation_token();
             }
         }
         std::thread::Builder::new()

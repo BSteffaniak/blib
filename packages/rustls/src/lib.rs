@@ -1,4 +1,4 @@
-//! Async TLS streams: a `rustls` connection driven over a `switchy_async` byte stream.
+//! Async TLS streams: a `rustls` connection driven over a `blib_async` byte stream.
 //!
 //! [`connect`] runs a client handshake and [`accept`] a server handshake. Both return a
 //! [`TlsStream`], which is itself `AsyncRead + AsyncWrite`. Verification and every other
@@ -22,7 +22,7 @@ use std::{
 
 pub use rustls;
 use rustls::{ClientConfig, ClientConnection, ConnectionCommon, ServerConfig, ServerConnection};
-use switchy_async::io::{AsyncRead, AsyncWrite, ReadBuf};
+use blib_async::io::{AsyncRead, AsyncWrite, ReadBuf};
 
 /// A TLS connection over `IO`; `C` is [`ClientConnection`] or [`ServerConnection`].
 #[derive(Debug)]

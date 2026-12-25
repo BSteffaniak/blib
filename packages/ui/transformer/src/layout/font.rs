@@ -65,11 +65,11 @@ pub enum TextFontWeight {
 /// * An inherited absolute weight outside 100..=900 is invalid.
 /// * A compatibility baseline outside that range is invalid when used for a relative weight.
 pub fn resolve_text_weight(
-    authored: hyperchad_transformer_models::FontWeight,
+    authored: blib_ui_transformer_models::FontWeight,
     inherited: TextFontWeight,
     compatibility_weight: Option<u16>,
 ) -> Result<TextFontWeight, TextMeasureError> {
-    use hyperchad_transformer_models::FontWeight;
+    use blib_ui_transformer_models::FontWeight;
     if matches!(inherited, TextFontWeight::Absolute(value) if !(100..=900).contains(&value)) {
         return Err(TextMeasureError::InvalidRequest {
             message: "inherited font weight must be in 100..=900".into(),
@@ -143,11 +143,11 @@ pub struct TextMeasureRequest<'a> {
     /// Available logical width; positive infinity requests intrinsic width.
     pub wrap_width: f32,
     /// Effective inherited whitespace policy; `None` retains compatibility.
-    pub whitespace: Option<hyperchad_transformer_models::WhiteSpace>,
+    pub whitespace: Option<blib_ui_transformer_models::WhiteSpace>,
     /// Effective inherited `overflow-wrap`; `None` is CSS `normal`: a word
     /// longer than its line is not broken and overflows. `break-word` and
     /// `anywhere` break it where it overflows.
-    pub overflow_wrap: Option<hyperchad_transformer_models::OverflowWrap>,
+    pub overflow_wrap: Option<blib_ui_transformer_models::OverflowWrap>,
 }
 
 /// Explicit text measurement failures; never substitute fallback geometry.
@@ -209,7 +209,7 @@ pub trait FontMetrics {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyperchad_transformer_models::FontWeight;
+    use blib_ui_transformer_models::FontWeight;
 
     #[test_log::test]
     fn relative_weight_requires_actual_compatibility_baseline() {

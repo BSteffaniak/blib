@@ -23,8 +23,8 @@
 //! ```rust,no_run
 //! # #[cfg(feature = "image")]
 //! # {
-//! # use moosicbox_image::Encoding;
-//! use moosicbox_image::image::try_resize_local_file;
+//! # use blib_image::Encoding;
+//! use blib_image::image::try_resize_local_file;
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! // Resize an image to 800x600 JPEG with quality 85
 //! let resized = try_resize_local_file(
@@ -73,7 +73,7 @@ pub enum Encoding {
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_image::covering_size;
+/// use blib_image::covering_size;
 ///
 /// // A 16:9 thumbnail for a square box keeps its width to height ratio.
 /// assert_eq!(covering_size((1280, 720), (160, 160)), (285, 160));

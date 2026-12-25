@@ -1,12 +1,12 @@
 //! Example implementation demonstrating async service usage.
 //!
 //! This module provides a reference implementation showing how to use the
-//! [`moosicbox_async_service`](crate) macros to create an async service with
+//! [`blib_async_service`](crate) macros to create an async service with
 //! command processing and lifecycle management.
 
-use moosicbox_async_service::Arc;
+use blib_async_service::Arc;
 use strum_macros::AsRefStr;
-use switchy_async::sync::RwLock;
+use blib_async::sync::RwLock;
 
 /// Commands that can be sent to the example service.
 ///
@@ -36,10 +36,10 @@ pub mod service {
     //! * `Processor` - The trait to implement for command processing logic
     //! * `Commander` - Trait for interacting with the service
     //! * `Error` - Error type for service operations
-    moosicbox_async_service::async_service!(super::Command, super::Context);
+    blib_async_service::async_service!(super::Command, super::Context);
 }
 
-#[moosicbox_async_service::async_trait]
+#[blib_async_service::async_trait]
 impl service::Processor for service::Service {
     type Error = service::Error;
 

@@ -3,13 +3,13 @@
 //! Sizes returned here are border-box sizes unless noted: `box-sizing: content-box` values
 //! are converted by adding padding and border, so algorithms work in one box.
 
-use bmux_css::properties::ComputedValues;
-use bmux_css::properties::keywords::{BoxSizing, Direction, Float, Overflow, Position};
-use bmux_css::properties::values::{
+use blib_css::properties::ComputedValues;
+use blib_css::properties::keywords::{BoxSizing, Direction, Float, Overflow, Position};
+use blib_css::properties::values::{
     ComputedLengthPercentageOrAuto, ComputedSize, Contain, Display, DisplayInside, DisplayOutside,
     Size as CssSize,
 };
-use bmux_css::values::length::ComputedLengthPercentage;
+use blib_css::values::length::ComputedLengthPercentage;
 
 use crate::geom::{Axis, Point, Sides, Size};
 
@@ -57,7 +57,7 @@ pub trait StyleExt {
     /// Border widths.
     fn border(&self) -> Sides {
         let r = &self.css().reset;
-        let width = |style: bmux_css::properties::keywords::BorderStyle, width: f32| {
+        let width = |style: blib_css::properties::keywords::BorderStyle, width: f32| {
             if style.is_none_or_hidden() {
                 0.0
             } else {
@@ -221,7 +221,7 @@ pub trait StyleExt {
     /// size containment comes with skipped contents, see `Engine::skipped`).
     fn containment(&self) -> u8 {
         let r = &self.css().reset;
-        if r.content_visibility == bmux_css::properties::keywords::ContentVisibility::Visible {
+        if r.content_visibility == blib_css::properties::keywords::ContentVisibility::Visible {
             r.contain.0
         } else {
             r.contain.0 | Contain::LAYOUT | Contain::STYLE | Contain::PAINT
@@ -241,7 +241,7 @@ pub trait StyleExt {
         // (CSS Writing Modes 4 §5.1).
         inherited.direction == Direction::Rtl
             && !(inherited.text_orientation
-                == bmux_css::properties::keywords::TextOrientation::Upright
+                == blib_css::properties::keywords::TextOrientation::Upright
                 && crate::text::upright_orientation(self.css()).is_some())
     }
 

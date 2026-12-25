@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 
 use actix_web::dev::HttpServiceFactory;
-use switchy_web_server::StaticFiles;
+use blib_web_server::StaticFiles;
 
 /// Extension trait for adding static file serving to Actix apps.
 pub trait StaticFilesExt {

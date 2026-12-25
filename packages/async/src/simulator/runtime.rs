@@ -17,7 +17,7 @@ use crate::shared::task::{
     AbortHandle as FutureAbortHandle, Abortable, SlotReceiver, SlotSender, scoped_thread_local,
     slot,
 };
-use switchy_random::{rng, seq::IteratorRandom};
+use blib_random::{rng, seq::IteratorRandom};
 
 pub use crate::Builder;
 
@@ -110,12 +110,12 @@ type Registry = Arc<Mutex<BTreeMap<u64, Weak<Task>>>>;
 type Late = Arc<Mutex<Vec<(u64, Arc<Task>)>>>;
 
 /// Runtime and task identifiers: per run inside a simulation run, so they never depend on
-/// what ran before (see `switchy_simulation::next_id`).
+/// what ran before (see `blib_sim_context::next_id`).
 struct RuntimeIds;
 struct TaskIds;
 
 fn next_task_id() -> u64 {
-    switchy_simulation::next_id::<TaskIds>()
+    blib_sim_context::next_id::<TaskIds>()
 }
 
 /// A handle to a simulator runtime that provides task spawning and execution capabilities.
@@ -179,12 +179,12 @@ impl Handle {
         name: &str,
         future: impl Future<Output = T> + Send + 'static,
     ) -> JoinHandle<T> {
-        if switchy_log::enabled!(switchy_log::Level::TRACE) {
-            switchy_log::trace!("spawn start: {name}");
+        if blib_log::enabled!(blib_log::Level::TRACE) {
+            blib_log::trace!("spawn start: {name}");
             let name = name.to_owned();
             let future = async move {
                 let response = future.await;
-                switchy_log::trace!("spawn finished: {name}");
+                blib_log::trace!("spawn finished: {name}");
                 response
             };
             self.runtime.spawn(future)
@@ -212,12 +212,12 @@ impl Handle {
         F: FnOnce() -> R + Send + 'static,
         R: Send + 'static,
     {
-        if switchy_log::enabled!(switchy_log::Level::TRACE) {
-            switchy_log::trace!("spawn_blocking start: {name}");
+        if blib_log::enabled!(blib_log::Level::TRACE) {
+            blib_log::trace!("spawn_blocking start: {name}");
             let name = name.to_owned();
             let func = move || {
                 let response = func();
-                switchy_log::trace!("spawn_blocking finished: {name}");
+                blib_log::trace!("spawn_blocking finished: {name}");
                 response
             };
             self.runtime.spawn_blocking(func)
@@ -245,12 +245,12 @@ impl Handle {
         name: &str,
         future: impl Future<Output = T> + 'static,
     ) -> JoinHandle<T> {
-        if switchy_log::enabled!(switchy_log::Level::TRACE) {
-            switchy_log::trace!("spawn_local start: {name}");
+        if blib_log::enabled!(blib_log::Level::TRACE) {
+            blib_log::trace!("spawn_local start: {name}");
             let name = name.to_owned();
             let future = async move {
                 let response = future.await;
-                switchy_log::trace!("spawn_local finished: {name}");
+                blib_log::trace!("spawn_local finished: {name}");
                 response
             };
             self.runtime.spawn_local(future)
@@ -282,7 +282,7 @@ impl Handle {
 }
 
 /// No simulator runtime is active on the calling thread.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, switchy_error_derive::Error)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, blib_error_derive::Error)]
 #[error("no simulator runtime is active on this thread")]
 pub struct TryCurrentError;
 
@@ -325,7 +325,7 @@ pub struct Runtime {
     registry: Registry,
     /// Woken tasks waiting to be queued (late wakeups).
     late: Late,
-    /// The `switchy_thread` group of the simulated threads its tasks start.
+    /// The `blib_thread` group of the simulated threads its tasks start.
     #[cfg(feature = "thread-simulator")]
     thread_group: u64,
     /// Its number of workers, from `Builder::worker_threads`; 0 for the run's.
@@ -356,7 +356,7 @@ impl GenericRuntime for Runtime {
             Self::driving().is_none(),
             "Cannot run block_on within a runtime"
         );
-        switchy_log::trace!("block_on");
+        blib_log::trace!("block_on");
         self.start();
         RUNTIME.set(self, || {
             let mut future = Box::pin(future);
@@ -393,15 +393,15 @@ impl GenericRuntime for Runtime {
     }
 
     fn wait(self) -> Result<(), Error> {
-        switchy_log::debug!("wait: entering, outstanding tasks={}", self.tasks());
+        blib_log::debug!("wait: entering, outstanding tasks={}", self.tasks());
         while self.tasks() > 0 {
-            switchy_log::debug!("wait: processing task={}", self.tasks());
+            blib_log::debug!("wait: processing task={}", self.tasks());
             if !self.process_next_task() {
                 self.idle();
             }
         }
         self.active.store(false, Ordering::SeqCst);
-        switchy_log::debug!("wait: completed, all tasks finished");
+        blib_log::debug!("wait: completed, all tasks finished");
         Ok(())
     }
 }
@@ -413,7 +413,7 @@ impl Runtime {
         let queue = Arc::new(Mutex::new(vec![]));
 
         let mut this = Self {
-            id: switchy_simulation::next_id::<RuntimeIds>(),
+            id: blib_sim_context::next_id::<RuntimeIds>(),
             spawner: Spawner {
                 queue: queue.clone(),
             },
@@ -424,7 +424,7 @@ impl Runtime {
             registry: Arc::new(Mutex::new(BTreeMap::new())),
             late: Arc::new(Mutex::new(Vec::new())),
             #[cfg(feature = "thread-simulator")]
-            thread_group: switchy_thread::simulator::new_key(),
+            thread_group: blib_thread::simulator::new_key(),
             #[cfg(feature = "thread-simulator")]
             worker_count: Arc::default(),
             #[cfg(feature = "thread-simulator")]
@@ -463,7 +463,7 @@ impl Runtime {
         let mut queue = self.queue.lock().unwrap_or_else(PoisonError::into_inner);
         let task_count = queue.len();
         if task_count == 0 {
-            switchy_log::debug!("No tasks");
+            blib_log::debug!("No tasks");
             return None;
         }
         // A task being polled further up this thread's stack (one that nests `block_on`) waits
@@ -480,7 +480,7 @@ impl Runtime {
             .filter(|&i| queue[i].block)
             .choose(&mut rng())
             .unwrap_or_else(|| eligible[rng().gen_range(0..eligible.len())]);
-        switchy_log::debug!("next task index={index} task_count={task_count}");
+        blib_log::debug!("next task index={index} task_count={task_count}");
 
         Some(queue.remove(index))
     }
@@ -540,12 +540,12 @@ impl Runtime {
     #[cfg_attr(not(feature = "thread-simulator"), allow(clippy::unused_self))]
     fn idle(&self) {
         #[cfg(feature = "thread-simulator")]
-        if let Some(scheduler) = switchy_thread::simulator::try_scheduler()
+        if let Some(scheduler) = blib_thread::simulator::try_scheduler()
             && scheduler.others_alive()
         {
             let _ = scheduler.block(
-                switchy_thread::simulator::Op::Executor,
-                switchy_thread::simulator::WaitKey::Executor(self.id),
+                blib_thread::simulator::Op::Executor,
+                blib_thread::simulator::WaitKey::Executor(self.id),
                 None,
             );
             return;
@@ -564,13 +564,13 @@ impl Runtime {
     )]
     fn give_way(spins: u32) {
         #[cfg(feature = "thread-simulator")]
-        if switchy_thread::simulator::try_scheduler().is_some() {
+        if blib_thread::simulator::try_scheduler().is_some() {
             /// Polls in a row that only yield before one sleeps.
             const SPINS_BEFORE_SLEEP: u32 = 64;
             if spins.is_multiple_of(SPINS_BEFORE_SLEEP) {
-                switchy_thread::thread::sleep(std::time::Duration::from_millis(1));
+                blib_thread::thread::sleep(std::time::Duration::from_millis(1));
             } else {
-                switchy_thread::thread::yield_now();
+                blib_thread::thread::yield_now();
             }
         }
     }
@@ -582,8 +582,8 @@ impl Runtime {
     )]
     fn notify(&self) {
         #[cfg(feature = "thread-simulator")]
-        if let Some(scheduler) = switchy_thread::simulator::try_scheduler() {
-            scheduler.wake_all(switchy_thread::simulator::WaitKey::Executor(self.id));
+        if let Some(scheduler) = blib_thread::simulator::try_scheduler() {
+            scheduler.wake_all(blib_thread::simulator::WaitKey::Executor(self.id));
         }
     }
 
@@ -620,7 +620,7 @@ impl Runtime {
             queue.iter().all(|queued| queued.id != task.id)
         });
         if let Some(steps) = steps {
-            switchy_log::trace!("late wakeup: task {} waits {steps} steps", task.id);
+            blib_log::trace!("late wakeup: task {} waits {steps} steps", task.id);
             late.push((steps, Arc::clone(task)));
             return;
         }
@@ -663,7 +663,7 @@ impl Runtime {
         });
     }
 
-    /// The `switchy_thread` group of the simulated threads its tasks (and workers) start.
+    /// The `blib_thread` group of the simulated threads its tasks (and workers) start.
     #[cfg(feature = "thread-simulator")]
     pub(crate) const fn thread_group(&self) -> u64 {
         self.thread_group
@@ -675,7 +675,7 @@ impl Runtime {
     /// a simulation run.
     #[cfg(feature = "thread-simulator")]
     fn process_batch(&self) -> Option<bool> {
-        if super::workers::in_step() || switchy_thread::simulator::try_scheduler().is_none() {
+        if super::workers::in_step() || blib_thread::simulator::try_scheduler().is_none() {
             return None;
         }
         let wanted = match self.worker_count.load(Ordering::SeqCst) {
@@ -718,7 +718,7 @@ impl Runtime {
     #[cfg_attr(not(feature = "thread-simulator"), allow(clippy::unused_self))]
     fn in_thread_group<R>(&self, f: impl FnOnce() -> R) -> R {
         #[cfg(feature = "thread-simulator")]
-        return switchy_thread::simulator::with_group(self.thread_group, f);
+        return blib_thread::simulator::with_group(self.thread_group, f);
         #[cfg(not(feature = "thread-simulator"))]
         f()
     }
@@ -738,8 +738,8 @@ impl Runtime {
     /// dropped then, and nothing of the runtime runs once this returns.
     ///
     /// With `thread-simulator`, the simulated threads its tasks started (`spawn_blocking`, or
-    /// `switchy_thread` spawns from a task), and the threads they started, are killed too: see
-    /// `switchy_thread::simulator::Scheduler::kill_group`. A blocking closure is stopped at its
+    /// `blib_thread` spawns from a task), and the threads they started, are killed too: see
+    /// `blib_thread::simulator::Scheduler::kill_group`. A blocking closure is stopped at its
     /// current switch point and unwound, so the values it holds are dropped and its locks
     /// released; it runs none of its own code again, and its join handle reports it cancelled.
     ///
@@ -751,7 +751,7 @@ impl Runtime {
             !(RUNTIME.is_set() && RUNTIME.with(|current| current == self)),
             "Cannot shut a Runtime down from within one of its tasks"
         );
-        switchy_log::debug!("shutdown_now: runtime {}", self.id);
+        blib_log::debug!("shutdown_now: runtime {}", self.id);
         self.shut_down.store(true, Ordering::SeqCst);
         self.active.store(false, Ordering::SeqCst);
         RUNTIME.set(self, || {
@@ -764,12 +764,12 @@ impl Runtime {
                     task.kill();
                 }
                 #[cfg(feature = "thread-simulator")]
-                if let Some(scheduler) = switchy_thread::simulator::try_scheduler() {
+                if let Some(scheduler) = blib_thread::simulator::try_scheduler() {
                     scheduler.kill_group(self.thread_group);
                 }
             }
             #[cfg(feature = "thread-simulator")]
-            if let Some(scheduler) = switchy_thread::simulator::try_scheduler() {
+            if let Some(scheduler) = blib_thread::simulator::try_scheduler() {
                 scheduler.kill_group(self.thread_group);
                 self.await_polls_elsewhere();
             }
@@ -806,12 +806,12 @@ impl Runtime {
             }
             // Asleep, not yielding: the poll may be sleeping itself, and the run's clock moves
             // only when every thread waits.
-            switchy_thread::thread::sleep(std::time::Duration::from_millis(10));
+            blib_thread::thread::sleep(std::time::Duration::from_millis(10));
         }
         let pollers: Vec<String> = {
             let registry = self.registry.lock().unwrap_or_else(PoisonError::into_inner);
             let snapshot =
-                switchy_thread::simulator::try_scheduler().map(|scheduler| scheduler.snapshot());
+                blib_thread::simulator::try_scheduler().map(|scheduler| scheduler.snapshot());
             registry
                 .values()
                 .filter_map(Weak::upgrade)
@@ -1127,7 +1127,7 @@ impl Spawner {
         F: FnOnce() -> R + Send + 'static,
         R: Send + 'static,
     {
-        switchy_log::trace!("spawn_blocking");
+        blib_log::trace!("spawn_blocking");
         let (tx, rx) = slot();
 
         let (abort_handle, registration) = FutureAbortHandle::new_pair();
@@ -1169,7 +1169,7 @@ impl Spawner {
         runtime: Runtime,
         future: impl Future<Output = T> + 'static,
     ) -> JoinHandle<T> {
-        switchy_log::trace!("spawn_local");
+        blib_log::trace!("spawn_local");
         let (tx, rx) = slot();
 
         // Create a Send proxy that references the non-Send future in thread-local storage
@@ -1197,17 +1197,17 @@ impl Spawner {
     }
 
     fn inner_spawn(&self, task: &Arc<Task>) {
-        switchy_log::trace!("inner_spawn");
+        blib_log::trace!("inner_spawn");
         self.add_task(task);
     }
 
     fn inner_spawn_blocking(&self, task: &Arc<Task>) {
-        switchy_log::trace!("inner_spawn_blocking");
+        blib_log::trace!("inner_spawn_blocking");
         self.add_task(task);
     }
 
     fn add_task(&self, task: &Arc<Task>) {
-        switchy_log::trace!("add_task");
+        blib_log::trace!("add_task");
 
         if !self.queue.lock().unwrap().iter().all(|x| x.id != task.id) {
             return;
@@ -1390,7 +1390,7 @@ impl Task {
         poller.is_some_and(|(thread, index)| {
             thread != std::thread::current().id()
                 && !index.is_some_and(|index| {
-                    switchy_thread::simulator::try_scheduler()
+                    blib_thread::simulator::try_scheduler()
                         .is_some_and(|scheduler| scheduler.killed(index))
                 })
         })
@@ -1501,7 +1501,7 @@ impl<'a> Polling<'a> {
         task.polling.store(true, Ordering::SeqCst);
         #[cfg(feature = "thread-simulator")]
         let index =
-            switchy_thread::simulator::try_scheduler().and_then(|scheduler| scheduler.try_me());
+            blib_thread::simulator::try_scheduler().and_then(|scheduler| scheduler.try_me());
         #[cfg(not(feature = "thread-simulator"))]
         let index = None;
         let outer = task.set_poller(Some((std::thread::current().id(), index)));
@@ -1524,7 +1524,7 @@ impl Drop for Task {
 
 impl Wake for Task {
     fn wake(self: Arc<Self>) {
-        switchy_log::trace!("wake");
+        blib_log::trace!("wake");
         // Wakers can outlive their task or runtime. Stale delivery must not reopen
         // completed work or panic during cleanup.
         if self.finished() || !self.runtime.active() {
@@ -1549,7 +1549,7 @@ fn start_blocking_thread<F, R>(
 {
     runtime.tasks.fetch_add(1, Ordering::SeqCst);
     let done = runtime.clone();
-    switchy_thread::thread::Builder::new()
+    blib_thread::thread::Builder::new()
         .name("spawn-blocking".to_owned())
         // tokio's blocking pool does not fail to start a thread: the fault is for the code
         // under test's own spawns.
@@ -1923,7 +1923,7 @@ mod test {
     }
 
     fn scheduled_trace() -> Vec<(u8, u8)> {
-        switchy_random::simulator::reset_rng();
+        blib_random::simulator::reset_rng();
         let runtime = build_runtime(&Builder::new()).unwrap();
         let events = Arc::new(Mutex::new(Vec::new()));
         for actor in 0..8_u8 {
@@ -1964,9 +1964,9 @@ mod test {
     fn timed_scheduled_trace(deadlines: [u32; 8]) -> Vec<u8> {
         // Fresh thread-local clock state per run avoids rewinding live timers.
         std::thread::spawn(move || {
-            switchy_random::simulator::reset_rng();
+            blib_random::simulator::reset_rng();
             let period =
-                std::time::Duration::from_millis(switchy_time::simulator::step_multiplier());
+                std::time::Duration::from_millis(blib_time::simulator::step_multiplier());
             assert!(!period.is_zero());
             let runtime = build_runtime(&Builder::new()).unwrap();
             let events = Arc::new(Mutex::new(Vec::new()));
@@ -1983,7 +1983,7 @@ mod test {
             assert!(events.lock().unwrap().is_empty());
             assert_eq!(runtime.tasks(), 8);
             for elapsed in 1..=8 {
-                let _ = switchy_time::simulator::next_step();
+                let _ = blib_time::simulator::next_step();
                 for _ in 0..128 {
                     runtime.tick();
                 }
@@ -2025,7 +2025,7 @@ mod test {
     fn abort_sleepers_before_dispatch_preserves_independent_timer() {
         std::thread::spawn(|| {
             let period =
-                std::time::Duration::from_millis(switchy_time::simulator::step_multiplier());
+                std::time::Duration::from_millis(blib_time::simulator::step_multiplier());
             assert!(!period.is_zero());
             let runtime = build_runtime(&Builder::new()).unwrap();
             let events = Arc::new(Mutex::new(Vec::new()));
@@ -2052,7 +2052,7 @@ mod test {
             }
             assert_eq!(runtime.tasks(), 2);
             assert!(owned_states[0].upgrade().is_none());
-            let _ = switchy_time::simulator::next_step();
+            let _ = blib_time::simulator::next_step();
             // Deadline has arrived, but neither remaining task has been dispatched.
             handles[1].abort();
             for _ in 0..128 {
@@ -2065,7 +2065,7 @@ mod test {
             assert!(crate::owned::block_on(handles.next().unwrap()).is_err());
             assert!(crate::owned::block_on(handles.next().unwrap()).is_err());
             assert!(crate::owned::block_on(handles.next().unwrap()).is_ok());
-            let _ = switchy_time::simulator::next_step();
+            let _ = blib_time::simulator::next_step();
             for _ in 0..128 {
                 runtime.tick();
             }
@@ -2081,7 +2081,7 @@ mod test {
     fn scheduled_timeout_releases_pending_work_at_deadline() {
         std::thread::spawn(|| {
             let period =
-                std::time::Duration::from_millis(switchy_time::simulator::step_multiplier());
+                std::time::Duration::from_millis(blib_time::simulator::step_multiplier());
             assert!(!period.is_zero());
             let runtime = build_runtime(&Builder::new()).unwrap();
             let state = Arc::new(());
@@ -2099,7 +2099,7 @@ mod test {
             assert!(!handle.is_finished());
             assert_eq!(runtime.tasks(), 1);
             assert!(weak.upgrade().is_some());
-            let _ = switchy_time::simulator::next_step();
+            let _ = blib_time::simulator::next_step();
             for _ in 0..128 {
                 runtime.tick();
             }
@@ -2118,7 +2118,7 @@ mod test {
     fn finishing_runtime_does_not_dispatch_or_cancel_other_runtime_timer() {
         std::thread::spawn(|| {
             let period =
-                std::time::Duration::from_millis(switchy_time::simulator::step_multiplier());
+                std::time::Duration::from_millis(blib_time::simulator::step_multiplier());
             assert!(!period.is_zero());
             let first = build_runtime(&Builder::new()).unwrap();
             let second = build_runtime(&Builder::new()).unwrap();
@@ -2142,7 +2142,7 @@ mod test {
             assert_eq!(second.tasks(), 1);
             assert!(!sleeper.is_finished());
             assert!(weak.upgrade().is_some());
-            let _ = switchy_time::simulator::next_step();
+            let _ = blib_time::simulator::next_step();
             // Clock advancement alone must not dispatch another runtime's queue.
             assert!(!sleeper.is_finished());
             for _ in 0..128 {
@@ -2163,7 +2163,7 @@ mod test {
     fn abort_local_sleeper_releases_thread_local_state() {
         std::thread::spawn(|| {
             let period =
-                std::time::Duration::from_millis(switchy_time::simulator::step_multiplier());
+                std::time::Duration::from_millis(blib_time::simulator::step_multiplier());
             assert!(!period.is_zero());
             let runtime = build_runtime(&Builder::new()).unwrap();
             let state = std::rc::Rc::new(());
@@ -2189,7 +2189,7 @@ mod test {
             assert!(weak.upgrade().is_none());
             assert!(handle.is_finished());
             assert!(crate::owned::block_on(handle).is_err());
-            let _ = switchy_time::simulator::next_step();
+            let _ = blib_time::simulator::next_step();
             for _ in 0..128 {
                 runtime.tick();
             }
@@ -2213,12 +2213,12 @@ mod test {
     fn scheduled_interval_trace(clock_steps: [u64; 4]) {
         std::thread::spawn(move || {
             let period =
-                std::time::Duration::from_millis(switchy_time::simulator::step_multiplier());
+                std::time::Duration::from_millis(blib_time::simulator::step_multiplier());
             assert!(!period.is_zero());
             let runtime = build_runtime(&Builder::new()).unwrap();
             let events = Arc::new(Mutex::new(Vec::new()));
             let observed = events.clone();
-            let start = switchy_time::instant_now();
+            let start = blib_time::instant_now();
             let handle = runtime.spawn(async move {
                 let mut interval = crate::time::interval(period);
                 for _ in 0..4 {
@@ -2226,9 +2226,9 @@ mod test {
                     observed.lock().unwrap().push(deadline);
                 }
             });
-            let initial_step = switchy_time::simulator::current_step();
+            let initial_step = blib_time::simulator::current_step();
             for elapsed in clock_steps {
-                let _ = switchy_time::simulator::set_step(initial_step + elapsed);
+                let _ = blib_time::simulator::set_step(initial_step + elapsed);
                 for _ in 0..128 {
                     runtime.tick();
                 }

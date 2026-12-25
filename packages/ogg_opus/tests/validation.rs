@@ -1,4 +1,4 @@
-use moosicbox_ogg_opus::{OggOpusReader, OggOpusWriter, OpusHead, OpusTags, ogg_crc};
+use blib_ogg_opus::{OggOpusReader, OggOpusWriter, OpusHead, OpusTags, ogg_crc};
 use std::io::Cursor;
 
 fn pages(bytes: &[u8]) -> Vec<Vec<u8>> {

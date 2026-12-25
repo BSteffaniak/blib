@@ -11,16 +11,16 @@ keywords = [
     "simvar",
 ]
 license = { workspace = true }
-name = "simvar_nemesis_example"
+name = "blib_sim_nemesis_example"
 publish = false
 readme = "README.md"
 repository = { workspace = true }
 version = { workspace = true }
 
 [dependencies]
-simvar = { workspace = true, features = ["random", "time"] }
+blib_sim = { workspace = true, features = ["random", "time"] }
 
 [features]
 default = []
 
-fail-on-warnings = ["simvar/fail-on-warnings"]
+fail-on-warnings = ["blib_sim/fail-on-warnings"]

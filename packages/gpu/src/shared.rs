@@ -1,7 +1,7 @@
 //! The process's one context: made on demand, given up when lost or wrong, tried again.
 
 use crate::{ContextId, ContextOptions, CreateError, Created, GpuContext, WindowTarget};
-use bmux_render_policy::{AdapterRequest, Power, choose};
+use blib_render_policy::{AdapterRequest, Power, choose};
 use std::collections::BTreeMap;
 use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -281,7 +281,7 @@ impl SharedGpu {
                 Ok(created)
             }
             Err(CreateError::NoAdapter(none)) => {
-                switchy_log::warn!("no GPU for {renderer}: {none}");
+                blib_log::warn!("no GPU for {renderer}: {none}");
                 let refused = (request.clone(), none.reason.clone());
                 self.state().refused.push(refused);
                 Err(Unavailable::GivenUp(none.reason))
@@ -297,7 +297,7 @@ impl SharedGpu {
         let failures = state.failures;
         state.failed = Some((why.clone(), Instant::now()));
         drop(state);
-        switchy_log::warn!("GPU unavailable: {why}");
+        blib_log::warn!("GPU unavailable: {why}");
         self.retry.wait_after(failures).map_or_else(
             || Unavailable::GivenUp(why.clone()),
             |wait| Unavailable::RetryIn(why.clone(), wait),
@@ -319,7 +319,7 @@ impl SharedGpu {
                 "the GPU device was lost ({})",
                 context.lost_reason().unwrap_or_default()
             );
-            switchy_log::warn!("{}: {why}", context.info());
+            blib_log::warn!("{}: {why}", context.info());
             state.failed = Some((why, Instant::now()));
         }
     }
@@ -369,7 +369,7 @@ impl SharedGpu {
         }
         let failure = result.err();
         if let Some(failure) = &failure {
-            switchy_log::warn!(
+            blib_log::warn!(
                 "{renderer} does not use {} this session: its self-check failed: {failure}",
                 context.info()
             );

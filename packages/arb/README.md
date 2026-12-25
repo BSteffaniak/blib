@@ -37,7 +37,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-moosicbox_arb = { version = "0.1.4", features = ["xml", "css", "serde"] }
+blib_arb = { version = "0.1.4", features = ["xml", "css", "serde"] }
 ```
 
 ## Usage
@@ -45,7 +45,7 @@ moosicbox_arb = { version = "0.1.4", features = ["xml", "css", "serde"] }
 ### XML String Generation
 
 ```rust
-use moosicbox_arb::xml::{XmlString, XmlAttrNameString, is_valid_xml_char};
+use blib_arb::xml::{XmlString, XmlAttrNameString, is_valid_xml_char};
 use proptest::prelude::*;
 
 proptest! {
@@ -66,7 +66,7 @@ proptest! {
 ### CSS Identifier Generation
 
 ```rust
-use moosicbox_arb::css::CssIdentifierString;
+use blib_arb::css::CssIdentifierString;
 use proptest::prelude::*;
 
 proptest! {
@@ -81,7 +81,7 @@ proptest! {
 ### JSON Value Generation
 
 ```rust
-use moosicbox_arb::serde::{JsonValue, JsonF64, JsonF32};
+use blib_arb::serde::{JsonValue, JsonF64, JsonF32};
 use proptest::prelude::*;
 
 proptest! {
@@ -109,4 +109,4 @@ proptest! {
 - **proptest**: Property-based testing framework (required)
 - **log**: Logging framework (required)
 - **serde_json**: JSON serialization support (optional, enabled with `serde` feature)
-- **moosicbox_assert**: Internal assertion utilities (required)
+- **blib_assert**: Internal assertion utilities (required)

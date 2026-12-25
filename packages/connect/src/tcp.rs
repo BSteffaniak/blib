@@ -11,7 +11,7 @@
 //! accepts ([`EndpointEvent::IncomingStarted`]; the connector's handshake
 //! follows, in its own events), accept errors, and
 //! [`EndpointEvent::Closed`]. Dials and accepted sockets are numbered by
-//! their endpoint attempt (from 0, as `switchy_p2p` endpoints number
+//! their endpoint attempt (from 0, as `blib_p2p` endpoints number
 //! theirs), logged as `endpoint_attempt=`: a different number from the
 //! connector's own `attempt=`, which a dial's events carry as their `tag`
 //! ([`crate::DialContext::attempt`]).
@@ -23,12 +23,12 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use switchy_async::util::CancellationToken;
-use switchy_p2p::{
+use blib_async::util::CancellationToken;
+use blib_p2p::{
     AddrHint, ConnectError, Detail, Details, EndpointEvent, IncomingAddr, Observer, PeerAddr,
     Recorder, RouteInfo, RouteKind, TransportLimits,
 };
-use switchy_tcp::{GenericTcpListener as _, TcpListener, TcpStream};
+use blib_tcp::{GenericTcpListener as _, TcpListener, TcpStream};
 
 use crate::backend::{Backend, Channel, DialContext, PipeSecurity, unreachable_reason};
 use crate::observe::BackendReport;
@@ -61,7 +61,7 @@ impl TcpBackend {
         let listener = TcpListener::bind(addr.to_string())
             .await
             .map_err(|error| match error {
-                switchy_tcp::Error::IO(error) => error,
+                blib_tcp::Error::IO(error) => error,
                 other => io::Error::other(other),
             })?;
         let local = listener.local_addr()?;
@@ -111,7 +111,7 @@ impl TcpBackend {
         let nodelay = match stream.set_nodelay(true) {
             Ok(()) => true,
             Err(error) => {
-                log::debug!("switchy_connect tcp: TCP_NODELAY refused for {remote}: {error}");
+                log::debug!("blib_connect tcp: TCP_NODELAY refused for {remote}: {error}");
                 false
             }
         };
@@ -148,7 +148,7 @@ struct Unfinished<'a> {
     recorder: &'a Recorder<EndpointEvent>,
     attempt: u64,
     tag: Option<u64>,
-    started: switchy_async::time::Instant,
+    started: blib_async::time::Instant,
     armed: bool,
 }
 
@@ -156,7 +156,7 @@ impl Drop for Unfinished<'_> {
     fn drop(&mut self) {
         if self.armed {
             let attempt = self.attempt;
-            log::debug!("switchy_connect tcp: endpoint_attempt={attempt}: the dial was abandoned");
+            log::debug!("blib_connect tcp: endpoint_attempt={attempt}: the dial was abandoned");
             self.recorder.record(EndpointEvent::DialFailed {
                 attempt,
                 tag: self.tag,
@@ -233,7 +233,7 @@ impl Backend for TcpBackend {
         let _ = limits;
         let attempt = self.next_attempt();
         let tag = context.attempt;
-        let started = switchy_async::time::Instant::now();
+        let started = blib_async::time::Instant::now();
         self.recorder.record(EndpointEvent::DialStarted {
             attempt,
             tag,
@@ -254,7 +254,7 @@ impl Backend for TcpBackend {
             let mut last_error = None;
             for remote in addr.direct() {
                 let target = remote.to_string();
-                let result = match switchy_async::time::timeout(
+                let result = match blib_async::time::timeout(
                     self.connect_timeout,
                     TcpStream::connect(&target),
                 )
@@ -275,7 +275,7 @@ impl Backend for TcpBackend {
                     Ok(Err(error)) => error.to_string(),
                     Err(_) => "timed out".to_string(),
                 };
-                log::debug!("switchy_connect tcp: endpoint_attempt={attempt} {remote}: {result}");
+                log::debug!("blib_connect tcp: endpoint_attempt={attempt} {remote}: {result}");
                 let mut details = Details::new();
                 details.insert("attempt".to_string(), attempt.into());
                 details.insert("addr".to_string(), remote.into());
@@ -313,7 +313,7 @@ impl Backend for TcpBackend {
             .unwrap_or_else(PoisonError::into_inner)
             .clone()?;
         loop {
-            switchy_async::select! {
+            blib_async::select! {
                 () = self.closing.cancelled() => return None,
                 accepted = listener.accept() => match accepted {
                     Ok((stream, remote)) => {
@@ -325,7 +325,7 @@ impl Backend for TcpBackend {
                         return Some(Self::pipe(stream, route));
                     }
                     Err(error) => {
-                        log::debug!("switchy_connect tcp: accept failed: {error}");
+                        log::debug!("blib_connect tcp: accept failed: {error}");
                         self.recorder.record(EndpointEvent::Note {
                             message: format!("accept failed: {error}"),
                             details: Details::new(),
@@ -334,7 +334,7 @@ impl Backend for TcpBackend {
                             return None;
                         }
                         // Out of descriptors, say: let it pass rather than spin.
-                        switchy_async::time::sleep(Duration::from_millis(50)).await;
+                        blib_async::time::sleep(Duration::from_millis(50)).await;
                     }
                 },
             }

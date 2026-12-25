@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 use std::num::NonZeroU32;
 use std::sync::Arc;
 
-use bmux_css::properties::PropertyDeclarationBlock;
-use bmux_css::selectors::ElementState;
+use blib_css::properties::PropertyDeclarationBlock;
+use blib_css::selectors::ElementState;
 
 use crate::forms::FormState;
 
@@ -202,8 +202,8 @@ impl Ns {
         }
     }
 
-    pub(crate) const fn from_parser(ns: bmux_html_parser::Namespace) -> Self {
-        use bmux_html_parser::Namespace as P;
+    pub(crate) const fn from_parser(ns: blib_html_parser::Namespace) -> Self {
+        use blib_html_parser::Namespace as P;
         match ns {
             P::None => Self::None,
             P::Html => Self::Html,
@@ -311,7 +311,7 @@ pub struct DocumentData {
 }
 
 /// A document's mode.
-pub use bmux_html_parser::QuirksMode;
+pub use blib_html_parser::QuirksMode;
 
 /// A DOCTYPE's data.
 #[derive(Debug, Clone, PartialEq, Eq)]

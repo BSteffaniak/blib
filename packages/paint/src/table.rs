@@ -10,7 +10,7 @@
 
 use std::collections::BTreeMap;
 
-use bmux_layout::input::NodeKey;
+use blib_layout::input::NodeKey;
 
 /// The largest slot index kept in the vector (keys past it go to the ordered map).
 const SLOTS: usize = 1 << 20;

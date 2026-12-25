@@ -1,8 +1,8 @@
 //! Bounded tree indexing and target resolution shared by action evaluation and forms.
 use std::collections::BTreeMap;
 
-use hyperchad_actions::{ElementTarget, Target};
-use hyperchad_transformer::{
+use blib_ui_actions::{ElementTarget, Target};
+use blib_ui_transformer::{
     Container,
     selector::{SelectorTree, Step, matches_chain, parse},
 };

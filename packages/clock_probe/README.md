@@ -1,8 +1,8 @@
-# switchy_clock_probe
+# blib_clock_probe
 
 Counts the real clock reads a simulation run makes.
 
-A simulation run's clock is the simulator's (`switchy_time`). The determinism checks forbid
+A simulation run's clock is the simulator's (`blib_time`). The determinism checks forbid
 std's clocks in the code a simulation runs, and audit the crates it links, but a dependency can
 still call the C library's clock itself. This library finds out: loaded into a simulation's
 process, it stands in for `clock_gettime`, `gettimeofday` and `time`, passes every call on to
@@ -11,7 +11,7 @@ the real function, and counts those made by a thread in a simulation run, by cal
 It is never linked (its `clock_gettime` would replace the C library's in whatever linked it):
 
 ```sh
-cargo build --release -p switchy_clock_probe
+cargo build --release -p blib_clock_probe
 # Linux
 LD_PRELOAD=target/release/libswitchy_clock_probe.so SIMULATOR_CLOCK_READS=report ./my-simulation
 # macOS

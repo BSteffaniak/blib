@@ -2,8 +2,8 @@
 
 use crate::text_layout::{FontRegistry, request_job};
 use eframe::egui::{self, Align, Color32, Stroke};
-use hyperchad_transformer::layout::font::{TextFontFamily, TextFontWeight, TextMeasureRequest};
-use hyperchad_transformer::{
+use blib_ui_transformer::layout::font::{TextFontFamily, TextFontWeight, TextMeasureRequest};
+use blib_ui_transformer::{
     Container, Element,
     models::{
         LayoutOverflow, OverflowWrap, TextAlign, TextDecorationLine, TextDecorationStyle,
@@ -17,10 +17,10 @@ use super::paint::color;
 #[derive(Clone, Default)]
 pub(super) struct TextStyle {
     size: Option<f32>,
-    color: Option<hyperchad_color::Color>,
+    color: Option<blib_ui_color::Color>,
     font_family: Option<Vec<String>>,
-    font_weights: Vec<hyperchad_transformer::models::FontWeight>,
-    text_decoration: Option<hyperchad_transformer::TextDecoration>,
+    font_weights: Vec<blib_ui_transformer::models::FontWeight>,
+    text_decoration: Option<blib_ui_transformer::TextDecoration>,
     text_align: Option<TextAlign>,
     white_space: Option<WhiteSpace>,
     overflow_wrap: Option<OverflowWrap>,
@@ -120,7 +120,7 @@ fn activates(node: &Container) -> bool {
     ) || node
         .actions
         .iter()
-        .any(|action| action.trigger == hyperchad_actions::ActionTrigger::Drop)
+        .any(|action| action.trigger == blib_ui_actions::ActionTrigger::Drop)
 }
 
 const fn is_text(node: &Container) -> bool {
@@ -139,7 +139,7 @@ fn resolved_weight(style: &TextStyle, baseline: Option<u16>) -> Result<TextFontW
     style.font_weights.iter().try_fold(
         TextFontWeight::CompatibilityDefault,
         |inherited, authored| {
-            hyperchad_transformer::layout::font::resolve_text_weight(*authored, inherited, baseline)
+            blib_ui_transformer::layout::font::resolve_text_weight(*authored, inherited, baseline)
                 .map_err(|error| error.to_string())
         },
     )
@@ -445,7 +445,7 @@ mod tests {
     #[test]
     fn measured_projected_text_keeps_authoritative_line_breaks() {
         use crate::font_metrics::EguiFontMetrics;
-        use hyperchad_transformer::layout::font::FontMetrics;
+        use blib_ui_transformer::layout::font::FontMetrics;
 
         for dpi in [1.0, 1.25, 1.5, 2.0] {
             for zoom in [1.0, 1.25] {
@@ -474,7 +474,7 @@ mod tests {
                             assert_eq!(measured.rows.len() > 1, expected_multiline);
                             let child = Container {
                                 id: 2,
-                                element: hyperchad_transformer::Element::Text {
+                                element: blib_ui_transformer::Element::Text {
                                     value: value.to_owned(),
                                 },
                                 calculated_x: Some(0.0),
@@ -622,7 +622,7 @@ mod tests {
     #[test]
     fn fractional_dpi_width_measurement_matches_actual_painted_galley() {
         use crate::font_metrics::EguiFontMetrics;
-        use hyperchad_transformer::layout::font::FontMetrics;
+        use blib_ui_transformer::layout::font::FontMetrics;
 
         let value = "Fractional widths wrap several words without rounding drift.";
         for dpi in [1.25, 1.5, 1.75] {
@@ -702,7 +702,7 @@ mod tests {
     #[test]
     fn resolve_inherits_text_properties_without_copying_background() {
         let parent = Container {
-            color: Some(hyperchad_color::Color {
+            color: Some(blib_ui_color::Color {
                 r: 1,
                 g: 2,
                 b: 3,
@@ -722,7 +722,7 @@ mod tests {
     #[test]
     fn relative_weight_uses_registry_baseline_through_shared_resolver() {
         let node = Container {
-            font_weight: Some(hyperchad_transformer::models::FontWeight::Bolder),
+            font_weight: Some(blib_ui_transformer::models::FontWeight::Bolder),
             ..Default::default()
         };
         let style = TextStyle::resolve(&node, None);
@@ -740,7 +740,7 @@ mod tests {
     #[test]
     fn inherited_explicit_regular_is_not_compatibility_default() {
         let parent = Container {
-            font_weight: Some(hyperchad_transformer::models::FontWeight::Weight400),
+            font_weight: Some(blib_ui_transformer::models::FontWeight::Weight400),
             ..Default::default()
         };
         let inherited = TextStyle::resolve(&parent, None);
@@ -759,7 +759,7 @@ mod tests {
     #[test]
     fn painted_text_wraps_like_its_measurement_for_every_overflow_wrap() {
         use crate::font_metrics::EguiFontMetrics;
-        use hyperchad_transformer::layout::font::FontMetrics;
+        use blib_ui_transformer::layout::font::FontMetrics;
         let value = "a supercalifragilisticexpialidocious word";
         for overflow_wrap in [
             None,

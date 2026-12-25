@@ -66,7 +66,7 @@ curl -H "Origin: https://example.com" \
 ### Server Configuration
 
 ```rust
-let server = switchy_web_server::WebServerBuilder::new()
+let server = blib_web_server::WebServerBuilder::new()
     .with_cors(cors)                    // Enable CORS
     .with_scope(                        // Add route scope
         Scope::new("")                  // Root scope
@@ -78,7 +78,7 @@ let server = switchy_web_server::WebServerBuilder::new()
 ### CORS Setup
 
 ```rust
-let cors = switchy_web_server::cors::Cors::default()
+let cors = blib_web_server::cors::Cors::default()
     .allow_any_origin()     // Allow requests from any origin
     .allow_any_method()     // Allow any HTTP method
     .allow_any_header()     // Allow any request headers

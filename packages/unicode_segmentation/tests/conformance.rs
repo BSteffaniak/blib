@@ -1,4 +1,4 @@
-use bmux_unicode_segmentation::{grapheme_indices, graphemes};
+use blib_unicode_segmentation::{grapheme_indices, graphemes};
 
 // Offsets are relative to this particular input, even when it is a subslice.
 fn check(text: &str, starts: &[usize]) {

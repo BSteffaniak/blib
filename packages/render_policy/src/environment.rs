@@ -1,6 +1,6 @@
 //! Environment overrides, for one-off runs.
 
-use bmux_cpu_dispatch::Limit;
+use blib_cpu_dispatch::Limit;
 
 use crate::{
     AdapterSelector, Backend, Consumer, GpuClass, InvalidSetting, Layer, Power, Setting, Settings,
@@ -55,7 +55,7 @@ pub const ENVIRONMENT_VARIABLES: &[EnvironmentVariable] = &[
         description: "Overrides rendering.simd: auto, off or a SIMD level.",
     },
     EnvironmentVariable {
-        name: bmux_cpu_dispatch::ENV_VAR,
+        name: blib_cpu_dispatch::ENV_VAR,
         description: "The highest SIMD level any CPU kernel may use, over every other setting: auto, off or a SIMD level.",
     },
 ];
@@ -203,7 +203,7 @@ pub fn environment_layers(
         bmux_layers(get, &prefix, &mut layers, &mut invalid);
     }
     // Kernels obey this one whatever else is set, so it goes last.
-    if let Some((source, limit)) = simd(get, bmux_cpu_dispatch::ENV_VAR, &mut invalid) {
+    if let Some((source, limit)) = simd(get, blib_cpu_dispatch::ENV_VAR, &mut invalid) {
         layers.push(Layer {
             source,
             simd: Some(limit),
@@ -304,7 +304,7 @@ fn bmux_layers(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bmux_cpu_dispatch::Tier;
+    use blib_cpu_dispatch::Tier;
     use std::collections::BTreeMap;
 
     fn settings(consumer: Consumer, variables: &[(&str, &str)]) -> Settings {

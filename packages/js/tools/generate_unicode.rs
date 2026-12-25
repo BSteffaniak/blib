@@ -3,7 +3,7 @@
 //! Run with the UCD 18.0.0 files (see the crate README) in a directory:
 //!
 //! ```sh
-//! BMUX_JS_UCD_DIR=/path/to/ucd cargo test -p bmux_js --test generate_unicode -- --ignored
+//! BMUX_JS_UCD_DIR=/path/to/ucd cargo test -p blib_js --test generate_unicode -- --ignored
 //! ```
 //!
 //! The digests in `tools/ucd-SHA256SUMS` pin the input bytes; the generator refuses inputs whose

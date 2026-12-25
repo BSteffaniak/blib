@@ -1,11 +1,11 @@
-# switchy_schema_cli
+# blib_schema_cli
 
 Command-line interface for managing database schema migrations with support for PostgreSQL, SQLite, DuckDB, MySQL, and local Turso databases.
 
 ## Installation
 
 ```bash
-cargo install switchy_schema_cli
+cargo install blib_schema_cli
 ```
 
 The binary is installed as `switchy-migrate`.

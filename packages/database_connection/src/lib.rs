@@ -17,7 +17,7 @@
 //! # Examples
 //!
 //! ```rust,no_run
-//! # use switchy_database_connection::{Credentials, init};
+//! # use blib_database_connection::{Credentials, init};
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! // Parse credentials from a database URL
 //! let creds = Credentials::from_url("postgres://user:pass@localhost:5432/mydb")?;
@@ -49,7 +49,7 @@
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
 
-use switchy_database::Database;
+use blib_database::Database;
 use thiserror::Error;
 
 #[cfg(feature = "creds")]
@@ -166,7 +166,7 @@ impl TursoConnectionBuilder {
 
     /// Set the maximum number of pooled connections (defaults to 1).
     ///
-    /// See [`switchy_database::turso::TursoDatabaseConfig::max_connections`].
+    /// See [`blib_database::turso::TursoDatabaseConfig::max_connections`].
     #[must_use]
     pub const fn with_max_connections(mut self, max: std::num::NonZeroUsize) -> Self {
         self.max_connections = Some(max);
@@ -175,7 +175,7 @@ impl TursoConnectionBuilder {
 
     /// Set the maximum number of pooled connections (defaults to 1).
     ///
-    /// See [`switchy_database::turso::TursoDatabaseConfig::max_connections`].
+    /// See [`blib_database::turso::TursoDatabaseConfig::max_connections`].
     pub const fn max_connections(&mut self, max: std::num::NonZeroUsize) -> &mut Self {
         self.max_connections = Some(max);
         self
@@ -192,9 +192,9 @@ impl TursoConnectionBuilder {
             || ":memory:".to_string(),
             |path| path.to_string_lossy().to_string(),
         );
-        let db = switchy_database::turso::TursoDatabase::new_with_config(
+        let db = blib_database::turso::TursoDatabase::new_with_config(
             &db_path,
-            switchy_database::turso::TursoDatabaseConfig {
+            blib_database::turso::TursoDatabaseConfig {
                 busy_timeout: self.busy_timeout,
                 multiprocess_wal: self.multiprocess_wal,
                 max_connections: self.max_connections,
@@ -294,7 +294,7 @@ impl Credentials {
     /// # Examples
     ///
     /// ```rust
-    /// use switchy_database_connection::Credentials;
+    /// use blib_database_connection::Credentials;
     ///
     /// let creds = Credentials::from_url("postgres://user:secret@localhost:5432/moosicbox")
     ///     .expect("URL should parse");
@@ -407,19 +407,19 @@ pub enum InitDbError {
     /// Error connecting to a remote `libSQL` server
     #[cfg(feature = "libsql")]
     #[error(transparent)]
-    InitLibsql(#[from] switchy_database::libsql::LibsqlDatabaseError),
+    InitLibsql(#[from] blib_database::libsql::LibsqlDatabaseError),
     /// Error connecting to a `ClickHouse` server
     #[cfg(feature = "clickhouse")]
     #[error(transparent)]
-    InitClickHouse(#[from] switchy_database::clickhouse::ClickHouseDatabaseError),
+    InitClickHouse(#[from] blib_database::clickhouse::ClickHouseDatabaseError),
     /// Error connecting to a SQL Server
     #[cfg(feature = "mssql")]
     #[error(transparent)]
-    InitMssql(#[from] switchy_database::mssql::MssqlDatabaseError),
+    InitMssql(#[from] blib_database::mssql::MssqlDatabaseError),
     /// Error connecting to an Oracle database
     #[cfg(feature = "oracle")]
     #[error(transparent)]
-    InitOracle(#[from] switchy_database::oracle::OracleDatabaseError),
+    InitOracle(#[from] blib_database::oracle::OracleDatabaseError),
     /// Error initializing `MySQL` via sqlx
     #[cfg(feature = "mysql-sqlx")]
     #[error(transparent)]
@@ -448,7 +448,7 @@ pub enum InitDbError {
     },
     /// Generic database error
     #[error(transparent)]
-    Database(#[from] switchy_database::DatabaseError),
+    Database(#[from] blib_database::DatabaseError),
 }
 
 /// Initializes a database connection based on active feature flags.
@@ -475,9 +475,9 @@ pub enum InitDbError {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use switchy_database_connection::{init, Credentials};
+/// use blib_database_connection::{init, Credentials};
 ///
-/// # async fn example() -> Result<(), switchy_database_connection::InitDbError> {
+/// # async fn example() -> Result<(), blib_database_connection::InitDbError> {
 /// let creds = Credentials::from_url("postgres://user:pass@localhost:5432/moosicbox")
 ///     .expect("URL should parse");
 ///
@@ -501,7 +501,7 @@ pub async fn init(
         #[cfg(any(feature = "_sqlite", feature = "duckdb"))]
         let path_str = path.as_ref().map(|p| p.to_string_lossy().to_string());
         Ok(Box::new(
-            switchy_database::simulator::SimulationDatabase::new_for_path(
+            blib_database::simulator::SimulationDatabase::new_for_path(
                 #[cfg(any(feature = "_sqlite", feature = "duckdb"))]
                 path_str.as_deref(),
                 #[cfg(not(any(feature = "_sqlite", feature = "duckdb")))]
@@ -595,9 +595,9 @@ pub async fn init(
 /// # Examples
 ///
 /// ```rust,no_run
-/// use switchy_database_connection::{init_default_non_sqlite, Credentials};
+/// use blib_database_connection::{init_default_non_sqlite, Credentials};
 ///
-/// # async fn example() -> Result<(), switchy_database_connection::InitDbError> {
+/// # async fn example() -> Result<(), blib_database_connection::InitDbError> {
 /// let creds = Credentials::from_url("postgres://user:pass@localhost:5432/moosicbox")
 ///     .expect("URL should parse");
 ///
@@ -663,10 +663,10 @@ pub enum InitDuckDbError {
 }
 
 #[cfg(feature = "duckdb")]
-fn parse_duckdb_mode(value: &str) -> Result<switchy_database::duckdb::DuckDbMode, InitDuckDbError> {
+fn parse_duckdb_mode(value: &str) -> Result<blib_database::duckdb::DuckDbMode, InitDuckDbError> {
     match value.trim().to_ascii_lowercase().as_str() {
-        "deterministic" => Ok(switchy_database::duckdb::DuckDbMode::Deterministic),
-        "pooled" => Ok(switchy_database::duckdb::DuckDbMode::Pooled),
+        "deterministic" => Ok(blib_database::duckdb::DuckDbMode::Deterministic),
+        "pooled" => Ok(blib_database::duckdb::DuckDbMode::Pooled),
         _ => Err(InitDuckDbError::InvalidConfig(format!(
             "SWITCHY_DUCKDB_MODE must be 'deterministic' or 'pooled' (got '{value}')"
         ))),
@@ -676,10 +676,10 @@ fn parse_duckdb_mode(value: &str) -> Result<switchy_database::duckdb::DuckDbMode
 #[cfg(feature = "duckdb")]
 fn parse_duckdb_consistency(
     value: &str,
-) -> Result<switchy_database::duckdb::DuckDbConsistency, InitDuckDbError> {
+) -> Result<blib_database::duckdb::DuckDbConsistency, InitDuckDbError> {
     match value.trim().to_ascii_lowercase().as_str() {
-        "strict" => Ok(switchy_database::duckdb::DuckDbConsistency::Strict),
-        "relaxed" => Ok(switchy_database::duckdb::DuckDbConsistency::Relaxed),
+        "strict" => Ok(blib_database::duckdb::DuckDbConsistency::Strict),
+        "relaxed" => Ok(blib_database::duckdb::DuckDbConsistency::Relaxed),
         _ => Err(InitDuckDbError::InvalidConfig(format!(
             "SWITCHY_DUCKDB_CONSISTENCY must be 'strict' or 'relaxed' (got '{value}')"
         ))),
@@ -687,8 +687,8 @@ fn parse_duckdb_consistency(
 }
 
 #[cfg(feature = "duckdb")]
-fn duckdb_config_from_env() -> Result<switchy_database::duckdb::DuckDbConfig, InitDuckDbError> {
-    let mut config = switchy_database::duckdb::DuckDbConfig::default();
+fn duckdb_config_from_env() -> Result<blib_database::duckdb::DuckDbConfig, InitDuckDbError> {
+    let mut config = blib_database::duckdb::DuckDbConfig::default();
 
     if let Ok(mode) = std::env::var("SWITCHY_DUCKDB_MODE") {
         config.mode = parse_duckdb_mode(&mode)?;
@@ -726,7 +726,7 @@ pub fn init_duckdb(
 #[cfg(feature = "duckdb")]
 pub fn init_duckdb_with_options(
     db_location: Option<&std::path::Path>,
-    config: switchy_database::duckdb::DuckDbConfig,
+    config: blib_database::duckdb::DuckDbConfig,
 ) -> Result<Box<dyn Database>, InitDuckDbError> {
     open_duckdb(db_location, false, config, 5)
 }
@@ -736,13 +736,13 @@ pub fn init_duckdb_with_options(
 fn open_duckdb(
     db_location: Option<&std::path::Path>,
     read_only: bool,
-    config: switchy_database::duckdb::DuckDbConfig,
+    config: blib_database::duckdb::DuckDbConfig,
     pool_size: usize,
 ) -> Result<Box<dyn Database>, InitDuckDbError> {
     use std::sync::Arc;
 
-    use switchy_async::sync::Mutex;
-    use switchy_database::duckdb::DuckDbMode;
+    use blib_async::sync::Mutex;
+    use blib_database::duckdb::DuckDbMode;
 
     let open = || -> Result<::duckdb::Connection, InitDuckDbError> {
         Ok(match db_location {
@@ -773,7 +773,7 @@ fn open_duckdb(
     };
 
     Ok(Box::new(
-        switchy_database::duckdb::DuckDbDatabase::new_with_config(connections, config),
+        blib_database::duckdb::DuckDbDatabase::new_with_config(connections, config),
     ))
 }
 
@@ -803,7 +803,7 @@ pub fn init_duckdb_read_only(
 #[cfg(feature = "duckdb")]
 pub fn init_duckdb_read_only_with_options(
     db_location: &std::path::Path,
-    config: switchy_database::duckdb::DuckDbConfig,
+    config: blib_database::duckdb::DuckDbConfig,
 ) -> Result<Box<dyn Database>, InitDuckDbError> {
     open_duckdb(Some(db_location), true, config, 5)
 }
@@ -832,7 +832,7 @@ pub fn init_sqlite_rusqlite(
             .as_ref()
             .map(|p| p.to_string_lossy().to_string());
         return Ok(Box::new(
-            switchy_database::simulator::SimulationDatabase::new_for_path(path_str.as_deref())
+            blib_database::simulator::SimulationDatabase::new_for_path(path_str.as_deref())
                 .unwrap(),
         ));
     }
@@ -847,10 +847,10 @@ pub fn init_sqlite_rusqlite(
         let conn = ::rusqlite::Connection::open(&db_url)?;
         conn.busy_timeout(std::time::Duration::from_millis(10))?;
 
-        connections.push(std::sync::Arc::new(switchy_async::sync::Mutex::new(conn)));
+        connections.push(std::sync::Arc::new(blib_async::sync::Mutex::new(conn)));
     }
 
-    Ok(Box::new(switchy_database::rusqlite::RusqliteDatabase::new(
+    Ok(Box::new(blib_database::rusqlite::RusqliteDatabase::new(
         connections,
     )))
 }
@@ -907,7 +907,7 @@ pub struct SqliteOpenOptions {
 pub fn open_sqlite_rusqlite(
     path: &std::path::Path,
     options: &SqliteOpenOptions,
-) -> Result<switchy_database::rusqlite::RusqliteDatabase, InitSqliteRusqliteError> {
+) -> Result<blib_database::rusqlite::RusqliteDatabase, InitSqliteRusqliteError> {
     open_sqlite_rusqlite_with_policy(path, options, false)
 }
 
@@ -922,7 +922,7 @@ pub fn open_sqlite_rusqlite(
 #[cfg(feature = "sqlite-rusqlite")]
 pub fn open_sqlite_rusqlite_spool(
     path: &std::path::Path,
-) -> Result<switchy_database::rusqlite::RusqliteDatabase, InitSqliteRusqliteError> {
+) -> Result<blib_database::rusqlite::RusqliteDatabase, InitSqliteRusqliteError> {
     open_sqlite_rusqlite_with_policy(
         path,
         &SqliteOpenOptions {
@@ -946,7 +946,7 @@ pub fn open_sqlite_rusqlite_spool(
 #[cfg(feature = "sqlite-rusqlite")]
 pub fn init_sqlite_disposable(
     path: &std::path::Path,
-) -> Result<switchy_database::rusqlite::RusqliteDatabase, InitSqliteRusqliteError> {
+) -> Result<blib_database::rusqlite::RusqliteDatabase, InitSqliteRusqliteError> {
     open_sqlite_rusqlite_spool(path)
 }
 
@@ -967,7 +967,7 @@ fn open_sqlite_rusqlite_with_policy(
     path: &std::path::Path,
     options: &SqliteOpenOptions,
     disposable: bool,
-) -> Result<switchy_database::rusqlite::RusqliteDatabase, InitSqliteRusqliteError> {
+) -> Result<blib_database::rusqlite::RusqliteDatabase, InitSqliteRusqliteError> {
     use ::rusqlite::OpenFlags;
     let mut flags = match options.access {
         SqliteAccess::ReadOnly => OpenFlags::SQLITE_OPEN_READ_ONLY,
@@ -987,11 +987,11 @@ fn open_sqlite_rusqlite_with_policy(
         if disposable {
             configure_sqlite_disposable(&connection)?;
         }
-        connections.push(std::sync::Arc::new(switchy_async::sync::Mutex::new(
+        connections.push(std::sync::Arc::new(blib_async::sync::Mutex::new(
             connection,
         )));
     }
-    Ok(switchy_database::rusqlite::RusqliteDatabase::new(
+    Ok(blib_database::rusqlite::RusqliteDatabase::new(
         connections,
     ))
 }
@@ -1047,7 +1047,7 @@ pub async fn init_sqlite_sqlx(
     use std::sync::Arc;
 
     use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
-    use switchy_database::sqlx::sqlite::SqliteSqlxDatabase;
+    use blib_database::sqlx::sqlite::SqliteSqlxDatabase;
 
     const CONNECTION_POOL_SIZE: u8 = 5;
 
@@ -1058,7 +1058,7 @@ pub async fn init_sqlite_sqlx(
             .as_ref()
             .map(|p| p.to_string_lossy().to_string());
         return Ok(Box::new(
-            switchy_database::simulator::SimulationDatabase::new_for_path(path_str.as_deref())
+            blib_database::simulator::SimulationDatabase::new_for_path(path_str.as_deref())
                 .unwrap(),
         ));
     }
@@ -1078,7 +1078,7 @@ pub async fn init_sqlite_sqlx(
         .await?;
 
     Ok(Box::new(SqliteSqlxDatabase::new(Arc::new(
-        switchy_async::sync::Mutex::new(pool),
+        blib_async::sync::Mutex::new(pool),
     ))))
 }
 
@@ -1088,7 +1088,7 @@ pub async fn init_sqlite_sqlx(
 pub enum InitTursoError {
     /// Turso database error
     #[error(transparent)]
-    Turso(#[from] switchy_database::turso::TursoDatabaseError),
+    Turso(#[from] blib_database::turso::TursoDatabaseError),
 }
 
 /// Initializes a local Turso database connection.
@@ -1155,7 +1155,7 @@ pub async fn init_postgres_sqlx(
     use std::sync::Arc;
 
     use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
-    use switchy_database::sqlx::postgres::PostgresSqlxDatabase;
+    use blib_database::sqlx::postgres::PostgresSqlxDatabase;
 
     let connect_options = PgConnectOptions::new();
     let mut connect_options = connect_options
@@ -1177,7 +1177,7 @@ pub async fn init_postgres_sqlx(
         .await?;
 
     Ok(Box::new(PostgresSqlxDatabase::new(Arc::new(
-        switchy_async::sync::Mutex::new(pool),
+        blib_async::sync::Mutex::new(pool),
     ))))
 }
 
@@ -1203,7 +1203,7 @@ pub async fn init_mysql_sqlx(creds: Credentials) -> Result<Box<dyn Database>, In
     use std::sync::Arc;
 
     use sqlx::mysql::{MySqlConnectOptions, MySqlPoolOptions};
-    use switchy_database::sqlx::mysql::MySqlSqlxDatabase;
+    use blib_database::sqlx::mysql::MySqlSqlxDatabase;
 
     let connect_options = MySqlConnectOptions::new()
         .host(&creds.host)
@@ -1228,7 +1228,7 @@ pub async fn init_mysql_sqlx(creds: Credentials) -> Result<Box<dyn Database>, In
         .await?;
 
     Ok(Box::new(MySqlSqlxDatabase::new(Arc::new(
-        switchy_async::sync::Mutex::new(pool),
+        blib_async::sync::Mutex::new(pool),
     ))))
 }
 
@@ -1249,7 +1249,7 @@ pub async fn init_postgres_raw_native_tls(
 ) -> Result<Box<dyn Database>, InitDatabaseError> {
     use deadpool_postgres::{ManagerConfig, RecyclingMethod};
     use postgres_native_tls::MakeTlsConnector;
-    use switchy_database::postgres::postgres::PostgresDatabase;
+    use blib_database::postgres::postgres::PostgresDatabase;
 
     let mut config = tokio_postgres::Config::new();
     config
@@ -1307,7 +1307,7 @@ pub async fn init_postgres_raw_openssl(
     use deadpool_postgres::{ManagerConfig, RecyclingMethod};
     use openssl::ssl::{SslConnector, SslMethod, SslVerifyMode};
     use postgres_openssl::MakeTlsConnector;
-    use switchy_database::postgres::postgres::PostgresDatabase;
+    use blib_database::postgres::postgres::PostgresDatabase;
 
     let mut config = tokio_postgres::Config::new();
     config
@@ -1361,7 +1361,7 @@ pub async fn init_postgres_raw_no_tls(
     creds: Credentials,
 ) -> Result<Box<dyn Database>, InitDatabaseError> {
     use deadpool_postgres::{ManagerConfig, RecyclingMethod};
-    use switchy_database::postgres::postgres::PostgresDatabase;
+    use blib_database::postgres::postgres::PostgresDatabase;
 
     let mut config = tokio_postgres::Config::new();
     config
@@ -1663,15 +1663,15 @@ mod tests {
     fn test_parse_duckdb_mode_values() {
         assert_eq!(
             parse_duckdb_mode("deterministic").expect("mode should parse"),
-            switchy_database::duckdb::DuckDbMode::Deterministic
+            blib_database::duckdb::DuckDbMode::Deterministic
         );
         assert_eq!(
             parse_duckdb_mode("pooled").expect("mode should parse"),
-            switchy_database::duckdb::DuckDbMode::Pooled
+            blib_database::duckdb::DuckDbMode::Pooled
         );
         assert_eq!(
             parse_duckdb_mode("POOLED").expect("mode should parse case-insensitively"),
-            switchy_database::duckdb::DuckDbMode::Pooled
+            blib_database::duckdb::DuckDbMode::Pooled
         );
     }
 
@@ -1687,16 +1687,16 @@ mod tests {
     fn test_parse_duckdb_consistency_values() {
         assert_eq!(
             parse_duckdb_consistency("strict").expect("consistency should parse"),
-            switchy_database::duckdb::DuckDbConsistency::Strict
+            blib_database::duckdb::DuckDbConsistency::Strict
         );
         assert_eq!(
             parse_duckdb_consistency("relaxed").expect("consistency should parse"),
-            switchy_database::duckdb::DuckDbConsistency::Relaxed
+            blib_database::duckdb::DuckDbConsistency::Relaxed
         );
         assert_eq!(
             parse_duckdb_consistency("RELAXED")
                 .expect("consistency should parse case-insensitively"),
-            switchy_database::duckdb::DuckDbConsistency::Relaxed
+            blib_database::duckdb::DuckDbConsistency::Relaxed
         );
     }
 

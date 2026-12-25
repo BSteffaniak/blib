@@ -4,12 +4,12 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bmux_css::cascade::{
+use blib_css::cascade::{
     ApplicableDeclaration, CascadeInputs, LayerPosition, cascade, cascade_rank,
 };
-use bmux_css::media::Device;
-use bmux_css::properties::{ComputedValues, PropertyDeclarationBlock};
-use bmux_css::stylesheet::Origin;
+use blib_css::media::Device;
+use blib_css::properties::{ComputedValues, PropertyDeclarationBlock};
+use blib_css::stylesheet::Origin;
 
 use crate::input::{
     ElementData, ElementKind, LayoutSource, NodeData, NodeKey, PseudoKind, ReplacedContent,

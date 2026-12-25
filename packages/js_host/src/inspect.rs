@@ -12,10 +12,10 @@
 
 use std::fmt::Write as _;
 
-use bmux_js::host::{Rooted, SettledState};
-use bmux_js::inspect::ObjectView;
-use bmux_js::value::{PropertyKey, Throw};
-use bmux_js::{Gc, JsResult, JsStr, Runtime, Value};
+use blib_js::host::{Rooted, SettledState};
+use blib_js::inspect::ObjectView;
+use blib_js::value::{PropertyKey, Throw};
+use blib_js::{Gc, JsResult, JsStr, Runtime, Value};
 
 /// How values are shown.
 #[derive(Debug, Clone)]
@@ -506,7 +506,7 @@ impl Inspector<'_> {
     /// `object[Symbol.toStringTag]`, unless it is empty or an own enumerable property (which is
     /// shown as one).
     fn tag(&mut self, object: Gc) -> JsResult<String> {
-        let key = PropertyKey::Atom(bmux_js::atoms::symbols::TO_STRING_TAG);
+        let key = PropertyKey::Atom(blib_js::atoms::symbols::TO_STRING_TAG);
         if Self::attempt(self.rt.get_own_property(object, key))?
             .flatten()
             .is_some_and(|d| d.enumerable == Some(true))

@@ -1,7 +1,7 @@
 #![cfg(feature = "init")]
 
-use moosicbox_log_runtime::LogRuntimePaths;
-use moosicbox_log_runtime::init::{InitConfig, init};
+use blib_log_runtime::LogRuntimePaths;
+use blib_log_runtime::init::{InitConfig, init};
 use std::fs;
 
 // Separate test executable: initialization installs a process-global subscriber.

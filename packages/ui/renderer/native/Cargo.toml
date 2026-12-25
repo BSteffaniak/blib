@@ -5,7 +5,7 @@ description = "HyperChad native renderer runtime shared by native UI toolkits"
 edition     = { workspace = true }
 keywords    = ["gui", "mobile", "native", "render", "renderer"]
 license     = { workspace = true }
-name        = "hyperchad_renderer_native"
+name        = "blib_ui_native"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.1.0"
@@ -17,20 +17,20 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_platform = { workspace = true, optional = true }
-hyperchad_actions = { workspace = true, features = ["handler", "logic"] }
-hyperchad_color = { workspace = true }
-hyperchad_renderer = { workspace = true, features = ["canvas"] }
-hyperchad_renderer_native_protocol = { workspace = true }
-hyperchad_router = { workspace = true }
-hyperchad_transformer = { workspace = true, features = [
+blib_ui_platform = { workspace = true, optional = true }
+blib_ui_actions = { workspace = true, features = ["handler", "logic"] }
+blib_ui_color = { workspace = true }
+blib_ui_renderer = { workspace = true, features = ["canvas"] }
+blib_ui_native_protocol = { workspace = true }
+blib_ui_router = { workspace = true }
+blib_ui_transformer = { workspace = true, features = [
     "html",
     "layout-offset",
     "logic",
 ] }
-switchy_http_models = { workspace = true }
+blib_http_models = { workspace = true }
 
-switchy_async = { workspace = true, optional = true, features = [
+blib_async = { workspace = true, optional = true, features = [
     "rt-multi-thread",
     "time",
     "tokio",
@@ -48,20 +48,20 @@ resvg     = { workspace = true, optional = true }
 default = []
 
 fail-on-warnings = [
-    "hyperchad_platform?/fail-on-warnings",
-    "switchy_async?/fail-on-warnings",
-    "hyperchad_actions/fail-on-warnings",
-    "hyperchad_color/fail-on-warnings",
-    "hyperchad_renderer/fail-on-warnings",
-    "hyperchad_renderer_native_protocol/fail-on-warnings",
-    "hyperchad_router/fail-on-warnings",
-    "hyperchad_transformer/fail-on-warnings",
-    "switchy_http_models/fail-on-warnings",
+    "blib_ui_platform?/fail-on-warnings",
+    "blib_async?/fail-on-warnings",
+    "blib_ui_actions/fail-on-warnings",
+    "blib_ui_color/fail-on-warnings",
+    "blib_ui_renderer/fail-on-warnings",
+    "blib_ui_native_protocol/fail-on-warnings",
+    "blib_ui_router/fail-on-warnings",
+    "blib_ui_transformer/fail-on-warnings",
+    "blib_http_models/fail-on-warnings",
 ]
 
 # Running an app for a platform host (`session`, `wake`): Android, iOS.
-app = ["dep:async-trait", "dep:libc", "dep:resvg", "dep:switchy_async"]
+app = ["dep:async-trait", "dep:libc", "dep:resvg", "dep:blib_async"]
 # The C interface to an app session (`ffi`): the iOS toolkits, Flutter.
-ffi = ["app", "dep:hyperchad_platform", "hyperchad_transformer/layout"]
+ffi = ["app", "dep:blib_ui_platform", "blib_ui_transformer/layout"]
 
-profiling = ["dep:profiling", "hyperchad_transformer/profiling"]
+profiling = ["dep:profiling", "blib_ui_transformer/profiling"]

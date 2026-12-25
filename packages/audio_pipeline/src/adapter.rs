@@ -8,10 +8,10 @@
 
 use std::collections::BTreeSet;
 
-use moosicbox_audio_pipeline_models::{
+use blib_audio_pipeline_models::{
     ChannelLayout, NodeDescriptor, NodeId, NodeKind, PortKind, StreamSpec,
 };
-use switchy_thread::sync::Arc;
+use blib_thread::sync::Arc;
 
 use crate::{
     buffer::{AudioBlock, BlockPool},

@@ -1,5 +1,5 @@
-use hyperchad_actions::{ActionEffect, ActionType, LogLevel, Target};
-use hyperchad_template::{actions::ActionTrigger, container};
+use blib_ui_actions::{ActionEffect, ActionType, LogLevel, Target};
+use blib_ui_template::{actions::ActionTrigger, container};
 use pretty_assertions::assert_eq;
 
 #[test]

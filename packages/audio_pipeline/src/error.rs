@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use moosicbox_audio_pipeline_models::NodeId;
+use blib_audio_pipeline_models::NodeId;
 
 /// What kind of failure an error is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

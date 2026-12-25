@@ -1,39 +1,39 @@
 [package]
 authors     = { workspace = true }
 categories  = ["graphics", "rendering", "web-programming"]
-description = "Backend-neutral display lists from bmux_layout fragment trees, projected onto terminal cells or rasterized to pixels"
+description = "Backend-neutral display lists from blib_layout fragment trees, projected onto terminal cells or rasterized to pixels"
 edition     = { workspace = true }
 keywords    = ["bmux", "css", "paint", "display-list", "terminal"]
 license     = { workspace = true }
-name        = "bmux_paint"
+name        = "blib_paint"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-bmux_cell_geometry = { workspace = true }
-bmux_css           = { workspace = true }
-bmux_html_models   = { workspace = true }
-bmux_layout        = { workspace = true }
+blib_cell_geometry = { workspace = true }
+blib_css           = { workspace = true }
+blib_html_models   = { workspace = true }
+blib_layout        = { workspace = true }
 
 # raster
-bmux_fonts  = { workspace = true, optional = true }
-bmux_raster = { workspace = true, optional = true, features = ["vector"] }
-bmux_text   = { workspace = true, optional = true }
+blib_fonts  = { workspace = true, optional = true }
+blib_raster = { workspace = true, optional = true, features = ["vector"] }
+blib_text   = { workspace = true, optional = true }
 
 [features]
 default = []
 fail-on-warnings = [
-    "bmux_cell_geometry/fail-on-warnings",
-    "bmux_css/fail-on-warnings",
-    "bmux_html_models/fail-on-warnings",
-    "bmux_layout/fail-on-warnings",
-    "bmux_fonts?/fail-on-warnings",
-    "bmux_raster?/fail-on-warnings",
-    "bmux_text?/fail-on-warnings",
+    "blib_cell_geometry/fail-on-warnings",
+    "blib_css/fail-on-warnings",
+    "blib_html_models/fail-on-warnings",
+    "blib_layout/fail-on-warnings",
+    "blib_fonts?/fail-on-warnings",
+    "blib_raster?/fail-on-warnings",
+    "blib_text?/fail-on-warnings",
 ]
-# The pixel path: display lists drawn into a bmux_raster Pixmap with bmux_fonts glyphs.
-raster = ["dep:bmux_fonts", "dep:bmux_raster", "dep:bmux_text"]
+# The pixel path: display lists drawn into a blib_raster Pixmap with blib_fonts glyphs.
+raster = ["dep:blib_fonts", "dep:blib_raster", "dep:blib_text"]
 
 # Never part of a simulation run.
 [package.metadata.switchy.simulation]

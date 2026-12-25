@@ -173,7 +173,7 @@ mod unix {
     pub fn key(directory: &Path) -> String {
         let mut input = b"bmux-socket-alias-v1\0".to_vec();
         input.extend_from_slice(directory.as_os_str().as_encoded_bytes());
-        switchy_digest::hex(&switchy_digest::sha256(input)[..KEY_BYTES])
+        blib_digest::hex(&blib_digest::sha256(input)[..KEY_BYTES])
     }
 
     /// The alias for the over-long socket `path`, through the first usable of `roots`.
@@ -383,7 +383,7 @@ mod tests {
         /// too long for these tests. Long roots are covered by the transport's tests.
         fn new() -> Option<Self> {
             static NEXT: AtomicU64 = AtomicU64::new(0);
-            let root = bmux_test_tmp::root();
+            let root = blib_test_tmp::root();
             if root.as_os_str().len() > Self::MAX_ROOT {
                 eprintln!(
                     "skipped: test root {} is longer than {} bytes",

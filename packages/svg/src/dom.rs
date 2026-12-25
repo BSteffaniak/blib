@@ -1,9 +1,9 @@
-//! Lowering an inline `<svg>` from a `bmux_dom` document into the internal model.
+//! Lowering an inline `<svg>` from a `blib_dom` document into the internal model.
 
 use std::collections::BTreeMap;
 
-use bmux_dom::Dom;
-use bmux_dom::node::{NodeId as DomId, NodeType};
+use blib_dom::Dom;
+use blib_dom::node::{NodeId as DomId, NodeType};
 
 use crate::doc::{Doc, NodeId, SVG_NS, XLINK_NS};
 use crate::{Error, Limits};

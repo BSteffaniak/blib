@@ -401,7 +401,7 @@ fn decode_dib(mut bytes: Vec<u8>) -> Result<NativeImage, ClipboardError> {
     bmp.extend_from_slice(&[0; 4]);
     bmp.extend_from_slice(&(offset + 14).to_le_bytes());
     bmp.extend_from_slice(&bytes);
-    let rgba = bmux_raster::decode(&bmp, u32::MAX, u32::MAX, MAX_BYTES as u64).map_err(failed)?;
+    let rgba = blib_raster::decode(&bmp, u32::MAX, u32::MAX, MAX_BYTES as u64).map_err(failed)?;
     Ok(NativeImage {
         width: rgba.width as usize,
         height: rgba.height as usize,
@@ -413,7 +413,7 @@ fn decode_png(bytes: &[u8]) -> Result<NativeImage, ClipboardError> {
     if !crate::is_png(bytes) {
         return Err(failed("invalid PNG signature"));
     }
-    let rgba = bmux_raster::decode(bytes, u32::MAX, u32::MAX, MAX_BYTES as u64).map_err(failed)?;
+    let rgba = blib_raster::decode(bytes, u32::MAX, u32::MAX, MAX_BYTES as u64).map_err(failed)?;
     Ok(NativeImage {
         width: rgba.width as usize,
         height: rgba.height as usize,
@@ -423,7 +423,7 @@ fn decode_png(bytes: &[u8]) -> Result<NativeImage, ClipboardError> {
 
 pub(super) fn copy_image(image: &NativeImage) -> Result<(), ClipboardError> {
     let (width, height) = dimensions(image)?;
-    let png = bmux_raster::encode_png(width, height, 4, &image.bytes).map_err(failed)?;
+    let png = blib_raster::encode_png(width, height, 4, &image.bytes).map_err(failed)?;
     // Complete encoding/allocation before clearing the old clipboard.
     let format = png_format()?;
     let png = Allocation::new(&png)?;
@@ -536,7 +536,7 @@ mod tests {
     #[test]
     fn png_preserves_straight_alpha_and_row_order() {
         let image = pixels();
-        let png = bmux_raster::encode_png(2, 2, 4, &image.bytes).unwrap();
+        let png = blib_raster::encode_png(2, 2, 4, &image.bytes).unwrap();
         let decoded = decode_png(&png).unwrap();
         assert_eq!((decoded.width, decoded.height), (2, 2));
         assert_eq!(decoded.bytes, image.bytes);

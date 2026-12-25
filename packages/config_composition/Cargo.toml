@@ -5,30 +5,30 @@ description = "Deterministic, bounded configuration capture and composition prim
 edition     = { workspace = true }
 keywords    = ["config", "composition", "provenance", "serde"]
 license     = { workspace = true }
-name        = "bmux_config_composition"
+name        = "blib_config_composition"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = { workspace = true }
 
 [dependencies]
-bmux_toml  = { workspace = true }
+blib_toml  = { workspace = true }
 serde      = { workspace = true }
-switchy_fs = { workspace = true, optional = true, features = ["sync"] }
+blib_fs = { workspace = true, optional = true, features = ["sync"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = { workspace = true }
 
 [dev-dependencies]
 serde      = { workspace = true, features = ["derive"] }
-switchy_fs = { workspace = true, features = ["std"] }
+blib_fs = { workspace = true, features = ["std"] }
 
 [features]
 default          = []
-fail-on-warnings = ["bmux_toml/fail-on-warnings"]
+fail-on-warnings = ["blib_toml/fail-on-warnings"]
 
 # The files of a simulation run, in place of the system's.
-simulator = ["dep:switchy_fs", "switchy_fs/simulator"]
+simulator = ["dep:blib_fs", "blib_fs/simulator"]
 
-# What simulations run of this crate (see switchy_cargo; `cargo sim NAME --check`).
+# What simulations run of this crate (see blib_cargo; `cargo sim NAME --check`).
 [package.metadata.switchy.simulation]
 native = ["files/native.rs"]

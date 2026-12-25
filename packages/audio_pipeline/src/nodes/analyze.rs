@@ -2,9 +2,9 @@
 
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
-use moosicbox_audio_pipeline_models::{NodeDescriptor, PortKind};
-use moosicbox_fft::{Complex, FftError, RealFft, Window, spectrum as fft_spectrum};
-use switchy_thread::sync::{Arc, Mutex, PoisonError};
+use blib_audio_pipeline_models::{NodeDescriptor, PortKind};
+use blib_fft::{Complex, FftError, RealFft, Window, spectrum as fft_spectrum};
+use blib_thread::sync::{Arc, Mutex, PoisonError};
 
 use crate::{
     error::Result,
@@ -279,7 +279,7 @@ impl Processor for WaveformAnalyzer {
 
 #[cfg(test)]
 mod tests {
-    use moosicbox_audio_pipeline_models::{ChannelLayout, PortKind, SampleFormat, StreamSpec};
+    use blib_audio_pipeline_models::{ChannelLayout, PortKind, SampleFormat, StreamSpec};
 
     use super::*;
     use crate::{
@@ -358,7 +358,7 @@ mod tests {
 #[must_use]
 pub fn block_levels(
     block: &crate::AudioBlock,
-) -> Vec<moosicbox_audio_pipeline_models::ChannelLevel> {
+) -> Vec<blib_audio_pipeline_models::ChannelLevel> {
     block
         .planes()
         .map(|plane| {
@@ -374,7 +374,7 @@ pub fn block_levels(
             } else {
                 (sum / plane.len() as f64).sqrt() as f32
             };
-            moosicbox_audio_pipeline_models::ChannelLevel { peak, rms }
+            blib_audio_pipeline_models::ChannelLevel { peak, rms }
         })
         .collect()
 }
@@ -475,7 +475,7 @@ mod spectrum_tests {
         );
     }
 
-    /// The spectrum as computed before `moosicbox_fft`: the same bands over a hand-written
+    /// The spectrum as computed before `blib_fft`: the same bands over a hand-written
     /// radix-2 complex FFT, kept to check the switch changed nothing.
     fn legacy_spectrum(samples: &[f32], rate: u32, bands: usize) -> Vec<f32> {
         let mut out = vec![0.0; bands];

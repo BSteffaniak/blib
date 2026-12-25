@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use bmux_js::{ModuleCodeCache, Runtime, RuntimeOptions};
+use blib_js::{ModuleCodeCache, Runtime, RuntimeOptions};
 
 #[derive(Default)]
 struct Cache {

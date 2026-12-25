@@ -6,8 +6,8 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use bmux_dom::{Dom, Event, EventHost, EventTarget, ListenerCallback, ListenerOptions, NodeId};
-use bmux_html_parser::ParseOpts;
+use blib_dom::{Dom, Event, EventHost, EventTarget, ListenerCallback, ListenerOptions, NodeId};
+use blib_html_parser::ParseOpts;
 
 /// Parse `html` as the arena's main document.
 pub fn page(html: &str) -> Dom {

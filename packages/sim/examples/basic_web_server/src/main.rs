@@ -1,4 +1,4 @@
-//! Basic web server simulation example using `simvar` and `switchy_web_server`.
+//! Basic web server simulation example using `simvar` and `blib_web_server`.
 //!
 //! This example demonstrates how to use the `simvar` simulation framework to test
 //! a web server application with multiple concurrent clients. The simulation includes:
@@ -18,7 +18,7 @@
 //! # Running the Example
 //!
 //! ```bash
-//! cargo run --package simvar_basic_web_server_example
+//! cargo run --package blib_sim_basic_web_server_example
 //! ```
 //!
 //! The simulation runs for 10 seconds with 3 concurrent clients making requests
@@ -31,18 +31,18 @@
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use simvar::{
+use blib_sim::{
     Sim, SimBootstrap, SimConfig, client::ClientResult, host::HostResult, run_simulation,
 };
-use switchy_http::Client as HttpClient;
-use switchy_http_models::Method;
-use switchy_web_server::{HttpResponse, Scope, WebServerBuilder};
+use blib_http::Client as HttpClient;
+use blib_http_models::Method;
+use blib_web_server::{HttpResponse, Scope, WebServerBuilder};
 
 // // Import result types from harness modules
 // type HostResult = Result<(), Box<dyn std::error::Error + 'static>>;
 // type ClientResult = Result<(), Box<dyn std::error::Error>>;
 
-/// Example demonstrating a basic web server simulation using simvar and `switchy_web_server`.
+/// Example demonstrating a basic web server simulation using simvar and `blib_web_server`.
 ///
 /// This simulation creates:
 /// * A web server host that serves HTTP requests
@@ -186,7 +186,7 @@ impl SimBootstrap for BasicWebServerBootstrap {
 async fn start_web_server(port: u16) -> HostResult {
     log::info!("Starting web server on port {port}");
 
-    let cors = switchy_web_server::cors::Cors::default()
+    let cors = blib_web_server::cors::Cors::default()
         .allow_any_origin()
         .allow_any_method()
         .allow_any_header()
@@ -204,7 +204,7 @@ async fn start_web_server(port: u16) -> HostResult {
                 })
                 .get("/status", |_req| {
                     Box::pin(async move {
-                        let uptime = switchy_time::now()
+                        let uptime = blib_time::now()
                             .duration_since(std::time::UNIX_EPOCH)
                             .unwrap()
                             .as_secs();
@@ -222,7 +222,7 @@ async fn start_web_server(port: u16) -> HostResult {
                 .post("/echo", |_req| {
                     Box::pin(async move {
                         // In a real implementation, you'd parse the request body
-                        let server_time = switchy_time::now()
+                        let server_time = blib_time::now()
                             .duration_since(std::time::UNIX_EPOCH)
                             .unwrap()
                             .as_secs();
@@ -279,7 +279,7 @@ async fn run_client(
     let mut request_count = 0;
 
     loop {
-        if simvar::utils::is_simulator_cancelled() {
+        if blib_sim::utils::is_simulator_cancelled() {
             break;
         }
 
@@ -321,7 +321,7 @@ async fn run_client(
                 // Echo request
                 let echo_data = EchoRequest {
                     message: format!("Hello from client {client_id}, request {request_count}"),
-                    timestamp: switchy_time::now()
+                    timestamp: blib_time::now()
                         .duration_since(std::time::UNIX_EPOCH)
                         .unwrap()
                         .as_secs(),
@@ -351,7 +351,7 @@ async fn run_client(
         }
 
         // Wait before next request
-        switchy_async::time::sleep(request_interval).await;
+        blib_async::time::sleep(request_interval).await;
     }
 
     log::info!("Client {client_id} completed {request_count} requests");

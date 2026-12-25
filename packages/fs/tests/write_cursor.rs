@@ -4,8 +4,8 @@
 #[test]
 fn overwrite_sparse_and_append_writes() {
     use std::io::{Seek as _, SeekFrom, Write as _};
-    use switchy_fs::sync::{OpenOptions, read};
-    let root = switchy_fs::temp_dir::TempDir::new().unwrap();
+    use blib_fs::sync::{OpenOptions, read};
+    let root = blib_fs::temp_dir::TempDir::new().unwrap();
     let path = root.path().join("data");
     let mut file = OpenOptions::new()
         .write(true)

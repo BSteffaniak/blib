@@ -41,7 +41,7 @@ pub enum RunKind {
     Shrink,
 }
 
-/// What a verify job found replaying a run twice (see `simvar::control().verify`).
+/// What a verify job found replaying a run twice (see `blib_sim::control().verify`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Verification {
     /// The run failed when the job ran it, with this report: it reproduced.
@@ -283,7 +283,7 @@ pub enum Breakpoint {
 /// A simulation registers its predicates once per process ([`register_predicates`]); an
 /// observer offers them by name. `holds` is called on the run's own thread at each decision
 /// while such a breakpoint is set, so it can read the run's state (its simulators, its
-/// `switchy_simulation` state), but it must not reach a switch point (a simulated lock, a
+/// `blib_sim_context` state), but it must not reach a switch point (a simulated lock, a
 /// sleep, anything that yields to the scheduler) and must change nothing.
 #[derive(Debug, Clone, Copy)]
 pub struct Predicate {

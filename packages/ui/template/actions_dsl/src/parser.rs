@@ -9,7 +9,7 @@ use syn::{
     token,
 };
 
-use hyperchad_actions::dsl::{
+use blib_ui_actions::dsl::{
     BinaryOp, Block, Dsl, Expression, Literal, MatchArm, Pattern, Statement, UnaryOp,
 };
 
@@ -1181,7 +1181,7 @@ mod tests {
             } => {
                 assert_eq!(enum_name, "Option");
                 assert_eq!(variant, "Some");
-                assert_eq!(fields, [] as [hyperchad_actions::dsl::Pattern; 0]);
+                assert_eq!(fields, [] as [blib_ui_actions::dsl::Pattern; 0]);
             }
             _ => panic!("Expected enum variant pattern"),
         }
@@ -1391,7 +1391,7 @@ mod tests {
         let result = Parser::parse2(parse_expression, input).unwrap();
         match result {
             Expression::Array(exprs) => {
-                assert_eq!(exprs, [] as [hyperchad_actions::dsl::Expression; 0]);
+                assert_eq!(exprs, [] as [blib_ui_actions::dsl::Expression; 0]);
             }
             _ => panic!("Expected array expression"),
         }
@@ -1464,7 +1464,7 @@ mod tests {
             } => {
                 assert_ne!(
                     then_block.statements,
-                    [] as [hyperchad_actions::dsl::Statement; 0]
+                    [] as [blib_ui_actions::dsl::Statement; 0]
                 );
                 assert!(else_block.is_some());
             }
@@ -1488,7 +1488,7 @@ mod tests {
             } => {
                 assert_ne!(
                     then_block.statements,
-                    [] as [hyperchad_actions::dsl::Statement; 0]
+                    [] as [blib_ui_actions::dsl::Statement; 0]
                 );
                 assert!(else_block.is_none());
             }
@@ -1513,7 +1513,7 @@ mod tests {
                 assert_eq!(pattern, "item");
                 assert_ne!(
                     body.statements,
-                    [] as [hyperchad_actions::dsl::Statement; 0]
+                    [] as [blib_ui_actions::dsl::Statement; 0]
                 );
             }
             _ => panic!("Expected for statement"),
@@ -1532,7 +1532,7 @@ mod tests {
             Statement::While { condition: _, body } => {
                 assert_ne!(
                     body.statements,
-                    [] as [hyperchad_actions::dsl::Statement; 0]
+                    [] as [blib_ui_actions::dsl::Statement; 0]
                 );
             }
             _ => panic!("Expected while statement"),
@@ -1545,7 +1545,7 @@ mod tests {
         let result = parse_dsl.parse2(input).unwrap();
         assert_eq!(
             result.statements,
-            [] as [hyperchad_actions::dsl::Statement; 0]
+            [] as [blib_ui_actions::dsl::Statement; 0]
         );
     }
 
@@ -1660,7 +1660,7 @@ mod tests {
                 args,
             } => {
                 assert_eq!(method, "to_string");
-                assert_eq!(args, [] as [hyperchad_actions::dsl::Expression; 0]);
+                assert_eq!(args, [] as [blib_ui_actions::dsl::Expression; 0]);
             }
             _ => panic!("Expected method call expression"),
         }
@@ -1784,7 +1784,7 @@ mod tests {
             } => {
                 assert_ne!(
                     then_block.statements,
-                    [] as [hyperchad_actions::dsl::Statement; 0]
+                    [] as [blib_ui_actions::dsl::Statement; 0]
                 );
                 // Else block should contain a nested if
                 let else_block = else_block.expect("Expected else block");

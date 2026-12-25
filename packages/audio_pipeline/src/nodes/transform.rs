@@ -1,7 +1,7 @@
 //! Block transforms: PCM converters usable both as ordinary processors and as the
 //! converters the runtime inserts automatically during format negotiation.
 
-use moosicbox_audio_pipeline_models::{Format, NodeDescriptor, StreamSpec};
+use blib_audio_pipeline_models::{Format, NodeDescriptor, StreamSpec};
 
 use crate::{
     buffer::{AudioBlock, BlockPool},

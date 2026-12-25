@@ -1,8 +1,8 @@
 //! Connection policy regression using only the public typed database interface.
 #![cfg(all(feature = "sqlite-rusqlite", feature = "schema"))]
 use std::{num::NonZeroUsize, time::Duration};
-use switchy_database::{Database, DatabaseError, TransactionMode};
-use switchy_database_connection::{SqliteAccess, SqliteOpenOptions, open_sqlite_rusqlite};
+use blib_database::{Database, DatabaseError, TransactionMode};
+use blib_database_connection::{SqliteAccess, SqliteOpenOptions, open_sqlite_rusqlite};
 
 #[tokio::test]
 async fn readonly_no_create_and_immediate_lock_release() {
@@ -50,9 +50,9 @@ async fn readonly_no_create_and_immediate_lock_release() {
     assert!(
         reader
             .create_table("forbidden")
-            .column(switchy_database::schema::Column {
+            .column(blib_database::schema::Column {
                 name: "id".into(),
-                data_type: switchy_database::schema::DataType::BigInt,
+                data_type: blib_database::schema::DataType::BigInt,
                 nullable: false,
                 auto_increment: false,
                 default: None,

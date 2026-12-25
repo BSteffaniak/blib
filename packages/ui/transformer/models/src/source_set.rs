@@ -35,7 +35,7 @@ impl core::fmt::Display for SourceSetDescriptor {
 /// pass it to an image's `srcset`:
 ///
 /// ```rust
-/// use hyperchad_transformer_models::SourceSet;
+/// use blib_ui_transformer_models::SourceSet;
 ///
 /// let cover = |width: u32| format!("/covers/42/{width}x{width}");
 ///

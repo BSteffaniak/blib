@@ -1,10 +1,10 @@
-# bmux_js_host
+# blib_js_host
 
-Runs JavaScript files on [`bmux_js`](../js/README.md) outside a page: the
+Runs JavaScript files on [`blib_js`](../js/README.md) outside a page: the
 library behind [`bmux js`](../js-cli/README.md).
 
 ```rust,ignore
-let status = bmux_js_host::on_script_thread(|| {
+let status = blib_js_host::on_script_thread(|| {
     let mut host = Host::new(Rc::new(NativeSystem::new()), &HostOptions { directory, ..Default::default() });
     let result = host.run_file(Path::new("script.js"));
     host.finish(result) // reports errors, returns the exit code

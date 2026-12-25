@@ -10,7 +10,7 @@ use std::sync::{Mutex, PoisonError};
 use std::task::{Context, Poll};
 
 use async_trait::async_trait;
-use switchy_async::io::{AsyncRead, AsyncWrite, ReadBuf};
+use blib_async::io::{AsyncRead, AsyncWrite, ReadBuf};
 
 use super::{ByteStream, DatagramSocket, Destination};
 
@@ -167,14 +167,14 @@ impl Destination {
 
 #[cfg(test)]
 mod tests {
-    use switchy_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
-    use switchy_async::sync::oneshot;
+    use blib_async::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    use blib_async::sync::oneshot;
 
     use super::*;
 
-    #[switchy_async::test]
+    #[blib_async::test]
     async fn a_stopped_stream_fails_reads_and_writes() {
-        let (near, mut far) = switchy_async::io::duplex(64);
+        let (near, mut far) = blib_async::io::duplex(64);
         let (stop, stopped_rx) = oneshot::channel::<()>();
         let mut stream = Stoppable::new(near, async move {
             let _ = stopped_rx.await;
@@ -183,7 +183,7 @@ mod tests {
         let mut buffer = [0; 2];
         stream.read_exact(&mut buffer).await.unwrap();
         assert_eq!(&buffer, b"hi");
-        let reading = switchy_async::task::spawn(async move {
+        let reading = blib_async::task::spawn(async move {
             let mut buffer = [0; 1];
             let read = stream.read(&mut buffer).await;
             (read, stream)

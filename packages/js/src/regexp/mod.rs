@@ -1,6 +1,6 @@
-//! Regular expressions: `switchy_regex`'s ECMAScript engine with this crate's Unicode data.
+//! Regular expressions: `blib_regex`'s ECMAScript engine with this crate's Unicode data.
 //!
-//! Patterns without back references or lookaround run in linear time, on `switchy_regex`'s
+//! Patterns without back references or lookaround run in linear time, on `blib_regex`'s
 //! automata (lazy DFA, one-pass DFA, bounded backtracker, Pike VM) once a pattern is used enough
 //! to be worth building them; the rest run on its backtracking matcher, under a step limit.
 //! Property escapes, case folding and group name characters come from [`crate::unicode`] (see
@@ -14,7 +14,7 @@ use std::rc::Rc;
 use crate::string::ConstStr;
 
 pub use data::JsUnicode;
-pub use switchy_regex::ecma::{Captures, Flags, MatchError, Regex};
+pub use blib_regex::ecma::{Captures, Flags, MatchError, Regex};
 
 /// Parsed flag bits.
 #[derive(Debug, Clone, Copy, Default)]

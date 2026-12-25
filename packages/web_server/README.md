@@ -20,7 +20,7 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-switchy_web_server = {
+blib_web_server = {
     version = "0.1.0",
     features = ["actix", "cors", "compress", "openapi"]
 }
@@ -31,7 +31,7 @@ switchy_web_server = {
 ### Basic Server Setup
 
 ```rust
-use switchy_web_server::{WebServerBuilder, Scope, HttpResponse};
+use blib_web_server::{WebServerBuilder, Scope, HttpResponse};
 
 #[tokio::main]
 async fn main() {
@@ -54,8 +54,8 @@ async fn main() {
 ### Creating Routes and Scopes
 
 ```rust
-use switchy_web_server::{Scope, HttpResponse, Error};
-use switchy_http_models::StatusCode;
+use blib_web_server::{Scope, HttpResponse, Error};
+use blib_http_models::StatusCode;
 
 fn create_api_routes() -> Scope {
     Scope::new("/api/v1")
@@ -85,7 +85,7 @@ fn create_api_routes() -> Scope {
 ### Request Handling
 
 ```rust
-use switchy_web_server::{HttpRequest, HttpResponse, Error};
+use blib_web_server::{HttpRequest, HttpResponse, Error};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -121,7 +121,7 @@ async fn handle_request(req: HttpRequest) -> Result<HttpResponse, Error> {
 
 ```rust
 #[cfg(feature = "serde")]
-use switchy_web_server::{Path, HttpResponse, Error};
+use blib_web_server::{Path, HttpResponse, Error};
 
 #[cfg(feature = "serde")]
 async fn get_user(Path(user_id): Path<u32>) -> Result<HttpResponse, Error> {
@@ -161,8 +161,8 @@ async fn get_user_post_named(Path(params): Path<UserPostParams>) -> Result<HttpR
 ### Response Types
 
 ```rust
-use switchy_web_server::{HttpResponse, HttpResponseBody};
-use switchy_http_models::StatusCode;
+use blib_web_server::{HttpResponse, HttpResponseBody};
+use blib_http_models::StatusCode;
 
 fn response_examples() -> Vec<HttpResponse> {
     vec![
@@ -196,7 +196,7 @@ fn response_examples() -> Vec<HttpResponse> {
 
 // JSON responses (require 'serde' feature)
 #[cfg(feature = "serde")]
-fn json_response_examples() -> Result<Vec<HttpResponse>, switchy_web_server::Error> {
+fn json_response_examples() -> Result<Vec<HttpResponse>, blib_web_server::Error> {
     use serde_json::json;
 
     Ok(vec![
@@ -213,7 +213,7 @@ fn json_response_examples() -> Result<Vec<HttpResponse>, switchy_web_server::Err
 
 ```rust
 #[cfg(feature = "cors")]
-use switchy_web_server::{WebServerBuilder, cors::Cors, Method};
+use blib_web_server::{WebServerBuilder, cors::Cors, Method};
 
 #[cfg(feature = "cors")]
 fn server_with_cors() {
@@ -232,7 +232,7 @@ fn server_with_cors() {
 
 ```rust
 #[cfg(feature = "compress")]
-use switchy_web_server::WebServerBuilder;
+use blib_web_server::WebServerBuilder;
 
 #[cfg(feature = "compress")]
 fn server_with_compression() {
@@ -245,8 +245,8 @@ fn server_with_compression() {
 ### Error Handling
 
 ```rust
-use switchy_web_server::{Error, HttpResponse};
-use switchy_http_models::StatusCode;
+use blib_web_server::{Error, HttpResponse};
+use blib_http_models::StatusCode;
 
 fn error_examples() -> Vec<Error> {
     vec![
@@ -288,7 +288,7 @@ fn another_condition() -> bool { false }
 
 ```rust
 #[cfg(feature = "openapi")]
-use switchy_web_server::{HttpResponse, Scope, utoipa, openapi};
+use blib_web_server::{HttpResponse, Scope, utoipa, openapi};
 #[cfg(feature = "openapi")]
 use utoipa::openapi::OpenApi;
 
@@ -313,7 +313,7 @@ fn create_server_with_openapi() {
     // Set the OpenAPI spec
     *openapi::OPENAPI.write().unwrap() = Some(setup_openapi());
 
-    let server = switchy_web_server::WebServerBuilder::new()
+    let server = blib_web_server::WebServerBuilder::new()
         // Add OpenAPI UI routes
         .with_scope(openapi::bind_services(Scope::new("/openapi")))
         // Add your API routes
@@ -463,14 +463,14 @@ The standalone examples are workspace members and can be run directly:
 
 ```bash
 # Run with default features (simulator)
-cargo run -p switchy_web_server_example_basic_handler_standalone
-cargo run -p switchy_web_server_example_json_extractor_standalone
-cargo run -p switchy_web_server_example_query_extractor_standalone
-cargo run -p switchy_web_server_example_combined_extractors_standalone
+cargo run -p blib_web_server_example_basic_handler_standalone
+cargo run -p blib_web_server_example_json_extractor_standalone
+cargo run -p blib_web_server_example_query_extractor_standalone
+cargo run -p blib_web_server_example_combined_extractors_standalone
 
 # Run with Actix backend
-cargo run -p switchy_web_server_example_basic_handler_standalone --features actix --no-default-features
-cargo run -p switchy_web_server_example_json_extractor_standalone --features actix --no-default-features
+cargo run -p blib_web_server_example_basic_handler_standalone --features actix --no-default-features
+cargo run -p blib_web_server_example_json_extractor_standalone --features actix --no-default-features
 ```
 
 ### Available Examples
@@ -482,28 +482,28 @@ Each example is a complete Cargo project with its own dependencies and comprehen
 **Basic Handler** (`basic_handler_standalone/`)
 
 - **Purpose**: Demonstrates RequestData extraction without any serde dependencies
-- **Run**: `cargo run -p switchy_web_server_example_basic_handler_standalone`
+- **Run**: `cargo run -p blib_web_server_example_basic_handler_standalone`
 - **Features**: Simple request handling, multiple extractors, no JSON dependencies
 - **[Full Documentation](examples/basic_handler_standalone/README.md)**
 
 **JSON Extractor** (`json_extractor_standalone/`)
 
 - **Purpose**: Shows JSON request/response handling with serde
-- **Run**: `cargo run -p switchy_web_server_example_json_extractor_standalone`
+- **Run**: `cargo run -p blib_web_server_example_json_extractor_standalone`
 - **Features**: Json<T> extractor, optional fields, JSON responses, error handling
 - **[Full Documentation](examples/json_extractor_standalone/README.md)**
 
 **Query Extractor** (`query_extractor_standalone/`)
 
 - **Purpose**: Demonstrates query parameter parsing with serde
-- **Run**: `cargo run -p switchy_web_server_example_query_extractor_standalone`
+- **Run**: `cargo run -p blib_web_server_example_query_extractor_standalone`
 - **Features**: Query<T> extractor, optional parameters, type-safe parsing
 - **[Full Documentation](examples/query_extractor_standalone/README.md)**
 
 **Combined Extractors** (`combined_extractors_standalone/`)
 
 - **Purpose**: Shows multiple extractors working together
-- **Run**: `cargo run -p switchy_web_server_example_combined_extractors_standalone`
+- **Run**: `cargo run -p blib_web_server_example_combined_extractors_standalone`
 - **Features**: Query + RequestData, Json + RequestData combinations, JSON API patterns
 - **[Full Documentation](examples/combined_extractors_standalone/README.md)**
 
@@ -549,11 +549,11 @@ Each example is a complete Cargo project with its own dependencies and comprehen
 
 ```bash
 # Test individual examples
-cargo test -p switchy_web_server_example_basic_handler_standalone
-cargo test -p switchy_web_server_example_json_extractor_standalone
+cargo test -p blib_web_server_example_basic_handler_standalone
+cargo test -p blib_web_server_example_json_extractor_standalone
 
 # Test the main web_server package
-cargo test -p switchy_web_server --features "actix,serde"
+cargo test -p blib_web_server --features "actix,serde"
 ```
 
 #### Manual Testing with curl
@@ -636,15 +636,15 @@ Scope::new("/api").with_route(Route {
 
 Core dependencies:
 
-- `switchy_http_models` - HTTP types and status codes
+- `blib_http_models` - HTTP types and status codes
 - `serde-querystring` - Query string parsing
-- `switchy_web_server_core` - Core server functionality
+- `blib_web_server_core` - Core server functionality
 - `bytes` - Efficient byte buffer handling
 - `futures` - Async runtime utilities
 
 Optional dependencies (feature-gated):
 
-- `switchy_web_server_cors` - CORS middleware (with `cors` feature)
+- `blib_web_server_cors` - CORS middleware (with `cors` feature)
 - `actix-web` - Actix Web server backend (with `actix` feature)
 - `actix-cors` - Actix CORS support (with `cors` feature)
 - `actix-htmx` - HTMX integration (with `htmx` feature)

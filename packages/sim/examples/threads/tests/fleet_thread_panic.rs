@@ -9,7 +9,7 @@ mod common;
 use std::time::Duration;
 
 use common::set_env;
-use simvar::{Sim, SimBootstrap, SimConfig};
+use blib_sim::{Sim, SimBootstrap, SimConfig};
 
 /// A run whose client starts a thread that panics, and finishes without joining it.
 struct DetachedPanic;
@@ -22,10 +22,10 @@ impl SimBootstrap for DetachedPanic {
 
     fn on_start(&self, sim: &mut impl Sim) {
         sim.client("detached", async move {
-            drop(switchy_thread::thread::spawn(|| {
+            drop(blib_thread::thread::spawn(|| {
                 panic!("a detached thread panicked")
             }));
-            switchy_thread::thread::yield_now();
+            blib_thread::thread::yield_now();
             Ok(())
         });
     }
@@ -34,7 +34,7 @@ impl SimBootstrap for DetachedPanic {
 #[test]
 fn a_panic_on_an_unjoined_thread_fails_its_fleet_run() {
     set_env(&[("SIMULATOR_RUNS", "4"), ("SIMULATOR_MAX_PARALLEL", "1")]);
-    let results = simvar::run_simulation(DetachedPanic).unwrap();
+    let results = blib_sim::run_simulation(DetachedPanic).unwrap();
     let failed = results.iter().filter(|result| result.is_failure()).count();
     assert_eq!(failed, 1, "{results:?}");
     assert!(

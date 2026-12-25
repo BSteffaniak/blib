@@ -9,14 +9,14 @@
 //!
 //! ```toml
 //! [dependencies]
-//! hyperchad_actions = { version = "...", features = ["arb"] }
+//! blib_ui_actions = { version = "...", features = ["arb"] }
 //! ```
 //!
 //! # Example
 //!
 //! ```rust,ignore
 //! use proptest::prelude::*;
-//! use hyperchad_actions::Action;
+//! use blib_ui_actions::Action;
 //!
 //! proptest! {
 //!     #[test]
@@ -28,8 +28,8 @@
 //! }
 //! ```
 
-use hyperchad_transformer_models::Visibility;
-use moosicbox_arb::xml::XmlString;
+use blib_ui_transformer_models::Visibility;
+use blib_arb::xml::XmlString;
 use proptest::prelude::*;
 
 use crate::{

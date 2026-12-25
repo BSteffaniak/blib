@@ -5,7 +5,7 @@ description = "HyperChad HTML Lambda renderer package"
 edition     = { workspace = true }
 keywords    = ["gui", "html", "render", "renderer", "web"]
 license     = { workspace = true }
-name        = "hyperchad_renderer_html_lambda"
+name        = "blib_ui_html_lambda"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,7 +17,7 @@ examples = false
 group = "hyperchad"
 
 [dependencies]
-hyperchad_renderer = { workspace = true, features = ["canvas"] }
+blib_ui_renderer = { workspace = true, features = ["canvas"] }
 
 async-trait    = { workspace = true }
 bytes          = { workspace = true }
@@ -33,10 +33,10 @@ test-log = { workspace = true }
 [features]
 default = ["assets", "debug", "json"]
 
-fail-on-warnings = ["hyperchad_renderer/fail-on-warnings"]
+fail-on-warnings = ["blib_ui_renderer/fail-on-warnings"]
 
 debug = []
 
-json = ["dep:serde_json", "hyperchad_renderer/json"]
+json = ["dep:serde_json", "blib_ui_renderer/json"]
 
-assets = ["hyperchad_renderer/assets"]
+assets = ["blib_ui_renderer/assets"]

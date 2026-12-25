@@ -14,13 +14,13 @@
 //! # Examples
 //!
 //! ```
-//! use switchy_uuid::Uuid;
+//! use blib_uuid::Uuid;
 //!
 //! // Generate a UUID (random or deterministic based on feature flags)
 //! # #[cfg(any(feature = "native", feature = "simulator"))]
 //! # {
-//! let id = switchy_uuid::new_v4();
-//! let id_string = switchy_uuid::new_v4_string();
+//! let id = blib_uuid::new_v4();
+//! let id_string = blib_uuid::new_v4_string();
 //!
 //! // Parse a UUID from string
 //! let parsed: Uuid = "550e8400-e29b-41d4-a716-446655440000".parse().unwrap();
@@ -69,7 +69,7 @@ impl Uuid {
     /// # Examples
     ///
     /// ```
-    /// use switchy_uuid::Uuid;
+    /// use blib_uuid::Uuid;
     ///
     /// let uuid = Uuid::new_v4();
     /// assert_eq!(uuid.get_version_num(), 4);

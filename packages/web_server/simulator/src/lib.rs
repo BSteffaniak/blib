@@ -16,9 +16,9 @@ use std::{
 
 use bytes::Bytes;
 use serde::Serialize;
-use switchy::unsync::sync::RwLock;
-use switchy_http_models::{Method as HttpMethod, StatusCode};
-use switchy_web_server_core::WebServer;
+use blib::unsync::sync::RwLock;
+use blib_http_models::{Method as HttpMethod, StatusCode};
+use blib_web_server_core::WebServer;
 use thiserror::Error;
 
 type HandlerFn = Arc<
@@ -117,8 +117,8 @@ impl SimulatedRequest {
     /// # Examples
     ///
     /// ```
-    /// use switchy_http_models::Method;
-    /// use switchy_web_server_simulator::SimulatedRequest;
+    /// use blib_http_models::Method;
+    /// use blib_web_server_simulator::SimulatedRequest;
     ///
     /// #[derive(serde::Serialize)]
     /// struct Payload {
@@ -202,7 +202,7 @@ impl SimulatedResponse {
     /// # Examples
     ///
     /// ```
-    /// use switchy_web_server_simulator::SimulatedResponse;
+    /// use blib_web_server_simulator::SimulatedResponse;
     ///
     /// #[derive(serde::Serialize)]
     /// struct Health {
@@ -276,8 +276,8 @@ impl RouteHandler {
     /// # Examples
     ///
     /// ```
-    /// use switchy_http_models::Method;
-    /// use switchy_web_server_simulator::{RouteHandler, SimulatedResponse};
+    /// use blib_http_models::Method;
+    /// use blib_web_server_simulator::{RouteHandler, SimulatedResponse};
     ///
     /// let handler = RouteHandler::new(Method::Get, "/health", |_request| async {
     ///     Ok(SimulatedResponse::ok())
@@ -368,8 +368,8 @@ impl SimulationWebServer {
     /// # Examples
     ///
     /// ```
-    /// use switchy_http_models::Method;
-    /// use switchy_web_server_simulator::{SimulatedRequest, SimulatedResponse, SimulationWebServer};
+    /// use blib_http_models::Method;
+    /// use blib_web_server_simulator::{SimulatedRequest, SimulatedResponse, SimulationWebServer};
     ///
     /// # async fn run_example() {
     /// let server = SimulationWebServer::new();
@@ -380,7 +380,7 @@ impl SimulationWebServer {
     ///     .handle_request(SimulatedRequest::new(Method::Get, "/ping"))
     ///     .await
     ///     .expect("request should succeed");
-    /// assert_eq!(response.status_code, switchy_http_models::StatusCode::Ok);
+    /// assert_eq!(response.status_code, blib_http_models::StatusCode::Ok);
     /// # }
     /// ```
     pub async fn handle_request(
@@ -579,15 +579,15 @@ mod tests {
         SimulationWebServer, StatusCode, handlers,
     };
     use serde::Serialize;
-    use switchy_web_server_core::WebServer;
+    use blib_web_server_core::WebServer;
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_simulation_server_creation() {
         let server = SimulationWebServer::new();
         assert!(!server.is_running().await);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_server_start_stop() {
         let server = SimulationWebServer::new();
 
@@ -600,7 +600,7 @@ mod tests {
         assert!(!server.is_running().await);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_mock_response() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -621,7 +621,7 @@ mod tests {
         assert_eq!(response.body.unwrap(), Bytes::from("Hello, World!"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_route_handler() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -638,7 +638,7 @@ mod tests {
         assert_eq!(response.body.unwrap(), Bytes::from("Hello from handler!"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_request_logging() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -662,7 +662,7 @@ mod tests {
         assert_eq!(log[1].method, HttpMethod::Post);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_handle_request_returns_error_when_server_not_started() {
         let server = SimulationWebServer::new();
         // Server is not started
@@ -673,7 +673,7 @@ mod tests {
         assert!(matches!(result, Err(Error::ServerNotStarted)));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_handle_request_returns_route_not_found_for_unknown_path() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -690,7 +690,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_route_handler_returns_error() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -712,7 +712,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_mock_response_takes_precedence_over_route_handler() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -735,7 +735,7 @@ mod tests {
         assert_eq!(response.body.unwrap(), Bytes::from("From mock"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_clear_request_log() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -759,7 +759,7 @@ mod tests {
         assert!(server.get_request_log().is_empty());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_html_response_handler() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -782,7 +782,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_health_check_handler() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -805,7 +805,7 @@ mod tests {
         assert!(body_str.contains("\"status\":\"ok\""));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_json_response_handler() {
         {
             #[derive(Serialize)]
@@ -843,7 +843,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_request_with_json_body() {
         {
             #[derive(Serialize)]
@@ -871,7 +871,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_response_with_json_body() {
         {
             #[derive(Serialize)]
@@ -899,7 +899,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_route_handler_matches_method_and_path() {
         let handler = RouteHandler::new(HttpMethod::Post, "/api/submit", |_req| async {
             Ok(SimulatedResponse::ok())
@@ -915,7 +915,7 @@ mod tests {
         assert!(!handler.matches(&HttpMethod::Post, "/api/other"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_request_with_headers_and_query_string() {
         let request = SimulatedRequest::new(HttpMethod::Get, "/search")
             .with_query_string("q=test&limit=10")
@@ -933,7 +933,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_request_with_multiple_headers_via_btreemap() {
         {
             use std::collections::BTreeMap;
@@ -955,7 +955,7 @@ mod tests {
         }
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_response_status_code_variants() {
         let ok_response = SimulatedResponse::ok();
         assert_eq!(ok_response.status_code, StatusCode::Ok);
@@ -970,7 +970,7 @@ mod tests {
         assert_eq!(custom_response.status_code, StatusCode::Created);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_response_with_header() {
         let response = SimulatedResponse::ok()
             .with_header("X-Custom", "value")
@@ -983,14 +983,14 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_response_with_body() {
         let response = SimulatedResponse::ok().with_body("raw body content");
 
         assert_eq!(response.body.unwrap(), Bytes::from("raw body content"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_web_server_trait_implementation() {
         let server = SimulationWebServer::new();
 
@@ -1002,7 +1002,7 @@ mod tests {
         assert!(!server.is_running().await);
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_server_clone_shares_state() {
         let server1 = SimulationWebServer::new();
         let server2 = server1.clone();
@@ -1024,7 +1024,7 @@ mod tests {
         assert_eq!(response.body.unwrap(), Bytes::from("shared"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_request_with_binary_body() {
         let binary_data: Vec<u8> = vec![0x00, 0x01, 0x02, 0xFF, 0xFE];
         let request =
@@ -1033,7 +1033,7 @@ mod tests {
         assert_eq!(request.body.unwrap().as_ref(), binary_data.as_slice());
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_multiple_routes_first_match_wins() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -1052,7 +1052,7 @@ mod tests {
         assert_eq!(response.body.unwrap(), Bytes::from("first handler"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_different_methods_same_path() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -1072,7 +1072,7 @@ mod tests {
         assert_eq!(post_response.body.unwrap(), Bytes::from("POST response"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_request_log_captures_request_details() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -1108,7 +1108,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_request_not_logged_when_server_not_started() {
         let server = SimulationWebServer::new();
         // Server intentionally not started
@@ -1126,7 +1126,7 @@ mod tests {
         );
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_request_is_logged_even_when_route_not_found() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -1148,7 +1148,7 @@ mod tests {
         assert_eq!(log[0].path, "/nonexistent");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_request_is_logged_even_when_handler_fails() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -1175,7 +1175,7 @@ mod tests {
         assert_eq!(log[0].path, "/failing");
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_handler_processes_request_data() {
         let server = SimulationWebServer::new();
         server.start().await.unwrap();
@@ -1215,7 +1215,7 @@ mod tests {
         assert!(body_str.contains("body_len=20"));
     }
 
-    #[test_log::test(switchy_async::test)]
+    #[test_log::test(blib_async::test)]
     async fn test_route_handler_can_be_cloned_and_both_work() {
         let handler = RouteHandler::new(HttpMethod::Get, "/test", |_req| async {
             Ok(SimulatedResponse::ok().with_text_body("response"))

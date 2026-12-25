@@ -28,7 +28,7 @@ executable = os.environ.get("MOOSICBOX_OPUS_REFERENCE_ORACLE")
 if not executable:
     raise RuntimeError(
         "Set MOOSICBOX_OPUS_REFERENCE_ORACLE to the explicitly built "
-        "moosicbox_opus_native_libopus reference_oracle executable."
+        "blib_opus_libopus reference_oracle executable."
     )
 
 rate, channels, mode, bitrate, size = map(int, sys.argv[1:6])

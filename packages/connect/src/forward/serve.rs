@@ -6,8 +6,8 @@ use std::io;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use switchy_async::io::{AsyncRead, AsyncWrite, AsyncWriteExt as _};
-use switchy_async::sync::{Semaphore, watch};
+use blib_async::io::{AsyncRead, AsyncWrite, AsyncWriteExt as _};
+use blib_async::sync::{Semaphore, watch};
 
 use super::meter::{Counted, Meters};
 use super::{
@@ -114,7 +114,7 @@ impl Forwarding {
 
     /// Spawn the tasks [`Self::serve_session`] starts, one per stream, with
     /// `spawner` (a named task, one in a scope the application tears down)
-    /// instead of `switchy_async`'s spawn.
+    /// instead of `blib_async`'s spawn.
     #[must_use]
     pub fn with_spawner(mut self, spawner: impl Fn(Task) + Send + Sync + 'static) -> Self {
         self.spawner = Arc::new(spawner);
@@ -173,7 +173,7 @@ impl Forwarding {
         stream: S,
         requester: &Requester,
     ) -> Result<(), ServeError> {
-        let (recv, send) = switchy_async::io::split(stream);
+        let (recv, send) = blib_async::io::split(stream);
         self.serve_split(recv, send, requester).await
     }
 
@@ -197,7 +197,7 @@ impl Forwarding {
             let _ = refuse(&mut send, &Refusal::Busy).await;
             return Ok(());
         };
-        let target = switchy_async::time::timeout(
+        let target = blib_async::time::timeout(
             self.config.request_timeout,
             self.config.read_request(&mut recv),
         )
@@ -272,7 +272,7 @@ impl Forwarding {
                     }
                     served
                 };
-                switchy_async::select! {
+                blib_async::select! {
                     served = served => {
                         if let Err(error) = served {
                             this.ended(&error);
@@ -302,16 +302,16 @@ where
     R: AsyncRead + Unpin,
     W: AsyncWrite + Unpin,
 {
-    let (mut from_service, mut to_service) = switchy_async::io::split(service);
+    let (mut from_service, mut to_service) = blib_async::io::split(service);
     let inbound = async {
-        switchy_async::io::copy(&mut recv, &mut to_service).await?;
+        blib_async::io::copy(&mut recv, &mut to_service).await?;
         to_service.shutdown().await
     };
     let outbound = async {
-        switchy_async::io::copy(&mut from_service, &mut send).await?;
+        blib_async::io::copy(&mut from_service, &mut send).await?;
         send.shutdown().await
     };
-    switchy_async::try_join!(inbound, outbound).map(|_| ())
+    blib_async::try_join!(inbound, outbound).map(|_| ())
 }
 
 /// Whether a datagram send or receive failure is one datagram's, not the
@@ -361,7 +361,7 @@ where
         }
     };
     // The service never ends the exchange; the requester does, or a failure.
-    let ended: io::Result<()> = switchy_async::select! {
+    let ended: io::Result<()> = blib_async::select! {
         ended = inbound => ended,
         ended = outbound => ended,
     };

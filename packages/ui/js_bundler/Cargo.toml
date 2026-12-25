@@ -5,7 +5,7 @@ description = "HyperChad JS Bundler package"
 edition     = { workspace = true }
 keywords    = ["bundler", "html", "js", "web"]
 license     = { workspace = true }
-name        = "hyperchad_js_bundler"
+name        = "blib_ui_js_bundler"
 readme      = "README.md"
 repository  = { workspace = true }
 version     = "0.6.0"
@@ -17,7 +17,7 @@ examples = true
 group = "hyperchad"
 
 [dependencies]
-switchy_env = { workspace = true, features = ["std"] }
+blib_env = { workspace = true, features = ["std"] }
 
 anyhow                         = { workspace = true, optional = true }
 swc_bundler                    = { workspace = true, optional = true }
@@ -38,7 +38,7 @@ test-log = { workspace = true }
 [features]
 default = ["all-web-toolchains", "esbuild", "swc"]
 
-fail-on-warnings = ["switchy_env/fail-on-warnings"]
+fail-on-warnings = ["blib_env/fail-on-warnings"]
 
 node = []
 

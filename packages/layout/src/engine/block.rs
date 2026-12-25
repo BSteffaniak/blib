@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use bmux_css::properties::keywords::{Clear, ColumnSpan, TextAlign};
-use bmux_css::properties::values::{AlignKeyword, Size as CssSize};
+use blib_css::properties::keywords::{Clear, ColumnSpan, TextAlign};
+use blib_css::properties::values::{AlignKeyword, Size as CssSize};
 
 use super::float::{BfcSlot, FloatContext, Side, SlotQuery};
 use super::inline;
@@ -440,8 +440,8 @@ pub struct ChildFlow {
 /// Whether a child's size depends on its containing block's height (percentage or
 /// `stretch` heights).
 pub(super) fn depends_on_height(b: &LayoutBox) -> bool {
-    use bmux_css::properties::values::Size as CssSize;
-    use bmux_css::values::length::ComputedLengthPercentage as Lp;
+    use blib_css::properties::values::Size as CssSize;
+    use blib_css::values::length::ComputedLengthPercentage as Lp;
     let style = &b.style;
     // Lengths and keywords other than `stretch` take no percentage of the height: the
     // usual case, answered without resolving anything.
@@ -466,7 +466,7 @@ pub(super) fn depends_on_height(b: &LayoutBox) -> bool {
     };
     matches!(
         style.reset.height,
-        bmux_css::properties::values::Size::Stretch
+        blib_css::properties::values::Size::Stretch
     ) || heights(1000.0) != heights(2000.0)
 }
 
@@ -1377,9 +1377,9 @@ pub fn layout_float(
         .parent
         .is_some_and(|p| tree.get(p).style.is_rtl());
     let side = match style.reset.float {
-        bmux_css::properties::keywords::Float::Right => Side::Right,
-        bmux_css::properties::keywords::Float::InlineEnd if !rtl => Side::Right,
-        bmux_css::properties::keywords::Float::InlineStart if rtl => Side::Right,
+        blib_css::properties::keywords::Float::Right => Side::Right,
+        blib_css::properties::keywords::Float::InlineEnd if !rtl => Side::Right,
+        blib_css::properties::keywords::Float::InlineStart if rtl => Side::Right,
         _ => Side::Left,
     };
     let mut min_y = min_y;

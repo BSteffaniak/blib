@@ -21,8 +21,8 @@ fn next_revision() -> u64 {
         .expect("document revision exhausted")
 }
 
-use hyperchad_renderer::{NavigationSequence, ResponseMetadata, View};
-use hyperchad_transformer::{
+use blib_ui_renderer::{NavigationSequence, ResponseMetadata, View};
+use blib_ui_transformer::{
     Container,
     models::{Selector, SwapStrategy},
 };
@@ -895,8 +895,8 @@ fn admit(view: &View) -> Result<(), DocumentError> {
 /// and text. An estimate for the budget, not an allocator measurement.
 fn owned_bytes(node: &Container) -> usize {
     let text = match &node.element {
-        hyperchad_transformer::Element::Raw { value }
-        | hyperchad_transformer::Element::Text { value } => value.len(),
+        blib_ui_transformer::Element::Raw { value }
+        | blib_ui_transformer::Element::Text { value } => value.len(),
         _ => 0,
     };
     node.str_id.as_ref().map_or(0, String::len)
@@ -1010,7 +1010,7 @@ fn identity_at_mut<'a>(nodes: &'a mut [Identity], path: &[usize]) -> Option<&'a 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hyperchad_renderer::ReplaceContainer;
+    use blib_ui_renderer::ReplaceContainer;
 
     fn node(id: usize, name: Option<&str>, children: Vec<Container>) -> Container {
         Container {
@@ -1155,7 +1155,7 @@ mod tests {
         let mut document = fixture();
         let source = key(&document, "root");
         let response = ResponseMetadata {
-            navigation: Some(hyperchad_renderer::ResponseNavigation::Internal(
+            navigation: Some(blib_ui_renderer::ResponseNavigation::Internal(
                 "/next".into(),
             )),
             ..ResponseMetadata::default()
@@ -1629,7 +1629,7 @@ mod tests {
         );
 
         let huge = View::from(Container {
-            element: hyperchad_transformer::Element::Raw {
+            element: blib_ui_transformer::Element::Raw {
                 value: "x".repeat(MAX_VIEW_BYTES + 1),
             },
             ..Container::default()

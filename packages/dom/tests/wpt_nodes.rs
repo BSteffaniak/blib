@@ -8,11 +8,11 @@ mod support {
     pub mod wpt;
 }
 
-use bmux_dom::mutation::position::{
+use blib_dom::mutation::position::{
     CONTAINED_BY, CONTAINS, DISCONNECTED, FOLLOWING, IMPLEMENTATION_SPECIFIC, PRECEDING,
 };
-use bmux_dom::node::{HTML_NS, SVG_NS, XML_NS, XMLNS_NS};
-use bmux_dom::{
+use blib_dom::node::{HTML_NS, SVG_NS, XML_NS, XMLNS_NS};
+use blib_dom::{
     CollectionFilter, Dom, DomError, LiveCollection, MutationType, NodeOrText, NodeType,
     ObserverInit,
 };
@@ -989,7 +989,7 @@ fn parent_node_append_prepend_replace_children() {
 
 // ----- MutationObserver-*.html ------------------------------------------------------------
 
-fn observe(dom: &mut Dom, target: bmux_dom::NodeId, init: ObserverInit) -> bmux_dom::ObserverId {
+fn observe(dom: &mut Dom, target: blib_dom::NodeId, init: ObserverInit) -> blib_dom::ObserverId {
     let mo = dom.create_mutation_observer();
     dom.observe(mo, target, &init).unwrap();
     mo

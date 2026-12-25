@@ -1,4 +1,4 @@
-//! Bit-exact parity with the layout `bmux_arrange` was generalized from.
+//! Bit-exact parity with the layout `blib_arrange` was generalized from.
 //!
 //! Each fixture in `tests/fixtures/` was produced by running bdag's
 //! `bdag_graph::layout_folded` (bdagster `b4b1ae42`, default
@@ -14,7 +14,7 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use bmux_arrange::{Arrangement, Input, Item, Options, Reach, unique_suffix_labels};
+use blib_arrange::{Arrangement, Input, Item, Options, Reach, unique_suffix_labels};
 use serde_json::{Value, json};
 
 type SortKey = (String, String, Vec<String>);
@@ -176,7 +176,7 @@ fn canonical(
 fn check(name: &str) {
     let fixture = load(name);
     assert_eq!(fixture.name, name);
-    let a = bmux_arrange::arrange(&fixture.input);
+    let a = blib_arrange::arrange(&fixture.input);
     let digests = fixture.keys.len() > 100;
     let got = canonical(&a, &fixture.keys, digests);
     for section in [
@@ -264,8 +264,8 @@ fn input_order_does_not_change_the_arrangement() {
         .extend(fixture.input.links.iter().take(50).copied());
     assert_eq!(fixture.input.key(), shuffled.key());
     assert_eq!(
-        bmux_arrange::arrange(&fixture.input),
-        bmux_arrange::arrange(&shuffled)
+        blib_arrange::arrange(&fixture.input),
+        blib_arrange::arrange(&shuffled)
     );
     let mut other = fixture.input.clone();
     other.options.layer_gap += 1.0;
@@ -275,7 +275,7 @@ fn input_order_does_not_change_the_arrangement() {
 #[test]
 fn large_arrangements_answer_lineage_queries() {
     let fixture = load("synthetic");
-    let a = bmux_arrange::arrange(&fixture.input);
+    let a = blib_arrange::arrange(&fixture.input);
     for p in 0..a.len() {
         for parent in a.parents(p) {
             assert!(a.children(parent).contains(&p));

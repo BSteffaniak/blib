@@ -1,5 +1,5 @@
-use hyperchad_template::container;
-use hyperchad_transformer::Number;
+use blib_ui_template::container;
+use blib_ui_transformer::Number;
 
 #[test]
 fn test_basic_calc_syntax() {

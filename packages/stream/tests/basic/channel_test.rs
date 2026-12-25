@@ -1,6 +1,6 @@
-use switchy_async::sync::mpsc::unbounded;
+use blib_async::sync::mpsc::unbounded;
 
-#[test_log::test(switchy_async::test)]
+#[test_log::test(blib_async::test)]
 async fn channel_test() {
     println!("Testing channel");
 
@@ -8,7 +8,7 @@ async fn channel_test() {
 
     // Send data in background task
     let sender_clone = sender.clone();
-    switchy_async::task::spawn(async move {
+    blib_async::task::spawn(async move {
         println!("Sending data");
         sender_clone.send(42).unwrap();
         println!("Data sent");

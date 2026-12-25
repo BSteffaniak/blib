@@ -45,8 +45,8 @@ use std::time::Duration;
 use snow::params::NoiseParams;
 use snow::resolvers::{CryptoResolver, DefaultResolver};
 use snow::types::{Cipher, Dh, Hash, Random};
-use switchy_p2p::identity::{KEY_LENGTH, SIGNATURE_LENGTH};
-use switchy_p2p::{
+use blib_p2p::identity::{KEY_LENGTH, SIGNATURE_LENGTH};
+use blib_p2p::{
     CloseReason, ConnectError, NO_APPLICATION_PROTOCOL, PeerId, RouteInfo, SecretKey, Signature,
     TransportLimits,
 };
@@ -223,7 +223,7 @@ pub async fn dial_with(
             protocol.len()
         )));
     }
-    let started = switchy_async::time::Instant::now();
+    let started = blib_async::time::Instant::now();
     let (reader, writer) = record::split(pipe);
     let mut channel = Handshake {
         reader: RecordReader::new(reader),
@@ -270,7 +270,7 @@ pub async fn accept_with(
     protocols: &[Vec<u8>],
     config: &UpgradeConfig,
 ) -> Result<Box<dyn Session>, ConnectError> {
-    let started = switchy_async::time::Instant::now();
+    let started = blib_async::time::Instant::now();
     let (reader, writer) = record::split(pipe);
     let mut channel = Handshake {
         reader: RecordReader::new(reader),
@@ -334,7 +334,7 @@ async fn with_timeout<T>(
     timeout: Duration,
     handshake: impl Future<Output = Result<T, ConnectError>>,
 ) -> Result<T, ConnectError> {
-    switchy_async::time::timeout(timeout, handshake)
+    blib_async::time::timeout(timeout, handshake)
         .await
         .unwrap_or_else(|_| {
             Err(ConnectError::handshake(
@@ -385,7 +385,7 @@ impl Handshake {
             .map_err(|error| io_failed(&error))?;
         if theirs[..4] != MAGIC {
             return Err(failed(
-                "the peer does not speak the switchy_connect handshake",
+                "the peer does not speak the blib_connect handshake",
             ));
         }
         if theirs[4] != VERSION {
@@ -716,7 +716,7 @@ fn noise_failed(error: &snow::Error) -> ConnectError {
 
 fn fresh_bytes<const N: usize>() -> Result<[u8; N], ConnectError> {
     let mut bytes = [0; N];
-    switchy_random::secure_fill_bytes(&mut bytes)
+    blib_random::secure_fill_bytes(&mut bytes)
         .map_err(|error| failed(format!("no randomness for the handshake: {error}")))?;
     Ok(bytes)
 }
@@ -749,7 +749,7 @@ fn noise_builder<'a>() -> Result<snow::Builder<'a>, ConnectError> {
 }
 
 /// snow's own primitives, with randomness (Noise's ephemeral keys) from
-/// `switchy_random`, so simulations replay.
+/// `blib_random`, so simulations replay.
 struct SwitchyResolver;
 
 impl CryptoResolver for SwitchyResolver {
@@ -774,6 +774,6 @@ struct SwitchyRandom;
 
 impl Random for SwitchyRandom {
     fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), snow::Error> {
-        switchy_random::secure_fill_bytes(dest).map_err(|_| snow::Error::Rng)
+        blib_random::secure_fill_bytes(dest).map_err(|_| snow::Error::Rng)
     }
 }

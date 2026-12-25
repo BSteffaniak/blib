@@ -14,7 +14,7 @@ use crate::math;
 /// # Examples
 ///
 /// ```rust
-/// use moosicbox_fft::Window;
+/// use blib_fft::Window;
 ///
 /// let hann = Window::Hann.periodic(4);
 /// assert_eq!(hann.len(), 4);
