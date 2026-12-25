@@ -17,13 +17,13 @@ examples = false
 group = "switchy"
 
 [dependencies]
-blib                 = { workspace = true, features = ["async-sync", "async-tokio"] }
+blib_async = { workspace = true, features = ["futures", "sync", "tokio"] }
 blib_http_models     = { workspace = true }
 blib_web_server_core = { workspace = true }
 
 bytes      = { workspace = true }
 log        = { workspace = true }
-serde      = { workspace = true, features = ["std"] }
+serde      = { workspace = true, features = ["derive", "std"] }
 serde_json = { workspace = true, features = ["std"] }
 thiserror  = { workspace = true, features = ["std"] }
 
@@ -36,7 +36,7 @@ tokio         = { workspace = true, features = ["macros"] }
 default = []
 
 fail-on-warnings = [
-    "blib/fail-on-warnings",
+    "blib_async/fail-on-warnings",
     "blib_http_models/fail-on-warnings",
     "blib_web_server_core/fail-on-warnings",
 ]

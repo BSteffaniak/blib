@@ -83,9 +83,9 @@
         let mut __switchy_select_fut_0 = :: core :: pin :: pin ! (event_rx . recv ()) ;
         let mut __switchy_select_fut_1 = :: core :: pin :: pin ! (& mut response_rx) ;
         let mut __switchy_select_fut_2 = :: core :: pin :: pin ! (heartbeat . tick ()) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_0 = :: switchy_async :: __private_select_check (& __switchy_select_fut_0 , | __switchy_out | :: core :: matches ! (__switchy_out , event) ,) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_1 = :: switchy_async :: __private_select_check (& __switchy_select_fut_1 , | __switchy_out | :: core :: matches ! (__switchy_out , response) ,) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_2 = :: switchy_async :: __private_select_check (& __switchy_select_fut_2 , | __switchy_out | :: core :: matches ! (__switchy_out , _) ,) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_0 = :: blib_async :: __private_select_check (& __switchy_select_fut_0 , | __switchy_out | :: core :: matches ! (__switchy_out , event) ,) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_1 = :: blib_async :: __private_select_check (& __switchy_select_fut_1 , | __switchy_out | :: core :: matches ! (__switchy_out , response) ,) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_2 = :: blib_async :: __private_select_check (& __switchy_select_fut_2 , | __switchy_out | :: core :: matches ! (__switchy_out , _) ,) ;
         __SwitchySelect {
             start : __switchy_start , __switchy_select_fut_0 : __switchy_select_fut_0 , __switchy_select_fut_1 : __switchy_select_fut_1 , __switchy_select_fut_2 : __switchy_select_fut_2 , __switchy_select_enabled_0 : __switchy_select_enabled_0 , __switchy_select_enabled_1 : __switchy_select_enabled_1 , __switchy_select_enabled_2 : __switchy_select_enabled_2 , __switchy_select_check_0 : __switchy_select_check_0 , __switchy_select_check_1 : __switchy_select_check_1 , __switchy_select_check_2 : __switchy_select_check_2 ,
         }
@@ -145,7 +145,7 @@
         # [allow (unreachable_patterns)] _ => :: core :: unreachable ! ("select! output did not match its branch pattern") ,
     }
     ;
-    # [allow (unreachable_code)] let () = :: switchy_async :: task :: maybe_yield () . await ;
+    # [allow (unreachable_code)] let () = :: blib_async :: task :: maybe_yield () . await ;
     # [allow (unreachable_code)] __switchy_select_output
 }
 

@@ -19,11 +19,11 @@ group = "hyperchad"
 [dependencies]
 async-trait = { workspace = true }
 log         = { workspace = true }
-serde       = { workspace = true, features = ["derive", "std"] }
+serde       = { workspace = true, features = ["derive", "derive", "std"] }
 thiserror   = { workspace = true }
 
 # fcm
-base64       = { workspace = true, optional = true, features = ["std"] }
+base64       = { workspace = true, optional = true, features = ["default", "std"] }
 ring         = { workspace = true, optional = true }
 serde_json   = { workspace = true, optional = true, features = ["std"] }
 blib_http = { workspace = true, optional = true, features = ["json"] }

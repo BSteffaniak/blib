@@ -38,7 +38,7 @@ pin-utils       = { workspace = true }
 regex           = { workspace = true }
 roxmltree       = { workspace = true, features = ["std"] }
 rupnp           = { workspace = true }
-serde           = { workspace = true, features = ["std"] }
+serde           = { workspace = true, features = ["derive", "std"] }
 thiserror       = { workspace = true, features = ["std"] }
 tokio           = { workspace = true, features = ["macros", "tracing"] }
 xml             = { workspace = true }

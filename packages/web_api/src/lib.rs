@@ -27,6 +27,7 @@
 
 mod bindings;
 #[cfg(feature = "blib_js")]
+#[path = "bmux_js/mod.rs"]
 pub mod blib_js;
 #[cfg(any(feature = "quickjs", feature = "blib_js"))]
 mod code_cache;

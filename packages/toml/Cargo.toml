@@ -15,8 +15,8 @@ default          = []
 fail-on-warnings = []
 
 [dependencies]
-serde = { workspace = true }
+serde = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
-serde      = { workspace = true, features = ["derive"] }
-serde_json = { workspace = true }
+serde      = { workspace = true, features = ["std", "derive"] }
+serde_json = { workspace = true, features = ["std"] }

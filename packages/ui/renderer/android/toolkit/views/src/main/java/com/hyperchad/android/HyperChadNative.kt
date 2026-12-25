@@ -2,7 +2,7 @@ package com.hyperchad.android
 
 /**
  * The native methods an app's Rust library exports with
- * `hyperchad_renderer_android::export_app!`. Load the library (for example with
+ * `blib_ui_android::export_app!`. Load the library (for example with
  * `System.loadLibrary("my_app")`) before creating a [HyperChadView].
  */
 object HyperChadNative {

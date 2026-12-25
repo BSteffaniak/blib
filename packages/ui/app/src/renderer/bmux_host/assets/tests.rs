@@ -42,9 +42,9 @@ fn request(source: &str, max_bytes: usize) -> HostRequest {
 
 #[blib_async::test]
 async fn native_public_mount_serves_real_png_and_svg_through_route_adapter() {
-    let public = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../app/native/public");
-    let png = std::fs::read(public.join("img/icon128.png")).unwrap();
-    let svg = std::fs::read(public.join("img/album.svg")).unwrap();
+    let public = Path::new(env!("CARGO_MANIFEST_DIR")).join("../renderer/bmux/tests/icons");
+    let png = std::fs::read(public.join("icon29.png")).unwrap();
+    let svg = std::fs::read(public.join("album.svg")).unwrap();
     assert!(png.starts_with(b"\x89PNG\r\n\x1a\n"));
     assert!(std::str::from_utf8(&svg).unwrap().contains("<svg"));
     let config = attach_assets(
@@ -56,8 +56,8 @@ async fn native_public_mount_serves_real_png_and_svg_through_route_adapter() {
         .request
         .unwrap();
     for (source, bytes) in [
-        ("/public/img/icon128.png?cache=1#image", png),
-        ("/public/img/album.svg", svg),
+        ("/public/icon29.png?cache=1#image", png),
+        ("/public/album.svg", svg),
     ] {
         assert!(
             matches!(callback(request(source, bytes.len())).await.unwrap(), HostResponse::Bytes(result) if result == bytes)

@@ -117,7 +117,7 @@ fn strikes(rate: f64) -> bool {
     if rate <= 0.0 {
         return false;
     }
-    let draw = blib_sim_context::stream("blib_local_socket")
+    let draw = blib_sim_context::stream("switchy_local_socket")
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .below(u64::from(PARTS));
@@ -128,7 +128,7 @@ fn strikes(rate: f64) -> bool {
 /// From one to `most`, when a transfer is cut short at `rate`.
 fn cut(most: usize, rate: f64) -> usize {
     if most > 1 && strikes(rate) {
-        1 + blib_sim_context::stream("blib_local_socket")
+        1 + blib_sim_context::stream("switchy_local_socket")
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .index(most - 1)

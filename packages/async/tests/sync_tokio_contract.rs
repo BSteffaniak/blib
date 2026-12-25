@@ -63,7 +63,7 @@ impl Trace {
     }
 }
 
-/// Defines each scenario twice, as `blib::NAME` with the simulator's primitives and
+/// Defines each scenario twice, as `switchy::NAME` with the simulator's primitives and
 /// `tokio_impl::NAME` with tokio's, each a `fn() -> Vec<String>` of what it observed.
 macro_rules! scenarios {
     ($($scenario:item)*) => {
@@ -103,7 +103,7 @@ macro_rules! compare {
         $(
             #[test]
             fn $name() {
-                assert_eq!(blib::$name(), tokio_impl::$name());
+                assert_eq!(switchy::$name(), tokio_impl::$name());
             }
         )*
     };

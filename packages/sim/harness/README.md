@@ -186,7 +186,7 @@ network (`blib::network`), from `on_step` or from inside any actor. A
 ```rust
 use std::time::Duration;
 
-use blib_sim_harness::{fault, switchy};
+use blib_sim_harness::{blib, fault};
 
 sim.on_crash("db", |host| {
     // Crash whatever else the host owns, e.g. its simulated filesystem.

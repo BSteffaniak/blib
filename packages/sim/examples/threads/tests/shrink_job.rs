@@ -85,7 +85,7 @@ fn a_shrink_job_reports_a_smaller_schedule_that_still_fails() {
     let schedule = schedule.expect("a finished shrink of a failure carries its schedule");
 
     // The schedule replays the failure on its own.
-    let output = Command::new(env!("CARGO_BIN_EXE_simvar_threads_example"))
+    let output = Command::new(env!("CARGO_BIN_EXE_blib_sim_threads_example"))
         .env("BANK_RACY", "1")
         .env("NO_TUI", "1")
         .env("SIMULATOR_RUNS", "1")

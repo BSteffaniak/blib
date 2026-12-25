@@ -435,13 +435,13 @@ mod tests {
     /// links runs with it.
     #[test]
     fn a_workspace_is_covered_by_what_its_simulations_link() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../Cargo.toml");
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.toml");
         let status = Status::of(&root, &root, &["blib_sim_context".to_owned()], &[]).unwrap();
         assert_eq!(
             status.crates["blib_sim_context"].simulations,
             BTreeSet::from(["blib_sim_context".to_owned()])
         );
-        let uncovered = &status.crates["moosicbox_server"];
+        let uncovered = &status.crates["blib_ui_fltk"];
         assert_eq!(uncovered.state, State::Uncovered);
         assert!(!uncovered.blockers.is_empty());
     }

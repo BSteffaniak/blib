@@ -62,11 +62,11 @@ pub enum Error {
     /// Database operation failed
     #[cfg(feature = "persistence-sqlite")]
     #[error(transparent)]
-    Database(#[from] blib::database::DatabaseError),
+    Database(#[from] blib_database::DatabaseError),
     /// Database initialization failed
     #[cfg(feature = "persistence-sqlite")]
     #[error(transparent)]
-    InitDb(#[from] blib::database_connection::InitDbError),
+    InitDb(#[from] blib_database_connection::InitDbError),
     /// Database configuration is invalid or missing required fields
     #[cfg(feature = "persistence-sqlite")]
     #[error("Invalid database configuration")]

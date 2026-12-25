@@ -17,7 +17,7 @@ tests = false
 group = "switchy"
 
 [dependencies]
-serde              = { workspace = true, features = ["derive", "std"] }
+serde              = { workspace = true, features = ["derive", "derive", "std"] }
 blib_async      = { workspace = true, features = ["macros", "tokio"] }
 blib_web_server = { workspace = true, features = ["serde"] }
 

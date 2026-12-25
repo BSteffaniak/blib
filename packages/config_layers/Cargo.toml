@@ -12,10 +12,10 @@ version     = { workspace = true }
 
 [dependencies]
 blib_config_composition = { workspace = true }
-serde                   = { workspace = true, features = ["derive", "std"] }
+serde                   = { workspace = true, features = ["std", "derive", "std"] }
 tempfile                = { workspace = true }
 thiserror               = { workspace = true, features = ["std"] }
-toml                    = { workspace = true, features = ["display"] }
+toml                    = { workspace = true, features = ["parse", "serde", "std", "display"] }
 
 [features]
 default          = []

@@ -45,7 +45,7 @@ pub struct ActionPayload {
 /// use blib_ui_html_http::http;
 /// use blib_ui_router::{RequestInfo, RouteRequest};
 /// use std::{collections::BTreeMap, sync::Arc};
-/// use blib::http::models::Method;
+/// use blib_http_models::Method;
 ///
 /// # #[cfg(feature = "actions")]
 /// # {
@@ -101,7 +101,7 @@ mod tests {
     use bytes::Bytes;
     use blib_ui_renderer::transformer::actions::logic::Value;
     use blib_ui_router::RequestInfo;
-    use blib::http::models::Method;
+    use blib_http_models::Method;
 
     fn create_request_with_body(body: &[u8]) -> RouteRequest {
         RouteRequest {

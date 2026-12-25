@@ -1,5 +1,5 @@
 // bmux/packages/server/src/lib.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 changed = shutdown_rx . changed () => {
     if changed . is_ok () && * shutdown_rx . borrow () {
         info ! ("bmux server shutdown requested") ;

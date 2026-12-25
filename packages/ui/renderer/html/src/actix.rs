@@ -27,7 +27,7 @@ use blib_ui_html_actix::actix_web::{
 };
 use blib_ui_router::{ClientInfo, ClientOs, RequestInfo, RouteRequest, Router};
 use blib_ui_transformer::ResponsiveTrigger;
-use blib::http::models::Method;
+use blib_http_models::Method;
 use uaparser::{Parser as _, UserAgentParser};
 
 use crate::{

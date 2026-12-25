@@ -1,15 +1,15 @@
-impl bmux_config_doc :: ConfigDocSchema for RequiredPathClaim {
+impl blib_config_doc :: ConfigDocSchema for RequiredPathClaim {
     fn section_name () -> & 'static str {
         "required_path_claim"
     }
     fn section_description () -> & 'static str {
         ""
     }
-    fn field_docs () -> :: std :: vec :: Vec < bmux_config_doc :: FieldDoc > {
-        :: std :: vec ! [bmux_config_doc :: FieldDoc {
+    fn field_docs () -> :: std :: vec :: Vec < blib_config_doc :: FieldDoc > {
+        :: std :: vec ! [blib_config_doc :: FieldDoc {
             toml_key : "path" , type_display : "list of strings" , description : "Command path that must be owned by a plugin." , enum_values : None , nested : None ,
         }
-        , bmux_config_doc :: FieldDoc {
+        , blib_config_doc :: FieldDoc {
             toml_key : "owner" , type_display : "string (optional)" , description : "Optional owner plugin ID; when omitted, any plugin may own the path." , enum_values : None , nested : None ,
         }
         ]
@@ -17,9 +17,9 @@ impl bmux_config_doc :: ConfigDocSchema for RequiredPathClaim {
     fn default_values () -> :: std :: collections :: BTreeMap < String , String > {
         let d = < Self as :: std :: default :: Default > :: default () ;
         let mut m = :: std :: collections :: BTreeMap :: new () ;
-        m . insert ("path" . to_string () , bmux_toml :: to_value (& d . path) . map (| v | {
+        m . insert ("path" . to_string () , blib_toml :: to_value (& d . path) . map (| v | {
             if v . is_table () || v . is_array () {
-                bmux_toml :: to_string_pretty (& v) . unwrap_or_default () . trim () . to_string ()
+                blib_toml :: to_string_pretty (& v) . unwrap_or_default () . trim () . to_string ()
             }
             else {
                 let s = v . to_string () ;
@@ -27,9 +27,9 @@ impl bmux_config_doc :: ConfigDocSchema for RequiredPathClaim {
             }
         }
         ) . unwrap_or_else (| _ | "—" . to_string ()) ,) ;
-        m . insert ("owner" . to_string () , bmux_toml :: to_value (& d . owner) . map (| v | {
+        m . insert ("owner" . to_string () , blib_toml :: to_value (& d . owner) . map (| v | {
             if v . is_table () || v . is_array () {
-                bmux_toml :: to_string_pretty (& v) . unwrap_or_default () . trim () . to_string ()
+                blib_toml :: to_string_pretty (& v) . unwrap_or_default () . trim () . to_string ()
             }
             else {
                 let s = v . to_string () ;

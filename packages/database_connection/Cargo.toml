@@ -30,7 +30,7 @@ tokio = { workspace = true, optional = true, features = ["time"] }
 
 # tokio-postgres dependencies
 deadpool-postgres = { workspace = true, optional = true }
-tokio-postgres    = { workspace = true, optional = true, features = [] }
+tokio-postgres    = { workspace = true, optional = true }
 
 # Postgres dependencies
 native-tls          = { workspace = true, optional = true }

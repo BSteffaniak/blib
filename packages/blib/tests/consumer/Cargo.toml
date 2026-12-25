@@ -1,0 +1,28 @@
+[package]
+authors     = { workspace = true }
+description = "Uses blib's macros with blib as the only blib crate it depends on"
+edition     = { workspace = true }
+license     = { workspace = true }
+name        = "blib_consumer_test"
+publish     = false
+repository  = { workspace = true }
+version     = { workspace = true }
+
+[dev-dependencies]
+blib = { workspace = true, features = [
+    "async-macros",
+    "async-rt-multi-thread",
+    "async-time",
+    "async-tokio",
+    "codec-derive",
+    "codec-stable",
+    "config-doc-derive",
+    "docs-config-derive",
+    "error-derive",
+    "log",
+    "ui-actions",
+    "ui-template",
+] }
+serde = { workspace = true, features = ["derive", "std"] }
+# `docs_config_derive` writes defaults with the `toml` crate, which callers list themselves.
+toml = { workspace = true, features = ["default", "display"] }

@@ -1,8 +1,8 @@
 impl BoxedComposed {
     # [doc = r" Every variant name in this enum's flattened space."] # [must_use] pub fn flattened_variants () -> :: std :: vec :: Vec < & 'static str > {
         let mut names = :: std :: vec :: Vec :: new () ;
-        names . extend_from_slice (< DaemonRequest as :: bmux_codec :: FlattenedVariants > :: OWNED_VARIANTS ,) ;
-        names . extend_from_slice (< Box < PermissionRequest > as :: bmux_codec :: FlattenedVariants > :: OWNED_VARIANTS ,) ;
+        names . extend_from_slice (< DaemonRequest as :: blib_codec :: FlattenedVariants > :: OWNED_VARIANTS ,) ;
+        names . extend_from_slice (< Box < PermissionRequest > as :: blib_codec :: FlattenedVariants > :: OWNED_VARIANTS ,) ;
         names
     }
 }
@@ -22,12 +22,12 @@ impl < 'de > :: serde :: Deserialize < 'de > for BoxedComposed {
                 formatter . write_str (concat ! ("a " , "BoxedComposed" , " variant"))
             }
             fn visit_enum < A : :: serde :: de :: EnumAccess < 'de >> (self , data : A ,) -> :: core :: result :: Result < Self :: Value , A :: Error > {
-                let (variant , access) = :: bmux_codec :: split_variant (data) ? ;
-                if < DaemonRequest as :: bmux_codec :: FlattenedVariants > :: OWNED_VARIANTS . contains (& variant . as_str ()) {
-                    return :: core :: result :: Result :: Ok (BoxedComposed :: Daemon (< DaemonRequest as :: bmux_codec :: FlattenedVariants > :: deserialize_variant (variant . as_str () , access ,) ? ,)) ;
+                let (variant , access) = :: blib_codec :: split_variant (data) ? ;
+                if < DaemonRequest as :: blib_codec :: FlattenedVariants > :: OWNED_VARIANTS . contains (& variant . as_str ()) {
+                    return :: core :: result :: Result :: Ok (BoxedComposed :: Daemon (< DaemonRequest as :: blib_codec :: FlattenedVariants > :: deserialize_variant (variant . as_str () , access ,) ? ,)) ;
                 }
-                if < Box < PermissionRequest > as :: bmux_codec :: FlattenedVariants > :: OWNED_VARIANTS . contains (& variant . as_str ()) {
-                    return :: core :: result :: Result :: Ok (BoxedComposed :: Permission (< Box < PermissionRequest > as :: bmux_codec :: FlattenedVariants > :: deserialize_variant (variant . as_str () , access ,) ? ,)) ;
+                if < Box < PermissionRequest > as :: blib_codec :: FlattenedVariants > :: OWNED_VARIANTS . contains (& variant . as_str ()) {
+                    return :: core :: result :: Result :: Ok (BoxedComposed :: Permission (< Box < PermissionRequest > as :: blib_codec :: FlattenedVariants > :: deserialize_variant (variant . as_str () , access ,) ? ,)) ;
                 }
                 :: core :: result :: Result :: Err (:: serde :: de :: Error :: custom (:: std :: format ! ("unknown variant `{}`" , variant . as_str ()) ,))
             }

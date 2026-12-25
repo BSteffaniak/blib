@@ -24,7 +24,7 @@ blib_ui_html_web_server = { workspace = true, optional = true }
 blib_ui_router                   = { workspace = true }
 blib_ui_transformer              = { workspace = true, features = ["html"] }
 blib_logging                  = { workspace = true, features = ["macros"] }
-blib                            = { workspace = true, features = ["http-models"] }
+blib_web_server = { workspace = true, optional = true }
 blib_http_models                = { workspace = true }
 
 async-trait = { workspace = true }
@@ -49,7 +49,7 @@ fail-on-warnings = [
     "blib_ui_router/fail-on-warnings",
     "blib_ui_transformer/fail-on-warnings",
     "blib_logging/fail-on-warnings",
-    "blib/fail-on-warnings",
+    "blib_web_server?/fail-on-warnings",
     "blib_http_models/fail-on-warnings",
 ]
 
@@ -70,17 +70,17 @@ lambda = ["dep:blib_ui_html_lambda", "dep:uaparser"]
 web-server = [
     "dep:blib_ui_html_web_server",
     "extend",
-    "blib/web-server",
+    "dep:blib_web_server",
 ]
 
 web-server-actix = [
     "blib_ui_html_web_server?/actix",
-    "blib/web-server-actix",
+    "blib_web_server/actix",
     "web-server",
 ]
 web-server-simulator = [
     "blib_ui_html_web_server?/simulator",
-    "blib/web-server-simulator",
+    "blib_web_server/simulator",
     "web-server",
 ]
 

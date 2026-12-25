@@ -35,9 +35,9 @@ blib_time       = { workspace = true, features = ["std"] }
 
 async-trait   = { workspace = true }
 ed25519-dalek = { workspace = true, features = ["fast", "zeroize"] }
-hex           = { workspace = true, features = ["std"] }
+hex           = { workspace = true, features = ["default", "std"] }
 log           = { workspace = true }
-serde         = { workspace = true, optional = true, features = ["std"] }
+serde         = { workspace = true, optional = true, features = ["derive", "std"] }
 thiserror     = { workspace = true, features = ["std"] }
 
 # The iroh backend (`iroh` feature).

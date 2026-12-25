@@ -1,5 +1,5 @@
 // bmux/packages/tui-runtime/src/runtime.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 biased ;
 delivery = std :: future :: poll_fn (| cx | self . presenter . poll_present (cx , & mut self . program)) , if self . pending_presentation . is_some () => {
     if let Some ((started , scheduled)) = self . pending_presentation . take () && let Err (error) = self . complete_presentation (delivery , started , scheduled) {

@@ -1,5 +1,5 @@
 // bmux/packages/cli/src/runtime/bootstrap.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 result = single_terminal => {
     let _ = plugin_bridge_shutdown_tx . send (true) ;
     result

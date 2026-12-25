@@ -14,7 +14,7 @@ version     = "0.6.0"
 examples = false
 
 [dependencies]
-clap              = { workspace = true }
+clap              = { workspace = true, features = ["default", "derive"] }
 pretty_env_logger = { workspace = true }
 # Line and column numbers of findings.
 proc-macro2 = { workspace = true, features = ["span-locations"] }

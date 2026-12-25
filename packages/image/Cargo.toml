@@ -22,7 +22,7 @@ required-features = ["build-binary"]
 
 
 bytes         = { workspace = true }
-clap          = { workspace = true, optional = true }
+clap          = { workspace = true, optional = true, features = ["default", "derive"] }
 image         = { workspace = true, optional = true }
 log           = { workspace = true }
 profiling     = { workspace = true, optional = true }

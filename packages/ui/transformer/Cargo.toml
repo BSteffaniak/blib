@@ -29,7 +29,7 @@ html-escape = { workspace = true }
 log         = { workspace = true }
 paste       = { workspace = true }
 profiling   = { workspace = true, optional = true }
-serde       = { workspace = true, features = ["alloc"] }
+serde       = { workspace = true, features = ["derive", "alloc"] }
 serde_json  = { workspace = true, features = ["alloc"] }
 strum       = { workspace = true, features = ["derive"] }
 syntect     = { workspace = true, optional = true }

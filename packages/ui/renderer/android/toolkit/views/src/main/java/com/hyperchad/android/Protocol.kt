@@ -4,7 +4,7 @@ import java.io.ByteArrayOutputStream
 
 /**
  * The HyperChad native protocol, mirroring the Rust crate
- * `hyperchad_renderer_native_protocol` field for field. See that crate's `codec`
+ * `blib_ui_native_protocol` field for field. See that crate's `codec`
  * module for the encoding; version 1 is the only one spoken here.
  */
 object Protocol {

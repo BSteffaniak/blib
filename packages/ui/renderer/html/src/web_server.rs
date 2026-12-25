@@ -22,7 +22,7 @@ use flume::Receiver;
 use blib_ui_renderer::{Color, Content, HtmlTagRenderer, RendererEvent};
 use blib_ui_router::{ClientInfo, ClientOs, RequestInfo, RouteRequest, Router};
 use blib_ui_transformer::ResponsiveTrigger;
-use blib::http::models::Method;
+use blib_http_models::Method;
 use blib_http_models::StatusCode;
 
 use crate::{

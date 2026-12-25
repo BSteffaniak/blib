@@ -1,5 +1,5 @@
 // bmux/packages/mobile-core/src/remote_bridge.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 maybe_command = command_rx . recv () => {
     let Some (command) = maybe_command else {
         break ;

@@ -7,7 +7,7 @@ import android.content.Intent
 /**
  * A platform plugin: Kotlin that does what only the platform can for a
  * HyperChad app (a media session, the lock screen's controls). The app's Rust
- * sends it messages with `hyperchad_platform::send`, and it sends events back
+ * sends it messages with `blib_ui_platform::send`, and it sends events back
  * with [HyperChadPlugins.emit]; both carry a JSON payload.
  *
  * Every callback runs on the main thread.

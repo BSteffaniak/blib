@@ -1,20 +1,20 @@
 # [:: core :: prelude :: v1 :: test] fn open_preserves_existing_connected_client_and_target () {
-    let rt = :: switchy_async :: Builder :: new () . build () . unwrap () ;
+    let rt = :: blib_async :: Builder :: new () . build () . unwrap () ;
     rt . block_on (async move {
-        let root = switchy_fs :: standard :: temp_dir :: tempdir () . expect ("tempdir") ;
+        let root = blib_fs :: standard :: temp_dir :: tempdir () . expect ("tempdir") ;
         let paths = bmux_config :: ConfigPaths :: new (root . path () . join ("config") , root . path () . join ("runtime") , root . path () . join ("data") , root . path () . join ("state") ,) ;
         let server = Arc :: new (bmux_server :: BmuxServer :: from_config_paths (& paths)) ;
         let running = Arc :: clone (& server) ;
-        let task = switchy_async :: task :: spawn (async move {
+        let task = blib_async :: task :: spawn (async move {
             running . run () . await
         }
         ) ;
-        let client = switchy_async :: time :: timeout (std :: time :: Duration :: from_secs (5) , async {
+        let client = blib_async :: time :: timeout (std :: time :: Duration :: from_secs (5) , async {
             loop {
                 match BmuxClient :: connect_with_paths (& paths , "attach-provider-test") . await {
                     Ok (client) => break client , Err (error) => {
                         assert ! (! task . is_finished () , "server stopped before readiness: {error}") ;
-                        switchy_async :: time :: sleep (std :: time :: Duration :: from_millis (10)) . await ;
+                        blib_async :: time :: sleep (std :: time :: Duration :: from_millis (10)) . await ;
                     }
                 }
             }

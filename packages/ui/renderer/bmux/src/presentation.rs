@@ -129,6 +129,7 @@ impl<W: Write> BmuxPresenter<W> {
                 // Allow headroom for lightweight synthetic rounded-corner tiles
                 // alongside decoded artwork and icons.
                 max_images_per_pane: policy.graphics.max_entries.saturating_mul(4),
+                sixel: bmux_image::SixelOptions::default(),
             };
             Self {
                 timing: None,

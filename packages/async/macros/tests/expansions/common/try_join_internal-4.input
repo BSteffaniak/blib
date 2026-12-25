@@ -1,5 +1,5 @@
 // moosicbox/packages/tunnel_server/src/main.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 async move {
     let resp = http_server . await ;
     log :: debug ! ("Cancelling token...") ;

@@ -434,7 +434,7 @@ impl Vfs {
                 .filter(|rule| rule.class == class)
                 .find(|rule| {
                     rule.probability
-                        .fires(|bound| draw("blib_fs::faults", bound))
+                        .fires(|bound| draw("switchy_fs::faults", bound))
                 })
                 .map(|rule| rule.fault)
         };
@@ -1010,7 +1010,7 @@ impl Vfs {
         let fault = self.fault(OpClass::Write)?;
         let mut count = buf.len();
         if fault == Some(Fault::ShortWrite) && count > 1 {
-            let short = draw("blib_fs::faults", (count - 1) as u64);
+            let short = draw("switchy_fs::faults", (count - 1) as u64);
             count = 1 + to_usize(short)?;
         }
         let len = self.len(ino)?;

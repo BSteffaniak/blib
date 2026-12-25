@@ -32,10 +32,8 @@ use std::{cell::RefCell, pin::Pin, rc::Rc, task::Poll};
 
 use scoped_tls::scoped_thread_local;
 use blib_sim_utils::run_until_simulation_cancelled;
-use blib::{
-    tcp::simulator::with_host as with_tcp_host,
-    unsync::{runtime, task::JoinHandle},
-};
+use blib_tcp::simulator::with_host as with_tcp_host;
+use blib_async::{runtime, task::JoinHandle};
 
 use crate::Actor;
 
@@ -81,7 +79,7 @@ fn in_host_scope<T>(name: &str, f: impl FnOnce() -> T) -> T {
         let host = Handle {
             name: name.to_owned(),
         };
-        HANDLE.set(&host, || blib::network::with_node(name, f))
+        HANDLE.set(&host, || blib_network_sim::with_node(name, f))
     })
 }
 
@@ -192,7 +190,7 @@ impl Host {
     }
 
     /// The result of the current incarnation, waiting for it to finish if need be.
-    pub(crate) fn join(&mut self) -> Result<Option<HostResult>, blib::unsync::task::JoinError> {
+    pub(crate) fn join(&mut self) -> Result<Option<HostResult>, blib_async::task::JoinError> {
         let Some(incarnation) = self.incarnation.take() else {
             return Ok(None);
         };

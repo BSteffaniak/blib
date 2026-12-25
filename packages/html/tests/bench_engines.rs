@@ -58,11 +58,11 @@
 #![allow(dead_code)] // The gate modules' test-only helpers.
 
 #[cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
-#[path = "../../web-api/tests/bench/metrics.rs"]
+#[path = "../../web_api/tests/bench/metrics.rs"]
 mod metrics;
 
 #[cfg(all(feature = "native", any(feature = "blib_js", feature = "quickjs")))]
-#[path = "../../web-api/tests/bench/peak_sites.rs"]
+#[path = "../../web_api/tests/bench/peak_sites.rs"]
 mod peak_sites;
 
 #[cfg(not(feature = "peak-sites"))]

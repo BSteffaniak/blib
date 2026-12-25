@@ -4,7 +4,7 @@ import android.content.Context
 
 /**
  * A push service the app's server can reach the device through, such as
- * Firebase Cloud Messaging (`hyperchad_notifications_fcm`). A provider plugin
+ * Firebase Cloud Messaging (`blib_ui_notifications_fcm`). A provider plugin
  * adds itself with [NotificationsPlugin.addProvider] when it attaches, answers
  * [register] with [NotificationsPlugin.registered] (or
  * [NotificationsPlugin.registrationFailed]), and hands the messages it

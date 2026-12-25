@@ -24,9 +24,10 @@ blib_ui_shared_state           = { workspace = true, optional = true }
 blib_ui_shared_state_bridge    = { workspace = true, optional = true }
 blib_ui_shared_state_models    = { workspace = true, optional = true }
 blib_ui_shared_state_transport = { workspace = true, optional = true }
+blib_assert = { workspace = true }
 blib_env_utils              = { workspace = true }
 blib_logging                = { workspace = true, features = ["macros"] }
-moosicbox_middleware             = { workspace = true }
+blib_time = { workspace = true, features = ["std"] }
 
 actix-cors          = { workspace = true }
 actix-files         = { workspace = true, optional = true }
@@ -35,10 +36,12 @@ async-trait         = { workspace = true }
 bytes               = { workspace = true }
 flate2              = { workspace = true }
 flume               = { workspace = true }
+futures             = { workspace = true }
 futures-util        = { workspace = true }
 log                 = { workspace = true }
+tracing             = { workspace = true }
 qstring             = { workspace = true, optional = true }
-serde               = { workspace = true, features = ["std"], optional = true }
+serde               = { workspace = true, features = ["derive", "std"], optional = true }
 serde_json          = { workspace = true, optional = true, features = ["std"] }
 blib_http_models = { workspace = true, optional = true }
 thiserror           = { workspace = true, features = ["std"] }
@@ -59,7 +62,6 @@ fail-on-warnings = [
     "blib_ui_shared_state_transport?/fail-on-warnings",
     "blib_env_utils/fail-on-warnings",
     "blib_logging/fail-on-warnings",
-    "moosicbox_middleware/fail-on-warnings",
     "blib_http_models?/fail-on-warnings",
 ]
 

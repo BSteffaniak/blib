@@ -46,7 +46,7 @@ httparse       = { workspace = true, optional = true, features = ["std"] }
 blib_rustls = { workspace = true, optional = true }
 
 # The `switchy-share-relay` binary (`bin` feature).
-clap = { workspace = true, optional = true }
+clap = { workspace = true, optional = true, features = ["default", "derive"] }
 blib_tcp = { workspace = true, optional = true, features = ["tokio"] }
 tokio = { workspace = true, optional = true, features = [
     "macros",

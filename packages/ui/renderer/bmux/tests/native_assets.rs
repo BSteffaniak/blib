@@ -53,7 +53,7 @@ fn png_decodes_exact_rgba_and_keeps_destination_and_clip() {
 #[test]
 fn every_native_svg_decodes_nonempty_and_white_icons_preserve_color() {
     let directory =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/native/public/img");
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/icons");
     let mut files: Vec<_> = std::fs::read_dir(directory)
         .unwrap()
         .map(|entry| entry.unwrap().path())

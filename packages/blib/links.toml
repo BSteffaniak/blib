@@ -1,0 +1,33 @@
+# What the umbrella adds beyond one toggle per crate and one feature per crate feature.
+# `cargo xtask umbrella` reads this and writes Cargo.toml and src/crates.rs.
+
+# Modules src/lib.rs writes by hand.
+hand-written = ["async", "async_macros", "http", "http_models"]
+
+# Other names for a crate's module and feature.
+[aliases]
+network    = "network_sim"
+simulation = "sim_context"
+
+# Features that switch on related behavior in crates which are already enabled.
+[links]
+async          = ["blib_async?/futures", "blib_fs?/async"]
+async-fs       = ["blib_fs?/async"]
+async-macros   = ["async", "blib_async?/macros", "blib_async_macros?/select"]
+async-time     = ["time"]
+async-tokio    = ["dep:tokio"]
+codec-derive   = ["codec-serde"]
+config-doc-derive = ["config-doc", "toml"]
+database-raw-sql = ["blib_schema?/raw-sql"]
+fs             = ["blib_async?/fs"]
+schema         = ["database-schema", "blib_schema?/code"]
+simulator      = ["blib_time?/random"]
+thread-simulator = ["blib_async?/thread-simulator"]
+time           = ["blib_async?/time"]
+time-simulator = ["blib_time?/random"]
+uuid           = ["blib_schema?/uuid"]
+web-server-core = ["web-server"]
+web-server-actix = ["web-server"]
+web-server-cors = ["web-server"]
+web-server-simulator = ["web-server"]
+docs-config-derive = ["docs-config"]

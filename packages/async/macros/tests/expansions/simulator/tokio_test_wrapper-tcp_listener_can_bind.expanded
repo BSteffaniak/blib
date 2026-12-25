@@ -1,6 +1,6 @@
 # [test_log :: test] # [serial] # [:: core :: prelude :: v1 :: test] fn tcp_listener_can_bind () {
     let rt = {
-        let mut builder = :: switchy_async :: Builder :: new () ;
+        let mut builder = :: blib_async :: Builder :: new () ;
         builder . build ()
     }
     . expect ("Failed to build runtime") ;

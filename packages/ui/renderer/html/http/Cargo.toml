@@ -28,13 +28,14 @@ flume      = { workspace = true }
 http       = { workspace = true }
 log        = { workspace = true }
 mime_guess = { workspace = true, optional = true }
-serde      = { workspace = true, features = ["std"], optional = true }
+serde      = { workspace = true, features = ["derive", "std"], optional = true }
 serde_json = { workspace = true, features = ["std"] }
 thiserror  = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
+blib_http_models = { workspace = true }
 bytes         = { workspace = true }
-blib       = { workspace = true, features = ["http"] }
+blib_http = { workspace = true }
 blib_async = { workspace = true, features = ["macros", "tokio"] }
 blib_fs    = { workspace = true, features = ["std"] }
 test-log      = { workspace = true }

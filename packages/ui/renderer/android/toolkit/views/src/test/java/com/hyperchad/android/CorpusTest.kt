@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Replays the parity corpus (`hyperchad_renderer_native_protocol`'s
+ * Replays the parity corpus (`blib_ui_native_protocol`'s
  * `fixtures/corpus`, which the Rust host records) and checks that this scene
  * model reaches the scene the Rust reference reaches, line for line.
  */

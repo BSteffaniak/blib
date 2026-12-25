@@ -37,9 +37,11 @@ mod parse;
 mod template;
 pub mod testing;
 mod tokens;
+mod umbrella;
 
 pub use error::{Error, Result};
 pub use lex::{LexError, lex, lex_file};
 pub use parse::{AngleDepth, Cursor, is_keyword, path_string, split_commas, split_top_level};
 pub use template::{ToTokens, render, render_spanned, separated};
+pub use umbrella::through_umbrella;
 pub use tokens::{Delimiter, Group, Ident, Literal, Punct, Spacing, Span, TokenStream, TokenTree};

@@ -17,6 +17,6 @@ fail-on-warnings = ["blib_docs_config_derive/fail-on-warnings"]
 
 [dev-dependencies]
 blib_docs_config_derive = { workspace = true }
-serde                        = { workspace = true, features = ["derive", "std"] }
+serde                        = { workspace = true, features = ["derive", "derive", "std"] }
 serde_json                   = { workspace = true, features = ["std"] }
-toml                         = { workspace = true, features = ["display"] }
+toml                         = { workspace = true, features = ["default", "display"] }

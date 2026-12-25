@@ -24,14 +24,14 @@ clap = { workspace = true, features = [
     "error-context",
 ] }
 cpal = { workspace = true, optional = true }
-hex.workspace = true
+hex = { workspace = true, features = ["alloc"] }
 hound.workspace = true
 libc.workspace = true
-reqwest = { workspace = true, features = ["blocking", "multipart"] }
-rubato.workspace = true
+reqwest = { version = "0.12.24", default-features = false, features = ["blocking", "json", "multipart", "rustls-tls", "rustls-tls-native-roots"] }
+rubato = { version = "5.0.1", default-features = false, features = ["fft_resampler"] }
 rustix = { workspace = true, features = ["event", "std", "fs"] }
-serde = { workspace = true, features = ["derive", "std"] }
-serde_json.workspace = true
+serde = { workspace = true, features = ["std", "derive", "std"] }
+serde_json = { workspace = true, features = ["std", "raw_value"] }
 sha2.workspace = true
 tempfile.workspace = true
 thiserror.workspace = true
@@ -43,7 +43,7 @@ tokio = { workspace = true, features = [
     "macros",
     "signal",
 ] }
-toml = { workspace = true, features = ["display"] }
+toml = { workspace = true, features = ["parse", "serde", "std", "display"] }
 transcribe-cpp = { workspace = true, optional = true }
 unicode-segmentation.workspace = true
 

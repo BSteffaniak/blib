@@ -2,7 +2,7 @@ import AVFoundation
 import MediaPlayer
 import UIKit
 
-/// Now Playing for a HyperChad app (`hyperchad_media_session`): the lock
+/// Now Playing for a HyperChad app (`blib_ui_media_session`): the lock
 /// screen's and Control Center's, showing what the app plays, with controls
 /// whose commands go back to the app as events: `play`, `pause`, `next`,
 /// `previous` and `seek` (seconds).

@@ -12,7 +12,7 @@ use blib_time::Instant;
 use crate::{Datagram, Error, LinkPolicy, Stats};
 
 /// The name of the run's RNG stream every network decision draws from.
-const STREAM: &str = "blib_network_sim";
+const STREAM: &str = "switchy_network";
 
 /// The current run's network.
 #[derive(Default)]

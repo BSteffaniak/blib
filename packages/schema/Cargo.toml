@@ -19,10 +19,10 @@ group = "switchy"
 [dependencies]
 async-trait          = { workspace = true }
 chrono               = { workspace = true }
-hex                  = { workspace = true }
+hex                  = { workspace = true, features = ["default"] }
 log                  = { workspace = true }
 blib_json = { workspace = true, features = ["database"] }
-sha2                 = { workspace = true }
+sha2                 = { workspace = true, features = ["default"] }
 blib_async        = { workspace = true, features = ["sync", "time"] }
 blib_database     = { workspace = true, features = ["cascade", "schema"] }
 thiserror            = { workspace = true, features = ["std"] }
@@ -49,7 +49,7 @@ blib_schema_test_utils = { workspace = true, features = [
     "snapshots",
     "sqlite",
 ] }
-tempfile = { workspace = true }
+tempfile = { workspace = true, features = ["default"] }
 test-log = { workspace = true }
 
 [features]

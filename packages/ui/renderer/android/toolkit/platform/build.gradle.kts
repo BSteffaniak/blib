@@ -6,7 +6,7 @@ plugins {
 }
 
 // The plugin host: the channel between a HyperChad app's Rust and its Kotlin
-// plugins (see `hyperchad_platform`). Every toolkit's app uses it.
+// plugins (see `blib_ui_platform`). Every toolkit's app uses it.
 android {
     namespace = "com.hyperchad.platform"
     compileSdk = 36

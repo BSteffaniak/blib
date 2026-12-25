@@ -29,7 +29,7 @@ blib_p2p = { workspace = true }
 
 async-trait = { workspace = true }
 # PEM text of certificates.
-base64 = { workspace = true, features = ["std"] }
+base64 = { workspace = true, features = ["default", "std"] }
 # Endpoint ids in iroh-relay's access control callbacks.
 iroh-base = { workspace = true, features = ["key"] }
 # The relay server itself, at the version iroh's clients use.
@@ -39,17 +39,17 @@ log        = { workspace = true }
 rcgen = { workspace = true }
 # TLS server configurations handed to iroh-relay (its rustls version).
 rustls    = { workspace = true }
-serde     = { workspace = true, optional = true, features = ["std"] }
+serde     = { workspace = true, optional = true, features = ["derive", "std"] }
 thiserror = { workspace = true, features = ["std"] }
 
 # The `switchy-relay` binary (`bin` feature).
-clap = { workspace = true, optional = true }
+clap = { workspace = true, optional = true, features = ["default", "derive"] }
 tokio = { workspace = true, optional = true, features = [
     "macros",
     "rt-multi-thread",
     "signal",
 ] }
-toml = { workspace = true, optional = true, features = ["parse", "serde"] }
+toml = { workspace = true, optional = true, features = ["default", "parse", "serde"] }
 tracing-subscriber = { workspace = true, optional = true, features = [
     "env-filter",
     "fmt",

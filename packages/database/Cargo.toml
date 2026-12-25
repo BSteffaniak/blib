@@ -39,8 +39,8 @@ sqlx-postgres = { workspace = true, optional = true }
 
 # tokio-postgres dependencies
 deadpool-postgres = { workspace = true, optional = true }
-postgres-protocol = { workspace = true, optional = true, features = [] }
-tokio-postgres    = { workspace = true, optional = true, features = [] }
+postgres-protocol = { workspace = true, optional = true }
+tokio-postgres    = { workspace = true, optional = true }
 
 # Postgres dependencies
 regex = { workspace = true, optional = true }
@@ -58,9 +58,9 @@ tokio-util  = { workspace = true, optional = true }
 turso       = { workspace = true, optional = true }
 
 # Remote libSQL (Hrana over HTTP) and ClickHouse (HTTP) dependencies
-base64  = { workspace = true, optional = true }
+base64  = { workspace = true, optional = true, features = ["default"] }
 reqwest = { workspace = true, optional = true }
-serde   = { workspace = true, features = ["std"], optional = true }
+serde   = { workspace = true, features = ["derive", "std"], optional = true }
 
 # SQL Server (TDS) dependencies
 tiberius = { workspace = true, optional = true, features = [

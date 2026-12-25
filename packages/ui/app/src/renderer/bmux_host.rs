@@ -19,7 +19,7 @@ use blib_ui_bmux::{
     renderer::{BmuxConfig, Error, HostCallbacks, HostRequest, HostResponse},
 };
 use blib_ui_router::{RequestInfo, RouteRequest, Router};
-use blib::http::models::Method;
+use blib_http_models::Method;
 
 const MAX_COOKIES: usize = 256;
 const MAX_COOKIE_BYTES: usize = 4096;
@@ -35,7 +35,7 @@ mod runtime_tests;
 #[cfg(test)]
 #[must_use]
 pub(super) fn attach(config: BmuxConfig, router: Router) -> BmuxConfig {
-    attach_on(config, router, blib::unsync::runtime::Handle::current())
+    attach_on(config, router, blib_async::runtime::Handle::current())
 }
 
 /// Bind native route execution to the application's explicitly configured runtime.
@@ -43,7 +43,7 @@ pub(super) fn attach(config: BmuxConfig, router: Router) -> BmuxConfig {
 pub(super) fn attach_on(
     mut config: BmuxConfig,
     router: Router,
-    runtime: blib::unsync::runtime::Handle,
+    runtime: blib_async::runtime::Handle,
 ) -> BmuxConfig {
     let previous = config.host.request.take();
     // Native handlers and their pooled IO belong to the app runtime, not bmux's

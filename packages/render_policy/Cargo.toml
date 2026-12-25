@@ -12,7 +12,7 @@ version     = { workspace = true }
 
 [dependencies]
 blib_cpu_dispatch = { workspace = true }
-serde             = { workspace = true, features = ["derive", "std"] }
+serde             = { workspace = true, features = ["std", "derive", "std"] }
 
 [features]
 default          = []

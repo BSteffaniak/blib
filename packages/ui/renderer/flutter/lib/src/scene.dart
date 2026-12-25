@@ -1,5 +1,5 @@
 // The tree a toolkit shows, kept up to date by frames: the Dart twin of the
-// Rust reference `hyperchad_renderer_native_protocol::scene::Scene`. The
+// Rust reference `blib_ui_native_protocol::scene::Scene`. The
 // Flutter toolkit renders from it; the parity corpus checks that it reaches
 // the same `dump` as the reference for the same frames.
 

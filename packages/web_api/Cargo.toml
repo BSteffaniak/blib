@@ -49,7 +49,7 @@ blib_deflate = { workspace = true }
 
 # bench_engines: the maximum resident set of external engine processes (`wait4`).
 [target.'cfg(unix)'.dev-dependencies]
-libc = { workspace = true }
+libc = { workspace = true, features = ["default"] }
 
 [features]
 default = []

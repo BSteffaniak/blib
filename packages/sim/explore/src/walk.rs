@@ -12,7 +12,7 @@ use crate::{
 };
 
 /// The run stream walk seeds are drawn from.
-pub const STREAM: &str = "blib_sim_explore";
+pub const STREAM: &str = "simvar_explore";
 
 pub fn run<M: Model>(checker: &Checker, model: &M) -> ModelReport<M> {
     let started = Instant::now();

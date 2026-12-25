@@ -25,7 +25,7 @@ actix-ws     = { workspace = true, optional = true }
 bytes        = { workspace = true }
 futures-core = { workspace = true, optional = true }
 rubato       = { workspace = true, optional = true }
-serde        = { workspace = true, features = ["std"], optional = true }
+serde        = { workspace = true, features = ["derive", "std"], optional = true }
 serde_json   = { workspace = true, optional = true, features = ["std"] }
 thiserror    = { workspace = true, features = ["std"] }
 

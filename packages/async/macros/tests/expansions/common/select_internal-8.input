@@ -1,11 +1,11 @@
 // bmux/packages/cli/src/runtime/attach/runtime.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 _ = producer_barrier_tick . tick () => {
     let _ = attach_try ! ('attach_loop , view_state , exit_reason , AttachOp :: InputBarriers , sync_input_producer_barriers (& mut client , terminal , & mut producer_fences , & mut attach_input_processor , keyboard_enhanced ,) . await) ;
 }
 () = async {
     match resync_due {
-        Some (at) => switchy_async :: time :: sleep_until (at . into ()) . await , None => std :: future :: pending () . await ,
+        Some (at) => blib_async :: time :: sleep_until (at . into ()) . await , None => std :: future :: pending () . await ,
     }
 }
 => {
@@ -26,13 +26,13 @@ _ = publication_tick . tick () , if view_state . committed_source . is_some () =
 }
 () = async {
     match status_expires {
-        Some (at) => switchy_async :: time :: sleep_until (at . into ()) . await , None => std :: future :: pending () . await ,
+        Some (at) => blib_async :: time :: sleep_until (at . into ()) . await , None => std :: future :: pending () . await ,
     }
 }
 => {}
 () = async {
     match capture_deadline {
-        Some (deadline) => switchy_async :: time :: sleep_until (deadline . into ()) . await , None => std :: future :: pending () . await ,
+        Some (deadline) => blib_async :: time :: sleep_until (deadline . into ()) . await , None => std :: future :: pending () . await ,
     }
 }
 => {}
@@ -44,7 +44,7 @@ _ = publication_tick . tick () , if view_state . committed_source . is_some () =
 => {}
 () = async {
     match sync_deadline {
-        Some (deadline) => switchy_async :: time :: sleep_until (deadline . into ()) . await , None => std :: future :: pending () . await ,
+        Some (deadline) => blib_async :: time :: sleep_until (deadline . into ()) . await , None => std :: future :: pending () . await ,
     }
 }
 => {
@@ -342,7 +342,7 @@ Some ((permit , mut request)) = async {
             capability : request . capability . clone () , kind : request . kind , interface_id : request . interface_id . clone () , operation : request . operation . clone () , payload : std :: mem :: take (& mut request . payload) ,
         }
         ) . await ;
-        switchy_async :: task :: spawn (async move {
+        blib_async :: task :: spawn (async move {
             let _permit = permit ;
             let result = match response {
                 Ok (response) => response . await , Err (error) => Err (error) ,

@@ -291,10 +291,12 @@ fn derive(
     expand: impl FnOnce(&DeriveInput<'_>) -> Result<TokenStream>,
 ) -> proc_macro::TokenStream {
     let input = TokenStream::from(input);
-    DeriveInput::parse(input.trees())
+    let output = DeriveInput::parse(input.trees())
         .and_then(|input| expand(&input))
         .unwrap_or_else(|error| error.to_compile_error())
-        .into()
+        .into();
+    let output = blib_macro_toolkit::through_umbrella(output, "blib_config_doc", "config_doc");
+    blib_macro_toolkit::through_umbrella(output, "blib_toml", "toml")
 }
 
 // ── ConfigDocEnum derive ────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 // bmux/packages/cli/src/runtime/attach/runtime.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 biased ;
 event = session . next_event () => {
     let event = match event {
@@ -17,7 +17,7 @@ event = session . next_event () => {
                     resume : Some (continuity . resume_state ()) , retry_after : None , otherwise : Ok (finished (AttachExitReason :: ConnectionLost)) ,
                 }
                 , NativeEventFailure :: Continuity => NativeSessionEnd :: Lost {
-                    resume : None , retry_after : None , otherwise : Err (bmux_error :: err ! ("attach provider event failed: {error}")) ,
+                    resume : None , retry_after : None , otherwise : Err (blib_error :: err ! ("attach provider event failed: {error}")) ,
                 }
                 ,
             }
@@ -51,7 +51,7 @@ event = terminal . next_event () => {
         if burst . provider_changed || drained >= MAX_PROVIDER_INPUT_BURST {
             break None ;
         }
-        match switchy_async :: future :: FutureExt :: now_or_never (terminal . next_event ()) {
+        match blib_async :: future :: FutureExt :: now_or_never (terminal . next_event ()) {
             Some (event) => next = event ?, None => break None ,
         }
     }

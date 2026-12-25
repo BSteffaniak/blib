@@ -6,8 +6,9 @@
 
 #![allow(clippy::module_name_repetitions)]
 
+use std::{path::PathBuf, sync::OnceLock};
+
 use free_log_client::{DynLayer, FreeLogLayer};
-use moosicbox_config::make_config_dir_path;
 use blib_env_utils::default_env;
 use thiserror::Error;
 
@@ -32,16 +33,31 @@ pub enum InitError {
     BuildFileWriterConfig(#[from] free_log_client::BuildFileWriterConfigError),
 }
 
+static LOG_DIR: OnceLock<PathBuf> = OnceLock::new();
+
+/// Sets the directory log files are written to. Call it before [`init`].
+///
+/// # Errors
+///
+/// Returns `dir` when one was already set.
+pub fn set_log_dir(dir: PathBuf) -> Result<(), PathBuf> {
+    LOG_DIR.set(dir)
+}
+
+fn log_dir() -> Option<&'static PathBuf> {
+    LOG_DIR.get()
+}
+
 /// Initializes the logging system with optional file output and custom layers.
 ///
 /// Configures environment-based log filtering using `MOOSICBOX_LOG` or `RUST_LOG`
 /// environment variables, with default log levels of `trace` in debug builds and
 /// `info` in release builds. When a filename is provided, logs are written to
-/// `{config_dir}/logs/{filename}`.
+/// `filename` in the directory given to [`set_log_dir`].
 ///
 /// # Parameters
 ///
-/// * `filename` - Optional log file name to write logs to in the config directory's logs subdirectory
+/// * `filename` - Optional log file name to write logs to in the log directory
 /// * `layers` - Optional vector of custom tracing layers to add to the logging system
 ///
 /// # Returns
@@ -83,14 +99,14 @@ pub fn init(
     }
 
     if let Some(filename) = filename {
-        if let Some(log_dir) = make_config_dir_path().map(|p| p.join("logs")) {
+        if let Some(log_dir) = log_dir() {
             logs_config = logs_config.with_file_writer(
                 free_log_client::FileWriterConfig::builder()
                     .file_path(log_dir.join(filename))
                     .log_level(free_log_client::Level::Debug),
             )?;
         } else {
-            log::warn!("Could not get config dir to put the logs into");
+            log::warn!("No log directory set (see `set_log_dir`), so not logging to a file");
         }
     }
 
@@ -148,7 +164,7 @@ mod tests {
         // Configuration 2: With filename (requires config dir)
         let config2 = || {
             let logs_config = free_log_client::LogsConfig::builder();
-            if let Some(log_dir) = make_config_dir_path().map(|p| p.join("logs")) {
+            if let Some(log_dir) = log_dir() {
                 let _ = logs_config.with_file_writer(
                     free_log_client::FileWriterConfig::builder()
                         .file_path(log_dir.join("test.log"))

@@ -110,7 +110,7 @@
                 }
             }
         }
-        let __switchy_start : usize = :: switchy_async :: __private_select_start (5usize) ;
+        let __switchy_start : usize = :: blib_async :: __private_select_start (5usize) ;
         let __switchy_select_enabled_0 : bool = true ;
         let __switchy_select_enabled_1 : bool = ! stopping ;
         let __switchy_select_enabled_2 : bool = true ;
@@ -121,11 +121,11 @@
         let mut __switchy_select_fut_2 = :: core :: pin :: pin ! (& mut output) ;
         let mut __switchy_select_fut_3 = :: core :: pin :: pin ! (& mut shutdown) ;
         let mut __switchy_select_fut_4 = :: core :: pin :: pin ! (& mut deadline) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_0 = :: switchy_async :: __private_select_check (& __switchy_select_fut_0 , | __switchy_out | :: core :: matches ! (__switchy_out , result) ,) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_1 = :: switchy_async :: __private_select_check (& __switchy_select_fut_1 , | __switchy_out | :: core :: matches ! (__switchy_out , ()) ,) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_2 = :: switchy_async :: __private_select_check (& __switchy_select_fut_2 , | __switchy_out | :: core :: matches ! (__switchy_out , result) ,) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_3 = :: switchy_async :: __private_select_check (& __switchy_select_fut_3 , | __switchy_out | :: core :: matches ! (__switchy_out , ()) ,) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_4 = :: switchy_async :: __private_select_check (& __switchy_select_fut_4 , | __switchy_out | :: core :: matches ! (__switchy_out , ()) ,) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_0 = :: blib_async :: __private_select_check (& __switchy_select_fut_0 , | __switchy_out | :: core :: matches ! (__switchy_out , result) ,) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_1 = :: blib_async :: __private_select_check (& __switchy_select_fut_1 , | __switchy_out | :: core :: matches ! (__switchy_out , ()) ,) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_2 = :: blib_async :: __private_select_check (& __switchy_select_fut_2 , | __switchy_out | :: core :: matches ! (__switchy_out , result) ,) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_3 = :: blib_async :: __private_select_check (& __switchy_select_fut_3 , | __switchy_out | :: core :: matches ! (__switchy_out , ()) ,) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_4 = :: blib_async :: __private_select_check (& __switchy_select_fut_4 , | __switchy_out | :: core :: matches ! (__switchy_out , ()) ,) ;
         __SwitchySelect {
             start : __switchy_start , __switchy_select_fut_0 : __switchy_select_fut_0 , __switchy_select_fut_1 : __switchy_select_fut_1 , __switchy_select_fut_2 : __switchy_select_fut_2 , __switchy_select_fut_3 : __switchy_select_fut_3 , __switchy_select_fut_4 : __switchy_select_fut_4 , __switchy_select_enabled_0 : __switchy_select_enabled_0 , __switchy_select_enabled_1 : __switchy_select_enabled_1 , __switchy_select_enabled_2 : __switchy_select_enabled_2 , __switchy_select_enabled_3 : __switchy_select_enabled_3 , __switchy_select_enabled_4 : __switchy_select_enabled_4 , __switchy_select_check_0 : __switchy_select_check_0 , __switchy_select_check_1 : __switchy_select_check_1 , __switchy_select_check_2 : __switchy_select_check_2 , __switchy_select_check_3 : __switchy_select_check_3 , __switchy_select_check_4 : __switchy_select_check_4 ,
         }
@@ -139,7 +139,7 @@
             {
                 viewport . close () ;
                 stopping = true ;
-                deadline . as_mut () . reset (switchy_async :: time :: Instant :: now () + IO_DEADLINE) ;
+                deadline . as_mut () . reset (blib_async :: time :: Instant :: now () + IO_DEADLINE) ;
             }
         }
         __SwitchySelectOut :: _2 (result) => {
@@ -149,7 +149,7 @@
             {
                 viewport . close () ;
                 stopping = true ;
-                deadline . as_mut () . reset (switchy_async :: time :: Instant :: now () + IO_DEADLINE) ;
+                deadline . as_mut () . reset (blib_async :: time :: Instant :: now () + IO_DEADLINE) ;
             }
         }
         __SwitchySelectOut :: _4 (()) => {
@@ -161,7 +161,7 @@
         # [allow (unreachable_patterns)] _ => :: core :: unreachable ! ("select! output did not match its branch pattern") ,
     }
     ;
-    # [allow (unreachable_code)] let () = :: switchy_async :: task :: maybe_yield () . await ;
+    # [allow (unreachable_code)] let () = :: blib_async :: task :: maybe_yield () . await ;
     # [allow (unreachable_code)] __switchy_select_output
 }
 

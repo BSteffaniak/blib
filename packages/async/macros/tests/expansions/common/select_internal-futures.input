@@ -1,4 +1,4 @@
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 biased ;
 a = Vec ::< (u8 , u8) >:: new () . into_future () , if cond (1 , 2) => a , b = async {
     x . await

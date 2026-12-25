@@ -1,11 +1,11 @@
 // bmux/plugins/presenter-plugin/src/broadcast.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 _ = stop . changed () => {
     invalidated = true ;
     break None ;
 }
 _ = lease . tick () => {
-    let renewed = switchy_async :: time :: timeout (CALL_TIMEOUT , output :: client :: poll (& mut client , source . clone ())) . await ;
+    let renewed = blib_async :: time :: timeout (CALL_TIMEOUT , output :: client :: poll (& mut client , source . clone ())) . await ;
     match renewed {
         Ok (Ok (current)) => {
             invalidated |= ! current . selected || current . refresh != state . refresh ;

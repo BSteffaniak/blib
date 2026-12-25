@@ -3,7 +3,7 @@
 import PackageDescription
 
 // HyperChad's UIKit toolkit: an app's routes, layout and actions run in Rust
-// (`hyperchad_renderer_ios`); these views mirror the result with UIKit.
+// (`blib_ui_ios`); these views mirror the result with UIKit.
 let package = Package(
     name: "HyperChadUIKit",
     platforms: [.iOS(.v16), .macOS(.v13)],

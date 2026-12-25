@@ -16,13 +16,13 @@ tests    = false
 
 [dependencies]
 serde_json = { workspace = true, features = ["std"] }
-sha2       = { workspace = true }
+sha2       = { workspace = true, features = ["default"] }
 
 [build-dependencies]
 libm                          = { workspace = true }
 blib_opus_libopus = { workspace = true }
 serde_json                    = { workspace = true, features = ["std"] }
-sha2                          = { workspace = true }
+sha2                          = { workspace = true, features = ["default"] }
 
 [features]
 fail-on-warnings = ["blib_opus_libopus/fail-on-warnings"]

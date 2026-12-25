@@ -4,6 +4,7 @@ mod config;
 mod git;
 mod history;
 mod rename;
+mod umbrella;
 
 use std::{
     collections::{BTreeMap, HashMap},
@@ -21,12 +22,18 @@ const USAGE: &str = "cargo xtask <command>
 
   import <branch>  write every source's history to a new branch, one after another
   check <branch>   compare every file's history and contents on it with the sources
-  rename           rewrite old crate names in the working tree
+  rename <dir>...  rewrite old crate names in files under these folders
   sync             replay new source commits onto the current branch
   verify           list files that differ from their renamed source
+  umbrella         write the blib crate's manifest and re-exports
+  umbrella --check fail if they are out of date
+  lean             check that each blib feature brings in only its own crate
 
 Sources are read from the folders beside this repository, or from $BLIB_SOURCES.
 Fetch them first; `origin/<branch>` is what counts.";
+
+/// Files blib generates, which source commits must not touch.
+const GENERATED: [&str; 1] = ["packages/blib/Cargo.toml"];
 
 struct Repo {
     root: PathBuf,
@@ -51,9 +58,12 @@ fn main() {
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["import", branch] => import(&repo, branch),
         ["check", branch] => check(&repo, branch),
-        ["rename"] => rename(&repo),
+        ["rename", ref dirs @ ..] if !dirs.is_empty() => rename(&repo, dirs),
         ["sync"] => sync(&repo),
         ["verify"] => verify(&repo),
+        ["umbrella"] => umbrella::write(&repo.root),
+        ["lean"] => umbrella::lean(&repo.root),
+        ["umbrella", "--check"] => umbrella::check(&repo.root),
         _ => {
             eprintln!("{USAGE}");
             std::process::exit(2);
@@ -149,11 +159,14 @@ fn tracked(repo: &Repo) -> Vec<String> {
     String::from_utf8(raw).unwrap().split_terminator('\0').map(String::from).collect()
 }
 
-fn rename(repo: &Repo) {
+fn rename(repo: &Repo, dirs: &[&str]) {
     let renamer = Renamer::new(repo.config.renames());
     let mut count = 0;
     for path in tracked(repo) {
         let file = repo.root.join(&path);
+        if !dirs.iter().any(|dir| path.starts_with(dir)) || GENERATED.contains(&path.as_str()) {
+            continue;
+        }
         if !Renamer::applies(&path) || !file.is_file() || file.is_symlink() {
             continue;
         }
@@ -197,7 +210,11 @@ fn sync(repo: &Repo) {
 }
 
 fn apply(repo: &Repo, renamer: &Renamer, objects: &mut git::Objects, path: &str, change: &Change, id: &str) {
-    let file = repo.root.join(path);
+    if GENERATED.contains(&path) {
+        println!("{id}: left {path} alone; check whether links.toml needs the same change");
+        return;
+    }
+    let file = repo.root.join(renamer.path(path));
     let Some(new) = &change.new else {
         let _ = fs::remove_file(&file);
         return;
@@ -266,7 +283,7 @@ fn verify(repo: &Repo) {
         for (path, entry) in history::tree(&from, source, &synced(repo, source)) {
             if entry.mode.starts_with("100") {
                 let data = renamer.file(&path, objects.read(&entry.id));
-                expected.insert(path, data);
+                expected.insert(renamer.path(&path), data);
             }
         }
     }

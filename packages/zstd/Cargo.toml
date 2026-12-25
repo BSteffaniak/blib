@@ -19,7 +19,7 @@ group = "switchy"
 [dependencies]
 
 [dev-dependencies]
-zstd = { workspace = true }
+zstd = { workspace = true, features = ["zdict_builder"] }
 
 [features]
 default = []

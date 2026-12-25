@@ -49,7 +49,7 @@ pub(super) fn run_workers() -> usize {
     blib_sim_context::state_with(|| {
         let count = match std::env::var("SIMULATOR_ASYNC_WORKERS").as_deref() {
             Ok("swarm") => {
-                let stream = blib_sim_context::stream("blib_async::workers");
+                let stream = blib_sim_context::stream("switchy_async::workers");
                 let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
                 if rng.below(4) == 0 {
                     1

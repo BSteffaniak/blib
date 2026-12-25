@@ -28,7 +28,7 @@ public enum SceneError: Error, Equatable {
 }
 
 /// The tree a toolkit shows, kept up to date by frames: the Swift twin of the
-/// Rust reference `hyperchad_renderer_native_protocol::scene::Scene`. A
+/// Rust reference `blib_ui_native_protocol::scene::Scene`. A
 /// declarative toolkit (SwiftUI) renders from it; the parity corpus checks
 /// that it reaches the same `dump` as the reference for the same frames.
 public struct Scene: Equatable {

@@ -1,5 +1,5 @@
 // A running HyperChad app, through the C interface its library exports
-// (`hyperchad_renderer_native::ffi`, `hyperchad.h`).
+// (`blib_ui_native::ffi`, `hyperchad.h`).
 
 import 'dart:async';
 import 'dart:convert';

@@ -1,5 +1,5 @@
 // bmux/packages/cli/tests/pane_zoom_completion.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 async {
     let result = run_native_with_client (client_a , & session_target , config . clone () , host_a) . await ;
     eprintln ! ("attach A settled: {result:?}") ;

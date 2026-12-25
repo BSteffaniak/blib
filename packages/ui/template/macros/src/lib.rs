@@ -193,7 +193,7 @@ fn template_crate_path() -> Result<TokenStream, String> {
         });
     }
 
-    if let Ok(found) = crate_name("hyperchad") {
+    if let Ok(found) = crate_name("blib_ui") {
         return Ok(match found {
             FoundCrate::Itself => quote!(crate::template),
             FoundCrate::Name(name) => {
@@ -203,7 +203,17 @@ fn template_crate_path() -> Result<TokenStream, String> {
         });
     }
 
-    Err("container! requires either a `blib_ui_template` dependency, or a `hyperchad` dependency with the `template` feature enabled".to_string())
+    if let Ok(found) = crate_name("blib") {
+        return Ok(match found {
+            FoundCrate::Itself => quote!(crate::ui_template),
+            FoundCrate::Name(name) => {
+                let ident = format_ident!("{name}");
+                quote!(::#ident::ui_template)
+            }
+        });
+    }
+
+    Err("container! requires a `blib_ui_template` dependency, a `blib_ui` dependency with the `template` feature, or a `blib` dependency with the `ui-template` feature".to_string())
 }
 
 fn expand(input: TokenStream) -> Result<TokenStream, String> {

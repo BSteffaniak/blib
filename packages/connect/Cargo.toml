@@ -33,7 +33,7 @@ blib_time = { workspace = true, features = ["std"] }
 
 async-trait = { workspace = true }
 log = { workspace = true }
-serde = { workspace = true, optional = true, features = ["std"] }
+serde = { workspace = true, optional = true, features = ["derive", "std"] }
 serde_json = { workspace = true, optional = true, features = ["std"] }
 snow = { workspace = true, features = [
     "default-resolver",
@@ -69,7 +69,7 @@ blib_p2p = { workspace = true, features = ["simulator"] }
 blib_tcp = { workspace = true, features = ["simulator"] }
 blib_time = { workspace = true, features = ["simulator"] }
 test-log = { workspace = true }
-toml = { workspace = true }
+toml = { workspace = true, features = ["default"] }
 
 [features]
 default = []

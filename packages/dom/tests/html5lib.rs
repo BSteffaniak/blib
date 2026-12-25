@@ -118,7 +118,7 @@ fn build(case: &Case, scripting: bool) -> (Dom, NodeId) {
 
 fn cases() -> Vec<Case> {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../html-parser/tests/data/html5lib-tests/tree-construction");
+        .join("../html_parser/tests/data/html5lib-tests/tree-construction");
     let mut files: Vec<_> = std::fs::read_dir(&dir)
         .expect("the parser crate's vendored html5lib-tests")
         .map(|entry| entry.unwrap().path())

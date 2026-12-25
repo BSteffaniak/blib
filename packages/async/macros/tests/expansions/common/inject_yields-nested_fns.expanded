@@ -1,18 +1,18 @@
 fn outer () {
     async fn inner () {
-        :: switchy_async :: task :: yield_after (a) . await
+        :: blib_async :: task :: yield_after (a) . await
     }
     # [inject_yields] async fn own () {
         b . await
     }
     let _ = async {
-        :: switchy_async :: task :: yield_after (c) . await
+        :: blib_async :: task :: yield_after (c) . await
     }
     ;
     struct S ;
     impl S {
         async fn m (& self) {
-            :: switchy_async :: task :: yield_after (d) . await
+            :: blib_async :: task :: yield_after (d) . await
         }
     }
 }

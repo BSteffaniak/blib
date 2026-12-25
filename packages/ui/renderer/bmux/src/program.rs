@@ -9856,7 +9856,7 @@ mod runtime_regressions {
         program.complete_resource(
             key,
             source,
-            include_bytes!("../../../../app/native/public/img/no-image-available.svg"),
+            include_bytes!("../tests/icons/no-image-available.svg"),
         );
         program.pending.clear();
         program.schedule_resources().unwrap();

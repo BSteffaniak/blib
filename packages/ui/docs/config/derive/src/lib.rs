@@ -11,6 +11,7 @@
 //! - `ConfigDocEnum` — for config enums. Generates `config_doc_values()` and
 //!   `config_doc_default_value()` methods using serde rename rules.
 
+use blib_macro_toolkit::through_umbrella;
 use proc_macro::TokenStream;
 use quote::quote;
 use syn::{Attribute, Data, DeriveInput, Fields, Lit, Meta, parse_macro_input};
@@ -418,6 +419,10 @@ fn enum_type_ident(ty: &syn::Type) -> Option<proc_macro2::Ident> {
 /// Respects `#[serde(rename_all = "...")]` and `#[default]` attributes.
 #[proc_macro_derive(ConfigDocEnum)]
 pub fn derive_config_doc_enum(input: TokenStream) -> TokenStream {
+    through_umbrella(expand_config_doc_enum(input), "blib_docs_config", "docs_config")
+}
+
+fn expand_config_doc_enum(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = &input.ident;
 
@@ -494,6 +499,10 @@ pub fn derive_config_doc_enum(input: TokenStream) -> TokenStream {
 #[allow(clippy::too_many_lines)]
 #[proc_macro_derive(ConfigDoc, attributes(config_doc))]
 pub fn derive_config_doc(input: TokenStream) -> TokenStream {
+    through_umbrella(expand_config_doc(input), "blib_docs_config", "docs_config")
+}
+
+fn expand_config_doc(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = &input.ident;
 

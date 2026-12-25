@@ -22,7 +22,7 @@ group = "switchy"
 
 [dependencies]
 chrono = { workspace = true }
-clap = { workspace = true, features = ["derive", "env"] }
+clap = { workspace = true, features = ["default", "derive", "derive", "env"] }
 colored = { workspace = true }
 dialoguer = { workspace = true }
 blib_async = { workspace = true, features = ["macros", "time", "tokio"] }
@@ -47,9 +47,9 @@ chrono      = { workspace = true }
 insta       = { workspace = true, features = ["redactions"] }
 predicates  = { workspace = true }
 regex       = { workspace = true }
-sha2        = { workspace = true }
+sha2        = { workspace = true, features = ["default"] }
 blib_fs  = { workspace = true, features = ["simulator-real-fs"] }
-tempfile    = { workspace = true }
+tempfile    = { workspace = true, features = ["default"] }
 test-log    = { workspace = true }
 
 [features]

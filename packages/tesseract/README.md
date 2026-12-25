@@ -53,8 +53,8 @@ let text = engine.recognize(ImageView {
 Dynamic bundled runtime lookup order:
 
 1. `BCODE_TESSERACT_RUNTIME_ROOT`
-2. `bcode-runtimes/tesseract` in the artifact's resources: beside the executable, or in the
-   daemon's pinned resource snapshot (see `bcode_plugin_sdk::artifact_resources`)
+2. `bcode-runtimes/tesseract` in the application's resources: beside the executable, or in
+   the directory given to `set_resource_root`
 
 Runtimes are never loaded from the Cargo build directory, so a dynamic build must be packaged
 (`cargo xtask package-tesseract-runtimes`) before it can OCR.

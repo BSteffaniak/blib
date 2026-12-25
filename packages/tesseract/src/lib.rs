@@ -456,6 +456,19 @@ fn resolve_confined_runtime_paths(
     Ok((runtime_dir, library_path, tessdata_dir))
 }
 
+#[cfg(feature = "artifact-resources")]
+static RESOURCE_ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// Sets the directory holding the application's resources, in place of the executable's own.
+///
+/// # Errors
+///
+/// Returns `root` when one was already set.
+#[cfg(feature = "artifact-resources")]
+pub fn set_resource_root(root: PathBuf) -> std::result::Result<(), PathBuf> {
+    RESOURCE_ROOT.set(root)
+}
+
 fn bundled_runtime_root() -> Result<PathBuf> {
     if let Some(root) = env::var_os("BCODE_TESSERACT_RUNTIME_ROOT") {
         let root = PathBuf::from(root);
@@ -469,18 +482,24 @@ fn bundled_runtime_root() -> Result<PathBuf> {
     artifact_runtime_root().ok_or(Error::BundledRuntimePathUnavailable)
 }
 
-/// Returns `bcode-runtimes/tesseract` from this artifact's resources, confined to them.
+/// Returns `bcode-runtimes/tesseract` from the application's resources, confined to them.
 #[cfg(not(feature = "artifact-resources"))]
 const fn artifact_runtime_root() -> Option<PathBuf> {
     None
 }
 
-/// Returns `bcode-runtimes/tesseract` from this artifact's resources, confined to them.
+/// Returns `bcode-runtimes/tesseract` from the application's resources, confined to them.
 #[cfg(feature = "artifact-resources")]
 fn artifact_runtime_root() -> Option<PathBuf> {
-    let resources = bcode_plugin_sdk::artifact_resources::artifact_resource_root()?
-        .canonicalize()
-        .ok()?;
+    let resources = match RESOURCE_ROOT.get() {
+        Some(root) => root.canonicalize().ok()?,
+        None => env::current_exe()
+            .ok()?
+            .canonicalize()
+            .ok()?
+            .parent()?
+            .to_path_buf(),
+    };
     let root = resources
         .join("bcode-runtimes")
         .join("tesseract")
@@ -536,20 +555,10 @@ fn runtime_load_diagnostics(library_path: &Path, loader_error: &str) -> String {
     )
 }
 
-/// Formats `path` for diagnostics, relative to the current directory when
-/// the `artifact-resources` feature provides bcode's path helpers.
-#[cfg(feature = "artifact-resources")]
+/// Formats `path` for diagnostics, relative to the current directory.
 #[must_use]
 pub fn display_from_current_dir(path: &Path) -> String {
-    bcode_plugin_sdk::path::display_from_current_dir(path).to_string()
-}
-
-/// Formats `path` for diagnostics, relative to the current directory when
-/// the `artifact-resources` feature provides bcode's path helpers.
-#[cfg(not(feature = "artifact-resources"))]
-#[must_use]
-pub fn display_from_current_dir(path: &Path) -> String {
-    path.display().to_string()
+    blib_path_display::display_from_current_dir(path).to_string()
 }
 
 fn platform_loader_hint(library_path: &Path) -> String {
@@ -593,7 +602,7 @@ unsafe fn load_tesseract_symbols(
 /// Returns the embedded bundled Tesseract catalog.
 #[must_use]
 pub const fn bundled_catalog_toml() -> &'static str {
-    include_str!("../../tesseract-sys/bundled/catalog.generated.toml")
+    include_str!("../../tesseract_sys/bundled/catalog.generated.toml")
 }
 
 /// Returns bundled Tesseract versions selected by Cargo features.

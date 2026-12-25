@@ -37,7 +37,7 @@ source           = "ios"
 
 [dependencies]
 blib_ui_platform = { workspace = true }
-serde              = { workspace = true, features = ["derive", "std"] }
+serde              = { workspace = true, features = ["derive", "derive", "std"] }
 
 [dev-dependencies]
 serde_json = { workspace = true, features = ["std"] }

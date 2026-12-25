@@ -34,7 +34,7 @@ pub fn inventory(root: &Path) -> Result<(BTreeMap<String, Entry>, Value)> {
         || provenance["checksum_algorithm"] != "fnv1a64"
         || provenance["reference_revision"]
             != blib_opus_test_vectors::REFERENCE_REVISION
-        || provenance["generator"] != "blib_opus_test_vectors/build.rs:v2"
+        || provenance["generator"] != "moosicbox_opus_native_test_vectors/build.rs:v2"
     {
         return Err("missing or unsupported inventory/provenance version".into());
     }

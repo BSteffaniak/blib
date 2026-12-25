@@ -1,5 +1,5 @@
 // moosicbox/packages/server/src/lib.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 async move {
     let resp = http_server . await . map_err (std :: io :: Error :: other) . and_then (| result | result) ;
     # [cfg (feature = "player")] {

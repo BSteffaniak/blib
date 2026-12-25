@@ -26,7 +26,7 @@ blib_schema              = { workspace = true, features = ["directory", "embedde
 thiserror                   = { workspace = true, features = ["std"] }
 
 insta      = { workspace = true, features = ["filters", "json"], optional = true }
-serde      = { workspace = true, features = ["derive", "std"], optional = true }
+serde      = { workspace = true, features = ["derive", "derive", "std"], optional = true }
 serde_json = { workspace = true, optional = true, features = ["std"] }
 
 [dev-dependencies]

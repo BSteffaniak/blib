@@ -1,5 +1,5 @@
 // bmux/plugins/theme-plugin/src/lib.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 biased ;
 event = event_rx . recv () , if events_open => {
     let Some (event) = event else {

@@ -24,24 +24,24 @@ fn shipped_app_icons_have_intrinsic_sizes_and_visible_pixels() {
     let mut store = store();
     for (input, dimension) in [
         (
-            include_bytes!("../../../../../app/native/public/img/play-button-white.svg").as_slice(),
+            include_bytes!("../../tests/icons/play-button-white.svg").as_slice(),
             800,
         ),
         (
-            include_bytes!("../../../../../app/native/public/img/settings-gear.svg").as_slice(),
+            include_bytes!("../../tests/icons/settings-gear.svg").as_slice(),
             800,
         ),
         (
-            include_bytes!("../../../../../app/native/public/img/magnifying-glass.svg").as_slice(),
+            include_bytes!("../../tests/icons/magnifying-glass.svg").as_slice(),
             800,
         ),
         (
-            include_bytes!("../../../../../app/native/public/img/no-image-available.svg")
+            include_bytes!("../../tests/icons/no-image-available.svg")
                 .as_slice(),
             800,
         ),
         (
-            include_bytes!("../../../../../app/native/public/img/previous-button.svg").as_slice(),
+            include_bytes!("../../tests/icons/previous-button.svg").as_slice(),
             1707,
         ),
     ] {
@@ -64,9 +64,9 @@ fn shipped_app_icons_have_intrinsic_sizes_and_visible_pixels() {
 fn shipped_player_svg_rasters_fit_display_without_intrinsic_cache_pressure() {
     let mut store = store();
     let assets = [
-        include_bytes!("../../../../../app/native/public/img/play-button-white.svg").as_slice(),
-        include_bytes!("../../../../../app/native/public/img/previous-button-white.svg").as_slice(),
-        include_bytes!("../../../../../app/native/public/img/next-button-white.svg").as_slice(),
+        include_bytes!("../../tests/icons/play-button-white.svg").as_slice(),
+        include_bytes!("../../tests/icons/previous-button-white.svg").as_slice(),
+        include_bytes!("../../tests/icons/next-button-white.svg").as_slice(),
     ];
     for (index, input) in assets.into_iter().enumerate() {
         let key = format!("icon-{index}");
@@ -94,7 +94,7 @@ fn shipped_player_svg_rasters_fit_display_without_intrinsic_cache_pressure() {
 #[test]
 fn every_shipped_svg_decodes_with_default_limits() {
     let directory =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../app/native/public/img");
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/icons");
     let mut store = store();
     let mut count = 0;
     for entry in std::fs::read_dir(directory).unwrap() {

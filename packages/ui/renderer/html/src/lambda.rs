@@ -24,7 +24,7 @@ use blib_ui_renderer::{Color, HtmlTagRenderer};
 use blib_ui_router::{ClientInfo, ClientOs, RequestInfo, RouteRequest, Router};
 use blib_ui_transformer::ResponsiveTrigger;
 use lambda_http::{Request, RequestExt as _, http::header::USER_AGENT};
-use blib::http::models::Method;
+use blib_http_models::Method;
 use uaparser::{Parser as _, UserAgentParser};
 
 use crate::{

@@ -19,7 +19,7 @@ group = "hyperchad"
 [dependencies]
 blib_env = { workspace = true, features = ["std"] }
 
-anyhow                         = { workspace = true, optional = true }
+anyhow                         = { workspace = true, optional = true, features = ["default"] }
 swc_bundler                    = { workspace = true, optional = true }
 swc_common                     = { workspace = true, optional = true }
 swc_ecma_ast                   = { workspace = true, optional = true }
@@ -32,7 +32,7 @@ swc_ecma_transforms_typescript = { workspace = true, optional = true }
 swc_ecma_visit                 = { workspace = true, optional = true }
 
 [dev-dependencies]
-tempfile = { workspace = true }
+tempfile = { workspace = true, features = ["default"] }
 test-log = { workspace = true }
 
 [features]

@@ -283,7 +283,7 @@ impl RemoteOrigin {
         // site's page can add it.
         if !matches!(
             request.method,
-            blib::http::models::Method::Get | blib::http::models::Method::Head
+            blib_http_models::Method::Get | blib_http_models::Method::Head
         ) && let Some(token) = self.csrf_token()
         {
             builder = builder.header(blib_ui_renderer::CSRF_TOKEN_HEADER, &token);
@@ -777,8 +777,8 @@ mod tests {
     #[test_log::test(blib_async::test(real_time))]
     async fn changes_carry_the_csrf_token_and_reads_do_not() {
         for (method, carries) in [
-            (blib::http::models::Method::Post, true),
-            (blib::http::models::Method::Get, false),
+            (blib_http_models::Method::Post, true),
+            (blib_http_models::Method::Get, false),
         ] {
             let (base, received) = serve_once(view_response(&View::default(), ""));
             let origin = RemoteOrigin::new(base).unwrap();

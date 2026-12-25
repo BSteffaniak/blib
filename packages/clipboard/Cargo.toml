@@ -16,7 +16,7 @@ blib_error_derive = { workspace = true }
 blib_log          = { workspace = true }
 
 [target.'cfg(all(unix, not(any(target_os = "macos", target_os = "android", target_os = "emscripten"))))'.dependencies]
-libc                  = { workspace = true }
+libc                  = { workspace = true, features = ["default"] }
 wayland-client        = { workspace = true }
 wayland-protocols     = { workspace = true, features = ["client", "staging"] }
 wayland-protocols-wlr = { workspace = true, features = ["client"] }

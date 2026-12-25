@@ -16,7 +16,7 @@ use std::{
 
 use bytes::Bytes;
 use serde::Serialize;
-use blib::unsync::sync::RwLock;
+use blib_async::sync::RwLock;
 use blib_http_models::{Method as HttpMethod, StatusCode};
 use blib_web_server_core::WebServer;
 use thiserror::Error;

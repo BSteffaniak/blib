@@ -1,5 +1,5 @@
 // moosicbox/packages/switchy/async/tests/join_integration.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 async {
     Ok ::< _ , & str > (1)
 }

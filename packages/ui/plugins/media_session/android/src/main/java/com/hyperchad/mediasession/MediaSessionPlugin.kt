@@ -13,7 +13,7 @@ import com.hyperchad.platform.HyperChadPlugin
 import com.hyperchad.platform.HyperChadPlugins
 import org.json.JSONObject
 
-/** An item in the queue, as `hyperchad_media_session::Item` sends it. */
+/** An item in the queue, as `blib_ui_media_session::Item` sends it. */
 data class Track(
     val id: String = "",
     val number: Int = 0,
@@ -26,7 +26,7 @@ data class Track(
 
 data class Playlist(val tracks: List<Track> = listOf())
 
-/** What the app plays, as `hyperchad_media_session::Update` sends it: each field set only when it changed. */
+/** What the app plays, as `blib_ui_media_session::Update` sends it: each field set only when it changed. */
 data class State(
     val playing: Boolean? = null,
     val position: Long? = null,
@@ -36,7 +36,7 @@ data class State(
 )
 
 /**
- * The phone's media controls for a HyperChad app (`hyperchad_media_session`):
+ * The phone's media controls for a HyperChad app (`blib_ui_media_session`):
  * the media notification and the lock screen's, through a Media3 session in
  * [PlaybackService] whose player follows what the app plays. The controls'
  * commands go back to the app as events: `play`, `pause`, `next`, `previous`

@@ -17,7 +17,7 @@ examples = true
 group = "switchy"
 
 [dependencies]
-serde              = { workspace = true, features = ["std"], optional = true }
+serde              = { workspace = true, features = ["derive", "std"], optional = true }
 blib_random     = { workspace = true, optional = true, features = ["rand"] }
 blib_sim_context = { workspace = true, optional = true }
 uuid               = { workspace = true, optional = true }

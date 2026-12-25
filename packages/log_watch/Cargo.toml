@@ -22,9 +22,9 @@ blib_time  = { workspace = true }
 bmux_terminal         = { workspace = true, optional = true }
 bmux_tui              = { workspace = true, optional = true }
 bmux_tui_components   = { workspace = true, features = ["pane"], optional = true }
-clap                  = { workspace = true, features = ["derive", "env"], optional = true }
+clap                  = { workspace = true, features = ["default", "derive", "derive", "env"], optional = true }
 blib_log_runtime = { workspace = true, optional = true }
-serde                 = { workspace = true, features = ["derive", "std"], optional = true }
+serde                 = { workspace = true, features = ["derive", "derive", "std"], optional = true }
 serde_json            = { workspace = true, optional = true, features = ["std"] }
 
 [features]

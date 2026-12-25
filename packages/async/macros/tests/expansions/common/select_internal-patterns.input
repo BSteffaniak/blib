@@ -1,4 +1,4 @@
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 Some (mut v) = a () => v , Ok (ref x) = b () => {
     x . len ()
 }

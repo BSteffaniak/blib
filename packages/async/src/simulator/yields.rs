@@ -22,7 +22,7 @@ use std::{
 pub const YIELD_PROBABILITY_ENV: &str = "SIMULATOR_YIELD_PROBABILITY";
 
 /// The named `blib_sim_context` stream the yield probability and each yield are drawn from.
-pub const YIELD_STREAM: &str = "blib_async::yields";
+pub const YIELD_STREAM: &str = "switchy_async::yields";
 
 /// The probabilities a run draws among when none is configured.
 const SWARM: [f64; 4] = [0.0, 0.25, 0.5, 1.0];

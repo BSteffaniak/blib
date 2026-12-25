@@ -1,7 +1,7 @@
 // The C interface an app's static library exports with
-// `hyperchad_renderer_ios::export_app!` (see that crate's documentation).
+// `blib_ui_ios::export_app!` (see that crate's documentation).
 //
-// Messages are the HyperChad native protocol (`hyperchad_renderer_native_protocol`):
+// Messages are the HyperChad native protocol (`blib_ui_native_protocol`):
 // frames come out of `hyperchad_frame`, inputs go into `hyperchad_input`.
 
 #ifndef HYPERCHAD_H
@@ -69,7 +69,7 @@ typedef void (*HyperChadPluginDispatch)(const char *plugin, const char *method,
                                         const char *payload);
 
 /// Connects the app's platform plugins: its Rust's messages to them go to
-/// `dispatch` from now on (see `hyperchad_platform`).
+/// `dispatch` from now on (see `blib_ui_platform`).
 void hyperchad_plugins_attach(HyperChadPluginDispatch dispatch);
 
 /// A platform plugin's event, for the app's Rust; `payload` is JSON.

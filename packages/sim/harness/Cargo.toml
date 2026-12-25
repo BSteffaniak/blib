@@ -24,15 +24,20 @@ libc = { workspace = true }
 blib_sim_observer = { workspace = true }
 blib_sim_ratatui = { workspace = true, optional = true }
 blib_sim_utils = { workspace = true }
-blib = { workspace = true, features = [
-    "async",
-    "network",
-    "random",
-    "simulation",
-    "simulator",
-    "tcp",
-    "time",
-] }
+blib_async = { workspace = true, features = ["futures", "simulator", "time"] }
+blib_network_sim = { workspace = true }
+blib_random = { workspace = true, features = ["simulator"] }
+blib_sim_context = { workspace = true }
+blib_tcp = { workspace = true, features = ["simulator"] }
+blib_time = { workspace = true, features = ["random", "simulator"] }
+blib_fs = { workspace = true, optional = true, features = ["simulator", "tokio"] }
+blib_database = { workspace = true, optional = true, features = ["simulator"] }
+blib_database_connection = { workspace = true, optional = true, features = ["simulator"] }
+blib_http = { workspace = true, optional = true, features = ["simulator"] }
+blib_mdns = { workspace = true, optional = true, features = ["simulator"] }
+blib_telemetry = { workspace = true, optional = true, features = ["simulator"] }
+blib_thread = { workspace = true, optional = true, features = ["simulator"] }
+blib_upnp = { workspace = true, optional = true, features = ["simulator"] }
 blib_web_server = { workspace = true, optional = true }
 
 btparse         = { workspace = true }
@@ -47,7 +52,7 @@ thiserror       = { workspace = true, features = ["std"] }
 pretty_env_logger = { workspace = true, optional = true }
 
 [dev-dependencies]
-blib  = { workspace = true, features = ["async-io"] }
+blib_async = { workspace = true, features = ["io"] }
 test-log = { workspace = true }
 
 [features]
@@ -57,27 +62,39 @@ fail-on-warnings = [
     "blib_sim_observer/fail-on-warnings",
     "blib_sim_ratatui?/fail-on-warnings",
     "blib_sim_utils/fail-on-warnings",
-    "blib/fail-on-warnings",
+    "blib_async/fail-on-warnings",
+    "blib_network_sim/fail-on-warnings",
+    "blib_random/fail-on-warnings",
+    "blib_sim_context/fail-on-warnings",
+    "blib_tcp/fail-on-warnings",
+    "blib_time/fail-on-warnings",
+    "blib_fs?/fail-on-warnings",
+    "blib_database?/fail-on-warnings",
+    "blib_database_connection?/fail-on-warnings",
+    "blib_http?/fail-on-warnings",
+    "blib_mdns?/fail-on-warnings",
+    "blib_telemetry?/fail-on-warnings",
+    "blib_thread?/fail-on-warnings",
+    "blib_upnp?/fail-on-warnings",
     "blib_web_server?/fail-on-warnings",
 ]
 
-async                = ["blib/async"]
-database             = ["blib/database", "blib/database-connection"]
-fs                   = ["blib/fs", "blib/fs-tokio"]
-fs-simulator-real-fs = ["blib/fs-simulator-real-fs"]
-http                 = ["blib/http"]
-mdns                 = ["blib/mdns"]
-random               = ["blib/random"]
-tcp                  = ["blib/tcp"]
-telemetry            = ["blib/telemetry"]
-thread               = ["blib/thread", "blib/thread-simulator"]
+async                = []
+database             = ["dep:blib_database", "dep:blib_database_connection"]
+fs                   = ["dep:blib_fs"]
+fs-simulator-real-fs = ["blib_fs?/simulator-real-fs"]
+http                 = ["dep:blib_http"]
+mdns                 = ["dep:blib_mdns"]
+random               = []
+tcp                  = []
+telemetry            = ["dep:blib_telemetry"]
+thread               = ["dep:blib_thread", "blib_async/thread-simulator"]
 # The run always keeps a simulated clock (switchy's `time` is always enabled above); this
 # feature only remains for compatibility.
-time = ["blib/time"]
-upnp = ["blib/upnp"]
+time = []
+upnp = ["dep:blib_upnp"]
 web-server = [
     "dep:blib_web_server",
-    "blib/web-server",
     "blib_web_server/simulator",
 ]
 

@@ -1,11 +1,11 @@
-impl bmux_config_doc :: ConfigDocSchema for KeybindingsConfig {
+impl blib_config_doc :: ConfigDocSchema for KeybindingsConfig {
     fn section_name () -> & 'static str {
         "keybindings"
     }
     fn section_description () -> & 'static str {
         ""
     }
-    fn field_docs () -> :: std :: vec :: Vec < bmux_config_doc :: FieldDoc > {
+    fn field_docs () -> :: std :: vec :: Vec < blib_config_doc :: FieldDoc > {
         :: std :: vec ! []
     }
     fn default_values () -> :: std :: collections :: BTreeMap < String , String > {

@@ -729,7 +729,7 @@ impl Scheduler {
             .0
             .clone()
             .unwrap_or_else(|| Config::from_env(context.seed()));
-        let rng = context.stream("blib_thread");
+        let rng = context.stream("switchy_thread");
         let mut change_points = BTreeSet::new();
         let mut main_priority = 0;
         let mut lowest_priority = 0;
@@ -748,8 +748,8 @@ impl Scheduler {
         Self {
             context_id: context.id(),
             rng,
-            wake_rng: context.stream("blib_thread::wake"),
-            memory_rng: context.stream("blib_thread::memory"),
+            wake_rng: context.stream("switchy_thread::wake"),
+            memory_rng: context.stream("switchy_thread::memory"),
             hook: Mutex::new(None),
             inner: Mutex::new(Inner {
                 threads: vec![ThreadRecord {
@@ -1860,7 +1860,7 @@ pub fn spawn_failures() -> f64 {
 fn spawn_fails() -> bool {
     let probability = spawn_failures();
     probability > 0.0
-        && lock(&blib_sim_context::stream("blib_thread::spawn")).chance(probability)
+        && lock(&blib_sim_context::stream("switchy_thread::spawn")).chance(probability)
 }
 
 /// The attempts [`shrink`] makes at most.

@@ -1,5 +1,5 @@
 # [doc = " doc"] # [ignore] # [serial] # [:: core :: prelude :: v1 :: test] pub (crate) fn t (x : u8 ,) -> Result < () , E > {
-    let rt = :: switchy_async :: Builder :: new () . build () . unwrap () ;
+    let rt = :: blib_async :: Builder :: new () . build () . unwrap () ;
     rt . block_on (async move {
         Ok (())
     }

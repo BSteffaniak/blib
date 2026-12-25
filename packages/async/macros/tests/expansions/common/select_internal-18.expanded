@@ -59,13 +59,13 @@
                 }
             }
         }
-        let __switchy_start : usize = :: switchy_async :: __private_select_start (2usize) ;
+        let __switchy_start : usize = :: blib_async :: __private_select_start (2usize) ;
         let __switchy_select_enabled_0 : bool = true ;
         let __switchy_select_enabled_1 : bool = reload ;
-        let mut __switchy_select_fut_0 = :: core :: pin :: pin ! (switchy_async :: signal :: ctrl_c ()) ;
-        let mut __switchy_select_fut_1 = :: core :: pin :: pin ! (switchy_async :: time :: sleep (Duration :: from_millis (300))) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_0 = :: switchy_async :: __private_select_check (& __switchy_select_fut_0 , | __switchy_out | :: core :: matches ! (__switchy_out , _) ,) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_1 = :: switchy_async :: __private_select_check (& __switchy_select_fut_1 , | __switchy_out | :: core :: matches ! (__switchy_out , ()) ,) ;
+        let mut __switchy_select_fut_0 = :: core :: pin :: pin ! (blib_async :: signal :: ctrl_c ()) ;
+        let mut __switchy_select_fut_1 = :: core :: pin :: pin ! (blib_async :: time :: sleep (Duration :: from_millis (300))) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_0 = :: blib_async :: __private_select_check (& __switchy_select_fut_0 , | __switchy_out | :: core :: matches ! (__switchy_out , _) ,) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_1 = :: blib_async :: __private_select_check (& __switchy_select_fut_1 , | __switchy_out | :: core :: matches ! (__switchy_out , ()) ,) ;
         __SwitchySelect {
             start : __switchy_start , __switchy_select_fut_0 : __switchy_select_fut_0 , __switchy_select_fut_1 : __switchy_select_fut_1 , __switchy_select_enabled_0 : __switchy_select_enabled_0 , __switchy_select_enabled_1 : __switchy_select_enabled_1 , __switchy_select_check_0 : __switchy_select_check_0 , __switchy_select_check_1 : __switchy_select_check_1 ,
         }
@@ -82,7 +82,7 @@
             {
                 let next = std :: fs :: metadata (& reload_source) . and_then (| m | m . modified ()) . ok () ;
                 if next != modified {
-                    match crate :: source :: loaded (& reload_source) . and_then (| loaded | reload_host . lock () . map_err (| _ | bmux_error :: err ! ("host poisoned")) . and_then (| mut host | crate :: services :: reload (& mut host , loaded))) {
+                    match crate :: source :: loaded (& reload_source) . and_then (| loaded | reload_host . lock () . map_err (| _ | blib_error :: err ! ("host poisoned")) . and_then (| mut host | crate :: services :: reload (& mut host , loaded))) {
                         Ok (()) => modified = next , Err (error) => eprintln ! ("reload rejected; last valid deck retained: {error}") ,
                     }
                 }
@@ -94,7 +94,7 @@
         # [allow (unreachable_patterns)] _ => :: core :: unreachable ! ("select! output did not match its branch pattern") ,
     }
     ;
-    # [allow (unreachable_code)] let () = :: switchy_async :: task :: maybe_yield () . await ;
+    # [allow (unreachable_code)] let () = :: blib_async :: task :: maybe_yield () . await ;
     # [allow (unreachable_code)] __switchy_select_output
 }
 

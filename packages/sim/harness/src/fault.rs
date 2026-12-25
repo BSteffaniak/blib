@@ -7,7 +7,7 @@
 //! ```rust,no_run
 //! use std::time::Duration;
 //!
-//! use blib_sim_harness::{Sim, SimBootstrap, fault, switchy};
+//! use blib_sim_harness::{Sim, SimBootstrap, blib, fault};
 //!
 //! struct Bootstrap;
 //!
@@ -17,9 +17,9 @@
 //!             sim.host(name, || async { Ok(()) });
 //!         }
 //!         sim.client("nemesis", async {
-//!             blib::unsync::time::sleep(Duration::from_secs(1)).await;
+//!             blib_async::time::sleep(Duration::from_secs(1)).await;
 //!             fault::network::partition(["n1"], ["n2", "n3"]);
-//!             blib::unsync::time::sleep(Duration::from_secs(1)).await;
+//!             blib_async::time::sleep(Duration::from_secs(1)).await;
 //!             fault::network::heal();
 //!             fault::bounce_after("n2", Duration::from_millis(500));
 //!             Ok(())
@@ -57,8 +57,8 @@ use std::{
     time::Duration,
 };
 
-/// The simulated network of the current run; see [`blib::network`].
-pub use blib::network;
+/// The simulated network of the current run; see [`blib_network_sim`].
+pub use blib_network_sim as network;
 
 /// A crash hook: called with the name of the crashed host.
 type Hook = Box<dyn FnMut(&str) + Send>;
@@ -101,7 +101,7 @@ struct State {
 struct Faults(Mutex<State>);
 
 fn with_state<R>(f: impl FnOnce(&mut State) -> R) -> R {
-    let faults = blib::simulation::state::<Faults>();
+    let faults = blib_sim_context::state::<Faults>();
     let mut state = faults.0.lock().unwrap_or_else(PoisonError::into_inner);
     f(&mut state)
 }

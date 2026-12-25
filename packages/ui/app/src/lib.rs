@@ -37,7 +37,7 @@ use async_trait::async_trait;
 use clap::{Parser, Subcommand};
 use blib_ui_renderer::{Color, RenderRunner, Renderer, ResponseNavigation, ToRenderRunner};
 use blib_ui_router::{DEFAULT_CLIENT_INFO, Navigation, RoutePath, Router};
-use blib::unsync::{futures::channel::oneshot, runtime::Handle};
+use blib_async::{futures::channel::oneshot, runtime::Handle};
 use blib_env::var_parse_or;
 
 #[cfg(all(
@@ -74,10 +74,10 @@ pub enum Error {
     OtherSend(#[from] Box<dyn std::error::Error + Send>),
     /// Async runtime error.
     #[error(transparent)]
-    Async(#[from] blib::unsync::Error),
+    Async(#[from] blib_async::Error),
     /// Task join error when waiting for async task completion.
     #[error(transparent)]
-    Join(#[from] blib::unsync::task::JoinError),
+    Join(#[from] blib_async::task::JoinError),
 }
 
 /// Errors that can occur when building an [`App`].
@@ -210,7 +210,7 @@ pub struct AppBuilder {
     viewport: Option<String>,
     width: Option<f32>,
     height: Option<f32>,
-    runtime_handle: Option<blib::unsync::runtime::Handle>,
+    runtime_handle: Option<blib_async::runtime::Handle>,
     #[cfg(feature = "logic")]
     action_handlers: Vec<Arc<ActionHandler>>,
     #[cfg(all(
@@ -729,10 +729,10 @@ impl AppBuilder {
 
     /// Returns the runtime handle, either from the builder or the current runtime.
     #[must_use]
-    fn runtime_handle(&self) -> blib::unsync::runtime::Handle {
+    fn runtime_handle(&self) -> blib_async::runtime::Handle {
         self.runtime_handle
             .clone()
-            .unwrap_or_else(blib::unsync::runtime::Handle::current)
+            .unwrap_or_else(blib_async::runtime::Handle::current)
     }
 
     /// Adds a static asset route for serving files (builder pattern).
@@ -927,9 +927,9 @@ pub struct App<R: Renderer + ToRenderRunner + Generator + Cleaner + Clone + 'sta
     pub renderer: R,
     /// The router managing navigation and routes.
     pub router: Router,
-    runtime: Option<blib::unsync::runtime::Runtime>,
+    runtime: Option<blib_async::runtime::Runtime>,
     /// Optional handle to the async runtime.
-    pub runtime_handle: Option<blib::unsync::runtime::Handle>,
+    pub runtime_handle: Option<blib_async::runtime::Handle>,
     x: Option<i32>,
     y: Option<i32>,
     background: Option<Color>,
@@ -1054,7 +1054,7 @@ impl<R: Renderer + ToRenderRunner + Generator + Cleaner + Clone + 'static> App<R
         } else {
             let threads = var_parse_or("MAX_THREADS", 64usize);
             log::debug!("Running with {threads} max blocking threads");
-            let runtime = blib::unsync::runtime::Builder::new()
+            let runtime = blib_async::runtime::Builder::new()
                 .max_blocking_threads(u16::try_from(threads).unwrap())
                 .build()?;
             let handle = runtime.handle();
@@ -1780,7 +1780,7 @@ mod tests {
     #[test_log::test]
     fn test_app_builder_with_runtime_handle() {
         let router = Router::new();
-        let runtime = blib::unsync::runtime::Builder::new()
+        let runtime = blib_async::runtime::Builder::new()
             .max_blocking_threads(1)
             .build()
             .expect("Failed to build runtime");
@@ -1830,7 +1830,7 @@ mod tests {
         let payload =
             PayloadBlob::from_serializable(&11_u32).expect("shared-state payload should serialize");
         let (command_tx, _command_rx) = flume::unbounded();
-        let runtime = blib::unsync::runtime::Builder::new()
+        let runtime = blib_async::runtime::Builder::new()
             .max_blocking_threads(1)
             .build()
             .expect("test runtime should initialize");

@@ -53,7 +53,7 @@ mod tests {
     fn test_manifest_dir_str_is_not_empty() {
         // MANIFEST_DIR_STR should contain a valid path
         assert_ne!(MANIFEST_DIR_STR, "");
-        assert!(MANIFEST_DIR_STR.contains("hyperchad"));
+        assert!(MANIFEST_DIR_STR.contains("js_bundler"));
         assert!(MANIFEST_DIR_STR.contains("js_bundler"));
     }
 

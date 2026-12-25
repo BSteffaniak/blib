@@ -4,7 +4,7 @@ import XCTest
 @testable import HyperChadProtocol
 
 /// Decodes the frame the Rust codec encodes in
-/// `hyperchad_renderer_native_protocol`'s `every_patch_encodes_to_the_shared_fixture`,
+/// `blib_ui_native_protocol`'s `every_patch_encodes_to_the_shared_fixture`,
 /// so the two codecs can never drift apart.
 final class ProtocolTests: XCTestCase {
     private let fixture = URL(fileURLWithPath: #filePath)

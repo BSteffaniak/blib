@@ -18,7 +18,7 @@ import com.hyperchad.platform.HyperChadPlugins
 import org.json.JSONObject
 
 /**
- * Notifications for a HyperChad app (`hyperchad_notifications`): channels,
+ * Notifications for a HyperChad app (`blib_ui_notifications`): channels,
  * notifications whose taps open the app's pages, the permission to show them,
  * and the [PushProvider]s that bring the app's server's messages.
  *
@@ -67,7 +67,7 @@ class NotificationsPlugin : HyperChadPlugin {
         started--
     }
 
-    /** A notification's fields, as `hyperchad_notifications::Notification` sends them or a pushed message's data has them. */
+    /** A notification's fields, as `blib_ui_notifications::Notification` sends them or a pushed message's data has them. */
     data class Shown(
         val id: String,
         val title: String,

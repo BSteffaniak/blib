@@ -21,11 +21,11 @@ name = "hyperchad-app"
 path = "src/main.rs"
 
 [dependencies]
-anyhow         = { workspace = true }
+anyhow         = { workspace = true, features = ["default"] }
 cargo_metadata = { workspace = true }
-clap           = { workspace = true, features = ["env"] }
+clap           = { workspace = true, features = ["default", "derive", "env"] }
 resvg          = { workspace = true }
-serde          = { workspace = true, features = ["derive", "std"] }
+serde          = { workspace = true, features = ["derive", "derive", "std"] }
 serde_json     = { workspace = true, features = ["std"] }
 
 [features]

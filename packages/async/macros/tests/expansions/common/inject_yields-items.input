@@ -2,7 +2,7 @@ mod m {
     # [inject_yields] async fn a () {
         x . await
     }
-    # [switchy_async :: inject_yields] impl S {
+    # [blib_async :: inject_yields] impl S {
         async fn b (& self) {
             y . await
         }

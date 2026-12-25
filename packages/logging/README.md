@@ -190,9 +190,9 @@ fn example() {
 
 - All features (`api`, `free_log`, `macros`) are enabled by default
 - Without any features enabled, the package provides no functionality (empty lib)
-- The `free_log` feature requires `moosicbox_config` and `blib_env_utils` dependencies
+- The `free_log` feature requires `blib_env_utils`, and `set_log_dir` for file output
 - The `api` feature enables API functionality in the underlying `free_log_client`
-- Log files are written to `{config_dir}/logs/{filename}` when a filename is provided
+- Log files are written to `{log_dir}/{filename}` when a filename is provided
 - Features can be selectively disabled if not needed
 
 ## Features
@@ -230,7 +230,7 @@ Initializes the logging system with optional file output and custom layers.
 
 **Parameters:**
 
-- `filename`: Optional log file name (written to `{config_dir}/logs/{filename}`)
+- `filename`: Optional log file name (written to `{log_dir}/{filename}`)
 - `layers`: Optional vector of custom tracing layers
 
 **Returns:** `Result<FreeLogLayer, InitError>`
@@ -277,7 +277,6 @@ Conditionally logs at trace level if enabled, otherwise logs at debug level.
 
 ### Feature-Specific Dependencies
 
-- `moosicbox_config` (when `free_log` is enabled): Config directory utilities
 - `blib_env_utils` (when `free_log` is enabled): Environment variable helpers
 
 ## Package Structure

@@ -8,14 +8,12 @@ use std::{
     time::Duration,
 };
 
-use blib::{
-    network::{Endpoint, LinkPolicy},
-    tcp::{GenericTcpListener as _, TcpListener, TcpStream},
-    unsync::{
+use blib_network_sim::{Endpoint, LinkPolicy};
+use blib_tcp::{GenericTcpListener as _, TcpListener, TcpStream};
+use blib_async::{
         io::{AsyncReadExt as _, AsyncWriteExt as _},
         task, time,
-    },
-};
+    };
 
 use crate::{
     Replay, RunSpec, Sim, SimBootstrap, SimConfig, SimResult, Simulation,
@@ -29,7 +27,7 @@ fn run(bootstrap: &impl SimBootstrap, seed: u64) -> (SimResult, u64) {
     let outcome =
         Simulation::new(bootstrap).run_once(1, None, Replay::Seed(seed), &RunSpec::fleet(1));
     // Leave no context behind for the next test on this thread.
-    blib::simulation::set_current(None);
+    blib_sim_context::set_current(None);
     (outcome.result, outcome.trace)
 }
 
@@ -191,7 +189,7 @@ impl SimBootstrap for HooksBootstrap {
                 fault::host_status("db") == Some(HostStatus::Down),
                 "the crashed host is not down",
             )?;
-            ensure(!blib::network::is_up("db"), "its network node is up")?;
+            ensure(!blib_network_sim::is_up("db"), "its network node is up")?;
             ensure(calls.lock().unwrap().len() == 2, "the hooks did not run")?;
 
             fault::restart("db");
@@ -200,7 +198,7 @@ impl SimBootstrap for HooksBootstrap {
                 fault::host_status("db") == Some(HostStatus::Running),
                 "the restarted host is not running",
             )?;
-            ensure(blib::network::is_up("db"), "its network node is down")?;
+            ensure(blib_network_sim::is_up("db"), "its network node is down")?;
 
             fault::bounce_after("db", Duration::from_millis(500));
             time::sleep(Duration::from_millis(250)).await;
@@ -282,8 +280,8 @@ impl SimBootstrap for ChaosBootstrap {
         sim.client("nemesis", async move {
             loop {
                 time::sleep(Duration::from_millis(300)).await;
-                let victim = names[blib::random::rng().gen_range(0..names.len())];
-                match blib::random::rng().gen_range(0..3) {
+                let victim = names[blib_random::rng().gen_range(0..names.len())];
+                match blib_random::rng().gen_range(0..3) {
                     0 => fault::network::isolate(victim),
                     1 => fault::bounce_after(victim, Duration::from_millis(100)),
                     _ => fault::network::heal(),
@@ -388,7 +386,7 @@ fn crash_worker(
                     let _flag = flag;
                     if incarnation == 0 {
                         loop {
-                            blib::thread::thread::sleep(Duration::from_millis(5));
+                            blib_thread::thread::sleep(Duration::from_millis(5));
                             tick(&log, incarnation);
                         }
                     }
@@ -499,24 +497,24 @@ fn a_crash_drops_every_spawned_task_and_thread_before_the_hooks_run() {
 #[cfg(feature = "thread")]
 struct CoverageBootstrap {
     covering: bool,
-    coverage: Mutex<Vec<Option<blib::thread::simulator::Coverage>>>,
+    coverage: Mutex<Vec<Option<blib_thread::simulator::Coverage>>>,
 }
 
 #[cfg(feature = "thread")]
 impl SimBootstrap for CoverageBootstrap {
     fn init(&self) {
         if self.covering {
-            let seed = blib::random::simulator::seed();
-            blib::thread::simulator::configure(blib::thread::simulator::Config {
+            let seed = blib_random::simulator::seed();
+            blib_thread::simulator::configure(blib_thread::simulator::Config {
                 interleaving_coverage: true,
-                ..blib::thread::simulator::Config::from_env(seed)
+                ..blib_thread::simulator::Config::from_env(seed)
             });
         }
     }
 
     fn on_start(&self, sim: &mut impl Sim) {
         sim.client("contender", async move {
-            let lock = Arc::new(blib::thread::sync::Mutex::new(0));
+            let lock = Arc::new(blib_thread::sync::Mutex::new(0));
             let handles: Vec<_> = (0..2)
                 .map(|_| {
                     let lock = Arc::clone(&lock);
@@ -573,7 +571,7 @@ struct RetimedBootstrap;
 
 impl SimBootstrap for RetimedBootstrap {
     fn on_start(&self, sim: &mut impl Sim) {
-        blib::time::simulator::set_step_multiplier(7);
+        blib_time::simulator::set_step_multiplier(7);
         sim.client("sleeper", async move {
             time::sleep(Duration::from_millis(70)).await;
             blib_sim_utils::cancel_simulation();
@@ -600,7 +598,7 @@ impl SimBootstrap for HistoryBootstrap {
     fn on_start(&self, sim: &mut impl Sim) {
         let before = RUNS_BEFORE.fetch_add(1, Ordering::SeqCst);
         sim.client("historian", async move {
-            blib::simulation::observe("test", "runs before", &before.to_le_bytes());
+            blib_sim_context::observe("test", "runs before", &before.to_le_bytes());
             blib_sim_utils::cancel_simulation();
             Ok(())
         });
@@ -610,7 +608,7 @@ impl SimBootstrap for HistoryBootstrap {
 fn outcome(bootstrap: &impl SimBootstrap, seed: u64) -> crate::RunOutcome {
     let outcome =
         Simulation::new(bootstrap).run_once(1, None, Replay::Seed(seed), &RunSpec::fleet(1));
-    blib::simulation::set_current(None);
+    blib_sim_context::set_current(None);
     outcome
 }
 

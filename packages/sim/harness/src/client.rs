@@ -24,7 +24,7 @@ use std::pin::Pin;
 
 use scoped_tls::scoped_thread_local;
 use blib_sim_utils::run_until_simulation_cancelled;
-use blib::unsync::{futures::FutureExt as _, runtime, task::JoinHandle};
+use blib_async::{futures::FutureExt as _, runtime, task::JoinHandle};
 
 use crate::Actor;
 
@@ -120,7 +120,7 @@ impl Actor for Client {
     fn tick(&self) {
         // A client is a node of the simulated network too.
         with_client(self.name.clone(), |name| {
-            blib::network::with_node(name, || self.runtime.tick());
+            blib_network_sim::with_node(name, || self.runtime.tick());
         });
     }
 }

@@ -36,13 +36,13 @@ use std::{
 pub const LATE_WAKEUPS_ENV: &str = "SIMULATOR_LATE_WAKEUPS";
 
 /// The named `blib_sim_context` stream late wakeups are drawn from.
-pub const LATE_WAKEUPS_STREAM: &str = "blib_async::late_wakeups";
+pub const LATE_WAKEUPS_STREAM: &str = "switchy_async::late_wakeups";
 
 /// The environment variable that sets each run's spurious `Pending` probability.
 pub const SPURIOUS_PENDING_ENV: &str = "SIMULATOR_SPURIOUS_PENDING";
 
 /// The named `blib_sim_context` stream spurious `Pending`s are drawn from.
-pub const SPURIOUS_PENDING_STREAM: &str = "blib_async::spurious_pending";
+pub const SPURIOUS_PENDING_STREAM: &str = "switchy_async::spurious_pending";
 
 /// The most runtime steps a late wakeup waits before its task is queued.
 pub const LATE_WAKEUP_MAX_STEPS: u64 = 8;

@@ -24,13 +24,13 @@ blib_async         = { workspace = true, features = ["rt-multi-thread", "tokio"]
 async-trait = { workspace = true }
 bytes       = { workspace = true }
 log         = { workspace = true }
-serde       = { workspace = true, features = ["std"], optional = true }
+serde       = { workspace = true, features = ["derive", "std"], optional = true }
 serde_json  = { workspace = true, optional = true, features = ["std"] }
 thiserror   = { workspace = true, features = ["std"] }
 url         = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
-tempfile = { workspace = true }
+tempfile = { workspace = true, features = ["default"] }
 test-log = { workspace = true }
 
 [features]

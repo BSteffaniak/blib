@@ -18,15 +18,12 @@ group = "hyperchad"
 
 [dependencies]
 async-trait = { workspace = true }
-serde       = { workspace = true, features = ["derive", "std"] }
+serde       = { workspace = true, features = ["derive", "derive", "std"] }
 serde_json  = { workspace = true, features = ["std"] }
 thiserror   = { workspace = true, features = ["std"] }
 
-blib = { workspace = true, optional = true, features = [
-    "database-connection-sqlite-sqlx",
-    "database-schema",
-    "database-sqlite-sqlx",
-] }
+blib_database = { workspace = true, optional = true, features = ["schema", "sqlite-sqlx"] }
+blib_database_connection = { workspace = true, optional = true, features = ["sqlite-sqlx"] }
 
 [dev-dependencies]
 blib_async = { workspace = true, features = ["macros", "time", "tokio"] }
@@ -36,7 +33,8 @@ tokio         = { workspace = true, features = ["macros"] }
 [features]
 default = ["persistence-ios", "persistence-sqlite"]
 
-fail-on-warnings = ["blib?/fail-on-warnings"]
+fail-on-warnings = ["blib_database?/fail-on-warnings",
+    "blib_database_connection?/fail-on-warnings"]
 
 persistence-ios    = []
-persistence-sqlite = ["dep:blib"]
+persistence-sqlite = ["dep:blib_database", "dep:blib_database_connection"]

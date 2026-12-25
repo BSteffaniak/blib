@@ -7,7 +7,7 @@ import CHyperChad
 
 /// A platform plugin: Swift that does what only the platform can for a
 /// HyperChad app (Now Playing, the lock screen's controls). The app's Rust sends
-/// it messages with `hyperchad_platform::send`, and it sends events back with
+/// it messages with `blib_ui_platform::send`, and it sends events back with
 /// ``HyperChadPlugins/emit(_:_:_:)``; both carry a JSON payload.
 ///
 /// Every callback runs on the main thread.

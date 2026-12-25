@@ -47,6 +47,8 @@ serde_json = { workspace = true, features = ["std"] }
 # precedence over bmux_tui_runtime's native runtime. This renderer drives the
 # bmux runtime from Tokio (alongside the application's own Tokio work).
 blib_async = { workspace = true, features = ["tokio"] }
+# The same for bmux, which uses blib_async until it moves to blib.
+switchy_async = { workspace = true, features = ["tokio"] }
 thiserror = { workspace = true, features = ["std"] }
 tokio = { workspace = true, features = [
     "macros",
@@ -76,4 +78,4 @@ images = ["bmux_tui_runtime/images", "dep:bmux_image"]
 
 [package.metadata.cargo-machete]
 # Feature selection only; see the blib_async dependency above.
-ignored = ["blib_async"]
+ignored = ["blib_async", "blib_async"]

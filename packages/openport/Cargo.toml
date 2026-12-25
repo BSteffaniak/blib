@@ -22,7 +22,7 @@ path              = "src/main.rs"
 required-features = ["cli"]
 
 [dependencies]
-clap           = { workspace = true, features = ["derive"], optional = true }
+clap           = { workspace = true, features = ["default", "derive", "derive"], optional = true }
 blib_random = { workspace = true, features = ["rand"], optional = true }
 
 [dev-dependencies]

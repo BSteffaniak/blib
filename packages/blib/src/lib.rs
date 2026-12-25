@@ -1,26 +1,23 @@
-//! Runtime abstraction layer for testing and simulation.
+//! General-purpose libraries, each behind its own feature.
 //!
-//! `switchy` provides runtime-agnostic interfaces for async operations, I/O, networking,
-//! and other system interactions. It enables code to be written once and run against
-//! different backends (e.g., Tokio, simulator) by switching feature flags.
+//! Nothing is enabled by default. Every crate in the workspace has a feature and a module of
+//! its name, and each of its features is forwarded with that name in front:
 //!
-//! # Feature Flags
+//! ```toml
+//! blib = { version = "0.1", features = ["fs", "http", "http-json", "time"] }
+//! ```
 //!
-//! This crate uses feature flags extensively to control which backends are enabled:
+//! gives `blib::fs`, `blib::http` (with JSON) and `blib::time`, and builds only those crates
+//! and what they need. Two features reach every crate that is enabled:
 //!
-//! * `async` - Core async runtime abstractions via `blib_async`
-//! * `async-tokio` - Use Tokio as the async runtime
-//! * `simulator` - Use simulated runtime for deterministic testing
-//! * `async-macros` - Enable async macros like `select!`, `join!`, `try_join!`
-//! * `database` - Database abstraction layer
-//! * `fs` - Filesystem abstraction layer
-//! * `http` - HTTP client abstraction layer
-//! * `tcp` - TCP networking abstraction layer
-//! * `network` - A deterministic simulated network with partitions, latency, loss and crashes
-//! * `simulation` - The per-run simulation context, seed and portable PRNG
-//! * `thread` - Threads and blocking synchronization with a deterministic simulator
-//! * `time` - Time and timing abstractions
-//! * `all` - Enable all features (default)
+//! * `simulator` - deterministic simulated backends, for testing
+//! * `fail-on-warnings` - deny warnings
+//!
+//! The async runtime is [`unsync`], behind `async` and a backend such as `async-tokio`.
+//!
+//! A few crates need a backend and do not build until one is chosen: `age` (`age-native`,
+//! `age-owned` or `simulator`), `pty` (`pty-native` or `simulator`), `rustls` (`rustls-native`
+//! or `async-tokio`) and `tcp` (`tcp-tokio` or `simulator`).
 //!
 //! # Examples
 //!
@@ -37,6 +34,11 @@
 #![cfg_attr(feature = "fail-on-warnings", deny(warnings))]
 #![warn(clippy::all, clippy::pedantic, clippy::nursery, clippy::cargo)]
 #![allow(clippy::multiple_crate_versions)]
+
+mod crates;
+
+#[allow(unused_imports)] // Empty without features.
+pub use crates::*;
 
 #[cfg(feature = "async")]
 pub mod unsync {
@@ -187,7 +189,7 @@ pub mod unsync {
 
     // Re-export test attribute macro
     /// Attribute macro for asynchronous test functions.
-    #[cfg(all(test, feature = "async-macros"))]
+    #[cfg(feature = "async-macros")]
     pub use crate::unsync_macros::unsync_test as test;
 }
 
@@ -291,7 +293,7 @@ pub mod unsync_macros {
     pub use blib_async_macros::{join_internal, try_join_internal};
 
     // For tokio runtime - re-export tokio::test as test_internal
-    #[cfg(all(test, feature = "async-tokio", not(feature = "simulator")))]
+    #[cfg(all(feature = "async-tokio", not(feature = "simulator")))]
     pub use crate::unsync::tokio::test as test_internal;
 
     // For simulator runtime - re-export the procedural macro
@@ -349,110 +351,6 @@ pub mod unsync_macros {
     ))]
     pub use blib_async_macros::main_internal;
 }
-
-/// Database abstraction layer.
-///
-/// Provides runtime-agnostic database operations that work with different backends.
-/// Enable the `database` feature to use this module.
-#[cfg(feature = "database")]
-pub use blib_database as database;
-
-/// Schema migration management.
-///
-/// Provides backend-agnostic schema migration runners and migration sources for
-/// database operations. Enable the `schema` feature to use this module.
-#[cfg(feature = "schema")]
-pub use blib_schema as schema;
-
-/// Database connection management.
-///
-/// Provides connection pooling and management utilities for database operations.
-/// Enable the `database-connection` feature to use this module.
-#[cfg(feature = "database-connection")]
-pub use blib_database_connection as database_connection;
-
-/// Filesystem abstraction layer.
-///
-/// Provides runtime-agnostic filesystem operations for reading and writing files.
-/// Enable the `fs` feature to use this module.
-#[cfg(feature = "fs")]
-pub use blib_fs as fs;
-
-/// `mDNS` service discovery.
-///
-/// Provides multicast DNS service discovery and announcement capabilities.
-/// Enable the `mdns` feature to use this module.
-#[cfg(feature = "mdns")]
-pub use blib_mdns as mdns;
-
-/// The simulated network: partitions, link latency/loss/duplication/reordering and node
-/// crashes, deterministic under the run's seed.
-///
-/// Enable the `network` feature to use this module.
-#[cfg(feature = "network")]
-pub use blib_network_sim as network;
-
-/// Random number generation.
-///
-/// Provides runtime-agnostic random number generation utilities.
-/// Enable the `random` feature to use this module.
-#[cfg(feature = "random")]
-pub use blib_random as random;
-
-/// TCP networking abstraction.
-///
-/// Provides runtime-agnostic TCP client and server implementations.
-/// Enable the `tcp` feature to use this module.
-#[cfg(feature = "tcp")]
-pub use blib_tcp as tcp;
-
-/// Telemetry and observability.
-///
-/// Provides tracing, metrics, and logging infrastructure for observability.
-/// Enable the `telemetry` feature to use this module.
-#[cfg(feature = "telemetry")]
-pub use blib_telemetry as telemetry;
-
-/// Time and timing abstractions.
-///
-/// Provides runtime-agnostic time operations including delays, timeouts, and intervals.
-/// Enable the `time` feature to use this module.
-#[cfg(feature = "simulation")]
-pub use blib_sim_context as simulation;
-
-#[cfg(feature = "thread")]
-pub use blib_thread as thread;
-
-#[cfg(feature = "time")]
-pub use blib_time as time;
-
-/// `UPnP` port mapping and discovery.
-///
-/// Provides Universal Plug and Play functionality for port mapping and device discovery.
-/// Enable the `upnp` feature to use this module.
-#[cfg(feature = "upnp")]
-pub use blib_upnp as upnp;
-
-/// UUID generation utilities.
-///
-/// Provides runtime-agnostic UUID generation with support for deterministic simulation.
-/// Enable the `uuid` feature to use this module.
-#[cfg(feature = "uuid")]
-pub use blib_uuid as uuid;
-
-/// Web server abstractions.
-///
-/// Provides runtime-agnostic web server implementations supporting different backends.
-/// Enable the `web-server` feature to use this module.
-#[cfg(feature = "web-server")]
-pub use blib_web_server as web_server;
-
-/// Core web server types and traits.
-///
-/// Provides the foundational types and traits used by web server implementations.
-/// Enable the `web-server-core` feature to use this module.
-#[cfg(feature = "web-server-core")]
-pub use blib_web_server_core as web_server_core;
 
 #[cfg(any(feature = "http", feature = "http-models"))]
 pub mod http {

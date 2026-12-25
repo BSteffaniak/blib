@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        System.loadLibrary("hyperchad_mobile_example")
+        System.loadLibrary("blib_ui_mobile_example")
         if (intent.getStringExtra("toolkit") == "compose") {
             val session = HyperChadSession(this)
             setContent {

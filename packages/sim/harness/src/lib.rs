@@ -61,7 +61,7 @@
 //! * `SIMULATOR_EPOCH_MIN` / `SIMULATOR_EPOCH_MAX` - Bounded random epoch offset (inclusive)
 //! * `SIMULATOR_EPOCH_RANGE_PROFILE` - Epoch profile (`low`, `wide`, `full`)
 //! * `SIMULATOR_VERIFY_DETERMINISM` - Replay every run and fail if it observed anything
-//!   differently (see [`blib::simulation::digest`]: the schedule, processes and terminal
+//!   differently (see [`blib_sim_context::digest`]: the schedule, processes and terminal
 //!   output, the file tree, random draws, the clock, [`record`]ed values): `1` or `true`
 //!   replays it in the same process, `process` in a fresh one started with its replay
 //!   variables and `SIMULATOR_PERTURB` (process-wide counters started elsewhere, with its own
@@ -106,11 +106,9 @@ use blib_sim_utils::{
     cancel_global_simulation, cancel_simulation, is_global_simulator_cancelled,
     is_simulator_cancelled, reset_simulator_cancellation_token, worker_thread_id,
 };
-use blib::{
-    random::{rng, seq::SliceRandom as _},
-    time::simulator::{current_step, next_step, reset_step},
-    unsync::thread_id,
-};
+use blib_random::{rng, seq::SliceRandom as _};
+use blib_time::simulator::{current_step, next_step, reset_step};
+use blib_async::thread_id;
 
 pub use config::{SimConfig, SimProperties, SimResult, SimRunProperties};
 pub use fleet::{FleetControl, FleetStatus, JobError, OnFailure, ReplayRequest, control};
@@ -118,7 +116,33 @@ pub use logging::set_quiet;
 pub use blib_sim_observer as observer;
 pub use blib_sim_utils as utils;
 
-pub use blib;
+/// The simulated crates a run controls, under the names the `blib` crate gives them.
+pub mod blib {
+    pub use blib_async as unsync;
+    #[cfg(feature = "database")]
+    pub use blib_database as database;
+    #[cfg(feature = "database")]
+    pub use blib_database_connection as database_connection;
+    #[cfg(feature = "fs")]
+    pub use blib_fs as fs;
+    #[cfg(feature = "http")]
+    pub use blib_http as http;
+    #[cfg(feature = "mdns")]
+    pub use blib_mdns as mdns;
+    pub use blib_network_sim as network;
+    pub use blib_random as random;
+    pub use blib_sim_context as simulation;
+    pub use blib_tcp as tcp;
+    #[cfg(feature = "telemetry")]
+    pub use blib_telemetry as telemetry;
+    #[cfg(feature = "thread")]
+    pub use blib_thread as thread;
+    pub use blib_time as time;
+    #[cfg(feature = "upnp")]
+    pub use blib_upnp as upnp;
+    #[cfg(feature = "web-server")]
+    pub use blib_web_server as web_server;
+}
 
 /// Client actor types and utilities.
 ///
@@ -212,7 +236,7 @@ pub enum Error {
     Step(Box<dyn std::error::Error + Send>),
     /// Task join operation failed.
     #[error(transparent)]
-    Join(#[from] blib::unsync::task::JoinError),
+    Join(#[from] blib_async::task::JoinError),
 }
 
 fn ctrl_c() {
@@ -325,12 +349,12 @@ pub fn run_simulation<B: SimBootstrap>(
     // this one and the run workers get contexts of their own, and a run's threads share its
     // run's. Any other thread (a `std::thread::spawn` in simulated code) panics at its first
     // simulator call (see `blib_sim_context::require_contexts`).
-    if !blib::simulation::has_current() {
-        blib::simulation::set_current(Some(blib::simulation::Context::new(
-            blib::simulation::initial_seed(),
+    if !blib_sim_context::has_current() {
+        blib_sim_context::set_current(Some(blib_sim_context::Context::new(
+            blib_sim_context::initial_seed(),
         )));
     }
-    blib::simulation::require_contexts();
+    blib_sim_context::require_contexts();
     let clock_reads = clock_reads::ClockReads::start()?;
 
     ctrlc::set_handler(ctrl_c).expect("Error setting Ctrl-C handler");
@@ -685,8 +709,8 @@ impl<B: SimBootstrap> SimOrchestrator<B> {
             let _ = thread_id();
             // A harness thread: given a context, as `blib_sim_context::require_contexts`
             // requires (each run then replaces it with its own).
-            blib::simulation::set_current(Some(blib::simulation::Context::new(
-                blib::simulation::initial_seed(),
+            blib_sim_context::set_current(Some(blib_sim_context::Context::new(
+                blib_sim_context::initial_seed(),
             )));
             let thread_id = worker_thread_id();
             let slot = worker.slot;
@@ -787,7 +811,7 @@ enum Replay {
     Seed(u64),
     /// An earlier run's seed with this thread schedule, reporting nothing.
     #[cfg(feature = "thread")]
-    Silent(u64, blib::thread::simulator::Schedule),
+    Silent(u64, blib_thread::simulator::Schedule),
 }
 
 /// What one run produced.
@@ -796,11 +820,11 @@ struct RunOutcome {
     /// The run's trace hash.
     trace: u64,
     /// Everything the run observed.
-    digest: blib::simulation::Digest,
+    digest: blib_sim_context::Digest,
     seed: u64,
     /// The thread schedule it followed.
     #[cfg(feature = "thread")]
-    schedule: blib::thread::simulator::Schedule,
+    schedule: blib_thread::simulator::Schedule,
 }
 
 /// How one run is made: why, by which worker, and under which control.
@@ -865,10 +889,10 @@ struct CurrentRun(Option<Arc<RunState>>);
 fn current_run_state() -> Option<Arc<RunState>> {
     // The panic hook calls this from any thread, including ones no run knows (the harness's
     // own, after its runs ended), where reaching for a context would panic inside the hook.
-    if !blib::simulation::context_available() {
+    if !blib_sim_context::context_available() {
         return None;
     }
-    blib::simulation::state_with(|| CurrentRun(None))
+    blib_sim_context::state_with(|| CurrentRun(None))
         .0
         .clone()
 }
@@ -894,17 +918,17 @@ struct Silent(bool);
 
 /// Whether the current run reports nothing.
 fn silent() -> bool {
-    blib::simulation::state_with(|| Silent(false)).0
+    blib_sim_context::state_with(|| Silent(false)).0
 }
 
 /// How many replays `SIMULATOR_SHRINK` allows shrinking a failure: `1` or `true` for
-/// [`blib::thread::simulator::SHRINK_ATTEMPTS`], or a number of replays.
+/// [`blib_thread::simulator::SHRINK_ATTEMPTS`], or a number of replays.
 #[cfg(feature = "thread")]
 fn shrink_attempts() -> Option<usize> {
     let value = std::env::var("SIMULATOR_SHRINK").ok()?;
     match value.as_str() {
         "" | "0" | "false" => None,
-        "1" | "true" => Some(blib::thread::simulator::SHRINK_ATTEMPTS),
+        "1" | "true" => Some(blib_thread::simulator::SHRINK_ATTEMPTS),
         other => Some(other.parse().unwrap_or_else(|_| {
             panic!("SIMULATOR_SHRINK must be 1, true or a number of replays, got '{other}'")
         })),
@@ -1043,7 +1067,7 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
         failed.result
     }
 
-    /// The smallest failing schedule [`blib::thread::simulator::shrink`] finds for the
+    /// The smallest failing schedule [`blib_thread::simulator::shrink`] finds for the
     /// failed run of `seed` that followed `schedule`, in at most `attempts` silent replays.
     /// `progress` hears each replay made and the smallest failing schedule's length so far.
     #[cfg(feature = "thread")]
@@ -1053,14 +1077,14 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
         run_number: u64,
         thread_id: Option<u64>,
         seed: u64,
-        schedule: &blib::thread::simulator::Schedule,
+        schedule: &blib_thread::simulator::Schedule,
         attempts: usize,
         spec: &RunSpec,
         mut progress: impl FnMut(u64, usize),
-    ) -> blib::thread::simulator::Schedule {
+    ) -> blib_thread::simulator::Schedule {
         let mut tried = 0;
         let mut best = schedule.choices.len();
-        blib::thread::simulator::shrink(schedule, attempts, |candidate| {
+        blib_thread::simulator::shrink(schedule, attempts, |candidate| {
             let outcome = self.run_once(
                 run_number,
                 thread_id,
@@ -1107,7 +1131,7 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
             return;
         }
         report(0, original_len, None, false);
-        let attempts = shrink_attempts().unwrap_or(blib::thread::simulator::SHRINK_ATTEMPTS);
+        let attempts = shrink_attempts().unwrap_or(blib_thread::simulator::SHRINK_ATTEMPTS);
         let mut tried = 0;
         let schedule = self.shrink_schedule(
             number,
@@ -1144,20 +1168,20 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
         // A fresh context, made explicitly (see `blib_sim_context::require_contexts`). The
         // thread keeps it after the run: the harness reads the run's state (its epoch offset,
         // trace) once `run_once` returns.
-        blib::simulation::set_current(Some(blib::simulation::Context::new(
-            blib::simulation::initial_seed(),
+        blib_sim_context::set_current(Some(blib_sim_context::Context::new(
+            blib_sim_context::initial_seed(),
         )));
         // Code that must only run inside a run (the simulators' randomness) checks this.
-        blib::simulation::begin_run();
+        blib_sim_context::begin_run();
         // A panic recorded by an earlier run on this thread is not this run's.
         PANIC.with_borrow_mut(|panic| *panic = None);
         match replay {
             Replay::No => {
                 if run_number > 1 {
-                    blib::random::simulator::reset_seed();
+                    blib_random::simulator::reset_seed();
                 }
             }
-            Replay::Seed(seed) => blib::simulation::set_seed(seed),
+            Replay::Seed(seed) => blib_sim_context::set_seed(seed),
             #[cfg(feature = "thread")]
             Replay::Silent(seed, schedule) => {
                 // The fleet failure being shrunk cancelled every run (and so may each failing
@@ -1166,14 +1190,14 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
                 if spec.kind == RunKind::Fleet && stop_on_failure() {
                     blib_sim_utils::reset_global_simulator_cancellation_token();
                 }
-                blib::simulation::set_seed(seed);
-                let _ = blib::simulation::state_with(|| Silent(true));
-                let mut config = blib::thread::simulator::Config::from_env(seed);
-                config.strategy = blib::thread::simulator::Strategy::Replay(Arc::new(schedule));
-                blib::thread::simulator::configure(config);
+                blib_sim_context::set_seed(seed);
+                let _ = blib_sim_context::state_with(|| Silent(true));
+                let mut config = blib_thread::simulator::Config::from_env(seed);
+                config.strategy = blib_thread::simulator::Strategy::Replay(Arc::new(schedule));
+                blib_thread::simulator::configure(config);
             }
         }
-        let seed = blib::random::simulator::seed();
+        let seed = blib_random::simulator::seed();
         let run_id = spec.id(run_number, thread_id);
         let run_state = Arc::new(RunState {
             id: run_id,
@@ -1182,27 +1206,27 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
             panic: Mutex::new(None),
             cancelled: AtomicBool::new(false),
         });
-        let _ = blib::simulation::state_with(|| CurrentRun(Some(Arc::clone(&run_state))));
+        let _ = blib_sim_context::state_with(|| CurrentRun(Some(Arc::clone(&run_state))));
 
-        blib::random::simulator::reset_rng();
-        blib::tcp::simulator::reset();
-        blib::network::reset();
-        blib::time::simulator::reset_epoch_offset();
+        blib_random::simulator::reset_rng();
+        blib_tcp::simulator::reset();
+        blib_network_sim::reset();
+        blib_time::simulator::reset_epoch_offset();
         // A replay pins the recorded offset after drawing one, so every later draw matches.
         if let Some(epoch_offset) = spec.epoch_offset {
-            blib::time::simulator::set_epoch_offset(epoch_offset);
+            blib_time::simulator::set_epoch_offset(epoch_offset);
         }
-        blib::time::simulator::reset_step_multiplier();
+        blib_time::simulator::reset_step_multiplier();
         // After the clock: the new filesystem's root is stamped with the run's time. Before
         // it, the root read a clock that had drawn an offset of its own, which a replay given
         // the recorded offset does not draw.
         #[cfg(feature = "fs")]
-        blib::fs::simulator::reset_fs();
+        blib_fs::simulator::reset_fs();
         reset_simulator_cancellation_token();
         reset_step();
         // Only a run something compares records what it observed; others pay nothing for it.
         if records_digest() || spec.record {
-            blib::simulation::digest::enable();
+            blib_sim_context::digest::enable();
         }
 
         self.bootstrap.init();
@@ -1242,9 +1266,9 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
         ));
 
         // The run's monotonic clock: its wall clock may jump backward (a fault). A raw reading,
-        // not a `blib::time::Instant`, whose comparisons panic once the run's clock is
+        // not a `blib_time::Instant`, whose comparisons panic once the run's clock is
         // reconfigured (a bootstrap setting the step multiplier in `on_start`, say).
-        let start = blib::time::instant_now();
+        let start = blib_time::instant_now();
         let real_start = Instant::now();
         // Whether the simulation's end (another fleet run's failure, or a stop) cut this run
         // short: it then stops early, and is reported cancelled rather than passed.
@@ -1325,7 +1349,7 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
 
         self.bootstrap.on_end(&mut managed_sim);
 
-        let real_time_millis = blib::time::instant_now()
+        let real_time_millis = blib_time::instant_now()
             .saturating_duration_since(start)
             .as_millis();
         let sim_time = managed_sim.elapsed();
@@ -1340,27 +1364,27 @@ impl<'a, B: SimBootstrap> Simulation<'a, B> {
         let mut trace = run_trace();
         #[cfg(feature = "thread")]
         let (leaked_threads, schedule, coverage) = {
-            let report = blib::thread::simulator::scheduler().shutdown();
+            let report = blib_thread::simulator::scheduler().shutdown();
             trace = mix(trace, report.trace_hash);
-            blib::simulation::observe(
+            blib_sim_context::observe(
                 "thread",
                 "the schedule's trace",
                 &report.trace_hash.to_le_bytes(),
             );
             (report.leaked, report.schedule, report.coverage)
         };
-        blib::simulation::observe_debug(
+        blib_sim_context::observe_debug(
             "time",
             "steps, simulated time and the wall clock",
             &(
                 steps,
                 sim_time_millis,
-                blib::time::now()
+                blib_time::now()
                     .duration_since(std::time::UNIX_EPOCH)
                     .map_or(0, |since| since.as_millis()),
             ),
         );
-        let digest = blib::simulation::digest::finish();
+        let digest = blib_sim_context::digest::finish();
         let run = SimRunProperties {
             steps,
             real_time_millis,
@@ -1566,10 +1590,10 @@ fn records_digest() -> bool {
 /// What a replay of a run observed.
 struct Replayed {
     trace: u64,
-    digest: blib::simulation::Digest,
+    digest: blib_sim_context::Digest,
     /// Its thread schedule (unknown when another process did not report one).
     #[cfg(feature = "thread")]
-    schedule: Option<blib::thread::simulator::Schedule>,
+    schedule: Option<blib_thread::simulator::Schedule>,
 }
 
 /// The successful run `first`, failed with `error`.
@@ -1708,7 +1732,7 @@ fn replay_in_fresh_process(first: &RunOutcome) -> Result<Replayed, String> {
         .ok_or_else(|| "the replay reported no trace".to_owned())?;
     Ok(Replayed {
         trace,
-        digest: blib::simulation::Digest::from_text(&text)?,
+        digest: blib_sim_context::Digest::from_text(&text)?,
         #[cfg(feature = "thread")]
         schedule: field("schedule").and_then(|s| s.parse().ok()),
     })
@@ -1739,14 +1763,14 @@ fn mix(hash: u64, value: u64) -> u64 {
 ///
 /// * If the trace's lock is poisoned
 pub fn record(value: u64) {
-    blib::simulation::observe("record", "", &value.to_le_bytes());
-    let trace = blib::simulation::state::<RunTrace>();
+    blib_sim_context::observe("record", "", &value.to_le_bytes());
+    let trace = blib_sim_context::state::<RunTrace>();
     let mut hash = trace.0.lock().unwrap();
     *hash = mix(*hash, value);
 }
 
 fn run_trace() -> u64 {
-    *blib::simulation::state::<RunTrace>().0.lock().unwrap()
+    *blib_sim_context::state::<RunTrace>().0.lock().unwrap()
 }
 
 /// Trait for bootstrapping and configuring simulations.
@@ -1820,37 +1844,37 @@ pub trait Sim {
     }
 
     /// Partition the nodes of `a` from those of `b`, in both directions (see
-    /// [`blib::network::partition`]).
+    /// [`blib_network_sim::partition`]).
     fn partition(&mut self, a: &[&str], b: &[&str]) {
-        blib::network::partition(a, b);
+        blib_network_sim::partition(a, b);
     }
 
     /// Block messages from the nodes of `from` to those of `to` only (see
-    /// [`blib::network::partition_one_way`]).
+    /// [`blib_network_sim::partition_one_way`]).
     fn partition_one_way(&mut self, from: &[&str], to: &[&str]) {
-        blib::network::partition_one_way(from, to);
+        blib_network_sim::partition_one_way(from, to);
     }
 
-    /// Cut `node` off from every other node (see [`blib::network::isolate`]).
+    /// Cut `node` off from every other node (see [`blib_network_sim::isolate`]).
     fn isolate(&mut self, node: &str) {
-        blib::network::isolate(node);
+        blib_network_sim::isolate(node);
     }
 
-    /// Heal every partition and isolation (see [`blib::network::heal`]).
+    /// Heal every partition and isolation (see [`blib_network_sim::heal`]).
     fn heal(&mut self) {
-        blib::network::heal();
+        blib_network_sim::heal();
     }
 
     /// Set the policy of the link from `from` to `to` (see
-    /// [`blib::network::set_link_policy`]).
-    fn set_link_policy(&mut self, from: &str, to: &str, policy: blib::network::LinkPolicy) {
-        blib::network::set_link_policy(from, to, policy);
+    /// [`blib_network_sim::set_link_policy`]).
+    fn set_link_policy(&mut self, from: &str, to: &str, policy: blib_network_sim::LinkPolicy) {
+        blib_network_sim::set_link_policy(from, to, policy);
     }
 
     /// Set the policy of links without one of their own (see
-    /// [`blib::network::set_default_policy`]).
-    fn set_default_link_policy(&mut self, policy: blib::network::LinkPolicy) {
-        blib::network::set_default_policy(policy);
+    /// [`blib_network_sim::set_default_policy`]).
+    fn set_default_link_policy(&mut self, policy: blib_network_sim::LinkPolicy) {
+        blib_network_sim::set_default_policy(policy);
     }
 
     /// Spawns a host actor with the given name and action.
@@ -1906,13 +1930,13 @@ impl ManagedSim {
                     if delay.is_zero() {
                         self.restart_host(&host);
                     } else {
-                        let at = blib::time::now() + delay;
+                        let at = blib_time::now() + delay;
                         self.restarts.push((at, host));
                     }
                 }
             }
         }
-        let now = blib::time::now();
+        let now = blib_time::now();
         let (due, later) = std::mem::take(&mut self.restarts)
             .into_iter()
             .partition::<Vec<_>, _>(|(at, _)| *at <= now);
@@ -1933,7 +1957,7 @@ impl ManagedSim {
         }
         log::debug!("crashing host={name}");
         // Its network node goes down first, so nothing it owned sends or receives again.
-        blib::network::node_down(name);
+        blib_network_sim::node_down(name);
         host.crash();
         fault::set_status(name, fault::HostStatus::Down);
         fault::run_crash_hooks(name);
@@ -1949,7 +1973,7 @@ impl ManagedSim {
             return;
         }
         log::debug!("restarting host={name}");
-        blib::network::node_up(name);
+        blib_network_sim::node_up(name);
         host.start();
         fault::set_status(name, fault::HostStatus::Running);
     }
@@ -1958,11 +1982,11 @@ impl ManagedSim {
         let Some(start) = self.start else {
             return Duration::ZERO;
         };
-        blib::time::instant_now().saturating_duration_since(start)
+        blib_time::instant_now().saturating_duration_since(start)
     }
 
     pub fn start(&mut self) {
-        self.start = Some(blib::time::instant_now());
+        self.start = Some(blib_time::instant_now());
 
         for host in self.hosts.iter_mut().filter(|x| x.is_down()) {
             host.start();
@@ -1996,7 +2020,7 @@ impl ManagedSim {
         // Simulated threads (`spawn_blocking` work among them) run too, until none can make
         // progress at this step's time.
         #[cfg(feature = "thread")]
-        if let Some(scheduler) = blib::thread::simulator::try_scheduler()
+        if let Some(scheduler) = blib_thread::simulator::try_scheduler()
             && scheduler.others_alive()
         {
             scheduler.run_until_idle();

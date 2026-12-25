@@ -172,7 +172,7 @@ impl<R: HtmlTagRenderer + Sync> HttpApp<R> {
     /// use blib_ui_html::DefaultHtmlTagRenderer;
     /// use blib_ui_html_http::HttpApp;
     /// use blib_ui_router::{RequestInfo, RouteRequest, Router};
-    /// use blib::http::models::Method;
+    /// use blib_http_models::Method;
     ///
     /// # async fn run() -> Result<(), Box<dyn std::error::Error>> {
     /// let app = HttpApp::new(DefaultHtmlTagRenderer::default(), Router::new());
@@ -861,7 +861,7 @@ mod tests {
         use blib_ui_renderer::{Content, View, transformer::models::Selector};
         use blib_ui_html::DefaultHtmlTagRenderer;
         use blib_ui_router::{Container, Element, RequestInfo, RouteRequest, Router};
-        use blib::http::models::Method;
+        use blib_http_models::Method;
 
         fn create_route_request(path: &str) -> RouteRequest {
             RouteRequest {

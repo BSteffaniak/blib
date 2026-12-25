@@ -1,430 +1,3828 @@
+# Written by `cargo xtask umbrella` from the workspace's crates and links.toml; do not edit.
 [package]
 authors     = { workspace = true }
 categories  = ["development-tools"]
-description = "Switchy package"
+description = "General-purpose libraries, each behind its own feature"
 edition     = { workspace = true }
-keywords    = ["switchy"]
+keywords    = ["async", "database", "http", "simulation", "ui"]
 license     = { workspace = true }
 name        = "blib"
 readme      = "README.md"
 repository  = { workspace = true }
-version     = "0.6.0"
-
-[package.metadata]
-examples = true
-
-[package.metadata.workspaces]
-group = "switchy"
+version     = { workspace = true }
 
 [dependencies]
-blib_async               = { workspace = true, optional = true }
-blib_async_macros        = { workspace = true, optional = true }
-blib_database            = { workspace = true, optional = true }
+blib_age = { workspace = true, optional = true }
+blib_arb = { workspace = true, optional = true }
+blib_arrange = { workspace = true, optional = true }
+blib_assert = { workspace = true, optional = true }
+blib_async = { workspace = true, optional = true }
+blib_async_cargo = { workspace = true, optional = true }
+blib_async_macros = { workspace = true, optional = true }
+blib_async_service = { workspace = true, optional = true }
+blib_audio_pipeline = { workspace = true, optional = true }
+blib_audio_pipeline_models = { workspace = true, optional = true }
+blib_brotli = { workspace = true, optional = true }
+blib_build_flavour = { workspace = true, optional = true }
+blib_canvas = { workspace = true, optional = true }
+blib_cargo = { workspace = true, optional = true }
+blib_cell_geometry = { workspace = true, optional = true }
+blib_channel = { workspace = true, optional = true }
+blib_cli_output = { workspace = true, optional = true }
+blib_clipboard = { workspace = true, optional = true }
+blib_codec = { workspace = true, optional = true }
+blib_codec_derive = { workspace = true, optional = true }
+blib_color = { workspace = true, optional = true }
+blib_config_composition = { workspace = true, optional = true }
+blib_config_doc = { workspace = true, optional = true }
+blib_config_doc_derive = { workspace = true, optional = true }
+blib_config_layers = { workspace = true, optional = true }
+blib_confined_fs = { workspace = true, optional = true }
+blib_connect = { workspace = true, optional = true }
+blib_cpu_dispatch = { workspace = true, optional = true }
+blib_css = { workspace = true, optional = true }
+blib_database = { workspace = true, optional = true }
+blib_database_carbon_copy = { workspace = true, optional = true }
 blib_database_connection = { workspace = true, optional = true }
-blib_fs                  = { workspace = true, optional = true }
-blib_http                = { workspace = true, optional = true }
-blib_http_models         = { workspace = true, optional = true }
-blib_mdns                = { workspace = true, optional = true }
-blib_network_sim             = { workspace = true, optional = true }
-blib_random              = { workspace = true, optional = true }
-blib_schema              = { workspace = true, optional = true, default-features = false }
-blib_sim_context          = { workspace = true, optional = true }
-blib_tcp                 = { workspace = true, optional = true }
-blib_telemetry           = { workspace = true, optional = true }
-blib_thread              = { workspace = true, optional = true }
-blib_time                = { workspace = true, optional = true }
-blib_upnp                = { workspace = true, optional = true }
-blib_uuid                = { workspace = true, optional = true }
-blib_web_server          = { workspace = true, optional = true }
-blib_web_server_core     = { workspace = true, optional = true }
+blib_date = { workspace = true, optional = true }
+blib_deflate = { workspace = true, optional = true }
+blib_digest = { workspace = true, optional = true }
+blib_docs_config = { workspace = true, optional = true }
+blib_docs_config_derive = { workspace = true, optional = true }
+blib_docs_site = { workspace = true, optional = true }
+blib_dom = { workspace = true, optional = true }
+blib_env = { workspace = true, optional = true }
+blib_env_utils = { workspace = true, optional = true }
+blib_error = { workspace = true, optional = true }
+blib_error_derive = { workspace = true, optional = true }
+blib_fft = { workspace = true, optional = true }
+blib_fingerprint = { workspace = true, optional = true }
+blib_fonts = { workspace = true, optional = true }
+blib_fs = { workspace = true, optional = true }
+blib_gif = { workspace = true, optional = true }
+blib_gpu = { workspace = true, optional = true }
+blib_html = { workspace = true, optional = true }
+blib_html_models = { workspace = true, optional = true }
+blib_html_parser = { workspace = true, optional = true }
+blib_http = { workspace = true, optional = true }
+blib_http_cache = { workspace = true, optional = true }
+blib_http_cookie = { workspace = true, optional = true }
+blib_http_models = { workspace = true, optional = true }
+blib_http_wire = { workspace = true, optional = true }
+blib_image = { workspace = true, optional = true }
+blib_js = { workspace = true, optional = true }
+blib_js_host = { workspace = true, optional = true }
+blib_json = { workspace = true, optional = true }
+blib_layout = { workspace = true, optional = true }
+blib_load_balancer = { workspace = true, optional = true }
+blib_local_socket = { workspace = true, optional = true }
+blib_log = { workspace = true, optional = true }
+blib_log_runtime = { workspace = true, optional = true }
+blib_log_watch = { workspace = true, optional = true }
+blib_logging = { workspace = true, optional = true }
+blib_macro_toolkit = { workspace = true, optional = true }
+blib_mdns = { workspace = true, optional = true }
+blib_metrics = { workspace = true, optional = true }
+blib_named_pipe = { workspace = true, optional = true }
+blib_network_sim = { workspace = true, optional = true }
+blib_ogg_opus = { workspace = true, optional = true }
+blib_openport = { workspace = true, optional = true }
+blib_opus = { workspace = true, optional = true }
+blib_os_interop = { workspace = true, optional = true }
+blib_p2p = { workspace = true, optional = true }
+blib_paging = { workspace = true, optional = true }
+blib_paint = { workspace = true, optional = true }
+blib_parse = { workspace = true, optional = true }
+blib_path_display = { workspace = true, optional = true }
+blib_perf_telemetry = { workspace = true, optional = true }
+blib_process = { workspace = true, optional = true }
+blib_profiles = { workspace = true, optional = true }
+blib_pty = { workspace = true, optional = true }
+blib_random = { workspace = true, optional = true }
+blib_raster = { workspace = true, optional = true }
+blib_regex = { workspace = true, optional = true }
+blib_relay = { workspace = true, optional = true }
+blib_render_policy = { workspace = true, optional = true }
+blib_resampler = { workspace = true, optional = true }
+blib_rustls = { workspace = true, optional = true }
+blib_schema = { workspace = true, optional = true }
+blib_schema_test_utils = { workspace = true, optional = true }
+blib_share_relay = { workspace = true, optional = true }
+blib_sim = { workspace = true, optional = true }
+blib_sim_context = { workspace = true, optional = true }
+blib_sim_explore = { workspace = true, optional = true }
+blib_sim_harness = { workspace = true, optional = true }
+blib_sim_observer = { workspace = true, optional = true }
+blib_sim_ratatui = { workspace = true, optional = true }
+blib_sim_utils = { workspace = true, optional = true }
+blib_socket_path = { workspace = true, optional = true }
+blib_stream = { workspace = true, optional = true }
+blib_stream_models = { workspace = true, optional = true }
+blib_svg = { workspace = true, optional = true }
+blib_tcp = { workspace = true, optional = true }
+blib_telemetry = { workspace = true, optional = true }
+blib_tesseract = { workspace = true, optional = true }
+blib_tesseract_sys = { workspace = true, optional = true }
+blib_text = { workspace = true, optional = true }
+blib_thread = { workspace = true, optional = true }
+blib_time = { workspace = true, optional = true }
+blib_toml = { workspace = true, optional = true }
+blib_ui = { workspace = true, optional = true }
+blib_ui_actions = { workspace = true, optional = true }
+blib_ui_android = { workspace = true, optional = true }
+blib_ui_app = { workspace = true, optional = true }
+blib_ui_bmux = { workspace = true, optional = true }
+blib_ui_color = { workspace = true, optional = true }
+blib_ui_egui = { workspace = true, optional = true }
+blib_ui_fltk = { workspace = true, optional = true }
+blib_ui_html = { workspace = true, optional = true }
+blib_ui_html_actix = { workspace = true, optional = true }
+blib_ui_html_cdn = { workspace = true, optional = true }
+blib_ui_html_http = { workspace = true, optional = true }
+blib_ui_html_lambda = { workspace = true, optional = true }
+blib_ui_html_web_server = { workspace = true, optional = true }
+blib_ui_ios = { workspace = true, optional = true }
+blib_ui_js_bundler = { workspace = true, optional = true }
+blib_ui_markdown = { workspace = true, optional = true }
+blib_ui_media_session = { workspace = true, optional = true }
+blib_ui_native = { workspace = true, optional = true }
+blib_ui_native_protocol = { workspace = true, optional = true }
+blib_ui_notifications = { workspace = true, optional = true }
+blib_ui_notifications_fcm = { workspace = true, optional = true }
+blib_ui_platform = { workspace = true, optional = true }
+blib_ui_push = { workspace = true, optional = true }
+blib_ui_renderer = { workspace = true, optional = true }
+blib_ui_router = { workspace = true, optional = true }
+blib_ui_shared_state = { workspace = true, optional = true }
+blib_ui_shared_state_bridge = { workspace = true, optional = true }
+blib_ui_shared_state_models = { workspace = true, optional = true }
+blib_ui_shared_state_transport = { workspace = true, optional = true }
+blib_ui_simulator = { workspace = true, optional = true }
+blib_ui_state = { workspace = true, optional = true }
+blib_ui_template = { workspace = true, optional = true }
+blib_ui_template_actions_dsl = { workspace = true, optional = true }
+blib_ui_template_macros = { workspace = true, optional = true }
+blib_ui_test_utils = { workspace = true, optional = true }
+blib_ui_transformer = { workspace = true, optional = true }
+blib_ui_transformer_models = { workspace = true, optional = true }
+blib_ui_vanilla_js = { workspace = true, optional = true }
+blib_ui_vanilla_js_hash = { workspace = true, optional = true }
+blib_unicode_normalization = { workspace = true, optional = true }
+blib_unicode_segmentation = { workspace = true, optional = true }
+blib_upnp = { workspace = true, optional = true }
+blib_url = { workspace = true, optional = true }
+blib_uuid = { workspace = true, optional = true }
+blib_vault = { workspace = true, optional = true }
+blib_vault_models = { workspace = true, optional = true }
+blib_vmem = { workspace = true, optional = true }
+blib_vox = { workspace = true, optional = true }
+blib_web_api = { workspace = true, optional = true }
+blib_web_fetch = { workspace = true, optional = true }
+blib_web_server = { workspace = true, optional = true }
+blib_web_server_actix = { workspace = true, optional = true }
+blib_web_server_core = { workspace = true, optional = true }
+blib_web_server_cors = { workspace = true, optional = true }
+blib_web_server_simulator = { workspace = true, optional = true }
+blib_wipe = { workspace = true, optional = true }
+blib_zstd = { workspace = true, optional = true }
 
 tokio = { workspace = true, optional = true, features = ["macros"] }
 
 [dev-dependencies]
 blib_async = { workspace = true, features = ["macros", "time", "tokio"] }
-tokio         = { workspace = true, features = ["macros"] }
+tokio      = { workspace = true, features = ["macros"] }
+
+[package.metadata.docs.rs]
+features = ["async", "database", "fs", "http", "log", "time"]
 
 [features]
-database-connection-raw-sql = ["blib_database_connection?/raw-sql"]
-database-raw-sql            = ["blib_database?/raw-sql", "blib_schema?/raw-sql"]
-default                     = ["all", "database-connection-raw-sql", "database-raw-sql"]
+default = []
 
+age = [
+    "dep:blib_age",
+]
+age-native = [
+    "age",
+    "blib_age?/native",
+]
+age-owned = [
+    "age",
+    "blib_age?/owned",
+]
+age-simulator = [
+    "age",
+    "blib_age?/simulator",
+]
+arb = [
+    "dep:blib_arb",
+]
+arb-css = [
+    "arb",
+    "blib_arb?/css",
+]
+arb-serde = [
+    "arb",
+    "blib_arb?/serde",
+]
+arb-xml = [
+    "arb",
+    "blib_arb?/xml",
+]
+arrange = [
+    "dep:blib_arrange",
+]
+assert = [
+    "dep:blib_assert",
+]
+async = [
+    "blib_async?/futures",
+    "blib_fs?/async",
+    "dep:blib_async",
+]
+async-cargo = [
+    "dep:blib_async_cargo",
+]
+async-fs = [
+    "async",
+    "blib_async?/fs",
+    "blib_fs?/async",
+]
+async-futures = [
+    "async",
+    "blib_async?/futures",
+]
+async-injected = [
+    "async",
+    "blib_async?/injected",
+]
+async-io = [
+    "async",
+    "blib_async?/io",
+]
+async-log = [
+    "async",
+    "blib_async?/log",
+]
+async-macros = [
+    "async",
+    "blib_async?/macros",
+    "blib_async_macros?/select",
+    "dep:blib_async_macros",
+]
+async-macros-select = [
+    "async-macros",
+    "blib_async_macros?/select",
+]
+async-macros-simulator = [
+    "async-macros",
+    "blib_async_macros?/simulator",
+]
+async-native = [
+    "async",
+    "blib_async?/native",
+]
+async-net = [
+    "async",
+    "blib_async?/net",
+]
+async-owned-driver = [
+    "async",
+    "blib_async?/owned-driver",
+]
+async-process = [
+    "async",
+    "blib_async?/process",
+]
+async-rt-multi-thread = [
+    "async",
+    "blib_async?/rt-multi-thread",
+]
+async-service = [
+    "dep:blib_async_service",
+]
+async-signal = [
+    "async",
+    "blib_async?/signal",
+]
+async-simulator = [
+    "async",
+    "blib_async?/simulator",
+]
+async-sync = [
+    "async",
+    "blib_async?/sync",
+]
+async-test-util = [
+    "async",
+    "blib_async?/test-util",
+]
+async-thread-simulator = [
+    "async",
+    "blib_async?/thread-simulator",
+]
+async-time = [
+    "async",
+    "blib_async?/time",
+    "time",
+]
+async-tokio = [
+    "async",
+    "blib_async?/tokio",
+    "dep:tokio",
+]
+async-util = [
+    "async",
+    "blib_async?/util",
+]
+audio-pipeline = [
+    "dep:blib_audio_pipeline",
+]
+audio-pipeline-api = [
+    "audio-pipeline",
+    "blib_audio_pipeline?/api",
+]
+audio-pipeline-models = [
+    "dep:blib_audio_pipeline_models",
+]
+audio-pipeline-models-serde = [
+    "audio-pipeline-models",
+    "blib_audio_pipeline_models?/serde",
+]
+audio-pipeline-resample = [
+    "audio-pipeline",
+    "blib_audio_pipeline?/resample",
+]
+audio-pipeline-serde = [
+    "audio-pipeline",
+    "blib_audio_pipeline?/serde",
+]
+audio-pipeline-simulator = [
+    "audio-pipeline",
+    "blib_audio_pipeline?/simulator",
+]
+brotli = [
+    "dep:blib_brotli",
+]
+build-flavour = [
+    "dep:blib_build_flavour",
+]
+canvas = [
+    "dep:blib_canvas",
+]
+canvas-formats = [
+    "blib_canvas?/formats",
+    "canvas",
+]
+canvas-system = [
+    "blib_canvas?/system",
+    "canvas",
+]
+cargo = [
+    "dep:blib_cargo",
+]
+cell-geometry = [
+    "dep:blib_cell_geometry",
+]
+channel = [
+    "dep:blib_channel",
+]
+channel-futures-channel = [
+    "blib_channel?/futures-channel",
+    "channel",
+]
+cli-output = [
+    "dep:blib_cli_output",
+]
+clipboard = [
+    "dep:blib_clipboard",
+]
+codec = [
+    "dep:blib_codec",
+]
+codec-compression = [
+    "blib_codec?/compression",
+    "codec",
+]
+codec-compression-lz4 = [
+    "blib_codec?/compression-lz4",
+    "codec",
+]
+codec-compression-zstd = [
+    "blib_codec?/compression-zstd",
+    "codec",
+]
+codec-derive = [
+    "codec-serde",
+    "dep:blib_codec_derive",
+]
+codec-positional = [
+    "blib_codec?/positional",
+    "codec",
+]
+codec-serde = [
+    "blib_codec?/serde",
+    "codec",
+]
+codec-stable = [
+    "blib_codec?/stable",
+    "codec",
+]
+codec-typed-stable = [
+    "blib_codec?/typed-stable",
+    "codec",
+]
+color = [
+    "dep:blib_color",
+]
+color-serde = [
+    "blib_color?/serde",
+    "color",
+]
+config-composition = [
+    "dep:blib_config_composition",
+]
+config-composition-simulator = [
+    "blib_config_composition?/simulator",
+    "config-composition",
+]
+config-doc = [
+    "dep:blib_config_doc",
+]
+config-doc-derive = [
+    "config-doc",
+    "dep:blib_config_doc_derive",
+    "toml",
+]
+config-layers = [
+    "dep:blib_config_layers",
+]
+confined-fs = [
+    "dep:blib_confined_fs",
+]
+connect = [
+    "dep:blib_connect",
+]
+connect-blib_log = [
+    "blib_connect?/blib_log",
+    "connect",
+]
+connect-forward = [
+    "blib_connect?/forward",
+    "connect",
+]
+connect-iroh = [
+    "blib_connect?/iroh",
+    "connect",
+]
+connect-publish = [
+    "blib_connect?/publish",
+    "connect",
+]
+connect-resume = [
+    "blib_connect?/resume",
+    "connect",
+]
+connect-serde = [
+    "blib_connect?/serde",
+    "connect",
+]
+connect-simulator = [
+    "blib_connect?/simulator",
+    "connect",
+]
+connect-tcp = [
+    "blib_connect?/tcp",
+    "connect",
+]
+connect-test-utils = [
+    "blib_connect?/test-utils",
+    "connect",
+]
+connect-tokio = [
+    "blib_connect?/tokio",
+    "connect",
+]
+cpu-dispatch = [
+    "dep:blib_cpu_dispatch",
+]
+cpu-dispatch-force-portable = [
+    "blib_cpu_dispatch?/force-portable",
+    "cpu-dispatch",
+]
+cpu-dispatch-simulator = [
+    "blib_cpu_dispatch?/simulator",
+    "cpu-dispatch",
+]
+css = [
+    "dep:blib_css",
+]
+database = [
+    "dep:blib_database",
+]
+database-all-placeholders = [
+    "blib_database?/all-placeholders",
+    "database",
+]
+database-api = [
+    "blib_database?/api",
+    "database",
+]
+database-auto-reverse = [
+    "blib_database?/auto-reverse",
+    "database",
+]
+database-carbon-copy = [
+    "dep:blib_database_carbon_copy",
+]
+database-cascade = [
+    "blib_database?/cascade",
+    "database",
+]
+database-clickhouse = [
+    "blib_database?/clickhouse",
+    "database",
+]
+database-connection = [
+    "dep:blib_database_connection",
+]
+database-connection-clickhouse = [
+    "blib_database_connection?/clickhouse",
+    "database-connection",
+]
+database-connection-creds = [
+    "blib_database_connection?/creds",
+    "database-connection",
+]
+database-connection-duckdb = [
+    "blib_database_connection?/duckdb",
+    "database-connection",
+]
+database-connection-duckdb-bundled = [
+    "blib_database_connection?/duckdb-bundled",
+    "database-connection",
+]
+database-connection-libsql = [
+    "blib_database_connection?/libsql",
+    "database-connection",
+]
+database-connection-mssql = [
+    "blib_database_connection?/mssql",
+    "database-connection",
+]
+database-connection-mysql = [
+    "blib_database_connection?/mysql",
+    "database-connection",
+]
+database-connection-mysql-sqlx = [
+    "blib_database_connection?/mysql-sqlx",
+    "database-connection",
+]
+database-connection-oracle = [
+    "blib_database_connection?/oracle",
+    "database-connection",
+]
+database-connection-postgres = [
+    "blib_database_connection?/postgres",
+    "database-connection",
+]
+database-connection-postgres-native-tls = [
+    "blib_database_connection?/postgres-native-tls",
+    "database-connection",
+]
+database-connection-postgres-openssl = [
+    "blib_database_connection?/postgres-openssl",
+    "database-connection",
+]
+database-connection-postgres-raw = [
+    "blib_database_connection?/postgres-raw",
+    "database-connection",
+]
+database-connection-postgres-sqlx = [
+    "blib_database_connection?/postgres-sqlx",
+    "database-connection",
+]
+database-connection-raw-sql = [
+    "blib_database_connection?/raw-sql",
+    "database-connection",
+]
+database-connection-simulator = [
+    "blib_database_connection?/simulator",
+    "database-connection",
+]
+database-connection-sqlite = [
+    "blib_database_connection?/sqlite",
+    "database-connection",
+]
+database-connection-sqlite-rusqlite = [
+    "blib_database_connection?/sqlite-rusqlite",
+    "database-connection",
+]
+database-connection-sqlite-sqlx = [
+    "blib_database_connection?/sqlite-sqlx",
+    "database-connection",
+]
+database-connection-sqlx = [
+    "blib_database_connection?/sqlx",
+    "database-connection",
+]
+database-connection-tls = [
+    "blib_database_connection?/tls",
+    "database-connection",
+]
+database-connection-turso = [
+    "blib_database_connection?/database-connection-turso",
+    "blib_database_connection?/turso",
+    "database-connection",
+]
+database-decimal = [
+    "blib_database?/decimal",
+    "database",
+]
+database-duckdb = [
+    "blib_database?/duckdb",
+    "database",
+]
+database-duckdb-bundled = [
+    "blib_database?/duckdb-bundled",
+    "database",
+]
+database-json = [
+    "blib_database?/json",
+    "database",
+]
+database-libsql = [
+    "blib_database?/libsql",
+    "database",
+]
+database-mssql = [
+    "blib_database?/mssql",
+    "database",
+]
+database-mysql = [
+    "blib_database?/mysql",
+    "database",
+]
+database-mysql-sqlx = [
+    "blib_database?/mysql-sqlx",
+    "database",
+]
+database-oracle = [
+    "blib_database?/oracle",
+    "database",
+]
+database-placeholder-at-number = [
+    "blib_database?/placeholder-at-number",
+    "database",
+]
+database-placeholder-colon-number = [
+    "blib_database?/placeholder-colon-number",
+    "database",
+]
+database-placeholder-dollar-number = [
+    "blib_database?/placeholder-dollar-number",
+    "database",
+]
+database-placeholder-named-colon = [
+    "blib_database?/placeholder-named-colon",
+    "database",
+]
+database-placeholder-question-mark = [
+    "blib_database?/placeholder-question-mark",
+    "database",
+]
+database-postgres = [
+    "blib_database?/postgres",
+    "database",
+]
+database-postgres-raw = [
+    "blib_database?/postgres-raw",
+    "database",
+]
+database-postgres-sqlx = [
+    "blib_database?/postgres-sqlx",
+    "database",
+]
+database-raw-sql = [
+    "blib_database?/raw-sql",
+    "blib_schema?/raw-sql",
+    "database",
+]
+database-schema = [
+    "blib_database?/schema",
+    "database",
+]
+database-simulator = [
+    "blib_database?/simulator",
+    "database",
+]
+database-sqlite = [
+    "blib_database?/sqlite",
+    "database",
+]
+database-sqlite-rusqlite = [
+    "blib_database?/sqlite-rusqlite",
+    "database",
+]
+database-sqlite-sqlx = [
+    "blib_database?/sqlite-sqlx",
+    "database",
+]
+database-sqlite-test-fixtures = [
+    "blib_database?/sqlite-test-fixtures",
+    "database",
+]
+database-sqlx = [
+    "blib_database?/sqlx",
+    "database",
+]
+database-tls = [
+    "blib_database?/tls",
+    "database",
+]
+database-turso = [
+    "blib_database?/turso",
+    "database",
+]
+database-turso-mimalloc = [
+    "blib_database?/turso-mimalloc",
+    "database",
+]
+database-uuid = [
+    "blib_database?/uuid",
+    "database",
+]
+date = [
+    "dep:blib_date",
+]
+date-chrono = [
+    "blib_date?/chrono",
+    "date",
+]
+deflate = [
+    "dep:blib_deflate",
+]
+deflate-simulator = [
+    "blib_deflate?/simulator",
+    "deflate",
+]
+digest = [
+    "dep:blib_digest",
+]
+digest-std = [
+    "blib_digest?/std",
+    "digest",
+]
+docs-config = [
+    "dep:blib_docs_config",
+]
+docs-config-derive = [
+    "dep:blib_docs_config_derive",
+    "docs-config",
+]
+docs-site = [
+    "dep:blib_docs_site",
+]
+docs-site-actix = [
+    "blib_docs_site?/actix",
+    "docs-site",
+]
+docs-site-assets = [
+    "blib_docs_site?/assets",
+    "docs-site",
+]
+docs-site-html = [
+    "blib_docs_site?/html",
+    "docs-site",
+]
+docs-site-static-routes = [
+    "blib_docs_site?/static-routes",
+    "docs-site",
+]
+docs-site-vanilla-js = [
+    "blib_docs_site?/vanilla-js",
+    "docs-site",
+]
+dom = [
+    "dep:blib_dom",
+]
+env = [
+    "dep:blib_env",
+]
+env-simulator = [
+    "blib_env?/simulator",
+    "env",
+]
+env-std = [
+    "blib_env?/std",
+    "env",
+]
+env-utils = [
+    "dep:blib_env_utils",
+]
+error = [
+    "dep:blib_error",
+]
+error-derive = [
+    "dep:blib_error_derive",
+]
 fail-on-warnings = [
+    "blib_age?/fail-on-warnings",
+    "blib_arb?/fail-on-warnings",
+    "blib_arrange?/fail-on-warnings",
+    "blib_assert?/fail-on-warnings",
     "blib_async?/fail-on-warnings",
+    "blib_async_cargo?/fail-on-warnings",
     "blib_async_macros?/fail-on-warnings",
+    "blib_async_service?/fail-on-warnings",
+    "blib_audio_pipeline?/fail-on-warnings",
+    "blib_audio_pipeline_models?/fail-on-warnings",
+    "blib_brotli?/fail-on-warnings",
+    "blib_build_flavour?/fail-on-warnings",
+    "blib_canvas?/fail-on-warnings",
+    "blib_cargo?/fail-on-warnings",
+    "blib_cell_geometry?/fail-on-warnings",
+    "blib_channel?/fail-on-warnings",
+    "blib_cli_output?/fail-on-warnings",
+    "blib_clipboard?/fail-on-warnings",
+    "blib_codec?/fail-on-warnings",
+    "blib_codec_derive?/fail-on-warnings",
+    "blib_color?/fail-on-warnings",
+    "blib_config_composition?/fail-on-warnings",
+    "blib_config_doc?/fail-on-warnings",
+    "blib_config_doc_derive?/fail-on-warnings",
+    "blib_config_layers?/fail-on-warnings",
+    "blib_confined_fs?/fail-on-warnings",
+    "blib_connect?/fail-on-warnings",
+    "blib_cpu_dispatch?/fail-on-warnings",
+    "blib_css?/fail-on-warnings",
     "blib_database?/fail-on-warnings",
+    "blib_database_carbon_copy?/fail-on-warnings",
     "blib_database_connection?/fail-on-warnings",
+    "blib_date?/fail-on-warnings",
+    "blib_deflate?/fail-on-warnings",
+    "blib_digest?/fail-on-warnings",
+    "blib_docs_config?/fail-on-warnings",
+    "blib_docs_config_derive?/fail-on-warnings",
+    "blib_docs_site?/fail-on-warnings",
+    "blib_dom?/fail-on-warnings",
+    "blib_env?/fail-on-warnings",
+    "blib_env_utils?/fail-on-warnings",
+    "blib_error?/fail-on-warnings",
+    "blib_error_derive?/fail-on-warnings",
+    "blib_fft?/fail-on-warnings",
+    "blib_fingerprint?/fail-on-warnings",
+    "blib_fonts?/fail-on-warnings",
     "blib_fs?/fail-on-warnings",
+    "blib_gif?/fail-on-warnings",
+    "blib_gpu?/fail-on-warnings",
+    "blib_html?/fail-on-warnings",
+    "blib_html_models?/fail-on-warnings",
+    "blib_html_parser?/fail-on-warnings",
     "blib_http?/fail-on-warnings",
+    "blib_http_cache?/fail-on-warnings",
+    "blib_http_cookie?/fail-on-warnings",
     "blib_http_models?/fail-on-warnings",
+    "blib_http_wire?/fail-on-warnings",
+    "blib_image?/fail-on-warnings",
+    "blib_js?/fail-on-warnings",
+    "blib_js_host?/fail-on-warnings",
+    "blib_json?/fail-on-warnings",
+    "blib_layout?/fail-on-warnings",
+    "blib_load_balancer?/fail-on-warnings",
+    "blib_local_socket?/fail-on-warnings",
+    "blib_log?/fail-on-warnings",
+    "blib_log_runtime?/fail-on-warnings",
+    "blib_log_watch?/fail-on-warnings",
+    "blib_logging?/fail-on-warnings",
+    "blib_macro_toolkit?/fail-on-warnings",
     "blib_mdns?/fail-on-warnings",
+    "blib_metrics?/fail-on-warnings",
+    "blib_named_pipe?/fail-on-warnings",
     "blib_network_sim?/fail-on-warnings",
+    "blib_ogg_opus?/fail-on-warnings",
+    "blib_openport?/fail-on-warnings",
+    "blib_opus?/fail-on-warnings",
+    "blib_os_interop?/fail-on-warnings",
+    "blib_p2p?/fail-on-warnings",
+    "blib_paging?/fail-on-warnings",
+    "blib_paint?/fail-on-warnings",
+    "blib_parse?/fail-on-warnings",
+    "blib_path_display?/fail-on-warnings",
+    "blib_perf_telemetry?/fail-on-warnings",
+    "blib_process?/fail-on-warnings",
+    "blib_profiles?/fail-on-warnings",
+    "blib_pty?/fail-on-warnings",
     "blib_random?/fail-on-warnings",
+    "blib_raster?/fail-on-warnings",
+    "blib_regex?/fail-on-warnings",
+    "blib_relay?/fail-on-warnings",
+    "blib_render_policy?/fail-on-warnings",
+    "blib_resampler?/fail-on-warnings",
+    "blib_rustls?/fail-on-warnings",
     "blib_schema?/fail-on-warnings",
+    "blib_schema_test_utils?/fail-on-warnings",
+    "blib_share_relay?/fail-on-warnings",
+    "blib_sim?/fail-on-warnings",
     "blib_sim_context?/fail-on-warnings",
+    "blib_sim_explore?/fail-on-warnings",
+    "blib_sim_harness?/fail-on-warnings",
+    "blib_sim_observer?/fail-on-warnings",
+    "blib_sim_ratatui?/fail-on-warnings",
+    "blib_sim_utils?/fail-on-warnings",
+    "blib_socket_path?/fail-on-warnings",
+    "blib_stream?/fail-on-warnings",
+    "blib_stream_models?/fail-on-warnings",
+    "blib_svg?/fail-on-warnings",
     "blib_tcp?/fail-on-warnings",
     "blib_telemetry?/fail-on-warnings",
+    "blib_tesseract?/fail-on-warnings",
+    "blib_tesseract_sys?/fail-on-warnings",
+    "blib_text?/fail-on-warnings",
     "blib_thread?/fail-on-warnings",
     "blib_time?/fail-on-warnings",
+    "blib_toml?/fail-on-warnings",
+    "blib_ui?/fail-on-warnings",
+    "blib_ui_actions?/fail-on-warnings",
+    "blib_ui_android?/fail-on-warnings",
+    "blib_ui_app?/fail-on-warnings",
+    "blib_ui_bmux?/fail-on-warnings",
+    "blib_ui_color?/fail-on-warnings",
+    "blib_ui_egui?/fail-on-warnings",
+    "blib_ui_fltk?/fail-on-warnings",
+    "blib_ui_html?/fail-on-warnings",
+    "blib_ui_html_actix?/fail-on-warnings",
+    "blib_ui_html_cdn?/fail-on-warnings",
+    "blib_ui_html_http?/fail-on-warnings",
+    "blib_ui_html_lambda?/fail-on-warnings",
+    "blib_ui_html_web_server?/fail-on-warnings",
+    "blib_ui_ios?/fail-on-warnings",
+    "blib_ui_js_bundler?/fail-on-warnings",
+    "blib_ui_markdown?/fail-on-warnings",
+    "blib_ui_media_session?/fail-on-warnings",
+    "blib_ui_native?/fail-on-warnings",
+    "blib_ui_native_protocol?/fail-on-warnings",
+    "blib_ui_notifications?/fail-on-warnings",
+    "blib_ui_notifications_fcm?/fail-on-warnings",
+    "blib_ui_platform?/fail-on-warnings",
+    "blib_ui_push?/fail-on-warnings",
+    "blib_ui_renderer?/fail-on-warnings",
+    "blib_ui_router?/fail-on-warnings",
+    "blib_ui_shared_state?/fail-on-warnings",
+    "blib_ui_shared_state_bridge?/fail-on-warnings",
+    "blib_ui_shared_state_models?/fail-on-warnings",
+    "blib_ui_shared_state_transport?/fail-on-warnings",
+    "blib_ui_simulator?/fail-on-warnings",
+    "blib_ui_state?/fail-on-warnings",
+    "blib_ui_template?/fail-on-warnings",
+    "blib_ui_template_actions_dsl?/fail-on-warnings",
+    "blib_ui_template_macros?/fail-on-warnings",
+    "blib_ui_test_utils?/fail-on-warnings",
+    "blib_ui_transformer?/fail-on-warnings",
+    "blib_ui_transformer_models?/fail-on-warnings",
+    "blib_ui_vanilla_js?/fail-on-warnings",
+    "blib_ui_vanilla_js_hash?/fail-on-warnings",
+    "blib_unicode_normalization?/fail-on-warnings",
+    "blib_unicode_segmentation?/fail-on-warnings",
     "blib_upnp?/fail-on-warnings",
+    "blib_url?/fail-on-warnings",
     "blib_uuid?/fail-on-warnings",
+    "blib_vault?/fail-on-warnings",
+    "blib_vault_models?/fail-on-warnings",
+    "blib_vmem?/fail-on-warnings",
+    "blib_vox?/fail-on-warnings",
+    "blib_web_api?/fail-on-warnings",
+    "blib_web_fetch?/fail-on-warnings",
     "blib_web_server?/fail-on-warnings",
+    "blib_web_server_actix?/fail-on-warnings",
     "blib_web_server_core?/fail-on-warnings",
+    "blib_web_server_cors?/fail-on-warnings",
+    "blib_web_server_simulator?/fail-on-warnings",
+    "blib_wipe?/fail-on-warnings",
+    "blib_zstd?/fail-on-warnings",
 ]
-
-all = [
-    "all-async",
-    "all-async-macros",
-    "all-database",
-    "all-database-connection",
-    "all-fs",
-    "all-http",
-    "all-http-models",
-    "all-mdns",
-    "all-random",
-    "all-tcp",
-    "all-telemetry",
-    "all-thread",
-    "all-time",
-    "all-upnp",
-    "all-uuid",
-    "all-web-server",
-    "network",
+fft = [
+    "dep:blib_fft",
+]
+fft-std = [
+    "blib_fft?/std",
+    "fft",
+]
+fingerprint = [
+    "dep:blib_fingerprint",
+]
+fonts = [
+    "dep:blib_fonts",
+]
+fonts-bundled-fonts = [
+    "blib_fonts?/bundled-fonts",
+    "fonts",
+]
+fonts-bundled-ghostty-fonts = [
+    "blib_fonts?/bundled-ghostty-fonts",
+    "fonts",
+]
+fonts-bundled-nerd-fonts = [
+    "blib_fonts?/bundled-nerd-fonts",
+    "fonts",
+]
+fonts-normalization = [
+    "blib_fonts?/normalization",
+    "fonts",
+]
+fonts-system = [
+    "blib_fonts?/system",
+    "fonts",
+]
+fonts-text = [
+    "blib_fonts?/text",
+    "fonts",
+]
+fonts-woff = [
+    "blib_fonts?/woff",
+    "fonts",
+]
+fonts-woff2 = [
+    "blib_fonts?/woff2",
+    "fonts",
+]
+fs = [
+    "blib_async?/fs",
+    "dep:blib_fs",
+]
+fs-async = [
+    "blib_fs?/async",
+    "fs",
+]
+fs-native-directories = [
+    "blib_fs?/native-directories",
+    "fs",
+]
+fs-simulator = [
+    "blib_fs?/simulator",
+    "fs",
+]
+fs-simulator-real-fs = [
+    "blib_fs?/simulator-real-fs",
+    "fs",
+]
+fs-std = [
+    "blib_fs?/std",
+    "fs",
+]
+fs-sync = [
+    "blib_fs?/sync",
+    "fs",
+]
+fs-tokio = [
+    "blib_fs?/tokio",
+    "fs",
+]
+gif = [
+    "dep:blib_gif",
+]
+gpu = [
+    "dep:blib_gpu",
+]
+html = [
+    "dep:blib_html",
+]
+html-blib_js = [
+    "blib_html?/blib_js",
+    "html",
+]
+html-canvas = [
+    "blib_html?/canvas",
+    "html",
+]
+html-models = [
+    "dep:blib_html_models",
+]
+html-models-serde = [
+    "blib_html_models?/serde",
+    "html-models",
+]
+html-native = [
+    "blib_html?/native",
+    "html",
+]
+html-parser = [
+    "dep:blib_html_parser",
+]
+html-peak-sites = [
+    "blib_html?/peak-sites",
+    "html",
+]
+html-quickjs = [
+    "blib_html?/quickjs",
+    "html",
+]
+html-script-profile = [
+    "blib_html?/script-profile",
+    "html",
+]
+html-scripts = [
+    "blib_html?/scripts",
+    "html",
+]
+html-serde = [
+    "blib_html?/serde",
+    "html",
+]
+html-simulator = [
+    "blib_html?/simulator",
+    "html",
+]
+html-svg-raster = [
+    "blib_html?/svg-raster",
+    "html",
+]
+http = [
+    "dep:blib_http",
+]
+http-blocking = [
+    "blib_http?/blocking",
+    "http",
+]
+http-brotli = [
+    "blib_http?/brotli",
+    "http",
+]
+http-cache = [
+    "blib_http?/cache",
+    "dep:blib_http_cache",
+]
+http-cookie = [
+    "dep:blib_http_cookie",
+]
+http-cookie-psl = [
+    "blib_http_cookie?/psl",
+    "http-cookie",
+]
+http-cookie-serde = [
+    "blib_http_cookie?/serde",
+    "http-cookie",
+]
+http-cookie-time = [
+    "blib_http_cookie?/time",
+    "http-cookie",
+]
+http-cookies = [
+    "blib_http?/cookies",
+    "http",
+]
+http-cookies-psl = [
+    "blib_http?/cookies-psl",
+    "http",
+]
+http-deflate = [
+    "blib_http?/deflate",
+    "http",
+]
+http-gzip = [
+    "blib_http?/gzip",
+    "http",
+]
+http-http2 = [
+    "blib_http?/http2",
+    "http",
+]
+http-json = [
+    "blib_http?/json",
+    "http",
+]
+http-models = [
+    "dep:blib_http_models",
+]
+http-models-actix = [
+    "blib_http_models?/actix",
+    "http-models",
+]
+http-models-reqwest = [
+    "blib_http_models?/reqwest",
+    "http-models",
+]
+http-models-serde = [
+    "blib_http_models?/serde",
+    "http-models",
+]
+http-native = [
+    "blib_http?/native",
+    "http",
+]
+http-net-simulator = [
+    "blib_http?/net-simulator",
+    "http",
+]
+http-net-switchy = [
+    "blib_http?/net-switchy",
+    "http",
+]
+http-net-tokio = [
+    "blib_http?/net-tokio",
+    "http",
+]
+http-reqwest = [
+    "blib_http?/reqwest",
+    "http",
+]
+http-serde = [
+    "blib_http?/serde",
+    "http",
+]
+http-server = [
+    "blib_http?/server",
+    "http",
+]
+http-simulator = [
+    "blib_http?/simulator",
+    "http",
+]
+http-stream = [
+    "blib_http?/stream",
+    "http",
+]
+http-wire = [
+    "dep:blib_http_wire",
+]
+http-wire-http2 = [
+    "blib_http_wire?/http2",
+    "http-wire",
+]
+http-zstd = [
+    "blib_http?/zstd",
+    "http",
+]
+image = [
+    "dep:blib_image",
+]
+image-build-binary = [
+    "blib_image?/build-binary",
+    "image",
+]
+image-image = [
+    "blib_image?/image",
+    "image",
+]
+image-libvips = [
+    "blib_image?/libvips",
+    "image",
+]
+image-profiling = [
+    "blib_image?/profiling",
+    "image",
+]
+js = [
+    "dep:blib_js",
+]
+js-host = [
+    "dep:blib_js_host",
+]
+js-host-time-zones = [
+    "blib_js_host?/time-zones",
+    "js-host",
+]
+js-intl-locales = [
+    "blib_js?/intl-locales",
+    "js",
+]
+js-intl-tzdb = [
+    "blib_js?/intl-tzdb",
+    "js",
+]
+js-script-profile = [
+    "blib_js?/script-profile",
+    "js",
+]
+json = [
+    "dep:blib_json",
+]
+json-database = [
+    "blib_json?/database",
+    "json",
+]
+json-decimal = [
+    "blib_json?/decimal",
+    "json",
+]
+json-rusqlite = [
+    "blib_json?/rusqlite",
+    "json",
+]
+json-serde_json = [
+    "blib_json?/serde_json",
+    "json",
+]
+json-tantivy = [
+    "blib_json?/tantivy",
+    "json",
+]
+json-uuid = [
+    "blib_json?/uuid",
+    "json",
+]
+layout = [
+    "dep:blib_layout",
+]
+layout-text = [
+    "blib_layout?/text",
+    "layout",
+]
+load-balancer = [
+    "dep:blib_load_balancer",
+]
+local-socket = [
+    "dep:blib_local_socket",
+]
+local-socket-native = [
+    "blib_local_socket?/native",
+    "local-socket",
+]
+local-socket-simulator = [
+    "blib_local_socket?/simulator",
+    "local-socket",
+]
+log = [
+    "dep:blib_log",
+]
+log-fmt = [
+    "blib_log?/fmt",
+    "log",
+]
+log-log = [
+    "blib_log?/log",
+    "log",
+]
+log-runtime = [
+    "dep:blib_log_runtime",
+]
+log-runtime-env-filter = [
+    "blib_log_runtime?/env-filter",
+    "log-runtime",
+]
+log-runtime-file = [
+    "blib_log_runtime?/file",
+    "log-runtime",
+]
+log-runtime-init = [
+    "blib_log_runtime?/init",
+    "log-runtime",
+]
+log-runtime-layer-ext = [
+    "blib_log_runtime?/layer-ext",
+    "log-runtime",
+]
+log-runtime-log-bridge = [
+    "blib_log_runtime?/log-bridge",
+    "log-runtime",
+]
+log-runtime-log-compat = [
+    "blib_log_runtime?/log-compat",
+    "log-runtime",
+]
+log-runtime-simulator = [
+    "blib_log_runtime?/simulator",
+    "log-runtime",
+]
+log-runtime-switchy-log = [
+    "blib_log_runtime?/switchy-log",
+    "log-runtime",
+]
+log-runtime-tracing-bridge = [
+    "blib_log_runtime?/tracing-bridge",
+    "log-runtime",
+]
+log-runtime-writer = [
+    "blib_log_runtime?/writer",
+    "log-runtime",
+]
+log-tracing = [
+    "blib_log?/tracing",
+    "log",
+]
+log-watch = [
+    "dep:blib_log_watch",
+]
+log-watch-cli = [
+    "blib_log_watch?/cli",
+    "log-watch",
+]
+log-watch-persistence-json = [
+    "blib_log_watch?/persistence-json",
+    "log-watch",
+]
+log-watch-tui = [
+    "blib_log_watch?/tui",
+    "log-watch",
+]
+logging = [
+    "dep:blib_logging",
+]
+logging-api = [
+    "blib_logging?/api",
+    "logging",
+]
+logging-console-subscriber = [
+    "blib_logging?/console-subscriber",
+    "logging",
+]
+logging-free_log = [
+    "blib_logging?/free_log",
+    "logging",
+]
+logging-macros = [
+    "blib_logging?/macros",
+    "logging",
+]
+logging-otel = [
+    "blib_logging?/otel",
+    "logging",
+]
+macro-toolkit = [
+    "dep:blib_macro_toolkit",
+]
+mdns = [
+    "dep:blib_mdns",
+]
+mdns-simulator = [
+    "blib_mdns?/simulator",
+    "mdns",
+]
+metrics = [
+    "dep:blib_metrics",
+]
+named-pipe = [
+    "dep:blib_named_pipe",
+]
+network = [
+    "network-sim",
+]
+network-sim = [
+    "dep:blib_network_sim",
+]
+ogg-opus = [
+    "dep:blib_ogg_opus",
+]
+openport = [
+    "dep:blib_openport",
+]
+openport-cli = [
+    "blib_openport?/cli",
+    "openport",
+]
+openport-rand = [
+    "blib_openport?/rand",
+    "openport",
+]
+openport-reservation = [
+    "blib_openport?/reservation",
+    "openport",
+]
+opus = [
+    "dep:blib_opus",
+]
+opus-celt = [
+    "blib_opus?/celt",
+    "opus",
+]
+opus-hybrid = [
+    "blib_opus?/hybrid",
+    "opus",
+]
+opus-silk = [
+    "blib_opus?/silk",
+    "opus",
+]
+os-interop = [
+    "dep:blib_os_interop",
+]
+p2p = [
+    "dep:blib_p2p",
+]
+p2p-iroh = [
+    "blib_p2p?/iroh",
+    "p2p",
+]
+p2p-iroh-test-relay = [
+    "blib_p2p?/iroh-test-relay",
+    "p2p",
+]
+p2p-serde = [
+    "blib_p2p?/serde",
+    "p2p",
+]
+p2p-simulator = [
+    "blib_p2p?/simulator",
+    "p2p",
+]
+p2p-test-utils = [
+    "blib_p2p?/test-utils",
+    "p2p",
+]
+paging = [
+    "dep:blib_paging",
+]
+paging-openapi = [
+    "blib_paging?/openapi",
+    "paging",
+]
+paint = [
+    "dep:blib_paint",
+]
+paint-raster = [
+    "blib_paint?/raster",
+    "paint",
+]
+parse = [
+    "dep:blib_parse",
+]
+path-display = [
+    "dep:blib_path_display",
+]
+perf-telemetry = [
+    "dep:blib_perf_telemetry",
+]
+process = [
+    "dep:blib_process",
+]
+process-simulator = [
+    "blib_process?/simulator",
+    "process",
+]
+profiles = [
+    "dep:blib_profiles",
+]
+profiles-api = [
+    "blib_profiles?/api",
+    "profiles",
+]
+profiles-events = [
+    "blib_profiles?/events",
+    "profiles",
+]
+pty = [
+    "dep:blib_pty",
+]
+pty-native = [
+    "blib_pty?/native",
+    "pty",
+]
+pty-simulator = [
+    "blib_pty?/simulator",
+    "pty",
+]
+random = [
+    "dep:blib_random",
+]
+random-getrandom = [
+    "blib_random?/getrandom",
+    "random",
+]
+random-log = [
+    "blib_random?/log",
+    "random",
+]
+random-rand = [
+    "blib_random?/rand",
+    "random",
+]
+random-simulator = [
+    "blib_random?/simulator",
+    "random",
+]
+raster = [
+    "dep:blib_raster",
+]
+raster-formats = [
+    "blib_raster?/formats",
+    "raster",
+]
+raster-gif = [
+    "blib_raster?/gif",
+    "raster",
+]
+raster-jpeg = [
+    "blib_raster?/jpeg",
+    "raster",
+]
+raster-threads = [
+    "blib_raster?/threads",
+    "raster",
+]
+raster-vector = [
+    "blib_raster?/vector",
+    "raster",
+]
+raster-webp = [
+    "blib_raster?/webp",
+    "raster",
+]
+regex = [
+    "dep:blib_regex",
+]
+relay = [
+    "dep:blib_relay",
+]
+relay-bin = [
+    "blib_relay?/bin",
+    "relay",
+]
+relay-serde = [
+    "blib_relay?/serde",
+    "relay",
+]
+relay-toml = [
+    "blib_relay?/toml",
+    "relay",
+]
+render-policy = [
+    "dep:blib_render_policy",
+]
+resampler = [
+    "dep:blib_resampler",
+]
+resampler-profiling = [
+    "blib_resampler?/profiling",
+    "resampler",
+]
+rustls = [
+    "dep:blib_rustls",
+]
+rustls-native = [
+    "blib_rustls?/native",
+    "rustls",
+]
+rustls-tokio = [
+    "blib_rustls?/tokio",
+    "rustls",
+]
+schema = [
+    "blib_schema?/code",
+    "database-schema",
+    "dep:blib_schema",
+]
+schema-all-discovery = [
+    "blib_schema?/all-discovery",
     "schema",
-    "simulation",
 ]
-
+schema-auto-reverse = [
+    "blib_schema?/auto-reverse",
+    "schema",
+]
+schema-code = [
+    "blib_schema?/code",
+    "schema",
+]
+schema-decimal = [
+    "blib_schema?/decimal",
+    "schema",
+]
+schema-directory = [
+    "blib_schema?/directory",
+    "schema",
+]
+schema-embedded = [
+    "blib_schema?/embedded",
+    "schema",
+]
+schema-raw-sql = [
+    "blib_schema?/raw-sql",
+    "schema",
+]
+schema-snapshots = [
+    "blib_schema?/snapshots",
+    "schema",
+]
+schema-test-utils = [
+    "blib_schema?/test-utils",
+    "dep:blib_schema_test_utils",
+]
+schema-test-utils-decimal = [
+    "blib_schema_test_utils?/decimal",
+    "schema-test-utils",
+]
+schema-test-utils-raw-sql = [
+    "blib_schema_test_utils?/raw-sql",
+    "schema-test-utils",
+]
+schema-test-utils-snapshots = [
+    "blib_schema_test_utils?/snapshots",
+    "schema-test-utils",
+]
+schema-test-utils-sqlite = [
+    "blib_schema_test_utils?/sqlite",
+    "schema-test-utils",
+]
+schema-test-utils-uuid = [
+    "blib_schema_test_utils?/uuid",
+    "schema-test-utils",
+]
+schema-uuid = [
+    "blib_schema?/uuid",
+    "schema",
+]
+schema-validation = [
+    "blib_schema?/validation",
+    "schema",
+]
+share-relay = [
+    "dep:blib_share_relay",
+]
+share-relay-bin = [
+    "blib_share_relay?/bin",
+    "share-relay",
+]
+share-relay-front = [
+    "blib_share_relay?/front",
+    "share-relay",
+]
+share-relay-server = [
+    "blib_share_relay?/server",
+    "share-relay",
+]
+sim = [
+    "dep:blib_sim",
+]
+sim-all = [
+    "blib_sim?/all",
+    "sim",
+]
+sim-async = [
+    "blib_sim?/async",
+    "sim",
+]
+sim-context = [
+    "dep:blib_sim_context",
+]
+sim-database = [
+    "blib_sim?/database",
+    "sim",
+]
+sim-explore = [
+    "blib_sim?/explore",
+    "dep:blib_sim_explore",
+]
+sim-fs = [
+    "blib_sim?/fs",
+    "sim",
+]
+sim-fs-simulator-real-fs = [
+    "blib_sim?/fs-simulator-real-fs",
+    "sim",
+]
+sim-harness = [
+    "dep:blib_sim_harness",
+]
+sim-harness-async = [
+    "blib_sim_harness?/async",
+    "sim-harness",
+]
+sim-harness-database = [
+    "blib_sim_harness?/database",
+    "sim-harness",
+]
+sim-harness-fs = [
+    "blib_sim_harness?/fs",
+    "sim-harness",
+]
+sim-harness-fs-simulator-real-fs = [
+    "blib_sim_harness?/fs-simulator-real-fs",
+    "sim-harness",
+]
+sim-harness-http = [
+    "blib_sim_harness?/http",
+    "sim-harness",
+]
+sim-harness-mdns = [
+    "blib_sim_harness?/mdns",
+    "sim-harness",
+]
+sim-harness-random = [
+    "blib_sim_harness?/random",
+    "sim-harness",
+]
+sim-harness-tcp = [
+    "blib_sim_harness?/tcp",
+    "sim-harness",
+]
+sim-harness-telemetry = [
+    "blib_sim_harness?/telemetry",
+    "sim-harness",
+]
+sim-harness-thread = [
+    "blib_sim_harness?/thread",
+    "sim-harness",
+]
+sim-harness-time = [
+    "blib_sim_harness?/time",
+    "sim-harness",
+]
+sim-harness-tui = [
+    "blib_sim_harness?/tui",
+    "sim-harness",
+]
+sim-harness-upnp = [
+    "blib_sim_harness?/upnp",
+    "sim-harness",
+]
+sim-harness-web-server = [
+    "blib_sim_harness?/web-server",
+    "sim-harness",
+]
+sim-http = [
+    "blib_sim?/http",
+    "sim",
+]
+sim-mdns = [
+    "blib_sim?/mdns",
+    "sim",
+]
+sim-observer = [
+    "dep:blib_sim_observer",
+]
+sim-pretty_env_logger = [
+    "blib_sim?/pretty_env_logger",
+    "sim",
+]
+sim-random = [
+    "blib_sim?/random",
+    "sim",
+]
+sim-ratatui = [
+    "dep:blib_sim_ratatui",
+]
+sim-tcp = [
+    "blib_sim?/tcp",
+    "sim",
+]
+sim-telemetry = [
+    "blib_sim?/telemetry",
+    "sim",
+]
+sim-thread = [
+    "blib_sim?/thread",
+    "sim",
+]
+sim-time = [
+    "blib_sim?/time",
+    "sim",
+]
+sim-tui = [
+    "blib_sim?/tui",
+    "sim",
+]
+sim-upnp = [
+    "blib_sim?/upnp",
+    "sim",
+]
+sim-utils = [
+    "blib_sim?/utils",
+    "dep:blib_sim_utils",
+]
+sim-web-server = [
+    "blib_sim?/web-server",
+    "sim",
+]
+simulation = [
+    "sim-context",
+]
 simulator = [
+    "blib_age?/simulator",
     "blib_async?/simulator",
     "blib_async_macros?/simulator",
+    "blib_audio_pipeline?/simulator",
+    "blib_config_composition?/simulator",
+    "blib_connect?/simulator",
+    "blib_cpu_dispatch?/simulator",
     "blib_database?/simulator",
     "blib_database_connection?/simulator",
+    "blib_deflate?/simulator",
+    "blib_env?/simulator",
     "blib_fs?/simulator",
+    "blib_html?/simulator",
     "blib_http?/simulator",
+    "blib_local_socket?/simulator",
+    "blib_log_runtime?/simulator",
     "blib_mdns?/simulator",
+    "blib_p2p?/simulator",
+    "blib_process?/simulator",
+    "blib_pty?/simulator",
     "blib_random?/simulator",
     "blib_tcp?/simulator",
     "blib_telemetry?/simulator",
     "blib_thread?/simulator",
     "blib_time?/random",
     "blib_time?/simulator",
+    "blib_ui?/simulator",
+    "blib_ui_html_web_server?/simulator",
+    "blib_ui_push?/simulator",
     "blib_upnp?/simulator",
     "blib_uuid?/simulator",
+    "blib_vault?/simulator",
     "blib_web_server?/simulator",
 ]
-
-all-async = [
-    "async",
-    "async-fs",
-    "async-io",
-    "async-net",
-    "async-process",
-    "async-rt-multi-thread",
-    "async-sync",
-    "async-time",
-    "async-tokio",
-    "async-util",
+socket-path = [
+    "dep:blib_socket_path",
 ]
-
-async                 = ["dep:blib_async", "blib_async?/futures", "blib_fs?/async"]
-async-fs              = ["async", "blib_async?/fs", "blib_fs?/async"]
-async-io              = ["async", "blib_async?/io"]
-async-net             = ["async", "blib_async?/net"]
-async-process         = ["async", "blib_async?/process"]
-async-rt-multi-thread = ["async", "blib_async?/rt-multi-thread"]
-
-async-sync  = ["async", "blib_async?/sync"]
-async-time  = ["async", "blib_async?/time", "time"]
-async-tokio = ["async", "dep:tokio", "blib_async?/tokio"]
-async-util  = ["async", "blib_async?/util"]
-
-all-async-macros = ["async-macros"]
-
-# The macros expand for the simulator only with `simulator`; here they bring the owned
-# `select!`/`join!` for a backend that is not Tokio.
-async-macros = [
-    "async",
-    "dep:blib_async_macros",
-    "blib_async?/macros",
-    "blib_async_macros?/select",
+stream = [
+    "dep:blib_stream",
 ]
-
-all-database = [
-    "database",
-    "database-api",
-    "database-mysql",
-    "database-mysql-sqlx",
-    "database-postgres",
-    "database-postgres-raw",
-    "database-postgres-sqlx",
-    "database-schema",
-    "database-simulator",
-    "database-sqlite",
-    "database-sqlite-rusqlite",
-    "database-sqlite-sqlx",
-    "database-sqlx",
-    "database-tls",
-    "database-turso",
+stream-http-range-source = [
+    "blib_stream?/http-range-source",
+    "stream",
 ]
-
-database = ["dep:blib_database"]
-database-api = ["database", "blib_database?/api"]
-database-mysql = ["database", "blib_database?/mysql"]
-database-mysql-sqlx = ["database", "blib_database?/mysql-sqlx"]
-database-postgres = ["database", "blib_database?/postgres"]
-database-postgres-raw = ["database", "blib_database?/postgres-raw"]
-database-postgres-sqlx = ["database", "blib_database?/postgres-sqlx"]
-database-schema = ["database", "blib_database?/schema"]
-database-simulator = ["database", "blib_database?/simulator"]
-database-sqlite = ["database", "blib_database?/sqlite"]
-database-sqlite-rusqlite = ["database", "blib_database?/sqlite-rusqlite"]
-database-sqlite-sqlx = ["database", "blib_database?/sqlite-sqlx"]
-database-sqlx = ["database", "blib_database?/sqlx"]
-database-tls = ["database", "blib_database?/tls"]
-database-turso = ["database", "blib_database?/turso"]
-schema = [
-    "database-schema",
-    "dep:blib_schema",
-    "blib_database?/schema",
-    "blib_schema?/code",
+stream-models = [
+    "dep:blib_stream_models",
 ]
-
-all-database-connection = [
-    "database-connection",
-    "database-connection-creds",
-    "database-connection-mysql",
-    "database-connection-mysql-sqlx",
-    "database-connection-postgres",
-    "database-connection-postgres-native-tls",
-    "database-connection-postgres-openssl",
-    "database-connection-postgres-raw",
-    "database-connection-postgres-sqlx",
-    "database-connection-simulator",
-    "database-connection-sqlite",
-    "database-connection-sqlite-rusqlite",
-    "database-connection-sqlite-sqlx",
-    "database-connection-sqlx",
-    "database-connection-tls",
-    "database-connection-turso",
+stream-stalled-monitor = [
+    "blib_stream?/stalled-monitor",
+    "stream",
 ]
-
-database-connection = ["dep:blib_database_connection"]
-database-connection-creds = [
-    "database-connection",
-    "blib_database_connection?/creds",
+svg = [
+    "dep:blib_svg",
 ]
-database-connection-mysql = [
-    "database-connection",
-    "blib_database_connection?/mysql",
+svg-dom = [
+    "blib_svg?/dom",
+    "svg",
 ]
-database-connection-mysql-sqlx = [
-    "database-connection",
-    "blib_database_connection?/mysql-sqlx",
+tcp = [
+    "dep:blib_tcp",
 ]
-database-connection-postgres = [
-    "database-connection",
-    "blib_database_connection?/postgres",
+tcp-simulator = [
+    "blib_tcp?/simulator",
+    "tcp",
 ]
-database-connection-postgres-native-tls = [
-    "database-connection",
-    "blib_database_connection?/postgres-native-tls",
+tcp-tokio = [
+    "blib_tcp?/tokio",
+    "tcp",
 ]
-database-connection-postgres-openssl = [
-    "database-connection",
-    "blib_database_connection?/postgres-openssl",
+telemetry = [
+    "dep:blib_telemetry",
 ]
-database-connection-postgres-raw = [
-    "database-connection",
-    "blib_database_connection?/postgres-raw",
+telemetry-actix = [
+    "blib_telemetry?/actix",
+    "telemetry",
 ]
-database-connection-postgres-sqlx = [
-    "database-connection",
-    "blib_database_connection?/postgres-sqlx",
+telemetry-simulator = [
+    "blib_telemetry?/simulator",
+    "telemetry",
 ]
-database-connection-simulator = [
-    "database-connection",
-    "blib_database_connection?/simulator",
+tesseract = [
+    "dep:blib_tesseract",
 ]
-database-connection-sqlite = [
-    "database-connection",
-    "blib_database_connection?/sqlite",
+tesseract-artifact-resources = [
+    "blib_tesseract?/artifact-resources",
+    "tesseract",
 ]
-database-connection-sqlite-rusqlite = [
-    "database-connection",
-    "blib_database_connection?/sqlite-rusqlite",
+tesseract-bundled-tesseract = [
+    "blib_tesseract?/bundled-tesseract",
+    "tesseract",
 ]
-database-connection-sqlite-sqlx = [
-    "database-connection",
-    "blib_database_connection?/sqlite-sqlx",
+tesseract-bundled-tesseract-all = [
+    "blib_tesseract?/bundled-tesseract-all",
+    "tesseract",
 ]
-database-connection-sqlx = [
-    "database-connection",
-    "blib_database_connection?/sqlx",
+tesseract-bundled-tesseract-default = [
+    "blib_tesseract?/bundled-tesseract-default",
+    "tesseract",
 ]
-database-connection-tls = [
-    "database-connection",
-    "blib_database_connection?/tls",
+tesseract-bundled-tesseract-dynamic = [
+    "blib_tesseract?/bundled-tesseract-dynamic",
+    "tesseract",
 ]
-database-connection-turso = [
-    "database-connection",
-    "blib_database_connection?/database-connection-turso",
+tesseract-bundled-tesseract-latest = [
+    "blib_tesseract?/bundled-tesseract-latest",
+    "tesseract",
 ]
-
-all-fs = [
-    "fs",
-    "fs-async",
-    "fs-simulator",
-    "fs-simulator-real-fs",
-    "fs-std",
-    "fs-sync",
-    "fs-tokio",
+tesseract-bundled-tesseract-v5-3-4 = [
+    "blib_tesseract?/bundled-tesseract-v5-3-4",
+    "tesseract",
 ]
-
-fs                    = ["dep:blib_fs", "blib_async?/fs"]
-fs-async              = ["fs", "blib_fs?/async"]
-fs-native-directories = ["fs", "blib_fs?/native-directories"]
-fs-simulator          = ["fs", "blib_fs?/simulator"]
-fs-simulator-real-fs  = ["fs", "blib_fs?/simulator-real-fs"]
-fs-std                = ["fs", "blib_fs?/std"]
-fs-sync               = ["fs", "blib_fs?/sync"]
-fs-tokio              = ["fs", "blib_fs?/tokio"]
-
-all-http = [
-    "http",
-    "http-brotli",
-    "http-deflate",
-    "http-gzip",
-    "http-json",
-    "http-reqwest",
-    "http-serde",
-    "http-simulator",
-    "http-stream",
-    "http-zstd",
+tesseract-bundled-tesseract-v5-5-1 = [
+    "blib_tesseract?/bundled-tesseract-v5-5-1",
+    "tesseract",
 ]
-
-http           = ["dep:blib_http"]
-http-brotli    = ["http", "blib_http?/brotli"]
-http-deflate   = ["http", "blib_http?/deflate"]
-http-gzip      = ["http", "blib_http?/gzip"]
-http-json      = ["http", "blib_http?/json"]
-http-reqwest   = ["http", "blib_http?/reqwest"]
-http-serde     = ["http", "blib_http?/serde"]
-http-simulator = ["http", "blib_http?/simulator"]
-http-stream    = ["http", "blib_http?/stream"]
-http-zstd      = ["http", "blib_http?/zstd"]
-
-all-http-models = [
-    "http-models",
-    "http-models-actix",
-    "http-models-reqwest",
-    "http-models-serde",
+tesseract-bundled-tesseract-v5-5-2 = [
+    "blib_tesseract?/bundled-tesseract-v5-5-2",
+    "tesseract",
 ]
-
-http-models         = ["dep:blib_http_models"]
-http-models-actix   = ["http-models", "blib_http_models?/actix"]
-http-models-reqwest = ["http-models", "blib_http_models?/reqwest"]
-http-models-serde   = ["http-models", "blib_http_models?/serde"]
-
-all-mdns = ["mdns", "mdns-simulator"]
-
-mdns           = ["dep:blib_mdns"]
-mdns-simulator = ["mdns", "blib_mdns?/simulator"]
-
-all-random = ["random", "random-rand", "random-simulator"]
-
-random           = ["dep:blib_random"]
-random-rand      = ["random", "blib_random?/rand"]
-random-simulator = ["random", "blib_random?/simulator"]
-
-all-tcp = ["tcp", "tcp-simulator", "tcp-tokio"]
-
-tcp           = ["dep:blib_tcp"]
-tcp-simulator = ["blib_tcp?/simulator", "tcp"]
-tcp-tokio     = ["blib_tcp?/tokio", "tcp"]
-
-all-telemetry = ["telemetry", "telemetry-actix", "telemetry-simulator"]
-
-telemetry           = ["dep:blib_telemetry"]
-telemetry-actix     = ["blib_telemetry?/actix", "telemetry"]
-telemetry-simulator = ["blib_telemetry?/simulator", "telemetry"]
-
-network    = ["dep:blib_network_sim"]
-simulation = ["dep:blib_sim_context"]
-
-all-thread = ["thread", "thread-simulator", "thread-std"]
-
-thread = ["dep:blib_thread"]
-# Simulated threads; with the async simulator, `spawn_blocking` runs on them too.
+tesseract-sys = [
+    "dep:blib_tesseract_sys",
+]
+tesseract-sys-bundled-tesseract = [
+    "blib_tesseract_sys?/bundled-tesseract",
+    "tesseract-sys",
+]
+tesseract-sys-bundled-tesseract-all = [
+    "blib_tesseract_sys?/bundled-tesseract-all",
+    "tesseract-sys",
+]
+tesseract-sys-bundled-tesseract-build = [
+    "blib_tesseract_sys?/bundled-tesseract-build",
+    "tesseract-sys",
+]
+tesseract-sys-bundled-tesseract-default = [
+    "blib_tesseract_sys?/bundled-tesseract-default",
+    "tesseract-sys",
+]
+tesseract-sys-bundled-tesseract-dynamic = [
+    "blib_tesseract_sys?/bundled-tesseract-dynamic",
+    "tesseract-sys",
+]
+tesseract-sys-bundled-tesseract-latest = [
+    "blib_tesseract_sys?/bundled-tesseract-latest",
+    "tesseract-sys",
+]
+tesseract-sys-bundled-tesseract-v5-3-4 = [
+    "blib_tesseract_sys?/bundled-tesseract-v5-3-4",
+    "tesseract-sys",
+]
+tesseract-sys-bundled-tesseract-v5-5-1 = [
+    "blib_tesseract_sys?/bundled-tesseract-v5-5-1",
+    "tesseract-sys",
+]
+tesseract-sys-bundled-tesseract-v5-5-2 = [
+    "blib_tesseract_sys?/bundled-tesseract-v5-5-2",
+    "tesseract-sys",
+]
+tesseract-sys-system-tesseract = [
+    "blib_tesseract_sys?/system-tesseract",
+    "tesseract-sys",
+]
+tesseract-system-tesseract = [
+    "blib_tesseract?/system-tesseract",
+    "tesseract",
+]
+text = [
+    "dep:blib_text",
+]
+text-dictionaries = [
+    "blib_text?/dictionaries",
+    "text",
+]
+text-dictionary-khmer = [
+    "blib_text?/dictionary-khmer",
+    "text",
+]
+text-dictionary-lao = [
+    "blib_text?/dictionary-lao",
+    "text",
+]
+text-dictionary-myanmar = [
+    "blib_text?/dictionary-myanmar",
+    "text",
+]
+text-dictionary-thai = [
+    "blib_text?/dictionary-thai",
+    "text",
+]
+thread = [
+    "dep:blib_thread",
+]
 thread-simulator = [
     "blib_async?/thread-simulator",
     "blib_thread?/simulator",
     "thread",
 ]
-thread-std = ["blib_thread?/std", "thread"]
-
-all-time = ["time", "time-simulator", "time-std"]
-
-time           = ["dep:blib_time", "blib_async?/time"]
-time-simulator = ["blib_time?/random", "blib_time?/simulator", "time"]
-time-std       = ["blib_time?/std", "time"]
-
-all-upnp = ["upnp", "upnp-api", "upnp-openapi", "upnp-simulator"]
-
-upnp           = ["dep:blib_upnp"]
-upnp-api       = ["blib_upnp?/api", "upnp"]
-upnp-openapi   = ["blib_upnp?/openapi", "upnp"]
-upnp-simulator = ["blib_upnp?/simulator", "upnp"]
-
-all-uuid = ["uuid", "uuid-serde", "uuid-simulator", "uuid-uuid"]
-
-uuid           = ["dep:blib_uuid", "blib_schema?/uuid"]
-uuid-serde     = ["blib_uuid?/serde", "uuid"]
-uuid-simulator = ["blib_uuid?/simulator", "uuid"]
-uuid-uuid      = ["blib_uuid?/uuid", "uuid"]
-
-all-web-server = [
-    "web-server",
-    "web-server-actix",
-    "web-server-compress",
-    "web-server-core",
-    "web-server-cors",
-    "web-server-htmx",
-    "web-server-openapi",
-    "web-server-openapi-all",
-    "web-server-openapi-rapidoc",
-    "web-server-openapi-redoc",
-    "web-server-openapi-scalar",
-    "web-server-openapi-swagger-ui",
-    "web-server-serde",
-    "web-server-simulator",
-    "web-server-static-files",
-    "web-server-tls",
+thread-std = [
+    "blib_thread?/std",
+    "thread",
 ]
-
-web-server = ["dep:blib_web_server"]
-web-server-actix = ["blib_web_server?/actix", "web-server"]
-web-server-compress = ["blib_web_server?/compress", "web-server"]
-web-server-core = ["dep:blib_web_server_core", "web-server"]
-web-server-cors = ["blib_web_server?/cors", "web-server"]
-web-server-htmx = ["blib_web_server?/htmx", "web-server"]
-web-server-openapi = ["blib_web_server?/openapi", "web-server"]
+time = [
+    "blib_async?/time",
+    "dep:blib_time",
+]
+time-chrono = [
+    "blib_time?/chrono",
+    "time",
+]
+time-log = [
+    "blib_time?/log",
+    "time",
+]
+time-random = [
+    "blib_time?/random",
+    "time",
+]
+time-simulator = [
+    "blib_time?/random",
+    "blib_time?/simulator",
+    "time",
+]
+time-std = [
+    "blib_time?/std",
+    "time",
+]
+toml = [
+    "dep:blib_toml",
+]
+ui = [
+    "dep:blib_ui",
+]
+ui-actions = [
+    "blib_ui?/actions",
+    "dep:blib_ui_actions",
+]
+ui-actions-arb = [
+    "blib_ui_actions?/arb",
+    "ui-actions",
+]
+ui-actions-handler = [
+    "blib_ui_actions?/handler",
+    "ui-actions",
+]
+ui-actions-logic = [
+    "blib_ui?/actions-logic",
+    "blib_ui_actions?/logic",
+    "ui",
+    "ui-actions",
+]
+ui-actions-serde = [
+    "blib_ui?/actions-serde",
+    "blib_ui_actions?/serde",
+    "ui",
+    "ui-actions",
+]
+ui-actions-std = [
+    "blib_ui_actions?/std",
+    "ui-actions",
+]
+ui-all = [
+    "blib_ui?/all",
+    "ui",
+]
+ui-android = [
+    "dep:blib_ui_android",
+]
+ui-android-remote = [
+    "blib_ui_android?/remote",
+    "ui-android",
+]
+ui-app = [
+    "blib_ui?/app",
+    "dep:blib_ui_app",
+]
+ui-app-actions = [
+    "blib_ui_app?/actions",
+    "ui-app",
+]
+ui-app-actix = [
+    "blib_ui_app?/actix",
+    "ui-app",
+]
+ui-app-all-plugins = [
+    "blib_ui_app?/all-plugins",
+    "ui-app",
+]
+ui-app-assets = [
+    "blib_ui_app?/assets",
+    "ui-app",
+]
+ui-app-benchmark = [
+    "blib_ui_app?/benchmark",
+    "ui-app",
+]
+ui-app-bmux = [
+    "blib_ui_app?/bmux",
+    "ui-app",
+]
+ui-app-bmux-images = [
+    "blib_ui_app?/bmux-images",
+    "ui-app",
+]
+ui-app-debug = [
+    "blib_ui_app?/debug",
+    "ui-app",
+]
+ui-app-egui = [
+    "blib_ui_app?/egui",
+    "ui-app",
+]
+ui-app-egui-glow = [
+    "blib_ui_app?/egui-glow",
+    "ui-app",
+]
+ui-app-egui-wgpu = [
+    "blib_ui_app?/egui-wgpu",
+    "ui-app",
+]
+ui-app-fltk = [
+    "blib_ui_app?/fltk",
+    "ui-app",
+]
+ui-app-format = [
+    "blib_ui_app?/format",
+    "ui-app",
+]
+ui-app-html = [
+    "blib_ui_app?/html",
+    "ui-app",
+]
+ui-app-json = [
+    "blib_ui_app?/json",
+    "ui-app",
+]
+ui-app-lambda = [
+    "blib_ui_app?/lambda",
+    "ui-app",
+]
+ui-app-logic = [
+    "blib_ui_app?/logic",
+    "ui-app",
+]
+ui-app-plugin-actions = [
+    "blib_ui_app?/plugin-actions",
+    "ui-app",
+]
+ui-app-plugin-actions-change = [
+    "blib_ui_app?/plugin-actions-change",
+    "ui-app",
+]
+ui-app-plugin-actions-click = [
+    "blib_ui_app?/plugin-actions-click",
+    "ui-app",
+]
+ui-app-plugin-actions-click-outside = [
+    "blib_ui_app?/plugin-actions-click-outside",
+    "ui-app",
+]
+ui-app-plugin-actions-context-menu = [
+    "blib_ui_app?/plugin-actions-context-menu",
+    "ui-app",
+]
+ui-app-plugin-actions-drop = [
+    "blib_ui_app?/plugin-actions-drop",
+    "ui-app",
+]
+ui-app-plugin-actions-event = [
+    "blib_ui_app?/plugin-actions-event",
+    "ui-app",
+]
+ui-app-plugin-actions-immediate = [
+    "blib_ui_app?/plugin-actions-immediate",
+    "ui-app",
+]
+ui-app-plugin-actions-mouse-down = [
+    "blib_ui_app?/plugin-actions-mouse-down",
+    "ui-app",
+]
+ui-app-plugin-actions-mouse-over = [
+    "blib_ui_app?/plugin-actions-mouse-over",
+    "ui-app",
+]
+ui-app-plugin-actions-resize = [
+    "blib_ui_app?/plugin-actions-resize",
+    "ui-app",
+]
+ui-app-plugin-canvas = [
+    "blib_ui_app?/plugin-canvas",
+    "ui-app",
+]
+ui-app-plugin-event = [
+    "blib_ui_app?/plugin-event",
+    "ui-app",
+]
+ui-app-plugin-form = [
+    "blib_ui_app?/plugin-form",
+    "ui-app",
+]
+ui-app-plugin-http-events = [
+    "blib_ui_app?/plugin-http-events",
+    "ui-app",
+]
+ui-app-plugin-idiomorph = [
+    "blib_ui_app?/plugin-idiomorph",
+    "ui-app",
+]
+ui-app-plugin-nav = [
+    "blib_ui_app?/plugin-nav",
+    "ui-app",
+]
+ui-app-plugin-routing = [
+    "blib_ui_app?/plugin-routing",
+    "ui-app",
+]
+ui-app-plugin-shared-state = [
+    "blib_ui_app?/plugin-shared-state",
+    "ui-app",
+]
+ui-app-plugin-sse = [
+    "blib_ui_app?/plugin-sse",
+    "ui-app",
+]
+ui-app-plugin-tauri-event = [
+    "blib_ui_app?/plugin-tauri-event",
+    "ui-app",
+]
+ui-app-plugin-uuid = [
+    "blib_ui_app?/plugin-uuid",
+    "ui-app",
+]
+ui-app-plugin-uuid-insecure = [
+    "blib_ui_app?/plugin-uuid-insecure",
+    "ui-app",
+]
+ui-app-profiling-puffin = [
+    "blib_ui_app?/profiling-puffin",
+    "ui-app",
+]
+ui-app-profiling-tracing = [
+    "blib_ui_app?/profiling-tracing",
+    "ui-app",
+]
+ui-app-profiling-tracy = [
+    "blib_ui_app?/profiling-tracy",
+    "ui-app",
+]
+ui-app-shared-state-bridge = [
+    "blib_ui_app?/shared-state-bridge",
+    "ui-app",
+]
+ui-app-shared-state-transport = [
+    "blib_ui_app?/shared-state-transport",
+    "ui-app",
+]
+ui-app-sse = [
+    "blib_ui_app?/sse",
+    "ui-app",
+]
+ui-app-static-routes = [
+    "blib_ui_app?/static-routes",
+    "ui-app",
+]
+ui-app-syntax-highlighting = [
+    "blib_ui_app?/syntax-highlighting",
+    "ui-app",
+]
+ui-app-unsafe = [
+    "blib_ui_app?/unsafe",
+    "ui-app",
+]
+ui-app-vanilla-js = [
+    "blib_ui_app?/vanilla-js",
+    "ui-app",
+]
+ui-app-wayland = [
+    "blib_ui_app?/wayland",
+    "ui-app",
+]
+ui-app-web-server = [
+    "blib_ui_app?/web-server",
+    "ui-app",
+]
+ui-app-web-server-actix = [
+    "blib_ui_app?/web-server-actix",
+    "ui-app",
+]
+ui-app-web-server-simulator = [
+    "blib_ui_app?/web-server-simulator",
+    "ui-app",
+]
+ui-app-x11 = [
+    "blib_ui_app?/x11",
+    "ui-app",
+]
+ui-benchmark = [
+    "blib_ui?/benchmark",
+    "ui",
+]
+ui-bmux = [
+    "dep:blib_ui_bmux",
+]
+ui-bmux-all-protocols = [
+    "blib_ui_bmux?/all-protocols",
+    "ui-bmux",
+]
+ui-bmux-image-iterm2 = [
+    "blib_ui_bmux?/image-iterm2",
+    "ui-bmux",
+]
+ui-bmux-image-kitty = [
+    "blib_ui_bmux?/image-kitty",
+    "ui-bmux",
+]
+ui-bmux-image-sixel = [
+    "blib_ui_bmux?/image-sixel",
+    "ui-bmux",
+]
+ui-bmux-images = [
+    "blib_ui_bmux?/images",
+    "ui-bmux",
+]
+ui-color = [
+    "blib_ui?/color",
+    "dep:blib_ui_color",
+]
+ui-color-arb = [
+    "blib_ui_color?/arb",
+    "ui-color",
+]
+ui-color-egui = [
+    "blib_ui_color?/egui",
+    "ui-color",
+]
+ui-color-serde = [
+    "blib_ui_color?/serde",
+    "ui-color",
+]
+ui-color-std = [
+    "blib_ui_color?/std",
+    "ui-color",
+]
+ui-debug = [
+    "blib_ui?/debug",
+    "ui",
+]
+ui-egui = [
+    "dep:blib_ui_egui",
+]
+ui-egui-android = [
+    "blib_ui_egui?/android",
+    "ui-egui",
+]
+ui-egui-bundled-fonts = [
+    "blib_ui_egui?/bundled-fonts",
+    "ui-egui",
+]
+ui-egui-feedback = [
+    "blib_ui_egui?/feedback",
+    "ui-egui",
+]
+ui-egui-profiling = [
+    "blib_ui_egui?/profiling",
+    "ui-egui",
+]
+ui-egui-profiling-puffin = [
+    "blib_ui_egui?/profiling-puffin",
+    "ui-egui",
+]
+ui-egui-profiling-tracing = [
+    "blib_ui_egui?/profiling-tracing",
+    "ui-egui",
+]
+ui-egui-profiling-tracy = [
+    "blib_ui_egui?/profiling-tracy",
+    "ui-egui",
+]
+ui-egui-wayland = [
+    "blib_ui_egui?/wayland",
+    "ui-egui",
+]
+ui-egui-wgpu = [
+    "blib_ui_egui?/wgpu",
+    "ui-egui",
+]
+ui-egui-x11 = [
+    "blib_ui_egui?/x11",
+    "ui-egui",
+]
+ui-fltk = [
+    "dep:blib_ui_fltk",
+]
+ui-fltk-debug = [
+    "blib_ui_fltk?/debug",
+    "ui-fltk",
+]
+ui-fltk-format = [
+    "blib_ui_fltk?/format",
+    "ui-fltk",
+]
+ui-fltk-unsafe = [
+    "blib_ui_fltk?/unsafe",
+    "ui-fltk",
+]
+ui-format = [
+    "blib_ui?/format",
+    "ui",
+]
+ui-html = [
+    "dep:blib_ui_html",
+]
+ui-html-actions = [
+    "blib_ui_html?/actions",
+    "ui-html",
+]
+ui-html-actix = [
+    "blib_ui_html?/actix",
+    "dep:blib_ui_html_actix",
+]
+ui-html-actix-actions = [
+    "blib_ui_html_actix?/actions",
+    "ui-html-actix",
+]
+ui-html-actix-assets = [
+    "blib_ui_html_actix?/assets",
+    "ui-html-actix",
+]
+ui-html-actix-debug = [
+    "blib_ui_html_actix?/debug",
+    "ui-html-actix",
+]
+ui-html-actix-shared-state-bridge = [
+    "blib_ui_html_actix?/shared-state-bridge",
+    "ui-html-actix",
+]
+ui-html-actix-shared-state-transport = [
+    "blib_ui_html_actix?/shared-state-transport",
+    "ui-html-actix",
+]
+ui-html-actix-sse = [
+    "blib_ui_html_actix?/sse",
+    "ui-html-actix",
+]
+ui-html-assets = [
+    "blib_ui_html?/assets",
+    "ui-html",
+]
+ui-html-cdn = [
+    "dep:blib_ui_html_cdn",
+]
+ui-html-debug = [
+    "blib_ui_html?/debug",
+    "ui-html",
+]
+ui-html-extend = [
+    "blib_ui_html?/extend",
+    "ui-html",
+]
+ui-html-http = [
+    "dep:blib_ui_html_http",
+]
+ui-html-http-actions = [
+    "blib_ui_html_http?/actions",
+    "ui-html-http",
+]
+ui-html-http-assets = [
+    "blib_ui_html_http?/assets",
+    "ui-html-http",
+]
+ui-html-http-debug = [
+    "blib_ui_html_http?/debug",
+    "ui-html-http",
+]
+ui-html-http-json = [
+    "blib_ui_html_http?/json",
+    "ui-html-http",
+]
+ui-html-http-native-views = [
+    "blib_ui_html_http?/native-views",
+    "ui-html-http",
+]
+ui-html-json = [
+    "blib_ui_html?/json",
+    "ui-html",
+]
+ui-html-lambda = [
+    "blib_ui_html?/lambda",
+    "dep:blib_ui_html_lambda",
+]
+ui-html-lambda-assets = [
+    "blib_ui_html_lambda?/assets",
+    "ui-html-lambda",
+]
+ui-html-lambda-debug = [
+    "blib_ui_html_lambda?/debug",
+    "ui-html-lambda",
+]
+ui-html-lambda-json = [
+    "blib_ui_html_lambda?/json",
+    "ui-html-lambda",
+]
+ui-html-native-views = [
+    "blib_ui_html?/native-views",
+    "ui-html",
+]
+ui-html-shared-state-bridge = [
+    "blib_ui_html?/shared-state-bridge",
+    "ui-html",
+]
+ui-html-shared-state-transport = [
+    "blib_ui_html?/shared-state-transport",
+    "ui-html",
+]
+ui-html-sse = [
+    "blib_ui_html?/sse",
+    "ui-html",
+]
+ui-html-web-server = [
+    "blib_ui_html?/web-server",
+    "dep:blib_ui_html_web_server",
+]
+ui-html-web-server-actix = [
+    "blib_ui_html?/web-server-actix",
+    "blib_ui_html_web_server?/actix",
+    "ui-html",
+    "ui-html-web-server",
+]
+ui-html-web-server-assets = [
+    "blib_ui_html_web_server?/assets",
+    "ui-html-web-server",
+]
+ui-html-web-server-debug = [
+    "blib_ui_html_web_server?/debug",
+    "ui-html-web-server",
+]
+ui-html-web-server-simulator = [
+    "blib_ui_html?/web-server-simulator",
+    "blib_ui_html_web_server?/simulator",
+    "ui-html",
+    "ui-html-web-server",
+]
+ui-ios = [
+    "dep:blib_ui_ios",
+]
+ui-ios-remote = [
+    "blib_ui_ios?/remote",
+    "ui-ios",
+]
+ui-js-bundler = [
+    "blib_ui?/js-bundler",
+    "dep:blib_ui_js_bundler",
+]
+ui-js-bundler-all-web-toolchains = [
+    "blib_ui_js_bundler?/all-web-toolchains",
+    "ui-js-bundler",
+]
+ui-js-bundler-bun = [
+    "blib_ui_js_bundler?/bun",
+    "ui-js-bundler",
+]
+ui-js-bundler-esbuild = [
+    "blib_ui_js_bundler?/esbuild",
+    "ui-js-bundler",
+]
+ui-js-bundler-node = [
+    "blib_ui_js_bundler?/node",
+    "ui-js-bundler",
+]
+ui-js-bundler-npm = [
+    "blib_ui_js_bundler?/npm",
+    "ui-js-bundler",
+]
+ui-js-bundler-pnpm = [
+    "blib_ui_js_bundler?/pnpm",
+    "ui-js-bundler",
+]
+ui-js-bundler-swc = [
+    "blib_ui_js_bundler?/swc",
+    "ui-js-bundler",
+]
+ui-json = [
+    "blib_ui?/json",
+    "ui",
+]
+ui-logic = [
+    "blib_ui?/logic",
+    "ui",
+]
+ui-markdown = [
+    "blib_ui?/markdown",
+    "dep:blib_ui_markdown",
+]
+ui-markdown-emoji = [
+    "blib_ui?/markdown-emoji",
+    "blib_ui_markdown?/emoji",
+    "ui",
+    "ui-markdown",
+]
+ui-markdown-syntax-highlighting = [
+    "blib_ui?/markdown-syntax-highlighting",
+    "blib_ui_markdown?/syntax-highlighting",
+    "ui",
+    "ui-markdown",
+]
+ui-markdown-xss-protection = [
+    "blib_ui?/markdown-xss-protection",
+    "blib_ui_markdown?/xss-protection",
+    "ui",
+    "ui-markdown",
+]
+ui-media-session = [
+    "dep:blib_ui_media_session",
+]
+ui-native = [
+    "dep:blib_ui_native",
+]
+ui-native-app = [
+    "blib_ui_native?/app",
+    "ui-native",
+]
+ui-native-ffi = [
+    "blib_ui_native?/ffi",
+    "ui-native",
+]
+ui-native-profiling = [
+    "blib_ui_native?/profiling",
+    "ui-native",
+]
+ui-native-protocol = [
+    "dep:blib_ui_native_protocol",
+]
+ui-notifications = [
+    "dep:blib_ui_notifications",
+]
+ui-notifications-fcm = [
+    "dep:blib_ui_notifications_fcm",
+]
+ui-platform = [
+    "dep:blib_ui_platform",
+]
+ui-profiling-puffin = [
+    "blib_ui?/profiling-puffin",
+    "ui",
+]
+ui-profiling-tracing = [
+    "blib_ui?/profiling-tracing",
+    "ui",
+]
+ui-profiling-tracy = [
+    "blib_ui?/profiling-tracy",
+    "ui",
+]
+ui-push = [
+    "dep:blib_ui_push",
+]
+ui-push-fcm = [
+    "blib_ui_push?/fcm",
+    "ui-push",
+]
+ui-push-reqwest = [
+    "blib_ui_push?/reqwest",
+    "ui-push",
+]
+ui-push-simulator = [
+    "blib_ui_push?/simulator",
+    "ui-push",
+]
+ui-renderer = [
+    "blib_ui?/renderer",
+    "dep:blib_ui_renderer",
+]
+ui-renderer-assets = [
+    "blib_ui?/renderer-assets",
+    "blib_ui_renderer?/assets",
+    "ui",
+    "ui-renderer",
+]
+ui-renderer-benchmark = [
+    "blib_ui?/renderer-benchmark",
+    "blib_ui_renderer?/benchmark",
+    "ui",
+    "ui-renderer",
+]
+ui-renderer-bmux = [
+    "blib_ui?/renderer-bmux",
+    "ui",
+]
+ui-renderer-bmux-images = [
+    "blib_ui?/renderer-bmux-images",
+    "ui",
+]
+ui-renderer-canvas = [
+    "blib_ui?/renderer-canvas",
+    "blib_ui_renderer?/canvas",
+    "ui",
+    "ui-renderer",
+]
+ui-renderer-egui = [
+    "blib_ui?/renderer-egui",
+    "ui",
+]
+ui-renderer-egui-android = [
+    "blib_ui?/renderer-egui-android",
+    "ui",
+]
+ui-renderer-egui-glow = [
+    "blib_ui?/renderer-egui-glow",
+    "ui",
+]
+ui-renderer-egui-profiling-puffin = [
+    "blib_ui?/renderer-egui-profiling-puffin",
+    "ui",
+]
+ui-renderer-egui-profiling-tracing = [
+    "blib_ui?/renderer-egui-profiling-tracing",
+    "ui",
+]
+ui-renderer-egui-profiling-tracy = [
+    "blib_ui?/renderer-egui-profiling-tracy",
+    "ui",
+]
+ui-renderer-egui-wayland = [
+    "blib_ui?/renderer-egui-wayland",
+    "ui",
+]
+ui-renderer-egui-wgpu = [
+    "blib_ui?/renderer-egui-wgpu",
+    "ui",
+]
+ui-renderer-egui-x11 = [
+    "blib_ui?/renderer-egui-x11",
+    "ui",
+]
+ui-renderer-fltk = [
+    "blib_ui?/renderer-fltk",
+    "ui",
+]
+ui-renderer-fltk-debug = [
+    "blib_ui?/renderer-fltk-debug",
+    "ui",
+]
+ui-renderer-fltk-format = [
+    "blib_ui?/renderer-fltk-format",
+    "ui",
+]
+ui-renderer-fltk-unsafe = [
+    "blib_ui?/renderer-fltk-unsafe",
+    "ui",
+]
+ui-renderer-html = [
+    "blib_ui?/renderer-html",
+    "blib_ui_renderer?/html",
+    "ui",
+    "ui-renderer",
+]
+ui-renderer-html-actions = [
+    "blib_ui?/renderer-html-actions",
+    "ui",
+]
+ui-renderer-html-actix = [
+    "blib_ui?/renderer-html-actix",
+    "ui",
+]
+ui-renderer-html-cdn = [
+    "blib_ui?/renderer-html-cdn",
+    "ui",
+]
+ui-renderer-html-extend = [
+    "blib_ui?/renderer-html-extend",
+    "ui",
+]
+ui-renderer-html-http = [
+    "blib_ui?/renderer-html-http",
+    "ui",
+]
+ui-renderer-html-http-json = [
+    "blib_ui?/renderer-html-http-json",
+    "ui",
+]
+ui-renderer-html-json = [
+    "blib_ui?/renderer-html-json",
+    "ui",
+]
+ui-renderer-html-lambda = [
+    "blib_ui?/renderer-html-lambda",
+    "ui",
+]
+ui-renderer-html-native-views = [
+    "blib_ui?/renderer-html-native-views",
+    "ui",
+]
+ui-renderer-html-sse = [
+    "blib_ui?/renderer-html-sse",
+    "ui",
+]
+ui-renderer-html-web-server = [
+    "blib_ui?/renderer-html-web-server",
+    "ui",
+]
+ui-renderer-html-web-server-actix = [
+    "blib_ui?/renderer-html-web-server-actix",
+    "ui",
+]
+ui-renderer-json = [
+    "blib_ui?/renderer-json",
+    "blib_ui_renderer?/json",
+    "ui",
+    "ui-renderer",
+]
+ui-renderer-logic = [
+    "blib_ui?/renderer-logic",
+    "blib_ui_renderer?/logic",
+    "ui",
+    "ui-renderer",
+]
+ui-renderer-profiling-puffin = [
+    "blib_ui?/renderer-profiling-puffin",
+    "blib_ui_renderer?/profiling-puffin",
+    "ui",
+    "ui-renderer",
+]
+ui-renderer-profiling-tracing = [
+    "blib_ui?/renderer-profiling-tracing",
+    "blib_ui_renderer?/profiling-tracing",
+    "ui",
+    "ui-renderer",
+]
+ui-renderer-profiling-tracy = [
+    "blib_ui?/renderer-profiling-tracy",
+    "blib_ui_renderer?/profiling-tracy",
+    "ui",
+    "ui-renderer",
+]
+ui-renderer-serde = [
+    "blib_ui?/renderer-serde",
+    "blib_ui_renderer?/serde",
+    "ui",
+    "ui-renderer",
+]
+ui-renderer-vanilla-js = [
+    "blib_ui?/renderer-vanilla-js",
+    "ui",
+]
+ui-renderer-vanilla-js-all-plugins = [
+    "blib_ui?/renderer-vanilla-js-all-plugins",
+    "ui",
+]
+ui-renderer-vanilla-js-hash = [
+    "blib_ui?/renderer-vanilla-js-hash",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-actions = [
+    "blib_ui?/renderer-vanilla-js-plugin-actions",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-actions-change = [
+    "blib_ui?/renderer-vanilla-js-plugin-actions-change",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-actions-click = [
+    "blib_ui?/renderer-vanilla-js-plugin-actions-click",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-actions-click-outside = [
+    "blib_ui?/renderer-vanilla-js-plugin-actions-click-outside",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-actions-context-menu = [
+    "blib_ui?/renderer-vanilla-js-plugin-actions-context-menu",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-actions-drop = [
+    "blib_ui?/renderer-vanilla-js-plugin-actions-drop",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-actions-event = [
+    "blib_ui?/renderer-vanilla-js-plugin-actions-event",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-actions-immediate = [
+    "blib_ui?/renderer-vanilla-js-plugin-actions-immediate",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-actions-mouse-down = [
+    "blib_ui?/renderer-vanilla-js-plugin-actions-mouse-down",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-actions-mouse-over = [
+    "blib_ui?/renderer-vanilla-js-plugin-actions-mouse-over",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-actions-resize = [
+    "blib_ui?/renderer-vanilla-js-plugin-actions-resize",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-canvas = [
+    "blib_ui?/renderer-vanilla-js-plugin-canvas",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-event = [
+    "blib_ui?/renderer-vanilla-js-plugin-event",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-form = [
+    "blib_ui?/renderer-vanilla-js-plugin-form",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-http-events = [
+    "blib_ui?/renderer-vanilla-js-plugin-http-events",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-idiomorph = [
+    "blib_ui?/renderer-vanilla-js-plugin-idiomorph",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-nav = [
+    "blib_ui?/renderer-vanilla-js-plugin-nav",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-routing = [
+    "blib_ui?/renderer-vanilla-js-plugin-routing",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-shared-state = [
+    "blib_ui?/renderer-vanilla-js-plugin-shared-state",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-sse = [
+    "blib_ui?/renderer-vanilla-js-plugin-sse",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-tauri-event = [
+    "blib_ui?/renderer-vanilla-js-plugin-tauri-event",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-uuid = [
+    "blib_ui?/renderer-vanilla-js-plugin-uuid",
+    "ui",
+]
+ui-renderer-vanilla-js-plugin-uuid-insecure = [
+    "blib_ui?/renderer-vanilla-js-plugin-uuid-insecure",
+    "ui",
+]
+ui-renderer-vanilla-js-script = [
+    "blib_ui?/renderer-vanilla-js-script",
+    "ui",
+]
+ui-renderer-viewport = [
+    "blib_ui_renderer?/viewport",
+    "ui-renderer",
+]
+ui-renderer-viewport-immediate = [
+    "blib_ui_renderer?/viewport-immediate",
+    "ui-renderer",
+]
+ui-renderer-viewport-retained = [
+    "blib_ui_renderer?/viewport-retained",
+    "ui-renderer",
+]
+ui-router = [
+    "blib_ui?/router",
+    "dep:blib_ui_router",
+]
+ui-router-form = [
+    "blib_ui?/router-form",
+    "blib_ui_router?/form",
+    "ui",
+    "ui-router",
+]
+ui-router-format = [
+    "blib_ui?/router-format",
+    "blib_ui_router?/format",
+    "ui",
+    "ui-router",
+]
+ui-router-json = [
+    "blib_ui?/router-json",
+    "blib_ui_router?/json",
+    "ui",
+    "ui-router",
+]
+ui-router-remote = [
+    "blib_ui?/router-remote",
+    "blib_ui_router?/remote",
+    "ui",
+    "ui-router",
+]
+ui-router-serde = [
+    "blib_ui?/router-serde",
+    "blib_ui_router?/serde",
+    "ui",
+    "ui-router",
+]
+ui-router-simd = [
+    "blib_ui_router?/simd",
+    "ui-router",
+]
+ui-router-static-routes = [
+    "blib_ui?/router-static-routes",
+    "blib_ui_router?/static-routes",
+    "ui",
+    "ui-router",
+]
+ui-router-syntax-highlighting = [
+    "blib_ui?/router-syntax-highlighting",
+    "blib_ui_router?/syntax-highlighting",
+    "ui",
+    "ui-router",
+]
+ui-serde = [
+    "blib_ui?/serde",
+    "ui",
+]
+ui-shared-state = [
+    "blib_ui?/shared-state",
+    "dep:blib_ui_shared_state",
+]
+ui-shared-state-bridge = [
+    "blib_ui?/shared-state-bridge",
+    "dep:blib_ui_shared_state_bridge",
+]
+ui-shared-state-models = [
+    "blib_ui?/shared-state-models",
+    "dep:blib_ui_shared_state_models",
+]
+ui-shared-state-transport = [
+    "blib_ui?/shared-state-transport",
+    "dep:blib_ui_shared_state_transport",
+]
+ui-shared-state-transport-adapter-sse-post-json = [
+    "blib_ui?/shared-state-transport-adapter-sse-post-json",
+    "blib_ui_shared_state_transport?/adapter-sse-post-json",
+    "ui",
+    "ui-shared-state-transport",
+]
+ui-shared-state-transport-adapter-ws-json = [
+    "blib_ui?/shared-state-transport-adapter-ws-json",
+    "blib_ui_shared_state_transport?/adapter-ws-json",
+    "ui",
+    "ui-shared-state-transport",
+]
+ui-simulation = [
+    "blib_ui?/simulation",
+    "ui",
+]
+ui-simulator = [
+    "blib_ui?/simulator",
+    "dep:blib_ui_simulator",
+]
+ui-simulator-renderer-fltk = [
+    "blib_ui_simulator?/renderer-fltk",
+    "ui-simulator",
+]
+ui-simulator-renderer-html = [
+    "blib_ui_simulator?/renderer-html",
+    "ui-simulator",
+]
+ui-simulator-renderer-vanilla-js = [
+    "blib_ui_simulator?/renderer-vanilla-js",
+    "ui-simulator",
+]
+ui-simulator-test-utils = [
+    "blib_ui_simulator?/test-utils",
+    "ui-simulator",
+]
+ui-state = [
+    "blib_ui?/state",
+    "dep:blib_ui_state",
+]
+ui-state-persistence-ios = [
+    "blib_ui_state?/persistence-ios",
+    "ui-state",
+]
+ui-state-persistence-sqlite = [
+    "blib_ui_state?/persistence-sqlite",
+    "ui-state",
+]
+ui-state-sqlite = [
+    "blib_ui?/state-sqlite",
+    "ui",
+]
+ui-std = [
+    "blib_ui?/std",
+    "ui",
+]
+ui-template = [
+    "blib_ui?/template",
+    "dep:blib_ui_template",
+]
+ui-template-actions-dsl = [
+    "dep:blib_ui_template_actions_dsl",
+]
+ui-template-logic = [
+    "blib_ui_template?/logic",
+    "ui-template",
+]
+ui-template-macros = [
+    "dep:blib_ui_template_macros",
+]
+ui-template-std = [
+    "blib_ui_template?/std",
+    "ui-template",
+]
+ui-test-utils = [
+    "blib_ui?/test-utils",
+    "dep:blib_ui_test_utils",
+]
+ui-transformer = [
+    "blib_ui?/transformer",
+    "dep:blib_ui_transformer",
+]
+ui-transformer-benchmark = [
+    "blib_ui_transformer?/benchmark",
+    "ui-transformer",
+]
+ui-transformer-canvas = [
+    "blib_ui_transformer?/canvas",
+    "ui-transformer",
+]
+ui-transformer-format = [
+    "blib_ui_transformer?/format",
+    "ui-transformer",
+]
+ui-transformer-html = [
+    "blib_ui_transformer?/html",
+    "ui-transformer",
+]
+ui-transformer-layout = [
+    "blib_ui_transformer?/layout",
+    "ui-transformer",
+]
+ui-transformer-layout-offset = [
+    "blib_ui_transformer?/layout-offset",
+    "ui-transformer",
+]
+ui-transformer-logic = [
+    "blib_ui?/transformer-logic",
+    "blib_ui_transformer?/logic",
+    "ui",
+    "ui-transformer",
+]
+ui-transformer-models = [
+    "blib_ui?/transformer-models",
+    "dep:blib_ui_transformer_models",
+]
+ui-transformer-models-arb = [
+    "blib_ui_transformer_models?/arb",
+    "ui-transformer-models",
+]
+ui-transformer-models-layout = [
+    "blib_ui_transformer_models?/layout",
+    "ui-transformer-models",
+]
+ui-transformer-models-serde = [
+    "blib_ui?/transformer-models-serde",
+    "blib_ui_transformer_models?/serde",
+    "ui",
+    "ui-transformer-models",
+]
+ui-transformer-models-std = [
+    "blib_ui_transformer_models?/std",
+    "ui-transformer-models",
+]
+ui-transformer-profiling = [
+    "blib_ui_transformer?/profiling",
+    "ui-transformer",
+]
+ui-transformer-profiling-puffin = [
+    "blib_ui_transformer?/profiling-puffin",
+    "ui-transformer",
+]
+ui-transformer-profiling-tracing = [
+    "blib_ui_transformer?/profiling-tracing",
+    "ui-transformer",
+]
+ui-transformer-profiling-tracy = [
+    "blib_ui_transformer?/profiling-tracy",
+    "ui-transformer",
+]
+ui-transformer-serde = [
+    "blib_ui_transformer?/serde",
+    "ui-transformer",
+]
+ui-transformer-simd = [
+    "blib_ui_transformer?/simd",
+    "ui-transformer",
+]
+ui-transformer-std = [
+    "blib_ui_transformer?/std",
+    "ui-transformer",
+]
+ui-transformer-syntax-highlighting = [
+    "blib_ui_transformer?/syntax-highlighting",
+    "ui-transformer",
+]
+ui-unsafe = [
+    "blib_ui?/unsafe",
+    "ui",
+]
+ui-vanilla-js = [
+    "dep:blib_ui_vanilla_js",
+]
+ui-vanilla-js-all-plugins = [
+    "blib_ui_vanilla_js?/all-plugins",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-debug = [
+    "blib_ui_vanilla_js?/debug",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-hash = [
+    "blib_ui_vanilla_js?/hash",
+    "dep:blib_ui_vanilla_js_hash",
+]
+ui-vanilla-js-hash-all-plugins = [
+    "blib_ui_vanilla_js_hash?/all-plugins",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions = [
+    "blib_ui_vanilla_js_hash?/plugin-actions",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-change = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-change",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-click = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-click",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-click-outside = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-click-outside",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-context-menu = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-context-menu",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-drop = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-drop",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-event = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-event",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-event-key-down = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-event-key-down",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-event-key-up = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-event-key-up",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-immediate = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-immediate",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-key-down = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-key-down",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-key-up = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-key-up",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-mouse-down = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-mouse-down",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-mouse-over = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-mouse-over",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-actions-resize = [
+    "blib_ui_vanilla_js_hash?/plugin-actions-resize",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-canvas = [
+    "blib_ui_vanilla_js_hash?/plugin-canvas",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-event = [
+    "blib_ui_vanilla_js_hash?/plugin-event",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-form = [
+    "blib_ui_vanilla_js_hash?/plugin-form",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-http-events = [
+    "blib_ui_vanilla_js_hash?/plugin-http-events",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-idiomorph = [
+    "blib_ui_vanilla_js_hash?/plugin-idiomorph",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-nav = [
+    "blib_ui_vanilla_js_hash?/plugin-nav",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-routing = [
+    "blib_ui_vanilla_js_hash?/plugin-routing",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-shared-state = [
+    "blib_ui_vanilla_js_hash?/plugin-shared-state",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-sse = [
+    "blib_ui_vanilla_js_hash?/plugin-sse",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-tauri-event = [
+    "blib_ui_vanilla_js_hash?/plugin-tauri-event",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-uuid = [
+    "blib_ui_vanilla_js_hash?/plugin-uuid",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-hash-plugin-uuid-insecure = [
+    "blib_ui_vanilla_js_hash?/plugin-uuid-insecure",
+    "ui-vanilla-js-hash",
+]
+ui-vanilla-js-plugin-actions = [
+    "blib_ui_vanilla_js?/plugin-actions",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-change = [
+    "blib_ui_vanilla_js?/plugin-actions-change",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-click = [
+    "blib_ui_vanilla_js?/plugin-actions-click",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-click-outside = [
+    "blib_ui_vanilla_js?/plugin-actions-click-outside",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-context-menu = [
+    "blib_ui_vanilla_js?/plugin-actions-context-menu",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-drop = [
+    "blib_ui_vanilla_js?/plugin-actions-drop",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-event = [
+    "blib_ui_vanilla_js?/plugin-actions-event",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-event-key-down = [
+    "blib_ui_vanilla_js?/plugin-actions-event-key-down",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-event-key-up = [
+    "blib_ui_vanilla_js?/plugin-actions-event-key-up",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-immediate = [
+    "blib_ui_vanilla_js?/plugin-actions-immediate",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-key-down = [
+    "blib_ui_vanilla_js?/plugin-actions-key-down",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-key-up = [
+    "blib_ui_vanilla_js?/plugin-actions-key-up",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-mouse-down = [
+    "blib_ui_vanilla_js?/plugin-actions-mouse-down",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-mouse-over = [
+    "blib_ui_vanilla_js?/plugin-actions-mouse-over",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-actions-resize = [
+    "blib_ui_vanilla_js?/plugin-actions-resize",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-canvas = [
+    "blib_ui_vanilla_js?/plugin-canvas",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-event = [
+    "blib_ui_vanilla_js?/plugin-event",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-form = [
+    "blib_ui_vanilla_js?/plugin-form",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-http-events = [
+    "blib_ui_vanilla_js?/plugin-http-events",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-idiomorph = [
+    "blib_ui_vanilla_js?/plugin-idiomorph",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-nav = [
+    "blib_ui_vanilla_js?/plugin-nav",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-routing = [
+    "blib_ui_vanilla_js?/plugin-routing",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-shared-state = [
+    "blib_ui_vanilla_js?/plugin-shared-state",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-sse = [
+    "blib_ui_vanilla_js?/plugin-sse",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-tauri-event = [
+    "blib_ui_vanilla_js?/plugin-tauri-event",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-uuid = [
+    "blib_ui_vanilla_js?/plugin-uuid",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-plugin-uuid-insecure = [
+    "blib_ui_vanilla_js?/plugin-uuid-insecure",
+    "ui-vanilla-js",
+]
+ui-vanilla-js-script = [
+    "blib_ui_vanilla_js?/script",
+    "ui-vanilla-js",
+]
+ui-wayland = [
+    "blib_ui?/wayland",
+    "ui",
+]
+ui-x11 = [
+    "blib_ui?/x11",
+    "ui",
+]
+unicode-normalization = [
+    "dep:blib_unicode_normalization",
+]
+unicode-segmentation = [
+    "dep:blib_unicode_segmentation",
+]
+upnp = [
+    "dep:blib_upnp",
+]
+upnp-api = [
+    "blib_upnp?/api",
+    "upnp",
+]
+upnp-openapi = [
+    "blib_upnp?/openapi",
+    "upnp",
+]
+upnp-simulator = [
+    "blib_upnp?/simulator",
+    "upnp",
+]
+url = [
+    "dep:blib_url",
+]
+uuid = [
+    "blib_schema?/uuid",
+    "dep:blib_uuid",
+]
+uuid-compat = [
+    "blib_uuid?/uuid-compat",
+    "uuid",
+]
+uuid-native = [
+    "blib_uuid?/native",
+    "uuid",
+]
+uuid-serde = [
+    "blib_uuid?/serde",
+    "uuid",
+]
+uuid-simulator = [
+    "blib_uuid?/simulator",
+    "uuid",
+]
+uuid-uuid = [
+    "blib_uuid?/uuid",
+    "uuid",
+]
+vault = [
+    "dep:blib_vault",
+]
+vault-age-plugin-recipient = [
+    "blib_vault?/age-plugin-recipient",
+    "vault",
+]
+vault-app-vault = [
+    "blib_vault?/app-vault",
+    "vault",
+]
+vault-device-seal = [
+    "blib_vault?/device-seal",
+    "vault",
+]
+vault-device-seal-file = [
+    "blib_vault?/device-seal-file",
+    "vault",
+]
+vault-hardware-recipient = [
+    "blib_vault?/hardware-recipient",
+    "vault",
+]
+vault-kms-factor = [
+    "blib_vault?/kms-factor",
+    "vault",
+]
+vault-linux-secret-service = [
+    "blib_vault?/linux-secret-service",
+    "vault",
+]
+vault-macos-keychain = [
+    "blib_vault?/macos-keychain",
+    "vault",
+]
+vault-models = [
+    "dep:blib_vault_models",
+]
+vault-passphrase-factor = [
+    "blib_vault?/passphrase-factor",
+    "vault",
+]
+vault-profile-keys = [
+    "blib_vault?/profile-keys",
+    "vault",
+]
+vault-recovery-shares = [
+    "blib_vault?/recovery-shares",
+    "vault",
+]
+vault-rekey = [
+    "blib_vault?/rekey",
+    "vault",
+]
+vault-remote-factor = [
+    "blib_vault?/remote-factor",
+    "vault",
+]
+vault-secure-enclave = [
+    "blib_vault?/secure-enclave",
+    "vault",
+]
+vault-shamir-sharing = [
+    "blib_vault?/shamir-sharing",
+    "vault",
+]
+vault-simulated-directories = [
+    "blib_vault?/simulated-directories",
+    "vault",
+]
+vault-simulator = [
+    "blib_vault?/simulator",
+    "vault",
+]
+vault-ssh-hardening = [
+    "blib_vault?/ssh-hardening",
+    "vault",
+]
+vault-threshold-policies = [
+    "blib_vault?/threshold-policies",
+    "vault",
+]
+vault-tpm-device-seal = [
+    "blib_vault?/tpm-device-seal",
+    "vault",
+]
+vault-windows-dpapi = [
+    "blib_vault?/windows-dpapi",
+    "vault",
+]
+vmem = [
+    "dep:blib_vmem",
+]
+vox = [
+    "dep:blib_vox",
+]
+vox-clipboard = [
+    "blib_vox?/clipboard",
+    "vox",
+]
+vox-linux-desktop = [
+    "blib_vox?/linux-desktop",
+    "vox",
+]
+vox-local-inference = [
+    "blib_vox?/local-inference",
+    "vox",
+]
+vox-metal = [
+    "blib_vox?/metal",
+    "vox",
+]
+vox-native-audio = [
+    "blib_vox?/native-audio",
+    "vox",
+]
+vox-vulkan = [
+    "blib_vox?/vulkan",
+    "vox",
+]
+vox-wayland = [
+    "blib_vox?/wayland",
+    "vox",
+]
+vox-x11 = [
+    "blib_vox?/x11",
+    "vox",
+]
+web-api = [
+    "dep:blib_web_api",
+]
+web-api-blib_js = [
+    "blib_web_api?/blib_js",
+    "web-api",
+]
+web-api-quickjs = [
+    "blib_web_api?/quickjs",
+    "web-api",
+]
+web-api-script-profile = [
+    "blib_web_api?/script-profile",
+    "web-api",
+]
+web-fetch = [
+    "dep:blib_web_fetch",
+]
+web-fetch-psl = [
+    "blib_web_fetch?/psl",
+    "web-fetch",
+]
+web-fetch-switchy-http = [
+    "blib_web_fetch?/switchy-http",
+    "web-fetch",
+]
+web-fetch-switchy-http-simulator = [
+    "blib_web_fetch?/switchy-http-simulator",
+    "web-fetch",
+]
+web-server = [
+    "dep:blib_web_server",
+]
+web-server-actix = [
+    "blib_web_server?/actix",
+    "dep:blib_web_server_actix",
+    "web-server",
+]
+web-server-actix-cors = [
+    "blib_web_server_actix?/cors",
+    "web-server-actix",
+]
+web-server-actix-htmx = [
+    "blib_web_server_actix?/htmx",
+    "web-server-actix",
+]
+web-server-actix-static-files = [
+    "blib_web_server_actix?/static-files",
+    "web-server-actix",
+]
+web-server-actix-tls = [
+    "blib_web_server_actix?/tls",
+    "web-server-actix",
+]
+web-server-compress = [
+    "blib_web_server?/compress",
+    "web-server",
+]
+web-server-core = [
+    "dep:blib_web_server_core",
+    "web-server",
+]
+web-server-cors = [
+    "blib_web_server?/cors",
+    "dep:blib_web_server_cors",
+    "web-server",
+]
+web-server-htmx = [
+    "blib_web_server?/htmx",
+    "web-server",
+]
+web-server-openapi = [
+    "blib_web_server?/openapi",
+    "web-server",
+]
 web-server-openapi-all = [
-    "web-server-openapi-rapidoc",
-    "web-server-openapi-redoc",
-    "web-server-openapi-scalar",
-    "web-server-openapi-swagger-ui",
+    "blib_web_server?/openapi-all",
+    "web-server",
 ]
 web-server-openapi-rapidoc = [
     "blib_web_server?/openapi-rapidoc",
     "web-server",
 ]
-web-server-openapi-redoc = ["blib_web_server?/openapi-redoc", "web-server"]
-web-server-openapi-scalar = ["blib_web_server?/openapi-scalar", "web-server"]
+web-server-openapi-redoc = [
+    "blib_web_server?/openapi-redoc",
+    "web-server",
+]
+web-server-openapi-scalar = [
+    "blib_web_server?/openapi-scalar",
+    "web-server",
+]
 web-server-openapi-swagger-ui = [
     "blib_web_server?/openapi-swagger-ui",
     "web-server",
 ]
-web-server-serde = ["blib_web_server?/serde", "web-server"]
-web-server-simulator = ["blib_web_server?/simulator", "web-server"]
-web-server-static-files = ["blib_web_server?/static-files", "web-server"]
-web-server-tls = ["blib_web_server?/tls", "web-server"]
+web-server-serde = [
+    "blib_web_server?/serde",
+    "web-server",
+]
+web-server-simulator = [
+    "blib_web_server?/simulator",
+    "dep:blib_web_server_simulator",
+    "web-server",
+]
+web-server-static-files = [
+    "blib_web_server?/static-files",
+    "web-server",
+]
+web-server-tls = [
+    "blib_web_server?/tls",
+    "web-server",
+]
+wipe = [
+    "dep:blib_wipe",
+]
+zstd = [
+    "dep:blib_zstd",
+]

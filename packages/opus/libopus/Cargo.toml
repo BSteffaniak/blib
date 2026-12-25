@@ -12,13 +12,13 @@ examples = false
 
 [dependencies]
 serde_json = { workspace = true, features = ["std"] }
-sha2       = { workspace = true }
+sha2       = { workspace = true, features = ["default"] }
 thiserror  = { workspace = true, features = ["std"] }
 
 [build-dependencies]
 cmake      = { workspace = true }
 serde_json = { workspace = true, features = ["std"] }
-sha2       = { workspace = true }
+sha2       = { workspace = true, features = ["default"] }
 
 [features]
 fail-on-warnings = []

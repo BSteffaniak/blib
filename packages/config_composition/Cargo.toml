@@ -12,14 +12,14 @@ version     = { workspace = true }
 
 [dependencies]
 blib_toml  = { workspace = true }
-serde      = { workspace = true }
+serde      = { workspace = true, features = ["std"] }
 blib_fs = { workspace = true, optional = true, features = ["sync"] }
 
 [target.'cfg(unix)'.dependencies]
-libc = { workspace = true }
+libc = { workspace = true, features = ["default"] }
 
 [dev-dependencies]
-serde      = { workspace = true, features = ["derive"] }
+serde      = { workspace = true, features = ["std", "derive"] }
 blib_fs = { workspace = true, features = ["std"] }
 
 [features]

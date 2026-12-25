@@ -1,5 +1,5 @@
 fn main () {
-    let rt = :: switchy :: unsync :: Builder :: new () . build () . expect ("Failed to build runtime") ;
+    let rt = :: blib :: unsync :: Builder :: new () . build () . expect ("Failed to build runtime") ;
     let result = rt . block_on (async move {}
     ) ;
     rt . wait () . expect ("Runtime wait failed") ;

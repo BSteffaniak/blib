@@ -1,8 +1,8 @@
 // bmux/packages/playbook/src/interactive.rs
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 () = async {
     if let Some (dl) = deadline {
-        switchy_async :: time :: sleep_until (switchy_async :: time :: Instant :: from_std (dl)) . await ;
+        blib_async :: time :: sleep_until (blib_async :: time :: Instant :: from_std (dl)) . await ;
     }
     else {
         std :: future :: pending ::< () > () . await ;

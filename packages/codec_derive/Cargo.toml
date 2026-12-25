@@ -21,5 +21,5 @@ fail-on-warnings = []
 blib_macro_toolkit = { workspace = true }
 
 [dev-dependencies]
-blib_codec = { workspace = true }
-serde      = { workspace = true, features = ["derive", "std"] }
+blib_codec = { workspace = true, features = ["positional", "serde", "stable", "typed-stable"] }
+serde      = { workspace = true, features = ["std", "derive", "std"] }

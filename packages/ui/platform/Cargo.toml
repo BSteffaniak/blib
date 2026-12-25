@@ -18,7 +18,7 @@ group = "hyperchad"
 
 [dependencies]
 log        = { workspace = true }
-serde      = { workspace = true, features = ["std"] }
+serde      = { workspace = true, features = ["derive", "std"] }
 serde_json = { workspace = true, features = ["std"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
@@ -26,7 +26,7 @@ jni         = { workspace = true }
 ndk-context = { workspace = true }
 
 [dev-dependencies]
-serde = { workspace = true, features = ["derive", "std"] }
+serde = { workspace = true, features = ["derive", "derive", "std"] }
 
 [features]
 default = []

@@ -7,7 +7,7 @@ use std::process::Command;
 
 #[test]
 fn the_replicas_converge_through_partitions_and_bounces_deterministically() {
-    let output = Command::new(env!("CARGO_BIN_EXE_simvar_nemesis_example"))
+    let output = Command::new(env!("CARGO_BIN_EXE_blib_sim_nemesis_example"))
         .env("SIMULATOR_VERIFY_DETERMINISM", "1")
         .env("SIMULATOR_RUNS", "8")
         .env("SIMULATOR_MAX_PARALLEL", "2")

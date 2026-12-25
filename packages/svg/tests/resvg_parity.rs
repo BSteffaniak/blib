@@ -101,7 +101,7 @@ fn differing(a: &[u8], b: &[u8], w: usize, h: usize) -> f64 {
 
 #[test]
 fn mermaid_snapshots_match_resvg() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../mermaid/tests/snapshots");
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/mermaid");
     let mut files = Vec::new();
     collect(&dir, &mut files);
     assert!(

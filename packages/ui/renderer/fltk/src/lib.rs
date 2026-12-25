@@ -63,7 +63,6 @@ use blib_ui_transformer::{
     },
     models::{LayoutDirection, LayoutOverflow, LayoutPosition},
 };
-use moosicbox_app_native_image::get_asset_arc_bytes;
 use blib_async::task::JoinHandle;
 use thiserror::Error;
 
@@ -80,6 +79,20 @@ static DEBUG: LazyLock<RwLock<bool>> = LazyLock::new(|| {
         Ok("1" | "true")
     ))
 });
+
+/// Looks up an image the application embeds, by its source path.
+pub type AssetLoader = fn(&str) -> Option<Arc<Bytes>>;
+
+static ASSETS: std::sync::OnceLock<AssetLoader> = std::sync::OnceLock::new();
+
+/// Sets where images are looked up before they are fetched or read from disk.
+///
+/// # Errors
+///
+/// Returns `loader` when one was already set.
+pub fn set_asset_loader(loader: AssetLoader) -> Result<(), AssetLoader> {
+    ASSETS.set(loader)
+}
 
 const DELTA: f32 = 14.0f32 / 16.0;
 const FLTK_CALCULATOR_DEFAULTS: CalculatorDefaults = CalculatorDefaults {
@@ -1085,11 +1098,11 @@ impl FltkRenderer {
                 }
 
                 if let Some(source) = source {
-                    if let Some(file) = moosicbox_app_native_image::Asset::get(source) {
+                    if let Some(bytes) = ASSETS.get().and_then(|load| load(source)) {
                         if let Err(e) = event_sender.send(AppEvent::RegisterImage {
                             viewport: viewport.deref().clone(),
                             source: ImageSource::Bytes {
-                                bytes: get_asset_arc_bytes(file),
+                                bytes,
                                 source: source.to_owned(),
                             },
                             width: container.width.as_ref().map(|_| width.unwrap()),

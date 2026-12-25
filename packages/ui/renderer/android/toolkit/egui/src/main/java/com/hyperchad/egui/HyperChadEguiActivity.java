@@ -17,7 +17,7 @@ import com.google.androidgamesdk.GameActivity;
  * and leaves the app on its first page.
  *
  * The app's library exports `android_main`, which hands the renderer its
- * `AndroidApp` and runs the app (`hyperchad_renderer_egui::android`).
+ * `AndroidApp` and runs the app (`blib_ui_egui::android`).
  */
 public class HyperChadEguiActivity extends GameActivity {
     /** Whether the app has a page to go back to; from the egui renderer. */

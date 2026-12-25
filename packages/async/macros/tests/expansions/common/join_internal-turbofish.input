@@ -1,4 +1,4 @@
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 a ::< u8 , u16 > () , async {
     b () . await
 }

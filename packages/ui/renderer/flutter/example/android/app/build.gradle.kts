@@ -75,7 +75,7 @@ val buildRust by tasks.registering {
             val env = triple.uppercase().replace('-', '_')
             val clang = "$bin/${triple}26-clang"
             val command = mutableListOf(
-                "cargo", "build", "-p", "hyperchad_mobile_example", "--features", "flutter", "--target", triple,
+                "cargo", "build", "-p", "blib_ui_mobile_example", "--features", "flutter", "--target", triple,
             )
             if (rustProfile == "release") command += "--release"
             providers.exec {

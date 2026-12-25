@@ -26,7 +26,7 @@ blib_deflate   = { workspace = true }
 blib_dom         = { workspace = true }
 blib_html_parser = { workspace = true }
 # The reference renderer this crate replaces: pixel tests compare against it.
-resvg = { workspace = true }
+resvg = { version = "0.50.0", default-features = true }
 
 [features]
 default = []

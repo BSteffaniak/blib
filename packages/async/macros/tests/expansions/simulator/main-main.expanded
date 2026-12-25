@@ -1,5 +1,5 @@
 fn main () -> io :: Result < () > {
-    let rt = :: switchy_async :: Builder :: new () . build () . expect ("Failed to build runtime") ;
+    let rt = :: blib_async :: Builder :: new () . build () . expect ("Failed to build runtime") ;
     let result = rt . block_on (async move {
         let size = terminal_size () ? ;
         let mut guard = TerminalGuard :: enter (io :: stdout ()) ? ;

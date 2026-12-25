@@ -146,7 +146,7 @@ fn actions_crate_path() -> Result<TokenStream, String> {
         });
     }
 
-    if let Ok(found) = crate_name("hyperchad") {
+    if let Ok(found) = crate_name("blib_ui") {
         return Ok(match found {
             FoundCrate::Itself => quote!(crate::actions),
             FoundCrate::Name(name) => {
@@ -156,7 +156,17 @@ fn actions_crate_path() -> Result<TokenStream, String> {
         });
     }
 
-    Err("actions_dsl! requires either a `blib_ui_actions` dependency, or a `hyperchad` dependency with the `actions` feature enabled".to_string())
+    if let Ok(found) = crate_name("blib") {
+        return Ok(match found {
+            FoundCrate::Itself => quote!(crate::ui_actions),
+            FoundCrate::Name(name) => {
+                let ident = format_ident!("{name}");
+                quote!(::#ident::ui_actions)
+            }
+        });
+    }
+
+    Err("actions_dsl! requires a `blib_ui_actions` dependency, a `blib_ui` dependency with the `actions` feature, or a `blib` dependency with the `ui-actions` feature".to_string())
 }
 
 /// Generates completely compile-time optimized DSL with zero runtime logic

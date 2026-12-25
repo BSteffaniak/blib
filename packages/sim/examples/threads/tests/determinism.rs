@@ -6,7 +6,7 @@
 use std::process::Command;
 
 fn run(nondeterministic: bool) -> (bool, String) {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_simvar_threads_example"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_blib_sim_threads_example"));
     command
         .env("SIMULATOR_VERIFY_DETERMINISM", "1")
         .env("SIMULATOR_RUNS", "10")
@@ -39,7 +39,7 @@ fn real_time_leaking_into_a_run_is_caught() {
 
 #[test]
 fn spawn_blocking_work_replays_identically_across_steps() {
-    let output = Command::new(env!("CARGO_BIN_EXE_simvar_threads_example"))
+    let output = Command::new(env!("CARGO_BIN_EXE_blib_sim_threads_example"))
         .env("SIMULATOR_VERIFY_DETERMINISM", "1")
         .env("SIMULATOR_RUNS", "20")
         .env("SIMULATOR_MAX_PARALLEL", "2")

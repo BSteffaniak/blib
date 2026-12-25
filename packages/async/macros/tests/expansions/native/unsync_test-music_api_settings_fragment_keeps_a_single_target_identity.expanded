@@ -1,5 +1,5 @@
 # [:: core :: prelude :: v1 :: test] fn music_api_settings_fragment_keeps_a_single_target_identity () {
-    let rt = :: switchy :: unsync :: Builder :: new () . build () . unwrap () ;
+    let rt = :: blib :: unsync :: Builder :: new () . build () . unwrap () ;
     rt . block_on (async move {
         fn count (container : & Container) -> usize {
             usize :: from (container . str_id . as_deref () == Some ("settings-music-api-settings-section")) + container . children . iter () . map (count) . sum :: < usize > ()

@@ -1,4 +1,4 @@
-impl :: bmux_codec :: FlattenedVariants for AttributedRequest {
+impl :: blib_codec :: FlattenedVariants for AttributedRequest {
     const OWNED_VARIANTS : & 'static [& 'static str] = & ["marked" ,] ;
     fn deserialize_variant < 'de , A : :: serde :: de :: VariantAccess < 'de >> (variant : & str , access : A ,) -> :: core :: result :: Result < Self , A :: Error > {
         match variant {
@@ -25,7 +25,7 @@ impl :: bmux_codec :: FlattenedVariants for AttributedRequest {
                 }
                 )
             }
-            , other => :: core :: result :: Result :: Err (:: serde :: de :: Error :: unknown_variant (other , < Self as :: bmux_codec :: FlattenedVariants > :: OWNED_VARIANTS ,)) ,
+            , other => :: core :: result :: Result :: Err (:: serde :: de :: Error :: unknown_variant (other , < Self as :: blib_codec :: FlattenedVariants > :: OWNED_VARIANTS ,)) ,
         }
     }
 }
@@ -54,11 +54,11 @@ impl < 'de > :: serde :: Deserialize < 'de > for AttributedRequest {
                 formatter . write_str (concat ! ("a " , "AttributedRequest" , " variant"))
             }
             fn visit_enum < A : :: serde :: de :: EnumAccess < 'de >> (self , data : A ,) -> :: core :: result :: Result < Self :: Value , A :: Error > {
-                let (variant , access) = :: bmux_codec :: split_variant (data) ? ;
-                < AttributedRequest as :: bmux_codec :: FlattenedVariants > :: deserialize_variant (variant . as_str () , access ,)
+                let (variant , access) = :: blib_codec :: split_variant (data) ? ;
+                < AttributedRequest as :: blib_codec :: FlattenedVariants > :: deserialize_variant (variant . as_str () , access ,)
             }
         }
-        deserializer . deserialize_enum ("AttributedRequest" , < AttributedRequest as :: bmux_codec :: FlattenedVariants > :: OWNED_VARIANTS , DomainVisitor ,)
+        deserializer . deserialize_enum ("AttributedRequest" , < AttributedRequest as :: blib_codec :: FlattenedVariants > :: OWNED_VARIANTS , DomainVisitor ,)
     }
 }
 

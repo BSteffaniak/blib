@@ -18,7 +18,7 @@ use std::sync::PoisonError;
 use crate::Uuid;
 
 /// The name of the run's RNG stream UUIDs are drawn from.
-pub const STREAM: &str = "blib_uuid";
+pub const STREAM: &str = "switchy_uuid";
 
 /// Generates a deterministic UUID v4 for simulation purposes.
 ///

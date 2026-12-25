@@ -1,2 +1,2 @@
-@ path = :: switchy_async ;
+@ path = :: blib_async ;
 x = a () => x , else => 0 ,

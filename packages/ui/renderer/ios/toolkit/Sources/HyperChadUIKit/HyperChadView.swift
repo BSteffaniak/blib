@@ -12,7 +12,7 @@ import HyperChadProtocol
 /// A HyperChad app shown with UIKit views.
 ///
 /// Link the app's Rust static library (it exports `hyperchad.h` with
-/// `hyperchad_renderer_ios::export_app!`), add this view to a view controller and
+/// `blib_ui_ios::export_app!`), add this view to a view controller and
 /// call ``start()``; call ``stop()`` when it goes away.
 ///
 /// The app runs in a ``HyperChadSession``; this view applies its frames to one

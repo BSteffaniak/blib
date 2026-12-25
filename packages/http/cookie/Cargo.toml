@@ -19,7 +19,7 @@ group = "switchy"
 [dependencies]
 blib_url = { workspace = true }
 
-serde        = { workspace = true, optional = true, features = ["derive", "std"] }
+serde        = { workspace = true, optional = true, features = ["derive", "derive", "std"] }
 blib_time = { workspace = true, optional = true, features = ["std"] }
 
 [dev-dependencies]

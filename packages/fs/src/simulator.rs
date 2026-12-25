@@ -289,7 +289,7 @@ impl Filesystem {
     /// lock is released, and inodes no longer reachable from the root are discarded. Fault
     /// plans, quotas and credentials are kept.
     pub fn crash(&self, policy: &CrashPolicy) {
-        let stream = blib_sim_context::stream("blib_fs::crash");
+        let stream = blib_sim_context::stream("switchy_fs::crash");
         let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
         self.vfs().crash(policy, &mut |bound| {
             if bound <= 1 { 0 } else { rng.below(bound) }
@@ -4079,7 +4079,7 @@ pub mod temp_dir {
         rand_bytes: usize,
     ) -> OsString {
         let random: String = {
-            let stream = blib_sim_context::stream("blib_fs::temp");
+            let stream = blib_sim_context::stream("switchy_fs::temp");
             let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
             (0..rand_bytes)
                 .map(|_| char::from(NAME_CHARS[rng.index(NAME_CHARS.len())]))

@@ -25,5 +25,5 @@ serde            = ["blib_web_server/serde"]
 simulator        = ["blib_web_server/simulator"]
 
 [dependencies]
-serde              = { workspace = true, features = ["std"] }
+serde              = { workspace = true, features = ["derive", "std"] }
 blib_web_server = { workspace = true, features = ["serde", "simulator"] }

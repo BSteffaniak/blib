@@ -7,7 +7,7 @@ use std::path::Path;
 
 use async_trait::async_trait;
 use serde::{Serialize, de::DeserializeOwned};
-use blib::database::{
+use blib_database::{
     Database,
     query::FilterableQuery as _,
     schema::{Column, DataType},
@@ -41,7 +41,7 @@ impl SqlitePersistence {
     /// # }
     /// ```
     pub async fn new_in_memory() -> Result<Self, Error> {
-        let db = blib::database_connection::init(None, None).await?;
+        let db = blib_database_connection::init(None, None).await?;
 
         Self::init_tables(&*db).await?;
 
@@ -88,7 +88,7 @@ impl SqlitePersistence {
     /// # }
     /// ```
     pub async fn new<P: AsRef<Path>>(db_path: P) -> Result<Self, Error> {
-        let db = blib::database_connection::init(Some(db_path.as_ref()), None).await?;
+        let db = blib_database_connection::init(Some(db_path.as_ref()), None).await?;
 
         Self::init_tables(&*db).await?;
 

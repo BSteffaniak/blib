@@ -10,7 +10,7 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|density|uiMode"
             android:windowSoftInputMode="adjustResize"
             android:exported="true">
-            <meta-data android:name="android.app.lib_name" android:value="hyperchad_mobile_example" />
+            <meta-data android:name="android.app.lib_name" android:value="blib_ui_mobile_example" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

@@ -184,7 +184,7 @@ pub mod bmux {
         // The stamp orders it against pages the App renders on its own.
         let sequence = router.begin_navigation();
         let mut navigation = Box::pin(router.navigate(navigation_request(url)));
-        blib::unsync::select! {
+        blib_async::select! {
             result = &mut navigation => {
                 let view = match result {
                     Ok(Some(Content::View(mut view))) => {
@@ -419,7 +419,8 @@ pub mod egui {
             assets::{AssetNotFoundBehavior, AssetPathTarget, StaticAssetRoute},
         };
         use blib_ui_router::{RouteFunc, RoutePath, RouteRequest, Router};
-        use blib::{http::models::Method, unsync::runtime::Handle};
+        use blib_async::runtime::Handle;
+        use blib_http_models::Method;
 
         // Match the native image resolver's bounded-work requirement. Never read a
         // whole arbitrary file before checking the limit (including growing files).
@@ -741,7 +742,7 @@ pub mod egui {
                 path::PathBuf,
                 sync::atomic::{AtomicU64, Ordering},
             };
-            use blib::unsync::runtime::Runtime;
+            use blib_async::runtime::Runtime;
 
             struct Fixture(PathBuf);
             impl Fixture {
@@ -1195,7 +1196,7 @@ pub mod egui {
                         // future cancels it, so its stale response is never rendered.
                         // The stamp orders it against the renderer's own navigations.
                         let sequence = router.begin_navigation();
-                        next = blib::unsync::select! {
+                        next = blib_async::select! {
                             result = router.navigate(request) => {
                                 match result {
                                     Ok(Some(blib_ui_renderer::Content::View(mut view))) => {
@@ -1267,7 +1268,7 @@ pub mod egui {
                 assets::{AssetPathTarget, StaticAssetRoute},
             };
 
-            let runtime = blib::unsync::runtime::Runtime::new();
+            let runtime = blib_async::runtime::Runtime::new();
             let router = Router::new();
             let mut builder = AppBuilder::new()
                 .with_router(router.clone())
@@ -1530,7 +1531,7 @@ pub mod html {
 
                 let req = RouteRequest {
                     path: path_str.to_string(),
-                    method: blib::http::models::Method::Get,
+                    method: blib_http_models::Method::Get,
                     query: std::collections::BTreeMap::new(),
                     headers: std::collections::BTreeMap::new(),
                     cookies: std::collections::BTreeMap::new(),

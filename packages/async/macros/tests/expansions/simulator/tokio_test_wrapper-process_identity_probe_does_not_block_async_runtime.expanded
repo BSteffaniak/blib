@@ -1,13 +1,13 @@
 # [:: core :: prelude :: v1 :: test] fn process_identity_probe_does_not_block_async_runtime () {
     let rt = {
-        let mut builder = :: switchy_async :: Builder :: new () ;
+        let mut builder = :: blib_async :: Builder :: new () ;
         builder . build ()
     }
     . expect ("Failed to build runtime") ;
     rt . block_on (async move {
-        let (release , blocked) = switchy_thread :: sync :: mpsc :: channel () ;
+        let (release , blocked) = blib_thread :: sync :: mpsc :: channel () ;
         let (started , ready) = oneshot :: channel () ;
-        let query = switchy_async :: task :: spawn (bounded_start_identity_probe (move | | {
+        let query = blib_async :: task :: spawn (bounded_start_identity_probe (move | | {
             started . send (()) . unwrap () ;
             blocked . recv () . unwrap () ;
             Some (ProcessStartIdentity (42 , 0))

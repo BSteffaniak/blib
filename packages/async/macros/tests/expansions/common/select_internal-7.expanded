@@ -64,8 +64,8 @@
         let __switchy_select_enabled_1 : bool = true ;
         let mut __switchy_select_fut_0 = :: core :: pin :: pin ! (session . next_event ()) ;
         let mut __switchy_select_fut_1 = :: core :: pin :: pin ! (terminal . next_event ()) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_0 = :: switchy_async :: __private_select_check (& __switchy_select_fut_0 , | __switchy_out | :: core :: matches ! (__switchy_out , event) ,) ;
-        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_1 = :: switchy_async :: __private_select_check (& __switchy_select_fut_1 , | __switchy_out | :: core :: matches ! (__switchy_out , event) ,) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_0 = :: blib_async :: __private_select_check (& __switchy_select_fut_0 , | __switchy_out | :: core :: matches ! (__switchy_out , event) ,) ;
+        # [allow (unused_variables , clippy :: redundant_pattern_matching)] let __switchy_select_check_1 = :: blib_async :: __private_select_check (& __switchy_select_fut_1 , | __switchy_out | :: core :: matches ! (__switchy_out , event) ,) ;
         __SwitchySelect {
             start : __switchy_start , __switchy_select_fut_0 : __switchy_select_fut_0 , __switchy_select_fut_1 : __switchy_select_fut_1 , __switchy_select_enabled_0 : __switchy_select_enabled_0 , __switchy_select_enabled_1 : __switchy_select_enabled_1 , __switchy_select_check_0 : __switchy_select_check_0 , __switchy_select_check_1 : __switchy_select_check_1 ,
         }
@@ -89,7 +89,7 @@
                                 resume : Some (continuity . resume_state ()) , retry_after : None , otherwise : Ok (finished (AttachExitReason :: ConnectionLost)) ,
                             }
                             , NativeEventFailure :: Continuity => NativeSessionEnd :: Lost {
-                                resume : None , retry_after : None , otherwise : Err (bmux_error :: err ! ("attach provider event failed: {error}")) ,
+                                resume : None , retry_after : None , otherwise : Err (blib_error :: err ! ("attach provider event failed: {error}")) ,
                             }
                             ,
                         }
@@ -125,7 +125,7 @@
                     if burst . provider_changed || drained >= MAX_PROVIDER_INPUT_BURST {
                         break None ;
                     }
-                    match switchy_async :: future :: FutureExt :: now_or_never (terminal . next_event ()) {
+                    match blib_async :: future :: FutureExt :: now_or_never (terminal . next_event ()) {
                         Some (event) => next = event ? , None => break None ,
                     }
                 }
@@ -147,7 +147,7 @@
         # [allow (unreachable_patterns)] _ => :: core :: unreachable ! ("select! output did not match its branch pattern") ,
     }
     ;
-    # [allow (unreachable_code)] let () = :: switchy_async :: task :: maybe_yield () . await ;
+    # [allow (unreachable_code)] let () = :: blib_async :: task :: maybe_yield () . await ;
     # [allow (unreachable_code)] __switchy_select_output
 }
 

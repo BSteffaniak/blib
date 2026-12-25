@@ -23,7 +23,7 @@ include(":views")
 include(":compose")
 // The activity for HyperChad apps drawn by the egui renderer.
 include(":egui")
-// A HyperChad app shown with the Views or Compose toolkit (Rust crate: hyperchad_mobile_example).
+// A HyperChad app shown with the Views or Compose toolkit (Rust crate: blib_ui_mobile_example).
 include(":example")
-// The same app drawn by the egui renderer (`hyperchad_mobile_example --features egui`).
+// The same app drawn by the egui renderer (`blib_ui_mobile_example --features egui`).
 include(":example-egui")

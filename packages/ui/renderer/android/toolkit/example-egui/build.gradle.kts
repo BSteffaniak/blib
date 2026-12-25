@@ -61,7 +61,7 @@ val buildRust by tasks.registering {
             val triple = abiTargets[abi] ?: error("unsupported ABI $abi")
             val env = triple.uppercase().replace('-', '_')
             val clang = "$bin/${triple}26-clang"
-            val command = mutableListOf("cargo", "build", "-p", "hyperchad_mobile_example", "--features", "egui", "--target", triple)
+            val command = mutableListOf("cargo", "build", "-p", "blib_ui_mobile_example", "--features", "egui", "--target", triple)
             if (rustProfile == "release") command += "--release"
             providers.exec {
                 workingDir = repoRoot

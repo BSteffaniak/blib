@@ -23,7 +23,6 @@ blib_ui_renderer = { workspace = true, features = [
     "viewport-retained",
 ] }
 blib_ui_transformer = { workspace = true, features = ["html", "layout"] }
-moosicbox_app_native_image = { workspace = true }
 blib_assert = { workspace = true }
 
 blib_async = { workspace = true, features = ["sync", "tokio"] }
@@ -48,7 +47,6 @@ fail-on-warnings = [
     "blib_ui_actions/fail-on-warnings",
     "blib_ui_renderer/fail-on-warnings",
     "blib_ui_transformer/fail-on-warnings",
-    "moosicbox_app_native_image/fail-on-warnings",
     "blib_assert/fail-on-warnings",
     "blib_async/fail-on-warnings",
     "blib_env/fail-on-warnings",

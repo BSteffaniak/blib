@@ -1,7 +1,704 @@
 [workspace]
-members  = ["xtask"]
-resolver = "3"
+resolver = "2"
+exclude = ["packages/regex/tools/regex-reference"]
+members = [
+    "packages/age",
+    "packages/arb",
+    "packages/arrange",
+    "packages/assert",
+    "packages/async",
+    "packages/async/cargo",
+    "packages/async/examples/cancel",
+    "packages/async/examples/simulated",
+    "packages/async/macros",
+    "packages/async/tests-injected",
+    "packages/async_service",
+    "packages/audio_pipeline",
+    "packages/audio_pipeline/models",
+    "packages/blib",
+    "packages/blib/tests/consumer",
+    "packages/brotli",
+    "packages/build_flavour",
+    "packages/canvas",
+    "packages/cargo",
+    "packages/cell_geometry",
+    "packages/channel",
+    "packages/cli_output",
+    "packages/clipboard",
+    "packages/clock_probe",
+    "packages/codec",
+    "packages/codec_derive",
+    "packages/color",
+    "packages/config_composition",
+    "packages/config_doc",
+    "packages/config_doc_derive",
+    "packages/config_layers",
+    "packages/confined_fs",
+    "packages/connect",
+    "packages/cpu_dispatch",
+    "packages/css",
+    "packages/database",
+    "packages/database/examples/turso_basic",
+    "packages/database/examples/turso_transactions",
+    "packages/database_carbon_copy",
+    "packages/database_connection",
+    "packages/date",
+    "packages/deflate",
+    "packages/digest",
+    "packages/dom",
+    "packages/env",
+    "packages/env_utils",
+    "packages/error",
+    "packages/error_derive",
+    "packages/fft",
+    "packages/fingerprint",
+    "packages/fonts",
+    "packages/fs",
+    "packages/fs/examples/temp_dir",
+    "packages/gif",
+    "packages/gpu",
+    "packages/html",
+    "packages/html/models",
+    "packages/html_parser",
+    "packages/http",
+    "packages/http/cache",
+    "packages/http/cookie",
+    "packages/http/examples/simple_get",
+    "packages/http/models",
+    "packages/http/wire",
+    "packages/image",
+    "packages/js",
+    "packages/js_host",
+    "packages/json",
+    "packages/layout",
+    "packages/load_balancer",
+    "packages/local_socket",
+    "packages/log",
+    "packages/log_runtime",
+    "packages/log_watch",
+    "packages/logging",
+    "packages/macro_toolkit",
+    "packages/mdns",
+    "packages/metrics",
+    "packages/named_pipe",
+    "packages/network_sim",
+    "packages/ogg_opus",
+    "packages/openport",
+    "packages/opus",
+    "packages/opus/libopus",
+    "packages/opus/test_runner",
+    "packages/opus/test_vectors",
+    "packages/os_interop",
+    "packages/p2p",
+    "packages/paging",
+    "packages/paint",
+    "packages/parse",
+    "packages/path_display",
+    "packages/perf_telemetry",
+    "packages/process",
+    "packages/profiles",
+    "packages/pty",
+    "packages/random",
+    "packages/raster",
+    "packages/regex",
+    "packages/relay",
+    "packages/render_policy",
+    "packages/resampler",
+    "packages/rustls",
+    "packages/schema",
+    "packages/schema/cli",
+    "packages/schema/examples/basic_migration_test",
+    "packages/schema/examples/basic_usage",
+    "packages/schema/examples/borrowed_migrations",
+    "packages/schema/examples/mutation_migration_test",
+    "packages/schema/examples/state_migration_test",
+    "packages/schema/examples/static_migrations",
+    "packages/schema/test_utils",
+    "packages/share-relay",
+    "packages/sim",
+    "packages/sim/context",
+    "packages/sim/examples/api_testing",
+    "packages/sim/examples/basic_web_server",
+    "packages/sim/examples/nemesis",
+    "packages/sim/examples/threads",
+    "packages/sim/explore",
+    "packages/sim/harness",
+    "packages/sim/observer",
+    "packages/sim/ratatui",
+    "packages/sim/utils",
+    "packages/socket_path",
+    "packages/stream",
+    "packages/stream/models",
+    "packages/svg",
+    "packages/tcp",
+    "packages/telemetry",
+    "packages/tesseract",
+    "packages/tesseract_sys",
+    "packages/test_support",
+    "packages/test_tmp",
+    "packages/text",
+    "packages/thread",
+    "packages/time",
+    "packages/toml",
+    "packages/ui",
+    "packages/ui/actions",
+    "packages/ui/app",
+    "packages/ui/app_cli",
+    "packages/ui/color",
+    "packages/ui/docs/config",
+    "packages/ui/docs/config/derive",
+    "packages/ui/docs/site",
+    "packages/ui/examples/details_summary",
+    "packages/ui/examples/http_events",
+    "packages/ui/examples/markdown",
+    "packages/ui/examples/mobile",
+    "packages/ui/examples/select_dropdown",
+    "packages/ui/examples/shared_state_transport",
+    "packages/ui/js_bundler",
+    "packages/ui/markdown",
+    "packages/ui/platform",
+    "packages/ui/plugins/media_session",
+    "packages/ui/plugins/notifications",
+    "packages/ui/plugins/notifications_fcm",
+    "packages/ui/push",
+    "packages/ui/renderer",
+    "packages/ui/renderer/android",
+    "packages/ui/renderer/bmux",
+    "packages/ui/renderer/egui",
+    "packages/ui/renderer/fltk",
+    "packages/ui/renderer/html",
+    "packages/ui/renderer/html/actix",
+    "packages/ui/renderer/html/cdn",
+    "packages/ui/renderer/html/http",
+    "packages/ui/renderer/html/lambda",
+    "packages/ui/renderer/html/web_server",
+    "packages/ui/renderer/html/web_server/examples/basic_web_server",
+    "packages/ui/renderer/ios",
+    "packages/ui/renderer/native",
+    "packages/ui/renderer/native/protocol",
+    "packages/ui/renderer/vanilla_js",
+    "packages/ui/renderer/vanilla_js/hash",
+    "packages/ui/router",
+    "packages/ui/shared_state",
+    "packages/ui/shared_state/bridge",
+    "packages/ui/shared_state/models",
+    "packages/ui/shared_state/transport",
+    "packages/ui/simulator",
+    "packages/ui/state",
+    "packages/ui/template",
+    "packages/ui/template/actions_dsl",
+    "packages/ui/template/macros",
+    "packages/ui/test_utils",
+    "packages/ui/transformer",
+    "packages/ui/transformer/models",
+    "packages/unicode_normalization",
+    "packages/unicode_segmentation",
+    "packages/upnp",
+    "packages/url",
+    "packages/uuid",
+    "packages/vault",
+    "packages/vault/models",
+    "packages/vmem",
+    "packages/vox",
+    "packages/web_api",
+    "packages/web_fetch",
+    "packages/web_server",
+    "packages/web_server/actix",
+    "packages/web_server/core",
+    "packages/web_server/cors",
+    "packages/web_server/examples/basic_handler",
+    "packages/web_server/examples/basic_handler_standalone",
+    "packages/web_server/examples/combined_extractors_standalone",
+    "packages/web_server/examples/from_request_test",
+    "packages/web_server/examples/handler_macro_test",
+    "packages/web_server/examples/json_extractor_standalone",
+    "packages/web_server/examples/nested_get",
+    "packages/web_server/examples/openapi",
+    "packages/web_server/examples/query_extractor_standalone",
+    "packages/web_server/examples/simple_get",
+    "packages/web_server/simulator",
+    "packages/wipe",
+    "packages/zstd",
+    "xtask",
+]
 
 [workspace.package]
-edition = "2024"
-license = "MPL-2.0"
+authors    = ["Braden Steffaniak"]
+edition    = "2024"
+license    = "MPL-2.0"
+repository = "https://github.com/BSteffaniak/blib"
+version    = "0.1.0"
+
+[profile.release]
+codegen-units = 1
+lto           = false
+opt-level     = 3
+strip         = "symbols"
+
+[profile.debug-release]
+debug    = true
+inherits = "release"
+strip    = "none"
+
+[profile.release-lto]
+inherits = "release"
+lto      = "fat"
+
+[profile.release-lto-no-panic]
+inherits = "release-lto"
+panic    = "abort"
+
+[profile.small]
+inherits  = "release-lto-no-panic"
+opt-level = "z"
+
+[profile.fast]
+inherits  = "dev"
+opt-level = 0
+
+[profile.profiling]
+debug    = 1
+inherits = "release"
+strip    = "none"
+
+[profile.dev.package.blib_digest]
+opt-level = 3
+
+# Every debug process parses the bundled plugins' generated manifests (about
+# 180 KB of TOML) at startup; unoptimized, the parser alone took most of a
+# debug `bmux --version` or `bmux plugin list`.
+# Unoptimized, a match takes too much stack for blib_js's low-stack test.
+[profile.dev.package.blib_regex]
+opt-level = 1
+
+[profile.dev.package.blib_toml]
+opt-level = 3
+
+# Page scripts in debug and test builds: QuickJS's interpreter is C code that is
+# orders of magnitude slower unoptimized (library bundles take minutes).
+[profile.dev.package.rquickjs-sys]
+opt-level = 3
+
+# Optimize third-party dependencies in dev/test builds. They are compiled once
+# and cached, so incremental builds of workspace crates (still unoptimized,
+# full debug info) are unaffected, while tests stop paying for unoptimized
+# font rasterization, image codecs, crypto, compression and Cranelift, and the
+# debug binaries the end-to-end tests spawn shrink substantially.
+
+[workspace.dependencies]
+# blib's crates. Defaults are off, so each crate enables exactly what it uses.
+blib = { default-features = false, path = "packages/blib" }
+blib_age = { default-features = false, path = "packages/age" }
+blib_arb = { default-features = false, path = "packages/arb" }
+blib_arrange = { default-features = false, path = "packages/arrange" }
+blib_assert = { default-features = false, path = "packages/assert" }
+blib_async = { default-features = false, path = "packages/async" }
+blib_async_cargo = { default-features = false, path = "packages/async/cargo" }
+blib_async_macros = { default-features = false, path = "packages/async/macros" }
+blib_async_service = { default-features = false, path = "packages/async_service" }
+blib_audio_pipeline = { default-features = false, path = "packages/audio_pipeline" }
+blib_audio_pipeline_models = { default-features = false, path = "packages/audio_pipeline/models" }
+blib_brotli = { default-features = false, path = "packages/brotli" }
+blib_build_flavour = { default-features = false, path = "packages/build_flavour" }
+blib_canvas = { default-features = false, path = "packages/canvas" }
+blib_cargo = { default-features = false, path = "packages/cargo" }
+blib_cell_geometry = { default-features = false, path = "packages/cell_geometry" }
+blib_channel = { default-features = false, path = "packages/channel" }
+blib_cli_output = { default-features = false, path = "packages/cli_output" }
+blib_clipboard = { default-features = false, path = "packages/clipboard" }
+blib_clock_probe = { default-features = false, path = "packages/clock_probe" }
+blib_codec = { default-features = false, path = "packages/codec" }
+blib_codec_derive = { default-features = false, path = "packages/codec_derive" }
+blib_color = { default-features = false, path = "packages/color" }
+blib_config_composition = { default-features = false, path = "packages/config_composition" }
+blib_config_doc = { default-features = false, path = "packages/config_doc" }
+blib_config_doc_derive = { default-features = false, path = "packages/config_doc_derive" }
+blib_config_layers = { default-features = false, path = "packages/config_layers" }
+blib_confined_fs = { default-features = false, path = "packages/confined_fs" }
+blib_connect = { default-features = false, path = "packages/connect" }
+blib_cpu_dispatch = { default-features = false, path = "packages/cpu_dispatch" }
+blib_css = { default-features = false, path = "packages/css" }
+blib_database = { default-features = false, path = "packages/database" }
+blib_database_carbon_copy = { default-features = false, path = "packages/database_carbon_copy" }
+blib_database_connection = { default-features = false, path = "packages/database_connection" }
+blib_date = { default-features = false, path = "packages/date" }
+blib_deflate = { default-features = false, path = "packages/deflate" }
+blib_digest = { default-features = false, path = "packages/digest" }
+blib_docs_config = { default-features = false, path = "packages/ui/docs/config" }
+blib_docs_config_derive = { default-features = false, path = "packages/ui/docs/config/derive" }
+blib_docs_site = { default-features = false, path = "packages/ui/docs/site" }
+blib_dom = { default-features = false, path = "packages/dom" }
+blib_env = { default-features = false, path = "packages/env" }
+blib_env_utils = { default-features = false, path = "packages/env_utils" }
+blib_error = { default-features = false, path = "packages/error" }
+blib_error_derive = { default-features = false, path = "packages/error_derive" }
+blib_fft = { default-features = false, path = "packages/fft" }
+blib_fingerprint = { default-features = false, path = "packages/fingerprint" }
+blib_fonts = { default-features = false, path = "packages/fonts" }
+blib_fs = { default-features = false, path = "packages/fs" }
+blib_gif = { default-features = false, path = "packages/gif" }
+blib_gpu = { default-features = false, path = "packages/gpu" }
+blib_html = { default-features = false, path = "packages/html" }
+blib_html_models = { default-features = false, path = "packages/html/models" }
+blib_html_parser = { default-features = false, path = "packages/html_parser" }
+blib_http = { default-features = false, path = "packages/http" }
+blib_http_cache = { default-features = false, path = "packages/http/cache" }
+blib_http_cookie = { default-features = false, path = "packages/http/cookie" }
+blib_http_models = { default-features = false, path = "packages/http/models" }
+blib_http_wire = { default-features = false, path = "packages/http/wire" }
+blib_image = { default-features = false, path = "packages/image" }
+blib_js = { default-features = false, path = "packages/js" }
+blib_js_host = { default-features = false, path = "packages/js_host" }
+blib_json = { default-features = false, path = "packages/json" }
+blib_layout = { default-features = false, path = "packages/layout" }
+blib_load_balancer = { default-features = false, path = "packages/load_balancer" }
+blib_local_socket = { default-features = false, path = "packages/local_socket" }
+blib_log = { default-features = false, path = "packages/log" }
+blib_log_runtime = { default-features = false, path = "packages/log_runtime" }
+blib_log_watch = { default-features = false, path = "packages/log_watch" }
+blib_logging = { default-features = false, path = "packages/logging" }
+blib_macro_toolkit = { default-features = false, path = "packages/macro_toolkit" }
+blib_mdns = { default-features = false, path = "packages/mdns" }
+blib_metrics = { default-features = false, path = "packages/metrics" }
+blib_named_pipe = { default-features = false, path = "packages/named_pipe" }
+blib_network_sim = { default-features = false, path = "packages/network_sim" }
+blib_ogg_opus = { default-features = false, path = "packages/ogg_opus" }
+blib_openport = { default-features = false, path = "packages/openport" }
+blib_opus = { default-features = false, path = "packages/opus" }
+blib_opus_libopus = { default-features = false, path = "packages/opus/libopus" }
+blib_opus_test_vectors = { default-features = false, path = "packages/opus/test_vectors" }
+blib_os_interop = { default-features = false, path = "packages/os_interop" }
+blib_p2p = { default-features = false, path = "packages/p2p" }
+blib_paging = { default-features = false, path = "packages/paging" }
+blib_paint = { default-features = false, path = "packages/paint" }
+blib_parse = { default-features = false, path = "packages/parse" }
+blib_path_display = { default-features = false, path = "packages/path_display" }
+blib_perf_telemetry = { default-features = false, path = "packages/perf_telemetry" }
+blib_process = { default-features = false, path = "packages/process" }
+blib_profiles = { default-features = false, path = "packages/profiles" }
+blib_pty = { default-features = false, path = "packages/pty" }
+blib_random = { default-features = false, path = "packages/random" }
+blib_raster = { default-features = false, path = "packages/raster" }
+blib_regex = { default-features = false, path = "packages/regex" }
+blib_relay = { default-features = false, path = "packages/relay" }
+blib_render_policy = { default-features = false, path = "packages/render_policy" }
+blib_resampler = { default-features = false, path = "packages/resampler" }
+blib_rustls = { default-features = false, path = "packages/rustls" }
+blib_schema = { default-features = false, path = "packages/schema" }
+blib_schema_test_utils = { default-features = false, path = "packages/schema/test_utils" }
+blib_share_relay = { default-features = false, path = "packages/share-relay" }
+blib_sim = { default-features = false, path = "packages/sim" }
+blib_sim_context = { default-features = false, path = "packages/sim/context" }
+blib_sim_explore = { default-features = false, path = "packages/sim/explore" }
+blib_sim_harness = { default-features = false, path = "packages/sim/harness" }
+blib_sim_observer = { default-features = false, path = "packages/sim/observer" }
+blib_sim_ratatui = { default-features = false, path = "packages/sim/ratatui" }
+blib_sim_utils = { default-features = false, path = "packages/sim/utils" }
+blib_socket_path = { default-features = false, path = "packages/socket_path" }
+blib_stream = { default-features = false, path = "packages/stream" }
+blib_stream_models = { default-features = false, path = "packages/stream/models" }
+blib_svg = { default-features = false, path = "packages/svg" }
+blib_tcp = { default-features = false, path = "packages/tcp" }
+blib_telemetry = { default-features = false, path = "packages/telemetry" }
+blib_tesseract = { default-features = false, path = "packages/tesseract" }
+blib_tesseract_sys = { default-features = false, path = "packages/tesseract_sys" }
+blib_test_support = { default-features = false, path = "packages/test_support" }
+blib_test_tmp = { default-features = false, path = "packages/test_tmp" }
+blib_text = { default-features = false, path = "packages/text" }
+blib_thread = { default-features = false, path = "packages/thread" }
+blib_time = { default-features = false, path = "packages/time" }
+blib_toml = { default-features = false, path = "packages/toml" }
+blib_ui = { default-features = false, path = "packages/ui" }
+blib_ui_actions = { default-features = false, path = "packages/ui/actions" }
+blib_ui_android = { default-features = false, path = "packages/ui/renderer/android" }
+blib_ui_app = { default-features = false, path = "packages/ui/app" }
+blib_ui_bmux = { default-features = false, path = "packages/ui/renderer/bmux" }
+blib_ui_color = { default-features = false, path = "packages/ui/color" }
+blib_ui_egui = { default-features = false, path = "packages/ui/renderer/egui" }
+blib_ui_fltk = { default-features = false, path = "packages/ui/renderer/fltk" }
+blib_ui_html = { default-features = false, path = "packages/ui/renderer/html" }
+blib_ui_html_actix = { default-features = false, path = "packages/ui/renderer/html/actix" }
+blib_ui_html_cdn = { default-features = false, path = "packages/ui/renderer/html/cdn" }
+blib_ui_html_http = { default-features = false, path = "packages/ui/renderer/html/http" }
+blib_ui_html_lambda = { default-features = false, path = "packages/ui/renderer/html/lambda" }
+blib_ui_html_web_server = { default-features = false, path = "packages/ui/renderer/html/web_server" }
+blib_ui_ios = { default-features = false, path = "packages/ui/renderer/ios" }
+blib_ui_js_bundler = { default-features = false, path = "packages/ui/js_bundler" }
+blib_ui_markdown = { default-features = false, path = "packages/ui/markdown" }
+blib_ui_media_session = { default-features = false, path = "packages/ui/plugins/media_session" }
+blib_ui_native = { default-features = false, path = "packages/ui/renderer/native" }
+blib_ui_native_protocol = { default-features = false, path = "packages/ui/renderer/native/protocol" }
+blib_ui_notifications = { default-features = false, path = "packages/ui/plugins/notifications" }
+blib_ui_notifications_fcm = { default-features = false, path = "packages/ui/plugins/notifications_fcm" }
+blib_ui_platform = { default-features = false, path = "packages/ui/platform" }
+blib_ui_push = { default-features = false, path = "packages/ui/push" }
+blib_ui_renderer = { default-features = false, path = "packages/ui/renderer" }
+blib_ui_router = { default-features = false, path = "packages/ui/router" }
+blib_ui_shared_state = { default-features = false, path = "packages/ui/shared_state" }
+blib_ui_shared_state_bridge = { default-features = false, path = "packages/ui/shared_state/bridge" }
+blib_ui_shared_state_models = { default-features = false, path = "packages/ui/shared_state/models" }
+blib_ui_shared_state_transport = { default-features = false, path = "packages/ui/shared_state/transport" }
+blib_ui_simulator = { default-features = false, path = "packages/ui/simulator" }
+blib_ui_state = { default-features = false, path = "packages/ui/state" }
+blib_ui_template = { default-features = false, path = "packages/ui/template" }
+blib_ui_template_actions_dsl = { default-features = false, path = "packages/ui/template/actions_dsl" }
+blib_ui_template_macros = { default-features = false, path = "packages/ui/template/macros" }
+blib_ui_test_utils = { default-features = false, path = "packages/ui/test_utils" }
+blib_ui_transformer = { default-features = false, path = "packages/ui/transformer" }
+blib_ui_transformer_models = { default-features = false, path = "packages/ui/transformer/models" }
+blib_ui_vanilla_js = { default-features = false, path = "packages/ui/renderer/vanilla_js" }
+blib_ui_vanilla_js_hash = { default-features = false, path = "packages/ui/renderer/vanilla_js/hash" }
+blib_unicode_normalization = { default-features = false, path = "packages/unicode_normalization" }
+blib_unicode_segmentation = { default-features = false, path = "packages/unicode_segmentation" }
+blib_upnp = { default-features = false, path = "packages/upnp" }
+blib_url = { default-features = false, path = "packages/url" }
+blib_uuid = { default-features = false, path = "packages/uuid" }
+blib_vault = { default-features = false, path = "packages/vault" }
+blib_vault_models = { default-features = false, path = "packages/vault/models" }
+blib_vmem = { default-features = false, path = "packages/vmem" }
+blib_vox = { default-features = false, path = "packages/vox" }
+blib_web_api = { default-features = false, path = "packages/web_api" }
+blib_web_fetch = { default-features = false, path = "packages/web_fetch" }
+blib_web_server = { default-features = false, path = "packages/web_server" }
+blib_web_server_actix = { default-features = false, path = "packages/web_server/actix" }
+blib_web_server_core = { default-features = false, path = "packages/web_server/core" }
+blib_web_server_cors = { default-features = false, path = "packages/web_server/cors" }
+blib_web_server_simulator = { default-features = false, path = "packages/web_server/simulator" }
+blib_wipe = { default-features = false, path = "packages/wipe" }
+blib_zstd = { default-features = false, path = "packages/zstd" }
+
+# From other repositories.
+actix-cors = "0.7.2"
+actix-files = "0.7.2"
+actix-htmx = "0.4.1"
+actix-http = "3.19.0"
+actix-service = "2.0.3"
+actix-test = "0.1.6"
+actix-web = "4.18.1"
+actix-web-opentelemetry = { version = "0.22.0", features = ["metrics", "metrics-prometheus", "prometheus"] }
+actix-ws = "0.4.0"
+aes-siv = { version = "0.8.0", default-features = false }
+age = { version = "0.12.1", default-features = false }
+anyhow = { version = "1.0.104", default-features = false }
+argon2 = { version = "0.6.0", default-features = false, features = ["alloc"] }
+arrayvec = "0.7.8"
+assert_cmd = "2.2.2"
+async-recursion = "1.2.0"
+async-trait = "0.1.92"
+audioadapter-buffers = { version = "5.2.0", default-features = false }
+aws-config = "1.13.0"
+aws-sdk-ssm = "1.131.0"
+backtrace = "0.3.76"
+base64 = { version = "0.23.1", default-features = false }
+bmux_bench = { git = "https://github.com/BSteffaniak/bmux", branch = "master", default-features = false }
+bmux_image = { git = "https://github.com/BSteffaniak/bmux", branch = "master", default-features = false }
+bmux_keyboard = { git = "https://github.com/BSteffaniak/bmux", branch = "master", default-features = false }
+bmux_terminal = { git = "https://github.com/BSteffaniak/bmux", branch = "master", default-features = false }
+bmux_text_edit = { git = "https://github.com/BSteffaniak/bmux", branch = "master", default-features = false }
+bmux_tui = { git = "https://github.com/BSteffaniak/bmux", branch = "master", default-features = false }
+bmux_tui_components = { git = "https://github.com/BSteffaniak/bmux", branch = "master", default-features = false }
+bmux_tui_runtime = { git = "https://github.com/BSteffaniak/bmux", branch = "master", default-features = false }
+brotli = { version = "9.0.0", default-features = false, features = ["std"] }
+btparse = "0.2.0"
+bumpalo = "3.20.3"
+bytes = "1.12.1"
+cap-std = { version = "4.0.3", default-features = false }
+cargo_metadata = "0.23.1"
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "serde"] }
+clap = { version = "4.6.7", default-features = false }
+cmake = { version = "0.1.58", default-features = false }
+color-backtrace = { version = "0.7.4", default-features = false, features = ["use-btparse-crate"] }
+color-hex = "0.2.0"
+colored = "3.1.1"
+console-subscriber = "0.5.0"
+const-hex = "1.19.3"
+const_format = "0.2.37"
+convert_case = "0.12.0"
+core-foundation = { version = "0.10.1", default-features = false }
+core-foundation-sys = { version = "0.8.7", default-features = false }
+cpal = { version = "0.18.2", default-features = false }
+criterion = { version = "0.8.2", default-features = false, features = ["async_tokio", "html_reports", "plotters"] }
+ctrlc = "3.5.2"
+deadpool-postgres = "0.14.2"
+dialoguer = "0.12.0"
+duckdb = { version = "=1.4.2", default-features = false }
+dunce = { version = "1.0.5", default-features = false }
+ed25519-dalek = { version = "3.0.0", default-features = false }
+eframe = { version = "0.37.0", default-features = false }
+egui = { version = "0.37.0", default-features = false }
+egui-wgpu = { version = "0.37.0", default-features = false }
+egui_extras = { version = "0.37.0", default-features = false }
+emath = { version = "0.37.0", default-features = false }
+env_logger = "0.11.11"
+flate2 = "1.1.10"
+fltk = "1.5.24"
+flume = "0.12.0"
+free_log_client = { version = "0.5.0", default-features = false }
+futures = "0.3.34"
+futures-channel = "0.3.34"
+futures-core = "0.3.34"
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+getrandom = { version = "0.4.3", default-features = false }
+getrandom_04 = { version = "0.4.3", package = "getrandom", default-features = false }
+gh-emoji = { version = "1.0.9", default-features = false }
+hex = { version = "0.4.3", default-features = false }
+hkdf = { version = "0.13.0", default-features = false }
+hostname = "0.4.2"
+hound = { version = "3.5.1", default-features = false }
+html-escape = { version = "0.3.0", default-features = false }
+http = "1.5.0"
+httparse = { version = "1.10.1", default-features = false }
+image = "0.25.10"
+include_dir = "0.7.4"
+insta = "1.49.0"
+iroh = { version = "1.5.0", default-features = false }
+iroh-base = { version = "1.6.0", default-features = false }
+iroh-relay = { version = "1.5.0", default-features = false }
+itertools = "0.15.0"
+itoa = "1.0.18"
+jni = { version = "0.22.4", default-features = false }
+lambda_http = "1.3.2"
+lambda_runtime = "1.5.0"
+libc = { version = "0.2.191", default-features = false }
+libloading = { version = "0.9.0", default-features = false }
+libm = { version = "0.2.16", default-features = false }
+libvips = "2.3.0"
+log = { version = "0.4.34", features = ["release_max_level_trace"] }
+lz4_flex = { version = "0.14", default-features = false }
+maud = "0.27.0"
+md5 = "0.8.1"
+mdns-sd = "0.21.6"
+mime_guess = "2.0.5"
+mime_multipart = { version = "0.6.1", default-features = false }
+native-tls = "0.2.18"
+ndk-context = { version = "0.1.1", default-features = false }
+open = "5.4.5"
+openssl = { version = "0.10.81", features = ["v110"] }
+opentelemetry = { version = "0.33.1", features = ["trace"] }
+opentelemetry-appender-tracing = { version = "0.33.1", default-features = false }
+opentelemetry-otlp = { version = "0.33.1", features = ["tonic"] }
+opentelemetry_sdk = { version = "0.33.1", features = ["rt-tokio"] }
+oracle = { version = "0.6.3", default-features = false }
+os_info = { version = "3.15.0", default-features = false }
+paste = "1.0.15"
+pin-project = "1.1.13"
+pin-utils = "0.1.1"
+pingora = "0.9.0"
+pingora-core = "0.9.0"
+pingora-http = "0.9.0"
+pingora-load-balancing = "0.9.0"
+pingora-proxy = "0.9.0"
+pkg-config = { version = "0.3.32", default-features = false }
+postgres-native-tls = "0.5.3"
+postgres-openssl = "0.5.3"
+postgres-protocol = "0.6.12"
+predicates = "3.1.4"
+pretty_assertions = "1.4.1"
+pretty_env_logger = "0.5.0"
+proc-macro-crate = { version = "3.5.0", default-features = false }
+proc-macro2 = "1.0.107"
+proc-macro2-diagnostics = { version = "0.11.0", default-features = false }
+profiling = "1.0.18"
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+pulldown-cmark = { version = "0.13.5", default-features = false }
+qstring = "0.7.2"
+quote = "1.0.47"
+ratatui = "0.30.2"
+raw-window-handle = { version = "0.6.2", default-features = false }
+rcgen = "0.14.10"
+regex = "1.13.1"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "stream"] }
+resvg = { version = "0.49.0", default-features = false }
+rfd = { version = "0.17.2", default-features = false }
+ring = { version = "0.17.14", default-features = false, features = ["alloc"] }
+roxmltree = { version = "0.21.2", default-features = false }
+rpassword = { version = "7.5.4", default-features = false }
+rquickjs = { version = "0.15.0", default-features = false, features = ["std"] }
+rubato = "=0.12.0"
+rupnp = { version = "3.0.0", features = ["full_device_spec"] }
+rusqlite = { version = "0.43.0", features = ["bundled", "fallible_uint"] }
+rust_decimal = { version = "1.43.0", default-features = false }
+rust_decimal_macros = { version = "1.40.0", default-features = false }
+rustc_version = "0.4.1"
+rustix = { version = "1.1.5", default-features = false }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = { version = "0.7.1", default-features = false }
+ryu = "1.0.23"
+scoped-tls = "1.0.1"
+security-framework = { version = "3.7.0", default-features = false }
+security-framework-sys = { version = "2.17.0", default-features = false }
+semver = { version = "1.0.28", default-features = false }
+serde = { version = "1.0.229", default-features = false }
+serde-querystring = "0.3.0"
+serde_json = { version = "1.0.157", default-features = false }
+serde_urlencoded = "0.7.1"
+serial_test = "4.0.1"
+sha2 = { version = "0.11.1", default-features = false }
+sha2-const-stable = "0.1.0"
+shell-words = "1.1.1"
+snow = { version = "0.10.3", default-features = false }
+sqlx = { version = "0.9.1", default-features = false, features = ["chrono", "runtime-tokio"] }
+sqlx-postgres = { version = "0.9.1", default-features = false, features = ["chrono"] }
+ssh-key = { version = "0.6.7", default-features = false, features = ["std", "alloc"] }
+strum = { version = "0.28.0", default-features = false }
+strum_macros = "0.28.0"
+swc_bundler = "57.0.0"
+swc_common = { version = "26.0.0", features = ["tty-emitter"] }
+swc_ecma_ast = "29.0.2"
+swc_ecma_codegen = "32.0.5"
+swc_ecma_loader = { version = "27.0.0", features = ["cache", "node"] }
+swc_ecma_minifier = "63.0.4"
+swc_ecma_parser = "46.1.2"
+swc_ecma_transforms_base = "50.0.3"
+swc_ecma_transforms_typescript = "56.0.1"
+swc_ecma_visit = "29.0.0"
+symphonia = { version = "0.6.1", default-features = false, features = ["all"] }
+syn = "3.0.9"
+switchy_async = { git = "https://github.com/MoosicBox/MoosicBox", branch = "master", default-features = false }
+syntect = "5.3.0"
+tantivy = "0.27.0"
+tempfile = { version = "3.27.0", default-features = false }
+test-case = "3.4.0"
+test-log = "0.2.21"
+test-strategy = { version = "0.4.5", default-features = false }
+thiserror = { version = "2.0.21", default-features = false }
+tiberius = { version = "0.13.0", default-features = false }
+tl = "0.7.8"
+tokio = { version = "1.54.1", default-features = false }
+tokio-postgres = { version = "0.7.18", features = ["with-chrono-0_4", "with-uuid-1"] }
+tokio-tungstenite = { version = "0.30.0", features = ["rustls-tls-webpki-roots"] }
+tokio-util = "0.7.20"
+toml = { version = "1.1.8", default-features = false }
+tracing = "0.1.44"
+tracing-core = "0.1.36"
+tracing-log = "0.2.0"
+tracing-opentelemetry = "0.34.0"
+tracing-subscriber = "0.3.23"
+transcribe-cpp = { version = "=0.4.1", default-features = false }
+trybuild = "1.0.122"
+turso = { version = "0.8.3", default-features = false }
+uaparser = "0.6.4"
+unicode-segmentation = { version = "1.13.3", default-features = false }
+unicode-width = { version = "0.2.2", default-features = false }
+url = { version = "2.5.8", default-features = false }
+urlencoding = "2.1.3"
+utoipa = { version = "6.0.0", features = ["actix_extras"] }
+utoipa-rapidoc = { version = "7.0.0", features = ["actix-web"] }
+utoipa-redoc = { version = "7.0.0", features = ["actix-web"] }
+utoipa-scalar = { version = "0.4.0", features = ["actix-web"] }
+utoipa-swagger-ui = { version = "10.0.2", features = ["actix-web"] }
+uuid = { version = "1.29.0", features = ["v4"] }
+walkdir = "2.5.0"
+wayland-client = { version = "0.31.15", default-features = false }
+wayland-protocols = { version = "0.32.13", default-features = false }
+wayland-protocols-misc = { version = "0.3.12", default-features = false }
+wayland-protocols-wlr = { version = "0.3.12", default-features = false }
+webp = "0.3.1"
+wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl", "vulkan", "gles", "metal", "dx12"] }
+windows-sys = { version = "0.61.2", default-features = false }
+winit = { version = "0.30.13", default-features = false }
+x11rb = { version = "0.14.0", default-features = false }
+xml = "1.4.0"
+zeroize = { version = "1.9.0", default-features = false, features = ["std", "zeroize_derive"] }
+zip = { version = "5.1.1", default-features = false, features = ["deflate"] }
+zstd = { version = "0.14.3", default-features = false }

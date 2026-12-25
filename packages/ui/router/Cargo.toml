@@ -20,7 +20,7 @@ group = "hyperchad"
 blib_ui_renderer    = { workspace = true }
 blib_ui_transformer = { workspace = true, features = ["html"] }
 
-blib = { workspace = true, features = ["http-models"] }
+blib_http_models = { workspace = true }
 blib_async = { workspace = true, features = [
     "rt-multi-thread",
     "sync",
@@ -37,11 +37,11 @@ qstring      = { workspace = true }
 blib_http = { workspace = true, optional = true }
 thiserror    = { workspace = true, features = ["std"] }
 
-base64           = { workspace = true, optional = true }
+base64           = { workspace = true, optional = true, features = ["default"] }
 hyper_old        = { package = "hyper", version = "=0.10", optional = true, default-features = false }
 mime_multipart   = { workspace = true }
 mime_old         = { package = "mime", version = "=0.2", optional = true, default-features = false }
-serde            = { workspace = true, optional = true, features = ["derive", "std"] }
+serde            = { workspace = true, optional = true, features = ["derive", "derive", "std"] }
 serde_json       = { workspace = true, optional = true, features = ["std"] }
 serde_urlencoded = { workspace = true, optional = true }
 
@@ -51,7 +51,7 @@ default = ["form", "format", "json", "serde", "static-routes"]
 fail-on-warnings = [
     "blib_ui_renderer/fail-on-warnings",
     "blib_ui_transformer/fail-on-warnings",
-    "blib/fail-on-warnings",
+    "blib_http_models/fail-on-warnings",
     "blib_async/fail-on-warnings",
     "blib_http?/fail-on-warnings",
 ]
@@ -93,6 +93,6 @@ blib_async = { workspace = true, features = [
     "time",
     "tokio",
 ] }
-tempfile = { workspace = true }
+tempfile = { workspace = true, features = ["default"] }
 test-log = { workspace = true }
 tokio = { workspace = true }

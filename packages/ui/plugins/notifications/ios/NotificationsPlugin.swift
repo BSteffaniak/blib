@@ -1,7 +1,7 @@
 import UIKit
 import UserNotifications
 
-/// Notifications for a HyperChad app (`hyperchad_notifications`): notifications
+/// Notifications for a HyperChad app (`blib_ui_notifications`): notifications
 /// whose taps open the app's pages, the permission to show them, and Apple's
 /// push service, whose registration goes to the app as the provider `apns`.
 ///

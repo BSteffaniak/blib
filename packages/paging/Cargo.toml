@@ -19,7 +19,7 @@ utoipa = { workspace = true, optional = true }
 
 futures       = { workspace = true }
 log           = { workspace = true }
-serde         = { workspace = true, features = ["derive", "std"] }
+serde         = { workspace = true, features = ["derive", "derive", "std"] }
 blib_async = { workspace = true, features = ["sync", "tokio"] }
 
 [dev-dependencies]

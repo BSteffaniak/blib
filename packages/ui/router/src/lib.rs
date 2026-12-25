@@ -68,7 +68,7 @@
 //! # {
 //! use blib_ui_router::Router;
 //! use serde::Deserialize;
-//! use blib::http::models::Method;
+//! use blib_http_models::Method;
 //!
 //! #[derive(Deserialize)]
 //! struct LoginForm {
@@ -106,7 +106,7 @@ use futures::Future;
 use blib_ui_renderer::{Content, NavigationClock, NavigationSequence};
 pub use blib_ui_transformer::{Container, Element};
 use qstring::QString;
-use blib::http::models::Method;
+use blib_http_models::Method;
 use blib_async::task::JoinHandle;
 use thiserror::Error;
 

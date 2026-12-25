@@ -6,7 +6,7 @@
 use std::process::Command;
 
 fn bank(env: &[(&str, &str)]) -> (bool, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_simvar_threads_example"))
+    let output = Command::new(env!("CARGO_BIN_EXE_blib_sim_threads_example"))
         .env("BANK_RACY", "1")
         .env("NO_TUI", "1")
         .envs(env.iter().copied())

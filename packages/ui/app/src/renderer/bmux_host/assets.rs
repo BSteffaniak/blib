@@ -93,7 +93,7 @@ impl Assets {
                 .map_err(|_| failure("registered asset read concurrency limit"))?;
             let slot = ReadSlot(self.active.clone());
             let assets = self.clone();
-            let result = blib::unsync::runtime::Handle::current()
+            let result = blib_async::runtime::Handle::current()
                 .spawn_blocking(move || {
                     // Slot remains held even if the caller drops its future while IO continues.
                     let _slot = slot;

@@ -864,7 +864,7 @@ mod tests {
 
         assert_eq!(
             parsed.crate_path.to_string(),
-            "switchy :: unsync :: runtime"
+            "blib :: unsync :: runtime"
         );
     }
 
@@ -1040,7 +1040,7 @@ mod tests {
             output.contains("no_simulator"),
             "Should contain no_simulator: {output}"
         );
-        assert!(output.contains("switchy"), "Should contain path: {output}");
+        assert!(output.contains("blib"), "Should contain path: {output}");
     }
 
     // ============================================================================
@@ -1091,7 +1091,7 @@ mod tests {
         let parsed: MainWithPathInput = MainWithPathInput::parse(input.trees())
             .expect("Failed to parse MainWithPathInput with qualified path");
 
-        assert_eq!(parsed.crate_path.to_string(), "switchy :: unsync");
+        assert_eq!(parsed.crate_path.to_string(), "blib :: unsync");
     }
 
     /// Tests parsing of `MainWithPathInput` with return type.
@@ -1155,7 +1155,7 @@ mod tests {
         let output = tokens.to_string();
 
         assert!(
-            output.contains("switchy"),
+            output.contains("blib"),
             "Should contain switchy: {output}"
         );
         assert!(output.contains("unsync"), "Should contain unsync: {output}");

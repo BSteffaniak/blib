@@ -2,7 +2,7 @@ mod m {
     # [inject_yields] async fn a () {
         x . await
     }
-    # [switchy_async :: inject_yields] impl S {
+    # [blib_async :: inject_yields] impl S {
         async fn b (& self) {
             y . await
         }
@@ -12,7 +12,7 @@ mod m {
             z . await
         }
         async fn d (& self) {
-            :: switchy_async :: task :: yield_after (w) . await
+            :: blib_async :: task :: yield_after (w) . await
         }
         # [inject_yields] const C : u8 = {
             1
@@ -20,7 +20,7 @@ mod m {
         ;
         const D : () = {
             async {
-                :: switchy_async :: task :: yield_after (v) . await
+                :: blib_async :: task :: yield_after (v) . await
             }
             ;
         }
@@ -33,7 +33,7 @@ mod m {
         async fn f (& self) ;
         # [inject_yields] fn g (& self) ;
         async fn h (& self) {
-            :: switchy_async :: task :: yield_after (t) . await
+            :: blib_async :: task :: yield_after (t) . await
         }
     }
     # [inject_yields] pub (crate) mod inner {
@@ -55,7 +55,7 @@ mod m {
         f : [u8 ;
         {
             async {
-                :: switchy_async :: task :: yield_after (p) . await
+                :: blib_async :: task :: yield_after (p) . await
             }
             ;
             1
@@ -63,7 +63,7 @@ mod m {
         ]
     }
     fn k () {
-        :: switchy_async :: task :: yield_after (o) . await
+        :: blib_async :: task :: yield_after (o) . await
     }
 }
 

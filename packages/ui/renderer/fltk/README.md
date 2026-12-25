@@ -527,7 +527,6 @@ if let Some(href) = renderer.wait_for_navigation().await {
 - **blib_ui_renderer**: Core renderer traits and utilities (with canvas and viewport-retained features)
 - **blib_ui_transformer**: Template transformation and layout engine (with html and layout features)
 - **blib_ui_actions**: Action system and logic (with logic feature)
-- **moosicbox_app_native_image**: Native image asset handling
 
 ### Runtime Dependencies
 

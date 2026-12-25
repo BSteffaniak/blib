@@ -107,7 +107,7 @@ fn maybe_jump_wall_clock(clock: &mut ClockState) {
         return;
     }
     let jump = {
-        let stream = blib_sim_context::stream("blib_time::wall_clock");
+        let stream = blib_sim_context::stream("switchy_time::wall_clock");
         let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
         if !rng.chance(probability) {
             return;
@@ -152,7 +152,7 @@ fn draw_inclusive(min: u64, max: u64) -> u64 {
     }
     #[cfg(not(feature = "random"))]
     {
-        blib_sim_context::stream("blib_time")
+        blib_sim_context::stream("switchy_time")
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .range_inclusive(min..=max)
@@ -174,7 +174,7 @@ fn draw_step_multiplier() -> u64 {
         )]
         {
             let (value, unit) = {
-                let stream = blib_sim_context::stream("blib_time");
+                let stream = blib_sim_context::stream("switchy_time");
                 let mut rng = stream.lock().unwrap_or_else(PoisonError::into_inner);
                 (rng.range(1..1_000_000_000) as f64, rng.unit_f64())
             };
@@ -758,7 +758,7 @@ mod tests {
                     super::set_wall_clock_jumps(0.0);
                     let _ = super::next_step();
                 }
-                blib_sim_context::stream("blib_time::wall_clock")
+                blib_sim_context::stream("switchy_time::wall_clock")
                     .lock()
                     .unwrap()
                     .next_u64()

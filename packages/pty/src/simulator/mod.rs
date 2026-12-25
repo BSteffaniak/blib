@@ -993,7 +993,7 @@ impl Kernel {
 
     fn bare(config: Config) -> Self {
         blib_sim_context::digest::on_run_end("blib_pty", observe_run_end);
-        let rng = blib_sim_context::stream("blib_pty");
+        let rng = blib_sim_context::stream("switchy_pty");
         let first = 100 + u32::try_from(lock(&rng).below(900)).unwrap_or(0);
         Self {
             key: scheduler::new_key(),

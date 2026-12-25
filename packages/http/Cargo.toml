@@ -47,7 +47,7 @@ futures-util = { workspace = true }
 async-trait = { workspace = true }
 bytes       = { workspace = true }
 paste       = { workspace = true }
-serde       = { workspace = true, features = ["std"], optional = true }
+serde       = { workspace = true, features = ["derive", "std"], optional = true }
 serde_json  = { workspace = true, optional = true, features = ["std"] }
 strum       = { workspace = true, features = ["derive", "std"] }
 thiserror   = { workspace = true, features = ["std"] }
@@ -65,7 +65,7 @@ blib_async = { workspace = true, features = [
 ] }
 blib_http_cache = { workspace = true }
 test-log = { workspace = true }
-zstd = { workspace = true }
+zstd = { workspace = true, features = ["zdict_builder"] }
 
 [features]
 default = ["json", "reqwest", "simulator", "stream"]

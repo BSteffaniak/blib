@@ -1,5 +1,5 @@
 /// HyperChad's Flutter toolkit: an app's routes, layout and actions run in
-/// Rust (`hyperchad_renderer_native::ffi`); these widgets mirror the result.
+/// Rust (`blib_ui_native::ffi`); these widgets mirror the result.
 ///
 /// The protocol's own types (`Text`, `Color`, ...) share names with Flutter's:
 /// import `package:hyperchad_flutter/protocol.dart` with a prefix to use them.

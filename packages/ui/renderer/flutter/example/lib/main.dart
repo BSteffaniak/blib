@@ -29,7 +29,7 @@ class ExampleApp extends StatefulWidget {
 }
 
 class _ExampleAppState extends State<ExampleApp> {
-  final session = HyperChadSession(openAppLibrary('hyperchad_mobile_example'), dataDir: dataDir());
+  final session = HyperChadSession(openAppLibrary('blib_ui_mobile_example'), dataDir: dataDir());
   String title = 'HyperChad';
 
   @override

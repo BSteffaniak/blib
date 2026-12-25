@@ -34,19 +34,27 @@ pub struct ClockReads {
     report: Report,
 }
 
-/// Whether `caller` is the simulators' own source (simvar's harness, a switchy crate's
+/// Whether `caller` is the simulators' own source (the harness, or another blib crate's
 /// simulator), whose real reads (a run's duration, waiting for the OS to spare a thread) never
 /// reach a run.
 fn simulator(caller: &str) -> bool {
-    caller.contains("/packages/simvar/harness/")
-        || (caller.contains("/packages/switchy/") && caller.contains("/simulator"))
+    const HARNESS: &str = env!("CARGO_MANIFEST_DIR");
+    if caller.contains(HARNESS) {
+        return true;
+    }
+    // Beside this crate in blib's `packages`, or as `blib_time-0.1.0` in Cargo's registry.
+    let siblings = HARNESS.strip_suffix("sim/harness").map_or_else(
+        || HARNESS.rsplit_once('/').map(|(dir, _)| format!("{dir}/blib_")),
+        |packages| Some(packages.to_owned()),
+    );
+    caller.contains("/src/simulator") && siblings.is_some_and(|dir| caller.contains(&dir))
 }
 
 /// The call sites the probe reported, while it reports.
 static SITES: Mutex<Vec<(u64, String)>> = Mutex::new(Vec::new());
 
 extern "C" fn in_run() -> bool {
-    blib::simulation::in_run()
+    blib_sim_context::in_run()
 }
 
 extern "C" fn visit(count: u64, stack: *const c_char, len: usize) {

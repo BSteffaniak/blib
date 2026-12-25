@@ -48,7 +48,7 @@ image             = { workspace = true, features = ["png", "webp"] }
 log               = { workspace = true }
 profiling         = { workspace = true, optional = true }
 raw-window-handle = { workspace = true, optional = true, features = ["std"] }
-serde             = { workspace = true, optional = true, features = ["derive", "std"] }
+serde             = { workspace = true, optional = true, features = ["derive", "derive", "std"] }
 serde_json        = { workspace = true, optional = true, features = ["std"] }
 
 

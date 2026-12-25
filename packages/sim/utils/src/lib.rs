@@ -43,7 +43,7 @@ use std::{
     sync::{LazyLock, RwLock, atomic::AtomicU64},
 };
 
-use blib::unsync::util::CancellationToken;
+use blib_async::util::CancellationToken;
 
 static WORKER_THREAD_ID_COUNTER: LazyLock<AtomicU64> = LazyLock::new(|| AtomicU64::new(1));
 
@@ -174,7 +174,7 @@ where
     let global_token = GLOBAL_SIMULATOR_CANCELLATION_TOKEN.read().unwrap().clone();
     let local_token = SIMULATOR_CANCELLATION_TOKEN.with_borrow(|x| x.read().unwrap().clone());
 
-    blib::unsync::select! {
+    blib_async::select! {
         resp = fut => Some(resp),
         () = global_token.cancelled() => None,
         () = local_token.cancelled() => None,
@@ -488,12 +488,12 @@ mod tests {
         };
 
         // Spawn the cancellation in a way that happens after work starts
-        let result = blib::unsync::select! {
+        let result = blib_async::select! {
             result = run_until_simulation_cancelled(work_task) => result,
             () = async {
                 // Wait until work has started
                 while !work_started.load(Ordering::SeqCst) {
-                    blib::unsync::task::yield_now().await;
+                    blib_async::task::yield_now().await;
                 }
                 // Now cancel
                 cancel_simulation();

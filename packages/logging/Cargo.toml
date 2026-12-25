@@ -14,7 +14,6 @@ version     = "0.6.0"
 examples = true
 
 [dependencies]
-moosicbox_config    = { workspace = true, optional = true }
 blib_env_utils = { workspace = true, optional = true }
 
 free_log_client = { workspace = true, optional = true }
@@ -57,16 +56,14 @@ tracing-log = { workspace = true }
 default = ["api", "free_log", "macros"]
 
 fail-on-warnings = [
-    "moosicbox_config?/fail-on-warnings",
     "blib_env_utils?/fail-on-warnings",
     "blib_env?/fail-on-warnings",
 ]
 
-api = ["free_log_client?/api", "moosicbox_config?/api"]
+api = ["free_log_client?/api"]
 
 free_log = [
     "dep:free_log_client",
-    "dep:moosicbox_config",
     "dep:blib_env_utils",
 ]
 

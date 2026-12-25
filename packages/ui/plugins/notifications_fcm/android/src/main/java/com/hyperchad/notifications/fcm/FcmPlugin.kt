@@ -10,7 +10,7 @@ import com.hyperchad.notifications.PushProvider
 import com.hyperchad.platform.HyperChadPlugin
 
 /**
- * Firebase Cloud Messaging as a [PushProvider] (`hyperchad_notifications_fcm`).
+ * Firebase Cloud Messaging as a [PushProvider] (`blib_ui_notifications_fcm`).
  * Firebase starts from the app's string resources (`google_app_id`, …),
  * as with `google-services.json`, so it works in a process Android starts
  * just to deliver a message.

@@ -21,7 +21,7 @@ group = "switchy"
 
 actix-web = { workspace = true, optional = true }
 reqwest   = { workspace = true, optional = true }
-serde     = { workspace = true, features = ["std"], optional = true }
+serde     = { workspace = true, features = ["derive", "std"], optional = true }
 strum     = { workspace = true, features = ["derive", "std"] }
 thiserror = { workspace = true, features = ["std"] }
 

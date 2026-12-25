@@ -86,6 +86,7 @@ use blib_ui_shared_state_models::{TransportInbound, TransportOutbound};
 /// and response types without needing a separate dependency.
 pub use actix_web;
 
+pub mod api_logger;
 mod http_policy;
 pub use http_policy::HttpPolicy;
 
@@ -641,7 +642,7 @@ impl<T: Send + Sync + Clone + 'static, R: ActixResponseProcessor<T> + Send + Syn
                     .wrap(middleware::Compress::default())
                     .wrap(middleware::Condition::new(
                         html_app.http_policy.is_none(),
-                        moosicbox_middleware::api_logger::ApiLogger::default(),
+                        api_logger::ApiLogger::default(),
                     ))
                     .wrap(middleware::from_fn(http_policy::enforce));
 

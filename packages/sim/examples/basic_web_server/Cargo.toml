@@ -23,7 +23,7 @@ blib_time        = { workspace = true, features = ["random", "simulator"] }
 blib_web_server  = { workspace = true, features = ["actix", "cors", "serde"] }
 
 log        = { workspace = true }
-serde      = { workspace = true, features = ["derive", "std"] }
+serde      = { workspace = true, features = ["derive", "derive", "std"] }
 serde_json = { workspace = true, features = ["std"] }
 
 [features]
