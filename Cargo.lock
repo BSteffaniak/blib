@@ -3216,6 +3216,7 @@ dependencies = [
  "rustls-platform-verifier",
  "serde",
  "serde_json",
+ "serde_urlencoded",
  "strum 0.28.0",
  "test-log",
  "thiserror 2.0.21",
