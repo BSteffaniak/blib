@@ -6,7 +6,7 @@ use std::{
 };
 
 use crate::{
-    config::{Dir, Source},
+    config::{Dir, MigratedAuthor, Source},
     git,
 };
 
@@ -120,6 +120,7 @@ pub fn tree(repo: &Path, source: &Source, head: &str) -> Tree {
 pub fn commits(
     repo: &Path,
     source: &Source,
+    migrated: &MigratedAuthor,
     head: &str,
     after: Option<&str>,
     state: &mut Tree,
@@ -170,10 +171,20 @@ pub fn commits(
             }
         }
         if !changes.is_empty() {
-            out.push(Commit { message: with_trailer(&message, source, &id), id, author, committer, changes });
+            out.push(Commit { message: with_trailer(&migrated.apply(&message), source, &id),
+                author: migrated.apply(&author),
+                committer: migrated.apply(&committer),
+                id,
+                changes,
+            });
         }
     }
     out
+}
+
+/// The start of the address of any commit of the source, up to its id.
+pub fn commit_url(source: &Source) -> String {
+    format!("{}/commit/", source.url)
 }
 
 fn with_trailer(message: &str, source: &Source, id: &str) -> String {
@@ -185,5 +196,5 @@ fn with_trailer(message: &str, source: &Source, id: &str) -> String {
                 .is_some_and(|(k, _)| k.contains('-') && !k.contains(' '))
         });
     let gap = if trailers { "\n" } else { "\n\n" };
-    format!("{body}{gap}{TRAILER}: {}@{id}\n", source.name)
+    format!("{body}{gap}{TRAILER}: {}{id}\n", commit_url(source))
 }

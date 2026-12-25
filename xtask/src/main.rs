@@ -87,7 +87,7 @@ fn import(repo: &Repo, branch: &str) {
         let from = repo.source(source);
         let head = history::head(&from, source);
         let mut objects = git::Objects::open(&from);
-        let commits = history::commits(&from, source, &head, None, &mut Tree::new());
+        let commits = history::commits(&from, source, &repo.config.migrated_author, &head, None, &mut Tree::new());
         for Commit { author, committer, message, changes, .. } in &commits {
             write!(out, "commit refs/heads/{branch}\nauthor {author}\ncommitter {committer}\ndata {}\n{message}\n", message.len()).unwrap();
             for path in changes.iter().filter(|(_, c)| c.new.is_none()).map(|(p, _)| p) {
@@ -121,7 +121,7 @@ fn check(repo: &Repo, branch: &str) {
     let mut found: HashMap<&str, Vec<&str>> = HashMap::new();
     for block in raw.split('\u{1}').skip(1) {
         let (id, files) = block.split_once('\u{3}').unwrap();
-        let Some((_, id)) = id.trim().rsplit_once('@') else { continue };
+        let Some((_, id)) = id.trim().rsplit_once('/') else { continue };
         for path in files.split('\0').map(|p| p.trim_start_matches('\n')).filter(|p| !p.is_empty()) {
             found.entry(path).or_default().push(id);
         }
@@ -136,7 +136,7 @@ fn check(repo: &Repo, branch: &str) {
         let from = repo.source(source);
         let head = history::head(&from, source);
         let mut expected: HashMap<String, Vec<String>> = HashMap::new();
-        for commit in history::commits(&from, source, &head, None, &mut Tree::new()) {
+        for commit in history::commits(&from, source, &repo.config.migrated_author, &head, None, &mut Tree::new()) {
             for path in commit.changes.into_keys() {
                 expected.entry(path).or_default().push(commit.id.clone());
             }
@@ -186,9 +186,9 @@ fn rename(repo: &Repo, dirs: &[&str]) {
 fn synced(repo: &Repo, source: &Source) -> String {
     let id = git::text(
         &repo.root,
-        &["log", "-1", &format!("--grep=^{TRAILER}: {}@", source.name), &format!("--format=%(trailers:key={TRAILER},valueonly)")],
+        &["log", "-1", &format!("--grep=^{TRAILER}: {}", history::commit_url(source)), &format!("--format=%(trailers:key={TRAILER},valueonly)")],
     );
-    id.trim().rsplit_once('@').unwrap_or_else(|| panic!("{} was never imported", source.name)).1.to_string()
+    id.trim().rsplit_once('/').unwrap_or_else(|| panic!("{} was never imported", source.name)).1.to_string()
 }
 
 fn sync(repo: &Repo, resume: bool) {
@@ -213,7 +213,7 @@ fn sync(repo: &Repo, resume: bool) {
         let from = repo.source(source);
         let (after, head) = (synced(repo, source), history::head(&from, source));
         let mut state = history::tree(&from, source, &after);
-        let commits = history::commits(&from, source, &head, Some(&after), &mut state);
+        let commits = history::commits(&from, source, &repo.config.migrated_author, &head, Some(&after), &mut state);
         let mut objects = git::Objects::open(&from);
         for commit in &commits {
             if resolved.as_ref() == Some(&commit.id) {
@@ -325,12 +325,17 @@ fn commit_as(root: &Path, commit: &Commit) {
     }
     // `Name <email> seconds zone`
     let (who, date) = commit.author.split_once("> ").unwrap();
+    let (committer, committed) = commit.committer.split_once("> ").unwrap();
+    let (name, email) = committer.rsplit_once(" <").unwrap();
     let mut child = Command::new("git")
         .arg("-C")
         .arg(root)
         .args(["commit", "--quiet", "--no-verify", "--cleanup=verbatim", "--file=-"])
         .arg(format!("--author={who}>"))
         .arg(format!("--date=@{date}"))
+        .env("GIT_COMMITTER_NAME", name)
+        .env("GIT_COMMITTER_EMAIL", email)
+        .env("GIT_COMMITTER_DATE", format!("@{committed}"))
         .stdin(Stdio::piped())
         .spawn()
         .unwrap();

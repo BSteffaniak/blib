@@ -1,6 +1,17 @@
 # Where every crate in blib came from. `cargo xtask` reads this to import, rename and sync.
 # `until` marks an old location: only commits up to that one count as this crate's history.
 
+# Imported commits are copies of ones GitHub already counts, so these addresses of their author
+# become one that belongs to no account.
+[migrated-author]
+email = "BradenSteffaniak+migration@gmail.com"
+replaces = [
+    "BradenSteffaniak@gmail.com",
+    "BradenSteffaniak+github@gmail.com",
+    "1524311+BSteffaniak@users.noreply.github.com",
+    "BSteffaniak@users.noreply.github.com",
+]
+
 [[source]]
 name = "MoosicBox"
 url  = "https://github.com/MoosicBox/MoosicBox"
