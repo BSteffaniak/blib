@@ -1,0 +1,357 @@
+# Where every crate in blib came from. `cargo xtask` reads this to import, rename and sync.
+# `until` marks an old location: only commits up to that one count as this crate's history.
+
+[[source]]
+name = "MoosicBox"
+url  = "https://github.com/MoosicBox/MoosicBox"
+branch = "master"
+# The old umbrella crate's own files, beside the folders of the crates it covers.
+root-files = { from = "packages/switchy", to = "packages/blib" }
+dirs = [
+    { from = "packages/switchy", to = "packages" },
+    { from = "packages/switchy/network", to = "packages/network_sim" },
+    { from = "packages/switchy/simulation", to = "packages/sim/context" },
+    { from = "packages/simvar", to = "packages/sim" },
+    { from = "packages/simulator", to = "packages/sim", until = "0ec191ee9148e23464fe0ac5b931a1b99e57c78a" },
+    { from = "packages/hyperchad", to = "packages/ui" },
+    { from = "packages/gigachad", to = "packages/ui", until = "05cf6860a7df90d7b2f19d3b591125c943e3e10e" },
+    { from = "packages/giga_chad", to = "packages/ui", until = "e1bde627314df542a04eef7844d8deccf4de5abd" },
+    { from = "packages/htmx_transformer", to = "packages/ui/transformer", until = "d206a8df3cd9aff10e3c82594f5250a180463dec" },
+    { from = "packages/app/native/renderer", to = "packages/ui/renderer", until = "c3eb91c7c34bb4d7a376bd74fc15e4ccac56b1ba" },
+    { from = "packages/renderer_fltk", to = "packages/ui/renderer", until = "48af46a38b1326fc761bb971bf4474c6d8c93556" },
+    { from = "packages/hyperchad/template2", to = "packages/ui/template", until = "7a2df791de3349aa67aad42d5257096367996615" },
+    { from = "packages/gen", to = "packages/arb", until = "df48c977a369b70fc10362532cb09da678024a1f" },
+    { from = "packages/database", to = "packages/database", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/async", to = "packages/async", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/http", to = "packages/http", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/fs", to = "packages/fs", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/upnp", to = "packages/upnp", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/uuid", to = "packages/uuid", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/time", to = "packages/time", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/tcp", to = "packages/tcp", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/random", to = "packages/random", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/p2p", to = "packages/p2p", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/mdns", to = "packages/mdns", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/env", to = "packages/env", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/telemetry", to = "packages/telemetry", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/database_connection", to = "packages/database_connection", until = "1d50f14b541bf45730195a73de86b64ccb3a7acd" },
+    { from = "packages/web_server", to = "packages/web_server", until = "3c6904f48de18f7c0045e6addb27b8d2b1226ee3" },
+    { from = "packages/arb", to = "packages/arb" },
+    { from = "packages/assert", to = "packages/assert" },
+    { from = "packages/async_service", to = "packages/async_service" },
+    { from = "packages/audio_pipeline", to = "packages/audio_pipeline" },
+    { from = "packages/channel_utils", to = "packages/channel" },
+    { from = "packages/date_utils", to = "packages/date" },
+    { from = "packages/env_utils", to = "packages/env_utils" },
+    { from = "packages/fft", to = "packages/fft" },
+    { from = "packages/image", to = "packages/image" },
+    { from = "packages/json_utils", to = "packages/json" },
+    { from = "packages/load_balancer", to = "packages/load_balancer" },
+    { from = "packages/log_runtime", to = "packages/log_runtime" },
+    { from = "packages/log_watch", to = "packages/log_watch" },
+    { from = "packages/logging", to = "packages/logging" },
+    { from = "packages/ogg_opus", to = "packages/ogg_opus" },
+    { from = "packages/openport", to = "packages/openport" },
+    { from = "packages/opus_native", to = "packages/opus" },
+    { from = "packages/os_interop", to = "packages/os_interop" },
+    { from = "packages/paging", to = "packages/paging" },
+    { from = "packages/parsing_utils", to = "packages/parse" },
+    { from = "packages/profiles", to = "packages/profiles" },
+    { from = "packages/resampler", to = "packages/resampler" },
+    { from = "packages/stream_utils", to = "packages/stream" },
+]
+
+[source.crates]
+moosicbox_arb = "blib_arb"
+moosicbox_assert = "blib_assert"
+moosicbox_async_service = "blib_async_service"
+moosicbox_audio_pipeline = "blib_audio_pipeline"
+moosicbox_audio_pipeline_models = "blib_audio_pipeline_models"
+moosicbox_channel_utils = "blib_channel"
+moosicbox_date_utils = "blib_date"
+moosicbox_env_utils = "blib_env_utils"
+moosicbox_fft = "blib_fft"
+hyperchad = "blib_ui"
+hyperchad_actions = "blib_ui_actions"
+hyperchad_app = "blib_ui_app"
+hyperchad_app_cli = "blib_ui_app_cli"
+hyperchad_color = "blib_ui_color"
+hyperchad_docs_config = "blib_docs_config"
+hyperchad_docs_config_derive = "blib_docs_config_derive"
+hyperchad_docs_site = "blib_docs_site"
+hyperchad_details_summary_example = "blib_ui_details_summary_example"
+hyperchad_http_events_example = "blib_ui_http_events_example"
+hyperchad_markdown_example = "blib_ui_markdown_example"
+hyperchad_mobile_example = "blib_ui_mobile_example"
+hyperchad_select_dropdown_example = "blib_ui_select_dropdown_example"
+hyperchad_shared_state_transport_example = "blib_ui_shared_state_transport_example"
+hyperchad_js_bundler = "blib_ui_js_bundler"
+hyperchad_markdown = "blib_ui_markdown"
+hyperchad_platform = "blib_ui_platform"
+hyperchad_media_session = "blib_ui_media_session"
+hyperchad_notifications = "blib_ui_notifications"
+hyperchad_notifications_fcm = "blib_ui_notifications_fcm"
+hyperchad_push = "blib_ui_push"
+hyperchad_renderer = "blib_ui_renderer"
+hyperchad_renderer_android = "blib_ui_android"
+hyperchad_renderer_bmux = "blib_ui_bmux"
+hyperchad_renderer_egui = "blib_ui_egui"
+hyperchad_renderer_fltk = "blib_ui_fltk"
+hyperchad_renderer_html = "blib_ui_html"
+hyperchad_renderer_html_actix = "blib_ui_html_actix"
+hyperchad_renderer_html_cdn = "blib_ui_html_cdn"
+hyperchad_renderer_html_http = "blib_ui_html_http"
+hyperchad_renderer_html_lambda = "blib_ui_html_lambda"
+hyperchad_renderer_html_web_server = "blib_ui_html_web_server"
+hyperchad_web_server_example = "blib_ui_web_server_example"
+hyperchad_renderer_ios = "blib_ui_ios"
+hyperchad_renderer_native = "blib_ui_native"
+hyperchad_renderer_native_protocol = "blib_ui_native_protocol"
+hyperchad_renderer_vanilla_js = "blib_ui_vanilla_js"
+hyperchad_renderer_vanilla_js_hash = "blib_ui_vanilla_js_hash"
+hyperchad_router = "blib_ui_router"
+hyperchad_shared_state = "blib_ui_shared_state"
+hyperchad_shared_state_bridge = "blib_ui_shared_state_bridge"
+hyperchad_shared_state_models = "blib_ui_shared_state_models"
+hyperchad_shared_state_transport = "blib_ui_shared_state_transport"
+hyperchad_simulator = "blib_ui_simulator"
+hyperchad_state = "blib_ui_state"
+hyperchad_template = "blib_ui_template"
+hyperchad_template_actions_dsl = "blib_ui_template_actions_dsl"
+hyperchad_template_macros = "blib_ui_template_macros"
+hyperchad_test_utils = "blib_ui_test_utils"
+hyperchad_transformer = "blib_ui_transformer"
+hyperchad_transformer_models = "blib_ui_transformer_models"
+moosicbox_image = "blib_image"
+moosicbox_json_utils = "blib_json"
+moosicbox_load_balancer = "blib_load_balancer"
+moosicbox_log_runtime = "blib_log_runtime"
+moosicbox_log_watch = "blib_log_watch"
+moosicbox_logging = "blib_logging"
+moosicbox_ogg_opus = "blib_ogg_opus"
+openport = "blib_openport"
+moosicbox_opus_native = "blib_opus"
+moosicbox_opus_native_libopus = "blib_opus_libopus"
+moosicbox_opus_native_test_runner = "blib_opus_test_runner"
+moosicbox_opus_native_test_vectors = "blib_opus_test_vectors"
+moosicbox_os_interop = "blib_os_interop"
+moosicbox_paging = "blib_paging"
+moosicbox_parsing_utils = "blib_parse"
+moosicbox_profiles = "blib_profiles"
+simvar = "blib_sim"
+simvar_api_testing_example = "blib_sim_api_testing_example"
+simvar_basic_web_server_example = "blib_sim_basic_web_server_example"
+simvar_nemesis_example = "blib_sim_nemesis_example"
+simvar_threads_example = "blib_sim_threads_example"
+simvar_explore = "blib_sim_explore"
+simvar_harness = "blib_sim_harness"
+simvar_observer = "blib_sim_observer"
+simvar_ratatui = "blib_sim_ratatui"
+simvar_utils = "blib_sim_utils"
+moosicbox_resampler = "blib_resampler"
+moosicbox_stream_utils = "blib_stream"
+moosicbox_stream_utils_models = "blib_stream_models"
+switchy = "blib"
+switchy_age = "blib_age"
+switchy_async = "blib_async"
+switchy_async_cargo = "blib_async_cargo"
+async_cancel = "async_cancel"
+async_simulated = "async_simulated"
+switchy_async_macros = "blib_async_macros"
+switchy_async_injected_tests = "blib_async_injected_tests"
+switchy_brotli = "blib_brotli"
+switchy_cargo = "blib_cargo"
+switchy_clock_probe = "blib_clock_probe"
+switchy_connect = "blib_connect"
+switchy_database = "blib_database"
+turso_basic_example = "turso_basic_example"
+turso_transactions_example = "turso_transactions_example"
+switchy_database_carbon_copy = "blib_database_carbon_copy"
+switchy_database_connection = "blib_database_connection"
+switchy_deflate = "blib_deflate"
+switchy_digest = "blib_digest"
+switchy_env = "blib_env"
+switchy_error_derive = "blib_error_derive"
+switchy_fs = "blib_fs"
+temp_dir_example = "temp_dir_example"
+switchy_http = "blib_http"
+switchy_http_cache = "blib_http_cache"
+switchy_http_cookie = "blib_http_cookie"
+http_simple_get = "http_simple_get"
+switchy_http_models = "blib_http_models"
+switchy_http_wire = "blib_http_wire"
+switchy_local_socket = "blib_local_socket"
+switchy_log = "blib_log"
+switchy_macro_toolkit = "blib_macro_toolkit"
+switchy_mdns = "blib_mdns"
+switchy_network = "blib_network_sim"
+switchy_p2p = "blib_p2p"
+switchy_process = "blib_process"
+switchy_pty = "blib_pty"
+switchy_random = "blib_random"
+switchy_regex = "blib_regex"
+regex-reference = "regex-reference"
+switchy_relay = "blib_relay"
+switchy_rustls = "blib_rustls"
+switchy_schema = "blib_schema"
+switchy_schema_cli = "blib_schema_cli"
+basic_migration_test = "basic_migration_test"
+basic_usage = "basic_usage"
+borrowed_migrations_example = "borrowed_migrations_example"
+mutation_migration_test = "mutation_migration_test"
+state_migration_test = "state_migration_test"
+static_migrations_example = "static_migrations_example"
+switchy_schema_test_utils = "blib_schema_test_utils"
+switchy_share_relay = "blib_share_relay"
+switchy_simulation = "blib_sim_context"
+switchy_tcp = "blib_tcp"
+switchy_telemetry = "blib_telemetry"
+switchy_thread = "blib_thread"
+switchy_time = "blib_time"
+switchy_unicode_normalization = "blib_unicode_normalization"
+switchy_upnp = "blib_upnp"
+switchy_url = "blib_url"
+switchy_uuid = "blib_uuid"
+switchy_web_server = "blib_web_server"
+switchy_web_server_actix = "blib_web_server_actix"
+switchy_web_server_core = "blib_web_server_core"
+switchy_web_server_cors = "blib_web_server_cors"
+switchy_web_server_example_basic_handler = "blib_web_server_example_basic_handler"
+switchy_web_server_example_basic_handler_standalone = "blib_web_server_example_basic_handler_standalone"
+switchy_web_server_example_combined_extractors_standalone = "blib_web_server_example_combined_extractors_standalone"
+switchy_web_server_example_from_request_test = "blib_web_server_example_from_request_test"
+switchy_web_server_example_handler_macro_test = "blib_web_server_example_handler_macro_test"
+switchy_web_server_example_json_extractor_standalone = "blib_web_server_example_json_extractor_standalone"
+switchy_web_server_example_nested_get = "blib_web_server_example_nested_get"
+switchy_web_server_example_openapi = "blib_web_server_example_openapi"
+switchy_web_server_example_query_extractor_standalone = "blib_web_server_example_query_extractor_standalone"
+switchy_web_server_example_simple_get = "blib_web_server_example_simple_get"
+switchy_web_server_simulator = "blib_web_server_simulator"
+switchy_zstd = "blib_zstd"
+
+[[source]]
+name = "bmux"
+url  = "https://github.com/BSteffaniak/bmux"
+branch = "master"
+dirs = [
+    { from = "packages/arrange", to = "packages/arrange" },
+    { from = "packages/build-flavour", to = "packages/build_flavour" },
+    { from = "packages/canvas", to = "packages/canvas" },
+    { from = "packages/cell-geometry", to = "packages/cell_geometry" },
+    { from = "packages/cli_output", to = "packages/cli_output" },
+    { from = "packages/clipboard", to = "packages/clipboard" },
+    { from = "packages/codec", to = "packages/codec" },
+    { from = "packages/codec-derive", to = "packages/codec_derive" },
+    { from = "packages/color", to = "packages/color" },
+    { from = "packages/config-composition", to = "packages/config_composition" },
+    { from = "packages/config-doc", to = "packages/config_doc" },
+    { from = "packages/config-doc-derive", to = "packages/config_doc_derive" },
+    { from = "packages/cpu-dispatch", to = "packages/cpu_dispatch" },
+    { from = "packages/css", to = "packages/css" },
+    { from = "packages/dom", to = "packages/dom" },
+    { from = "packages/error", to = "packages/error" },
+    { from = "packages/fingerprint", to = "packages/fingerprint" },
+    { from = "packages/fonts", to = "packages/fonts" },
+    { from = "packages/gif", to = "packages/gif" },
+    { from = "packages/gpu", to = "packages/gpu" },
+    { from = "packages/html", to = "packages/html" },
+    { from = "packages/html-parser", to = "packages/html_parser" },
+    { from = "packages/js", to = "packages/js" },
+    { from = "packages/js-host", to = "packages/js_host" },
+    { from = "packages/layout", to = "packages/layout" },
+    { from = "packages/named-pipe", to = "packages/named_pipe" },
+    { from = "packages/paint", to = "packages/paint" },
+    { from = "packages/raster", to = "packages/raster" },
+    { from = "packages/render-policy", to = "packages/render_policy" },
+    { from = "packages/socket-path", to = "packages/socket_path" },
+    { from = "packages/svg", to = "packages/svg" },
+    { from = "packages/test-support", to = "packages/test_support" },
+    { from = "packages/test-tmp", to = "packages/test_tmp" },
+    { from = "packages/text", to = "packages/text" },
+    { from = "packages/toml", to = "packages/toml" },
+    { from = "packages/unicode-segmentation", to = "packages/unicode_segmentation" },
+    { from = "packages/vmem", to = "packages/vmem" },
+    { from = "packages/web-api", to = "packages/web_api" },
+    { from = "packages/web-fetch", to = "packages/web_fetch" },
+    { from = "packages/wipe", to = "packages/wipe" },
+    { from = "packages/perf-telemetry", to = "packages/perf_telemetry" },
+]
+
+[source.crates]
+bmux_arrange = "blib_arrange"
+bmux_build_flavour = "blib_build_flavour"
+bmux_canvas = "blib_canvas"
+bmux_cell_geometry = "blib_cell_geometry"
+bmux_cli_output = "blib_cli_output"
+bmux_clipboard = "blib_clipboard"
+bmux_codec_derive = "blib_codec_derive"
+bmux_codec = "blib_codec"
+bmux_color = "blib_color"
+bmux_config_composition = "blib_config_composition"
+bmux_config_doc_derive = "blib_config_doc_derive"
+bmux_config_doc = "blib_config_doc"
+bmux_cpu_dispatch = "blib_cpu_dispatch"
+bmux_css = "blib_css"
+bmux_dom = "blib_dom"
+bmux_error = "blib_error"
+bmux_fingerprint = "blib_fingerprint"
+bmux_fonts = "blib_fonts"
+bmux_gif = "blib_gif"
+bmux_gpu = "blib_gpu"
+bmux_html_parser = "blib_html_parser"
+bmux_html = "blib_html"
+bmux_html_models = "blib_html_models"
+bmux_js_host = "blib_js_host"
+bmux_js = "blib_js"
+bmux_layout = "blib_layout"
+bmux_named_pipe = "blib_named_pipe"
+bmux_paint = "blib_paint"
+bmux_perf_telemetry = "blib_perf_telemetry"
+bmux_raster = "blib_raster"
+bmux_render_policy = "blib_render_policy"
+bmux_socket_path = "blib_socket_path"
+bmux_svg = "blib_svg"
+bmux_test_support = "blib_test_support"
+bmux_test_tmp = "blib_test_tmp"
+bmux_text = "blib_text"
+bmux_toml = "blib_toml"
+bmux_unicode_segmentation = "blib_unicode_segmentation"
+bmux_vmem = "blib_vmem"
+bmux_web_api = "blib_web_api"
+bmux_web_fetch = "blib_web_fetch"
+bmux_wipe = "blib_wipe"
+
+[[source]]
+name = "bcode"
+url  = "https://github.com/BSteffaniak/bcode"
+branch = "master"
+dirs = [
+    { from = "packages/config/layers", to = "packages/config_layers" },
+    { from = "packages/confined-fs", to = "packages/confined_fs" },
+    { from = "packages/metrics", to = "packages/metrics" },
+    { from = "packages/path-display", to = "packages/path_display" },
+    { from = "packages/tesseract-ocr", to = "packages/tesseract" },
+    { from = "packages/tesseract-sys", to = "packages/tesseract_sys" },
+    { from = "packages/vox", to = "packages/vox" },
+]
+
+[source.crates]
+bcode_config_layers = "blib_config_layers"
+bcode_confined_fs = "blib_confined_fs"
+bcode_metrics = "blib_metrics"
+bcode_path_display = "blib_path_display"
+bcode_tesseract_ocr = "blib_tesseract"
+bcode_tesseract_sys = "blib_tesseract_sys"
+bcode_vox = "blib_vox"
+
+[[source]]
+name = "sshenv"
+url  = "https://github.com/BSteffaniak/sshenv"
+branch = "master"
+dirs = [
+    { from = "packages/vault", to = "packages/vault" },
+]
+
+[source.crates]
+sshenv_vault = "blib_vault"
+sshenv_vault_models = "blib_vault_models"

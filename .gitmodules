@@ -1,0 +1,3 @@
+[submodule "packages/opus/libopus/opus"]
+	path = packages/opus/libopus/opus
+	url = https://github.com/xiph/opus.git

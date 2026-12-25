@@ -1,0 +1,8 @@
+[build]
+rustflags = ["--cfg", "tokio_unstable"]
+
+[alias]
+xtask = "run --quiet --release --package xtask --"
+
+[net]
+git-fetch-with-cli = true
