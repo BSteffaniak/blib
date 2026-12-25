@@ -1,14 +1,14 @@
 [package]
-authors     = { workspace = true }
-categories  = ["network-programming"]
+authors = { workspace = true }
+categories = ["network-programming"]
 description = "Switchy HTTP Networking package"
-edition     = { workspace = true }
-keywords    = ["http", "network", "networking"]
-license     = { workspace = true }
-name        = "blib_http"
-readme      = "README.md"
-repository  = { workspace = true }
-version     = "0.6.0"
+edition = { workspace = true }
+keywords = ["http", "network", "networking"]
+license = { workspace = true }
+name = "blib_http"
+readme = "README.md"
+repository = { workspace = true }
+version = "0.6.0"
 
 [package.metadata]
 examples = true
@@ -17,22 +17,22 @@ examples = true
 group = "switchy"
 
 [dependencies]
-blib_brotli      = { workspace = true, optional = true }
-blib_deflate     = { workspace = true, optional = true }
-blib_http_cache  = { workspace = true, optional = true }
+blib_brotli = { workspace = true, optional = true }
+blib_deflate = { workspace = true, optional = true }
+blib_http_cache = { workspace = true, optional = true }
 blib_http_cookie = { workspace = true, optional = true, features = ["time"] }
 blib_http_models = { workspace = true }
-blib_http_wire   = { workspace = true, optional = true }
-blib_log         = { workspace = true, optional = true }
-blib_time        = { workspace = true, optional = true, features = ["std"] }
-blib_url         = { workspace = true, optional = true }
-blib_zstd        = { workspace = true, optional = true }
+blib_http_wire = { workspace = true, optional = true }
+blib_log = { workspace = true, optional = true }
+blib_time = { workspace = true, optional = true, features = ["std"] }
+blib_url = { workspace = true, optional = true }
+blib_zstd = { workspace = true, optional = true }
 
 # blocking / native
-rustls                   = { workspace = true, optional = true }
+rustls = { workspace = true, optional = true }
 rustls-platform-verifier = { workspace = true, optional = true }
-blib_rustls           = { workspace = true, optional = true }
-blib_tcp              = { workspace = true, optional = true }
+blib_rustls = { workspace = true, optional = true }
+blib_tcp = { workspace = true, optional = true }
 
 # native
 blib_async = { workspace = true, optional = true, features = ["io", "time"] }
@@ -45,12 +45,13 @@ futures-core = { workspace = true, optional = true }
 futures-util = { workspace = true }
 
 async-trait = { workspace = true }
-bytes       = { workspace = true }
-paste       = { workspace = true }
-serde       = { workspace = true, features = ["derive", "std"], optional = true }
-serde_json  = { workspace = true, optional = true, features = ["std"] }
-strum       = { workspace = true, features = ["derive", "std"] }
-thiserror   = { workspace = true, features = ["std"] }
+bytes = { workspace = true }
+paste = { workspace = true }
+serde = { workspace = true, features = ["derive", "std"], optional = true }
+serde_json = { workspace = true, optional = true, features = ["std"] }
+serde_urlencoded = { workspace = true, optional = true }
+strum = { workspace = true, features = ["derive", "std"] }
+thiserror = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
 # Reference encoders for the content decoding tests.
@@ -133,18 +134,18 @@ net-tokio = [
     "blib_tcp/tokio",
 ]
 
-reqwest   = ["dep:reqwest", "reqwest?/query", "blib_http_models/reqwest"]
+reqwest = ["dep:reqwest", "reqwest?/query", "blib_http_models/reqwest"]
 simulator = ["blib_deflate?/simulator", "blib_time?/simulator"]
 
-json   = ["dep:serde_json", "reqwest?/form", "reqwest?/json", "serde"]
+json = ["dep:serde_json", "dep:serde_urlencoded", "reqwest?/json", "serde"]
 stream = ["dep:futures-core", "reqwest?/stream"]
 
 # Compression (decompression) features: reqwest's, and owned decoders for `native`
 # (`blib_deflate` for gzip and deflate, `blib_brotli` for br, `blib_zstd` for
 # zstd).
-brotli  = ["dep:blib_brotli", "reqwest?/brotli"]
+brotli = ["dep:blib_brotli", "reqwest?/brotli"]
 deflate = ["dep:blib_deflate", "reqwest?/deflate"]
-gzip    = ["dep:blib_deflate", "reqwest?/gzip"]
-zstd    = ["dep:blib_zstd", "reqwest?/zstd"]
+gzip = ["dep:blib_deflate", "reqwest?/gzip"]
+zstd = ["dep:blib_zstd", "reqwest?/zstd"]
 
 serde = ["dep:serde", "blib_http_cookie?/serde", "blib_http_models/serde"]
